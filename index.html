@@ -598,8 +598,8 @@ const VIEW=()=>{const h=location.hash.slice(1);const m=/^crew-([a-d])$/.exec(h);
 let view=VIEW(),room=null,db=null,leader=false,stageSeen=false,seen={},wTimer=null,writing=false,dirty=false;
 let PID='';try{PID=localStorage.getItem('rrpid')||''}catch(e){}
 if(!PID){PID=Math.random().toString(36).slice(2,10);try{localStorage.setItem('rrpid',PID)}catch(e){}}
-let olderStage=false;const BORN=Date.now();
-function isLeader(){return (view==='stage'&&!olderStage)||(view==='host'&&!stageSeen)}
+let fbOn=false,iLead=false,leadRec=null;const BORN=Date.now();
+function isLeader(){return fbOn?(view==='stage'&&iLead):(view==='stage'||(view==='host'&&!stageSeen))}
 const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','timer'];
 let leaderSeen=false,lastNav=0,navV=0;
 function sendNav(){if(room&&isLeader()){const n={};NAV.forEach(k=>n[k]=S[k]);room.emit('st',n).catch(()=>{})}}
@@ -715,17 +715,24 @@ function takeState(d){
 /* ---- Firebase Realtime Database (REST + server-sent events), used when the page runs outside Claude ---- */
 const FB_URL=(()=>{try{return localStorage.getItem('rrfb')||''}catch(e){return ''}})()||'https://bonneville-live-plant-default-rtdb.firebaseio.com';
 const FB=FB_URL+'/bonneville/';
-let fbAdopted=false,fbOn=false,fbUp=false,fbBusy=false,fbDirty=false;const fbPlayers={},fbScreens={},fbSeen={};
+let fbAdopted=false,fbUp=false,fbBusy=false,fbDirty=false;const fbPlayers={},fbScreens={},fbSeen={};
 const fbPut=(p,v)=>fetch(FB+p+'.json',{method:'PUT',body:JSON.stringify(v)}).catch(()=>{});
 function fbListen(p,fn){try{const es=new EventSource(FB+p+'.json');es.addEventListener('put',e=>{try{const m=JSON.parse(e.data);fn(m.path,m.data)}catch(x){}});es.onopen=()=>{if(!fbUp){fbUp=true;const lv=$('live');if(lv){lv.textContent='live · phones connected';lv.className='on'}render()}}}catch(e){}}
 async function fbFlush(){if(!fbOn||fbBusy||!fbDirty||!isLeader())return;fbBusy=true;fbDirty=false;await fbPut('state',JSON.stringify(S));setTimeout(()=>{fbBusy=false;fbFlush()},250)}
 function fbPeers(){onPeersChange({peers:Object.values(fbPlayers).map(j=>{try{return {sameTab:false,presence:JSON.parse(j)}}catch(e){return null}}).filter(Boolean)})}
 function fbCalc(){const now=Date.now(),mine=PID+view,live=Object.keys(fbScreens).filter(k=>k!==mine&&now-(fbSeen[k]||0)<13000).map(k=>(fbScreens[k]||{}).view);
-  const a=live.includes('stage'),b=a||live.includes('host'),c=live.includes('show');
-  const o=Object.keys(fbScreens).some(k=>k!==mine&&now-(fbSeen[k]||0)<13000&&(fbScreens[k]||{}).view==='stage'&&((fbScreens[k].born||0)<BORN));
-  if(a!==stageSeen||b!==leaderSeen||c!==showSeen||o!==olderStage){stageSeen=a;leaderSeen=b;showSeen=c;olderStage=o;if(isLeader()){fbDirty=S.v>0;fbFlush()}
-    const lv=$('live');if(lv&&view==='stage')lv.textContent=o?'mirror of the main game screen':'live · phones connected';render()}
+  const c=live.includes('show');if(c!==showSeen){showSeen=c;render()}
+  leadCalc();
   if(isLeader()&&fbAdopted)fbPeers()}
+const claim=()=>fbPut('leader',{id:PID,t:Date.now()});
+function leadCalc(){
+  const now=Date.now(),fresh=!!(leadRec&&leadRec.id&&Math.abs(now-(leadRec.t||0))<150000),was=iLead;
+  if(view==='stage'&&leadKnown){if(!fresh||leadRec.id===PID){if(!iLead){iLead=true;if(!fresh)claim();setTimeout(()=>{fbAdopted=true;fbPeers();if(S.v>0){fbDirty=true;fbFlush()}},1500)}}else iLead=false}
+  const seen=fresh&&!(view==='stage'&&iLead);
+  if(seen!==leaderSeen||was!==iLead){leaderSeen=stageSeen=seen;
+    const lv=$('live');if(lv&&view==='stage')lv.textContent=iLead?'live · phones connected':'mirror · another screen runs the game';render()}
+}
+let leadKnown=false;
 function fbConnect(){
   fbOn=true;
   fbListen('state',(p,d)=>{if(typeof d==='string'){try{takeState(JSON.parse(d))}catch(e){}}});
@@ -734,9 +741,11 @@ function fbConnect(){
   const key=PID+view,beat=()=>fbPut('screens/'+key,{view,t:Date.now(),born:BORN});beat();setInterval(beat,5000);
   fbListen('screens',(p,d)=>{const now=Date.now();if(p==='/'){Object.keys(d||{}).forEach(k=>{fbScreens[k]=d[k];fbSeen[k]=Math.abs(now-((d[k]||{}).t||0))<20000?now:0})}else{const k=p.split('/')[1];if(d==null)delete fbScreens[k];else{if(p.split('/').length===2)fbScreens[k]=d;fbSeen[k]=now}}fbCalc()});
   setInterval(fbCalc,4000);
+  fbListen('leader',(p,d)=>{if(p!=='/')return;leadRec=d;leadKnown=true;leadCalc()});
+  setInterval(()=>{if(iLead&&view==='stage')claim()},20000);
   let first=true;fbListen('cmd',(p,d)=>{if(first){first=false;return}if(typeof d==='string'&&isLeader()){try{takeCmd(JSON.parse(d))}catch(e){}}});
   fbListen('players',(p,d)=>{if(p==='/'){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);Object.assign(fbPlayers,d||{})}else{const k=p.split('/')[1];if(d==null)delete fbPlayers[k];else fbPlayers[k]=d}if(isLeader()&&fbAdopted)fbPeers()});
-  setTimeout(()=>{fbAdopted=true;if(isLeader()&&S.v>0){fbDirty=true;fbFlush()}},3000);
+
 }
 async function connect(){
   if(!(window.claude&&window.claude.use)){if(/^https?:/.test(location.protocol)||FB_URL.indexOf('firebaseio')<0)fbConnect();return}
@@ -1317,6 +1326,8 @@ function renderHost(){
   const sc=H.scrollTop;
   H.innerHTML=`<h2>Facilitator ${view==='host'?'':'<button class="x" id="hx" aria-label="Close">×</button>'}</h2>
   <p class="sm">${isLeader()?'This screen runs the game.':'Remote control: the big screen runs the game.'} ${np} players registered.</p>
+  ${fbOn&&!isLeader()&&!leaderSeen?`<div class="hsec" style="border:1px solid var(--red)"><h3>No main game screen is open</h3><p class="sm" style="margin:0">Nothing you press here will take effect. Open the game screen on the main computer: add #stage to this address.</p></div>`:''}
+  ${fbOn&&view==='stage'&&!iLead&&leaderSeen?`<div class="hsec" style="border:1px solid var(--amb)"><h3>This screen is a mirror</h3><p class="sm" style="margin-top:0">Another computer runs the game. Your controls here still work through it.</p><button class="btn" data-h="takelead">Run the game from this screen</button></div>`:''}
   <div class="hsec"><h3>Presentation</h3><p class="sm" style="margin-top:0">Opens the cinematic opening in its own window. Drag it to the projector, press Full screen, and advance from here or with your clicker.</p><div class="row"><a class="btn p" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc((S.joinUrl||DEFAULT_JOIN).split('#')[0])}#show" target="_blank" rel="noopener">Open presentation window ↗</a>${ph!=='intro'?'<button class="btn" data-h="toopen">Go to opening</button>':''}</div>${showOpen()?'<p class="sm good" style="margin-top:6px">Presentation window is open.</p>':''}</div>
   <div class="hsec"><h3>${ph==='intro'?`Opening · scene ${S.scene+1} of ${SCENES.length}`:(ph==='lobby'?'Crew up · seats':`Round ${S.phase-1}: ${PH[S.phase][1]}${S.intro?' · concept card':''}`)}</h3><div class="row"><button class="btn g" data-h="prev">◀ Back</button><button class="btn p" data-h="next">${ph==='intro'?'Next scene ▶':S.intro?'Start round ▶':'Next round ▶'}</button><button class="btn" data-h="reveal">${S.reveal?'Hide answers':'Reveal answers'}</button></div>
   <p class="sm" style="margin-top:6px">Clicker or arrow keys also advance. Space = next.</p>
@@ -1343,6 +1354,7 @@ function hostClick(e){
     if(h==='timer')cmd({c:'timer',v:+b.dataset.v});
     if(h==='seats')cmd({c:'seats',v:+b.dataset.v});
     if(h==='toopen')cmd({c:'phase',v:0});
+    if(h==='takelead'){leadRec={id:PID,t:Date.now()};claim();leadCalc()}
     if(h==='spot')cmd({c:'spot',v:b.dataset.v});
     if(h==='deb')cmd({c:'deb',v:b.dataset.v===''?null:+b.dataset.v});
     if(h==='seat')cmd({c:'seat',pid:b.dataset.pid,r:b.dataset.r});

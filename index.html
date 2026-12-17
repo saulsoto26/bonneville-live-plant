@@ -31,7 +31,7 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 .top .ttl{display:flex;flex-direction:column}
 .top .ttl b{font:700 18px Lora,serif;color:var(--ink)}
 .top .ttl span{font-size:12px;color:var(--mu)}
-.steps{display:flex;gap:4px;margin-inline:auto;flex-wrap:wrap}
+.steps{display:flex;gap:4px;margin-inline:auto;flex-wrap:wrap;justify-content:center;flex:1 1 0}
 .steps div{padding:5px 10px;border-radius:20px;font-size:12.5px;color:var(--mu);background:var(--c2);white-space:nowrap}
 .steps div.on{background:var(--red);color:#fff;font-weight:600}
 .steps div.done{color:var(--body)}
@@ -218,16 +218,55 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 #spot{position:fixed;left:0;right:0;top:64px;bottom:0;z-index:12;background:#151517;border-top:4px solid var(--cc);padding:14px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
 .sph{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .sph span{font:600 13px Poppins;color:var(--cc)}.sph h2{font-size:32px}.sph small{font:400 16px Poppins;color:var(--mu)}
-.spg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.spr{background:var(--c1);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden;border:1px solid var(--line)}
-.spr.lead{grid-column:span 2;border-color:var(--cc);box-shadow:0 0 0 1px var(--cc)}
-.spr:not(.lead){opacity:.8}
-.spn{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--c2)}
-.spn svg{width:30px;height:34px;flex:none}.spn b{display:block;color:var(--ink);font-size:14px}.spn span{font-size:12px;color:var(--mu)}
-.spn em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;background:var(--cc);color:#111;padding:2px 8px;border-radius:10px}
-.spw{flex:1;min-height:0;overflow:hidden;padding:0 10px 10px;font-size:13px;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent)}
-.spw .card{padding:10px;margin-top:8px}.spw .card h3{font-size:15px}.spw .opts button{min-height:32px;padding:5px 9px;font-size:12px}
-.spw .res b{font-size:22px}.spw .hud{display:none}
+.sph{justify-content:flex-start;align-items:center;gap:16px}
+.spa .aic{width:86px;height:64px;margin:0}
+.spsw{margin-left:auto;display:flex;gap:8px;align-items:center;position:relative}
+.spsw button{width:44px;height:44px;border-radius:50%;background:var(--c2);color:var(--ink);font-weight:700;border:2px solid var(--cc)}
+.spsw button.on{background:var(--cc);color:#111}
+.spm summary{cursor:pointer;background:var(--c2);padding:10px 14px;border-radius:10px;color:var(--ink);font-size:14px;list-style:none}
+.spm summary::after{content:' ▾'}
+.spm div{position:absolute;right:0;top:52px;z-index:3;background:#F5F3EF;color:#141414;border-radius:10px;padding:8px 14px;min-width:240px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:popin .25s}
+.spm p{margin:6px 0;display:flex;justify-content:space-between;gap:14px;font-size:14px;color:#6F7073}.spm p b{color:#141414}
+.spcs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.spc{background:var(--c1);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;opacity:.72;transition:all .4s}
+.spc svg{width:44px;height:50px}
+.spc b{display:block;color:var(--ink);font-size:15px}.spc span{font-size:13px;color:var(--mu)}
+.spc i{font-style:normal;font-size:11px;font-weight:700;background:var(--cc);color:#111;padding:2px 8px;border-radius:10px}
+.spc em{grid-column:1/-1;font-style:normal;font-size:13px;color:var(--body);background:var(--c3);border-radius:8px;padding:5px 8px;min-height:30px}
+.spc em.w,.w{color:#6f7073}
+.spc.lead{opacity:1;border-color:var(--cc);box-shadow:0 0 0 1px var(--cc)}
+.spc.lead svg{animation:bob 1.1s ease-in-out infinite}
+.spc.just{animation:spglow 1.6s}.spc.just em{animation:popin .4s cubic-bezier(.2,1.5,.4,1)}
+@keyframes spglow{20%{box-shadow:0 0 0 3px var(--cc),0 0 34px var(--cc)}}
+.spb{flex:1;min-height:0;background:var(--c1);border:1px solid var(--line);border-radius:14px;padding:16px 20px;overflow:hidden}
+.spb.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}.spb.two.wide{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+.spb h4{margin:0 0 10px;font:600 14px Poppins;color:var(--mu)}
+.spe{display:flex;gap:12px;align-items:flex-start;background:var(--c2);border-radius:10px;padding:10px 12px;margin-top:8px;font-size:15px;color:#6f7073;border-left:4px solid var(--line)}
+.spe b{display:block;font-size:13px}.spe.on{color:var(--ink);border-left-color:var(--amb)}.spe.on b{color:var(--amb)}
+.spk{width:26px;height:26px;flex:none;vertical-align:-6px;margin-right:6px}.spk circle{fill:#5E9E78}.spk path{fill:none;stroke:#0d1a12;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.just .spk path,.spe.just .spk path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .5s .15s forwards}
+.spe.just,.spp.just,.spn.just,.spd.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1)}
+b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color:#7FCB9B!important}
+.spf{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px}.spf u{text-decoration:none;font:700 30px Lora;color:var(--mu)}
+.spn{background:var(--c2);border-radius:14px;padding:10px 18px;text-align:center;min-width:120px;width:fit-content}
+.spn span{display:block;font-size:13px;color:var(--mu)}.spn b{font:700 46px/1.1 Lora,serif;color:var(--ink)}.spn em{display:block;font-style:normal;font-size:13px;font-weight:600}
+.spn.rpn{border:3px solid var(--line)}.spn.rpn.H{border-color:#C8322C;background:#3a1f1e}.spn.rpn.M{border-color:#D9A23B}.spn.rpn.L{border-color:#5E9E78}
+.spr{display:grid;grid-template-columns:minmax(0,1fr) auto 50px;gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:16px}
+.spr b{color:var(--ink);text-align:right;font-size:18px;grid-column:-2/-1}.spr small{color:var(--mu)}
+.spd{display:flex;gap:5px}.spd i{width:22px;height:22px;border-radius:50%;background:var(--c3)}.spd i.on{background:var(--cc)}
+.spx{margin:10px 0 0;color:#7FCB9B;font-weight:600}
+.sprow{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.sprow>div{flex:1;min-width:0}.sprow b{display:block;color:var(--ink);font-size:20px}.sprow span{font-size:15px;color:var(--body)}
+.spp{flex:none;display:inline-flex;align-items:center;background:var(--c3);color:var(--ink);border-radius:22px;padding:7px 14px;font-size:14px;font-weight:600}
+.spp.big{font-size:18px;padding:10px 18px;background:var(--cc);color:#111;min-width:190px;justify-content:center}
+.spp.no{background:transparent;border:1px dashed var(--line);color:#6f7073}.spp.ok{background:#22382b;color:#9fe0b8}.spp.bad{background:#C8322C;color:#fff}
+.spj{display:grid;grid-template-columns:minmax(0,1.6fr) auto minmax(0,.8fr) 52px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.spj.s{grid-template-columns:minmax(0,1fr) auto}
+.spj b{color:var(--ink);font-size:15px}.spj>div>b{display:block}.spj span{font-size:12.5px;color:var(--mu)}.spj span i{color:#FF7A72;font-style:normal}
+.spi{display:flex;gap:4px}.spi i{width:14px;height:14px;border-radius:50%;background:var(--c3)}.spi i.on{background:#5E9E78}.spi i.blk{background:#C8322C}
+.spl{display:grid;grid-template-columns:70px minmax(0,1fr) 70px;gap:4px 12px;align-items:center;margin-top:14px;font-size:18px;color:var(--ink)}
+.spl .bar{height:20px;position:relative;overflow:visible}.spl .bar i{height:100%;border-radius:4px}.spl .bar u{position:absolute;left:76.9%;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.spl b{text-align:right;font-size:22px}.spl small{grid-column:2;color:var(--mu);font-size:13px}
 </style>
 <div id="spot" class="hide"></div>
 
@@ -291,6 +330,33 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 .stepper b{min-width:48px;text-align:center;color:var(--ink);font-size:18px}
 .hud{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .hud button{background:var(--c3);border-radius:16px;padding:8px 12px;font-size:13px;color:var(--ink);min-height:40px}
+.wdots{display:flex;align-items:center;gap:6px;margin:6px 0 14px;font-size:12px;color:var(--mu)}
+.wdots div{display:flex;align-items:center;gap:6px}.wdots span{flex:1;height:2px;background:var(--c3)}
+.wdots i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--c3);font-weight:700;transition:all .3s}
+.wdots .on{color:var(--ink)}.wdots .on i{background:var(--red);color:#fff;box-shadow:0 0 0 4px rgba(200,50,44,.25)}.wdots .done i{background:var(--grn);color:#0d1a12}
+.wz h1{font-size:28px}.wz.anim>*{opacity:0;animation:fu .5s forwards}.wz.anim>*:nth-child(2){animation-delay:.08s}.wz.anim>*:nth-child(3){animation-delay:.16s}.wz.anim>*:nth-child(4){animation-delay:.24s}.wz.anim>*:nth-child(n+5){animation-delay:.32s}
+.wgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.wgrid.one{grid-template-columns:1fr}
+.wcard{background:var(--c2);border:2px solid transparent;border-radius:14px;padding:14px 10px;text-align:center;color:var(--body);transition:transform .15s,border-color .2s,background .2s;min-height:64px}
+.wcard:active{transform:scale(.96)}.wcard.on{border-color:var(--cc);background:#2c2c30;box-shadow:0 0 0 4px color-mix(in srgb,var(--cc) 25%,transparent)}
+.wcard[disabled]{opacity:.4}
+.wcard b{display:block;color:var(--ink);font-size:16px}.wcard span{display:block;font-size:12.5px;color:var(--mu)}.wcard em{display:block;font-style:normal;font-size:12px;color:var(--cc);margin-top:4px;font-weight:600}
+.wcard.rw{display:flex;gap:12px;align-items:center;text-align:left;padding:10px 12px}.wcard.rw svg{width:40px;height:46px;flex:none}
+.wcard.on svg{animation:bob .9s ease-in-out infinite}
+.aic{width:64px;height:48px;fill:none;stroke:var(--cc);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.wgo{width:100%;margin-top:12px;font-size:16px;min-height:52px}.popb{animation:popin .35s cubic-bezier(.2,1.5,.4,1)}
+@keyframes popin{from{transform:scale(.8);opacity:0}}
+.wback{background:none;color:var(--mu);font-size:14px;margin-top:14px;min-height:44px;display:block}
+.wdone{text-align:center}.wbadge{position:relative;width:120px;height:120px;margin:10px auto;border-radius:50%;background:var(--c2);border:3px solid var(--cc);display:grid;place-items:center;animation:popin .6s cubic-bezier(.2,1.5,.4,1)}
+.wbadge>svg:first-child{width:70px;height:80px}
+.wchk{position:absolute;right:-6px;bottom:-6px;width:44px;height:44px}.wchk circle{fill:var(--grn)}.wchk path{fill:none;stroke:#0d1a12;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .5s .5s forwards}
+.wrole{font:700 22px Lora,serif;color:var(--ink);margin:4px 0}
+.shake{animation:shk .4s;border-color:var(--red)!important}
+#ptoast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--grn);color:#0d1a12;font-weight:600;padding:10px 18px;border-radius:24px;z-index:50;opacity:0;pointer-events:none;font-size:14px;white-space:nowrap}
+#ptoast.on{animation:ptoast 1.8s forwards}
+@keyframes ptoast{0%{opacity:0;transform:translate(-50%,40px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+.opts button,.chk button,.hud button{transition:transform .12s,background .2s}.opts button:active,.chk button:active,.hud button:active{transform:scale(.93)}
+.opts button.on,.chk button.on{animation:popin .25s}
+@keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .chatlog{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px}
 .msg{background:var(--c3);border-radius:10px 10px 10px 2px;padding:7px 10px;font-size:14px;align-self:flex-start;max-width:88%;overflow-wrap:anywhere}
 .msg b{display:block;font-size:11.5px;color:var(--mu);font-weight:600}
@@ -516,7 +582,7 @@ function applyInput(aid,role,key,val,who){
   if(key==='msg'){
     const txt=String(val&&val.t||'').replace(/\s+/g,' ').trim().slice(0,140),n=+(val&&val.n)||0,id=String(who||role);
     w.mseen=w.mseen||{};if(!txt||!n||n<=(w.mseen[id]||0))return false;
-    w.mseen[id]=n;w.chat=(w.chat||[]).concat({w:String(who||'').slice(0,24),r:role,t:txt,n}).slice(-30);return true}
+    w.mseen[id]=n;w.chat=(w.chat||[]).concat({w:String(who||'').slice(0,24),r:role,t:txt,n,f:String(val.f||'').slice(0,16),to:String(val.to||'').slice(0,16)}).slice(-40);return true}
   const old=w[key];
   if(JSON.stringify(old)===JSON.stringify(val))return false;
   if(key==='hud'){if(old&&old.t===val.t&&old.n===val.n)return false}
@@ -643,7 +709,7 @@ function takeState(d){
   if(!d||typeof d!=='object')return;
   if(isLeader()){if((S.v===0||(fbOn&&!fbAdopted))&&d.v>0){S=Object.assign(blank(),d);render()}fbAdopted=true;return}
   if(view==='show'||d.ep!==S.ep||d.v>=S.v){if(view==='show'&&d.ep===S.ep&&d.v<navV)return;S=Object.assign(blank(),d);
-    if(view==='play'&&S.ep&&S.ep!==myEp){if(myEp){me.role='';inp={};seq++}myEp=S.ep;try{localStorage.setItem('rrep',myEp);localStorage.setItem('rrme',JSON.stringify(me))}catch(e){}}
+    if(view==='play'&&S.ep&&S.ep!==myEp){if(myEp){me.role='';me.in=false;inp={};seq++}myEp=S.ep;try{localStorage.setItem('rrep',myEp);localStorage.setItem('rrme',JSON.stringify(me))}catch(e){}}
     render()}
 }
 /* ---- Firebase Realtime Database (REST + server-sent events), used when the page runs outside Claude ---- */
@@ -904,20 +970,58 @@ function animateCounts(root){
 }
 
 /* ======================= SPOTLIGHT ======================= */
-let spotIdx=0,spotT=0;
+let spotIdx=0,spotT=0,spKey='',spPrev={},spJust={};
 function renderSpot(){
   const el=$('spot');const ph=PH[S.phase][0];
   if(!S.spot||ph==='intro'||ph==='lobby'||S.intro||(ph==='control'&&S.deb!=null)){el.classList.add('hide');return}
   let aid=S.spot;
   if(aid==='auto'){if(Date.now()-spotT>15000){spotT=Date.now();spotIdx=(spotIdx+1)%active().length}aid=active()[spotIdx%active().length].id}
   const a=AS[aid];if(!a){el.classList.add('hide');return}
-  const w=S.work[aid]||{},lead=LEAD[ph]||RK,ord=lead.concat(RK.filter(k=>!lead.includes(k)));
-  const ppl=k=>Object.values(S.players).filter(q=>q.c===aid&&q.r===k).map(q=>q.n||'?');
-  const nad=Object.values(S.players).filter(q=>q.c===aid&&q.r==='ad').length;
-  el.classList.remove('hide');el.style.setProperty('--cc',a.cc);
-  const html=`<div class="sph"><div><span>Live · ${PH[S.phase][1]}</span><h2>Crew ${aid} · ${esc(a.tag)} <small>${esc(a.name)}</small></h2></div><div class="sm">${S.spot==='auto'?'Rotating crews every 15 s · ':''}${nad} advisors coaching</div></div>
-  <div class="spg">${ord.map(k=>`<div class="spr ${lead.includes(k)?'lead':''}"><div class="spn"><svg viewBox="-20 -16 40 44">${person(0,0,k,a.cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg><div><b>${ROLES[k].n}</b><span>${esc(ppl(k).join(', ')||'Open seat')}</span></div>${lead.includes(k)?'<em>leading</em>':''}</div><div class="spw">${workspace(aid,k,ph,w)}</div></div>`).join('')}</div>`;
-  if(el.dataset.h!==html){el.innerHTML=html;el.dataset.h=html}
+  const w=S.work[aid]||{},lead=LEAD[ph]||RK,now=Date.now();
+  const first=spKey!==aid+ph;if(first){spKey=aid+ph;spPrev={};spJust={}}
+  const cur={};
+  const J=(k,v)=>{v=JSON.stringify(v??null);cur[k]=v;if(!first&&spPrev[k]!==v&&v!=='null'&&v!=='false'&&v!=='""')spJust[k]=now;return now-(spJust[k]||0)<2500?' just':''};
+  const mates=Object.values(S.players).filter(q=>q.c===aid);
+  const ppl=k=>mates.filter(q=>q.r===k).map(q=>q.n||'No name');
+  const fig=k=>`<svg viewBox="-20 -16 40 46">${person(0,0,k,a.cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg>`;
+  const chars=RK.map(k=>{const last=S.feed.find(f=>f.c===aid&&f.r===k),n=ppl(k),L=lead.includes(k);
+    return `<div class="spc ${L?'lead':''}${J('act'+k,last?last.t:null)}">${fig(k)}<div><b>${ROLES[k].n}</b><span>${esc(n.join(', ')||'Open seat')}</span></div>${L?'<i>leading</i>':''}${last?`<em>${esc(last.d.length>64?last.d.slice(0,63)+'…':last.d)}</em>`:'<em class="w">Waiting…</em>'}</div>`}).join('');
+  const pill=(txt,k,v,cls='')=>`<span class="spp ${cls}${J(k,v)}">${txt}</span>`;
+  const chk='<svg class="spk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M6.5 12.5l3.5 3.5 7.5-8"/></svg>';
+  const dots=(n,k)=>`<span class="spd${J(k,n)}">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
+  let board='';
+  if(ph==='ara'){
+    const ev=w.ev||[],rp=crewRpn(w),c=w.ara&&w.ara.c||{},p0=w.ara&&w.ara.p,cs=r1(cScore(c));
+    board=`<div class="spb two"><div><h4>Field evidence from the Technician · ${ev.length} of 4 shared</h4>${a.ev.map((e,i)=>ev.includes(i)?`<div class="spe on${J('ev'+i,true)}">${chk}<div><b>${esc(e[0])}</b>${esc(e[1])}</div></div>`:`<div class="spe"><div><b>${esc(e[0])}</b>Not shared yet</div></div>`).join('')}</div>
+    <div><h4>Risk score by the Reliability Engineer</h4><div class="spf"><div class="spn${J('p',p0)}"><span>Probability</span><b>${p0||'?'}</b></div><u>×</u><div class="spn${J('c',cs)}"><span>Consequence</span><b>${cs||'?'}</b></div><u>=</u><div class="spn rpn ${rp!=null?lvl(rp):''}${J('rpn',rp)}"><span>RPN</span><b>${rp??'?'}</b><em>${rp!=null?LVN[lvl(rp)]+' risk':'scoring'}</em></div></div>
+    ${CAT.map(([k,l])=>`<div class="spr"><span>${l} <small>×${W[k]}</small></span>${dots(c[k]||0,'c'+k)}<b>${c[k]||'–'}</b></div>`).join('')}
+    ${S.reveal?`<p class="spx">Expert reference: P ${a.ref.p} × C ${r1(cScore(a.ref.c))} = RPN ${refRpn(a)}</p>`:''}</div></div>`;
+  }else if(ph==='rcm'){
+    const rc=w.rcm||{},dt=w.det||[];
+    board=`<div class="spb"><h4>One maintenance strategy per failure mode</h4><div class="spt">${a.fms.map(f=>`<div class="sprow"><div><b>${esc(f.name)}</b><span class="${dt.includes(f.id)?'':'w'}">${dt.includes(f.id)?esc(f.tech):'Waiting for the Technician’s field insight'}</span></div>${dt.includes(f.id)?pill(chk+'Insight shared','d'+f.id,true,'ok'):pill('No insight yet','d'+f.id,false,'no')}${rc[f.id]?pill(STRAT[rc[f.id]],'s'+f.id,rc[f.id],'big'):pill('Deciding…','s'+f.id,null,'no big')}${S.reveal?`<span class="spp big ${rc[f.id]===f.best?'ok':'bad'}">Expert: ${STRAT[f.best]}</span>`:''}</div>`).join('')}</div></div>`;
+  }else if(ph==='operate'){
+    const wr=w.wr||{},cf=w.conf||[];
+    board=`<div class="spb"><h4>What the Operator found on rounds</h4><div class="spt">${a.an.map(n=>{const x=wr[n.id]||{},fm=a.fms.find(f=>f.id===x.fm);return `<div class="sprow"><div><b>${esc(n.text)}</b><span>${x.fm?'Linked to: '+esc(fm?fm.name:'New, not in the RCM'):'Not linked to a failure mode yet'}</span></div>${cf.includes(n.id)?pill(chk+'Confirmed in the field','cf'+n.id,true,'ok'):pill('Not confirmed','cf'+n.id,false,'no')}${x.p?pill(x.p==='NONE'?'Monitor':PRI[x.p],'p'+n.id,x.p,'big '+(x.p==='P1'?'bad':'')):pill('No work request yet','p'+n.id,null,'no big')}${S.reveal?`<span class="spp big ok">Expert: ${n.p}</span>`:''}</div>`}).join('')}</div></div>`;
+  }else if(ph==='plan'){
+    const js=jobs(aid,w).filter(j=>j.type!=='BI'),R=results(aid),c=cap(w);
+    board=`<div class="spb two wide"><div><h4>Work packages · readiness</h4>${js.slice(0,7).map(j=>`<div class="spj"><div><b>${esc(j.text.length>58?j.text.slice(0,57)+'…':j.text)}</b><span>${j.type==='PM'?'PM':j.p} · ${j.h}h ${j.craft}${j.blk?` · <i>Key blocker: ${esc(j.blk[1])}</i>`:''}</span></div><div class="spi">${RITEMS.map(([k,l])=>`<i title="${l}" class="${j.blk&&j.blk[0]===k?'blk':itemOn(j,w,k)?'on':''}"></i>`).join('')}</div><div class="bar"><i style="width:${j.ready}%;background:${j.ready>=85?'#5E9E78':'#D9A23B'}"></i></div><b class="${J('r'+j.id,j.ready)}">${j.ready}%</b></div>`).join('')}<p class="sm">Dots: scope · parts · tools · permits · ops window · job walk</p></div>
+    <div><h4>Crew readiness</h4><div class="spn rpn ${R.avgReady>=80?'L':'M'}${J('avg',Math.round(R.avgReady))}" style="margin:0 auto 14px"><span>Average</span><b>${Math.round(R.avgReady)}%</b><em>target 85%</em></div><div class="spr"><span>Packages ready (≥85%)</span><b>${js.filter(j=>j.ready>=85).length} of ${js.length}</b></div>${CRAFTS.map(k=>`<div class="spr"><span>${k} capacity</span><b class="${J('cap'+k,c[k])}">${c[k]} h</b></div>`).join('')}</div></div>`;
+  }else if(ph==='schedule'){
+    const R=results(aid);
+    board=`<div class="spb two"><div><h4>Weekly load against capacity</h4>${CRAFTS.map(k=>`<div class="spl"><span>${k}</span><div class="bar"><i style="width:${Math.min(100,R.loadPct[k]/1.3)}%;background:${R.loadPct[k]>125?'#C8322C':R.loadPct[k]>=90?'#5E9E78':'#D9A23B'}"></i><u></u></div><b class="${J('ld'+k,R.loadPct[k])}">${R.loadPct[k]}%</b><small>${R.load[k]} of ${R.cap[k]} h</small></div>`).join('')}<p class="sm">The line marks 100% of capacity. Good practice: load slightly above it.</p></div>
+    <div><h4>This week’s schedule · ${R.sched.length} jobs</h4>${R.sched.slice(0,8).map(j=>{const e=R.ex[j.id],sh=j.type==='BI'||R.shown(j.id);return `<div class="spj s"><div><b>${esc(j.text.length>52?j.text.slice(0,51)+'…':j.text)}</b><span>${j.type==='BI'?'Emergency':j.ready+'% ready'} · ${j.h}h ${j.craft}</span></div>${sh?(e.st==='done'?pill(chk+'Done','x'+j.id,'done','ok'):pill(esc(e.why),'x'+j.id,'no','bad')):pill('Scheduled','x'+j.id,'s','')}</div>`}).join('')||'<p class="w">Waiting for the Supervisor to build the schedule.</p>'}</div></div>`;
+  }else{
+    const R=results(aid);
+    board=`<div class="spb two"><div><h4>Failure modes</h4>${R.fmo.map(o=>`<div class="spj s"><div><b>${esc(o.f.name)}</b><span>Chose ${o.s?STRAT[o.s]:'nothing'} · expert ${STRAT[o.f.best]}</span></div>${pill(Math.round(o.val*100)+'% covered','f'+o.f.id,o.val,o.val>=.75?'ok':o.val<.5?'bad':'')}</div>`).join('')}</div><div><h4>Crew result</h4><div class="spn rpn L" style="margin:0 auto 14px"><span>Score</span><b>${R.score}</b></div><div class="spr"><span>Schedule compliance</span><b>${Math.round(R.comp*100)}%</b></div><div class="spr"><span>Average readiness</span><b>${Math.round(R.avgReady)}%</b></div><div class="spr"><span>MWh lost</span><b>${R.lost.toLocaleString()}</b></div></div></div>`;
+  }
+  spPrev=cur;
+  el.classList.remove('hide');el.style.setProperty('--cc',a.cc);const tp=document.querySelector('#stage .top');if(tp&&tp.offsetHeight)el.style.top=tp.offsetHeight+'px';
+  const open=!!(el.querySelector('details')||{}).open;
+  const html=`<div class="sph"><div class="spa">${ASSET_ICON[aid]}</div><div><span>Live · ${PH[S.phase][1]}${RC[ph]?' · '+RC[ph].q:''}</span><h2>Crew ${aid} · ${esc(a.tag)} <small>${esc(a.name)}</small></h2></div>
+   <div class="spsw">${active().map(x=>`<button data-spot="${x.id}" class="${x.id===aid?'on':''}" style="--cc:${x.cc}">${x.id}</button>`).join('')}
+   <details class="spm"><summary>Crew members · ${mates.length}</summary><div>${mates.map(q=>`<p><b>${esc(q.n||'No name')}</b>${ROLES[q.r].n}</p>`).join('')||'<p>No one has joined yet</p>'}</div></details></div></div>
+  <div class="spcs">${chars}</div>${board}`;
+  if(el.dataset.h!==html){el.innerHTML=html;el.dataset.h=html;const d=el.querySelector('details');if(d&&open)d.open=true}
 }
 /* ======================= DEBRIEF DATA ======================= */
 function debPayload(i){
@@ -1102,6 +1206,9 @@ function wsAction(d,aid,role,w){
 }
 
 /* ======================= PLAYER ======================= */
+let pick={crew:'',role:''},lastStep=0;
+const ASSET_ICON={A:'<svg viewBox="0 0 64 48" class="aic"><rect x="4" y="14" width="12" height="20" rx="2"/><path d="M16 16 L44 20 V28 L16 32Z"/><rect x="44" y="18" width="16" height="12" rx="2"/><g class="spin"><path d="M30 18 V30 M24 24 H36"/></g></svg>',B:'<svg viewBox="0 0 64 48" class="aic"><circle cx="28" cy="26" r="13"/><g class="spin"><path d="M28 17 V35 M19 26 H37"/></g><path d="M41 22 H58 M4 30 H15"/><path d="M18 40 H38"/></svg>',C:'<svg viewBox="0 0 64 48" class="aic"><rect x="8" y="12" width="34" height="30" rx="2"/><path d="M15 17 V37 M22 17 V37 M29 17 V37 M36 17 V37"/><rect x="46" y="4" width="8" height="38"/></svg>',D:'<svg viewBox="0 0 64 48" class="aic"><rect x="12" y="16" width="40" height="26" rx="2"/><path d="M20 22 V36 M27 22 V36 M34 22 V36 M41 22 V36"/><path d="M22 16 V6 M32 16 V6 M42 16 V6"/><circle cx="22" cy="5" r="2"/><circle cx="32" cy="5" r="2"/><circle cx="42" cy="5" r="2"/></svg>'};
+function ptoast(t){let e=$('ptoast');if(!e){e=document.createElement('div');e.id='ptoast';document.body.appendChild(e)}e.textContent='✓ '+t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}}
 let me={name:'',crew:'',role:''};try{Object.assign(me,JSON.parse(localStorage.getItem('rrme')||'{}'))}catch(e){}
 let inp={},seq=0,localPh=null;
 try{const x=JSON.parse(localStorage.getItem('rrinp')||'{}');inp=x.inp||{};seq=x.seq||0}catch(e){}
@@ -1136,30 +1243,56 @@ function crewPanel(){
   const mates=Object.entries(S.players).filter(([,q])=>q.c===aid);
   const seats=RK.map(k=>{const who=mates.filter(([,q])=>q.r===k);return `<div class="crow" style="margin-top:6px"><span>${ROLES[k].n}</span><b style="color:${who.length?'var(--ink)':'var(--mu)'};text-align:right">${who.length?who.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')).join(', '):'open seat'}</b></div>`}).join('');
   const ads=mates.filter(([,q])=>q.r==='ad');
-  const chat=(w.chat||[]).map(m=>`<div class="msg ${m.w===me.name&&me.name?'mine':''}"><b>${esc(m.w||ROLES[m.r].n)} · ${ROLES[m.r]?ROLES[m.r].s:''}</b>${esc(m.t)}</div>`).join('')||'<p class="note" style="margin:0">No messages yet.</p>';
+  const nameOf=id=>{const q=S.players[id];return q?(q.n||ROLES[q.r].n):'teammate'};
+  const chat=(w.chat||[]).filter(m=>!m.to||m.to===PID||m.f===PID).map(m=>`<div class="msg ${m.f===PID?'mine':''}"><b>${esc(m.w||ROLES[m.r].n)} · ${ROLES[m.r]?ROLES[m.r].s:''}${m.to?' → '+esc(m.to===PID?'you':nameOf(m.to))+' (private)':''}</b>${esc(m.t)}</div>`).join('')||'<p class="note" style="margin:0">No messages yet.</p>';
+  const others=mates.filter(([id])=>id!==PID);
   return `<div class="card"><h3>Your crew · ${esc(AS[aid].tag)}</h3>${seats}${ads.length?`<div class="crow" style="margin-top:6px"><span>Advisors</span><b style="color:var(--ink);text-align:right">${ads.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')).join(', ')}</b></div>`:''}</div>
   <div class="card"><h3>What your crew has answered</h3>${crewSummary(aid)}</div>
-  <div class="card"><h3>Message your crew</h3><div id="chatlog" class="chatlog">${chat}</div><div class="chatrow"><input id="chatin" maxlength="140" placeholder="Write to Crew ${esc(aid)}" autocomplete="off" enterkeyhint="send"><button class="btn p" id="chatsend">Send</button></div><p class="note">Only your crew sees these messages.</p></div>`;
+  <div class="card"><h3>Message your crew</h3><div id="chatlog" class="chatlog">${chat}</div><label class="note" for="chatto" style="display:block;margin-top:10px">Send to</label><select id="chatto"><option value="">Whole crew ${esc(aid)}</option>${others.map(([id,q])=>`<option value="${esc(id)}">${esc(q.n||'No name')} · ${ROLES[q.r].n}</option>`).join('')}</select><div class="chatrow"><input id="chatin" maxlength="140" placeholder="Write a message" autocomplete="off" enterkeyhint="send"><button class="btn p" id="chatsend">Send</button></div><p class="note">Only your crew sees crew messages. A message to one person is shown only to the two of you.</p></div>`;
 }
-function sendChat(){const el=$('chatin');if(!el)return;const t=el.value.trim();if(!t)return;el.value='';inp.msg={t:t.slice(0,140),n:Date.now()};seq++;sendPresence();
+function sendChat(){const el=$('chatin');if(!el)return;const t=el.value.trim();if(!t)return;el.value='';inp.msg={t:t.slice(0,140),n:Date.now(),f:PID,to:($('chatto')||{}).value||''};ptoast('Message sent');seq++;sendPresence();
   const lg=$('chatlog');if(lg){lg.insertAdjacentHTML('beforeend',`<div class="msg mine" style="opacity:.6"><b>Sending…</b>${esc(t)}</div>`);lg.scrollTop=lg.scrollHeight}}
 function renderPlay(){
   const P=$('play');P.classList.remove('hide');
   if(fbOn&&synced()&&me.crew&&me.role&&!S.players[PID]&&Date.now()-lastReg>3000){lastReg=Date.now();sendPresence()}
   const nmE=$('nm');if(nmE){me.name=nmE.value;if(document.activeElement===nmE)return}
-  const ci=$('chatin'),keep=ci?{v:ci.value,f:document.activeElement===ci,a:ci.selectionStart,b:ci.selectionEnd}:null;
-  setTimeout(()=>{const n=$('chatin'),lg=$('chatlog');if(lg)lg.scrollTop=lg.scrollHeight;if(n&&keep){n.value=keep.v;if(keep.f){n.focus({preventScroll:true});try{n.setSelectionRange(keep.a,keep.b)}catch(e){}}}},0);
+  const ci=$('chatin'),keep=ci?{v:ci.value,f:document.activeElement===ci,a:ci.selectionStart,b:ci.selectionEnd,to:($('chatto')||{}).value||''}:null;
+  if(document.activeElement&&document.activeElement.id==='chatto')return;
+  setTimeout(()=>{const n=$('chatin'),lg=$('chatlog');if(lg)lg.scrollTop=lg.scrollHeight;if(n&&keep){const sl=$('chatto');if(sl&&keep.to&&[...sl.options].some(o=>o.value===keep.to))sl.value=keep.to;n.value=keep.v;if(keep.f){n.focus({preventScroll:true});try{n.setSelectionRange(keep.a,keep.b)}catch(e){}}}},0);
   const head=`<div class="ph"><img src="logo.png" alt="VisualK"><div class="who">${me.role?`<b>${ROLES[me.role].n}</b>Crew ${esc(me.crew)} · ${esc(AS[me.crew]?AS[me.crew].tag:'')}`:'Reliability Day · POWERGEN'}</div></div>`;
   const live=synced();
-  if(LOCK&&me.crew!==LOCK){me.crew=LOCK;me.role='';inp={}}
-  if(!me.crew||!me.role){
+  if(LOCK&&me.crew!==LOCK){me.crew=LOCK;me.role='';me.in=false;inp={}}
+  if(!me.nameOk||!me.crew||!me.role||!me.in){
+    const step=!me.nameOk?1:(!me.crew?2:(!me.role?3:4));
+    const anim=lastStep!==step?' anim':'';lastStep=step;
     const ppl=(c,r)=>Object.entries(S.players).filter(([id,q])=>q.c===c&&q.r===r&&id!==PID).map(([,q])=>q.n||'someone');
-    const crewBtns=LOCK?`<div class="card" style="border-left:5px solid ${AS[LOCK].cc}"><h3>Your table is Crew ${LOCK}</h3><p style="margin:0">${esc(AS[LOCK].tag)} · ${esc(AS[LOCK].name)}</p></div>`:
-      `<div class="card"><h3>1 · Choose your crew</h3><div class="pick">${active().map(a=>{const o=crewOpen(a.id);return `<button data-crew="${a.id}" class="${me.crew===a.id?'on':''}" style="border-left:5px solid ${a.cc}"><b>Crew ${a.id} · ${esc(a.tag)}</b><span>${live?(o?o+' character seats open':'Full: advisors only'):esc(a.name)}</span></button>`}).join('')}</div></div>`;
-    const roleBtns=me.crew?`<div class="card"><h3>${LOCK?'1':'2'} · Choose your character</h3><p class="note" style="margin-top:0">${live?'One seat per character. Taken seats are locked; you can always join as Crew Advisor.':'Agree with your table who plays each character: one person per character.'}</p><div class="pick">${RK.map(k=>{const who=ppl(me.crew,k),full=live&&who.length>=seatsFor(k);return `<button data-role="${k}" class="${me.role===k?'on':''}" ${full?'disabled style="opacity:.45"':''}><b>${ROLES[k].n}</b><span>${live?(full?'Taken by '+esc(who.join(', ')):(seatsFor(k)-who.length)+' seat'+(seatsFor(k)-who.length>1?'s':'')+' open'):''}</span></button>`}).join('')}<button data-role="ad" style="grid-column:1/-1"><b>Crew Advisor</b><span>Unlimited · coach the crew and send advice to the big screen</span></button></div></div>`:'';
-    P.innerHTML=head+`<h1 style="font-size:30px">Pick your character</h1><p>You are joining a crew of ${PLANT}, 750 MW. Each crew owns one critical asset.</p>
-    <div class="card"><h3>Your first name (optional)</h3><input id="nm" maxlength="24" autocomplete="given-name" value="${esc(me.name)}" placeholder="e.g. Maria"></div>
-    ${live?`<div class="card"><button class="btn p" data-auto="1" style="width:100%">Put me where I’m needed</button></div>`:''}${crewBtns}${roleBtns}`;
+    const dots=`<div class="wdots">${['Name','Crew','Character'].map((x,i)=>`<div class="${step>i+1?'done':step===i+1?'on':''}"><i>${step>i+1?'✓':i+1}</i>${x}</div>`).join('<span></span>')}</div>`;
+    let body='';
+    if(step===1){
+      body=`<div class="wz${anim}"><h1>Welcome to ${PLANT}</h1><p>750 MW keep half a million homes warm this week. First, tell your crew who you are.</p>
+      <div class="card"><h3>Your first name</h3><input id="nm" maxlength="24" autocomplete="given-name" value="${esc(me.name)}" placeholder="e.g. Maria"><button class="btn p wgo" id="wname">Confirm name</button></div></div>`;
+    }else if(step===2){
+      const crews=LOCK?[AS[LOCK]]:active();
+      body=`<div class="wz${anim}"><h1>Hi ${esc(me.name)}. Pick your crew</h1><p>Each crew protects one critical asset.</p>
+      <div class="wgrid">${crews.map(a=>{const o=crewOpen(a.id);return `<button class="wcard ${pick.crew===a.id?'on':''}" data-pcrew="${a.id}" style="--cc:${a.cc}">${ASSET_ICON[a.id]}<b>Crew ${a.id}</b><span>${esc(a.tag)} · ${esc(a.name)}</span><em>${live?(o?o+' seats open':'Advisors only'):''}</em></button>`}).join('')}</div>
+      ${pick.crew?`<button class="btn p wgo popb" id="wcrew">Confirm Crew ${pick.crew} · ${esc(AS[pick.crew].tag)}</button>`:''}
+      ${live&&!LOCK?`<button class="btn g wgo" data-auto="1">Put me where I’m needed</button>`:''}
+      <button class="wback" data-wback="1">← Change my name</button></div>`;
+    }else if(step===3){
+      const a=AS[me.crew];
+      body=`<div class="wz${anim}"><h1>Choose your character</h1><p>Crew ${me.crew} · ${esc(a.tag)}. One person per character.</p>
+      <div class="wgrid one">${RK.concat('ad').map(k=>{const who=k==='ad'?[]:ppl(me.crew,k),full=live&&k!=='ad'&&who.length>=seatsFor(k);return `<button class="wcard rw ${pick.role===k?'on':''}" data-prole="${k}" ${full?'disabled':''} style="--cc:${a.cc}"><svg viewBox="-20 -16 40 46">${person(0,0,k,a.cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg><div><b>${ROLES[k].n}</b><span>${full?'Taken by '+esc(who.join(', ')):esc(ROLES[k].m)}</span></div></button>`}).join('')}</div>
+      ${pick.role?`<button class="btn p wgo popb" id="wrole">Confirm: ${ROLES[pick.role].n}</button>`:''}
+      ${LOCK?'':'<button class="wback" data-wback="2">← Change crew</button>'}</div>`;
+    }else{
+      const a=AS[me.crew],asg0=live&&S.players[PID],r0=asg0&&asg0.c===me.crew?asg0.r:me.role;
+      body=`<div class="wz${anim} wdone" style="--cc:${a.cc}"><div class="wbadge"><svg viewBox="-20 -16 40 46">${person(0,0,r0,a.cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg><svg class="wchk" viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M14 27 l8 8 l16 -17"/></svg></div>
+      <h1>You’re in, ${esc(me.name)}</h1><p class="wrole">${ROLES[r0].n}</p><p>Crew ${me.crew} · ${esc(a.tag)} · ${esc(a.name)}</p>
+      ${r0!==me.role?`<p class="note">The ${ROLES[me.role].n} seat was just taken, so you joined as Crew Advisor.</p>`:''}
+      <div class="card" style="text-align:left"><h3>Your mission</h3><p style="margin:0">${esc(ROLES[r0].m)}</p></div>
+      <button class="btn p wgo" id="wstart">Let’s go</button><button class="wback" data-wback="3">← Change character</button></div>`;
+    }
+    P.innerHTML=head+dots+body;
     return;
   }
   const asg=live&&S.players[PID];
@@ -1277,6 +1410,7 @@ function render(){
 document.addEventListener('click',e=>{
   if(e.target.closest('#host')){if(e.target.id==='hx'){hostOpen=false;renderHost();return}hostClick(e);return}
   if(e.target.id==='fbtn'){hostOpen=!hostOpen;renderHost();return}
+  const spb=e.target.closest('[data-spot]');if(spb&&view!=='play'){cmd({c:'spot',v:spb.dataset.spot});return}
   if(e.target.id==='fsbtn'){try{document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}return}
   if(view==='show'&&isSynced()&&e.target.closest('#ovl')&&S.intro){cmd({c:'adv',d:1});return}
   if(view==='show'&&e.target.closest('#cine')){if(isSynced())cmd({c:'adv',d:1});else{localScene=Math.min(SCENES.length-1,localScene+1);renderShow()}return}
@@ -1284,16 +1418,22 @@ document.addEventListener('click',e=>{
   if(view==='stage'&&e.target.closest('#ovl')&&(PH[S.phase][0]==='intro'||S.intro)){cmd({c:'adv',d:1});return}
   if(view!=='play')return;
   const t=e.target.closest('button');if(!t)return;
-  if(t.dataset.crew){me.crew=t.dataset.crew;me.name=($('nm')||{}).value||me.name;sendPresence();renderPlay();return}
-  if(t.dataset.auto){me.name=(($('nm')||{}).value||me.name).trim();let best=null;(LOCK?[AS[LOCK]]:active()).forEach(a=>RK.forEach(k=>{const free=seatsFor(k)-taken(a.id,k,PID);if(free>0&&(!best||crewOpen(a.id)>best.o))best={c:a.id,r:k,o:crewOpen(a.id)}}));if(!best){const a=(LOCK?[AS[LOCK]]:active())[0];best={c:a.id,r:'ad'}}me.crew=best.c;me.role=best.r;inp={};seq++;sendPresence();renderPlay();scrollTo(0,0);return}
+  if(t.id==='wname'){const v=(($('nm')||{}).value||'').trim();if(!v){const n=$('nm');if(n){n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake');n.focus()}return}me.name=v.slice(0,24);me.nameOk=true;if(document.activeElement)document.activeElement.blur();ptoast('Name confirmed');sendPresence();renderPlay();scrollTo(0,0);return}
+  if(t.dataset.pcrew){pick.crew=t.dataset.pcrew;renderPlay();return}
+  if(t.id==='wcrew'){if(!pick.crew)return;me.crew=pick.crew;me.role='';pick.role='';ptoast('Crew '+me.crew+' confirmed');sendPresence();renderPlay();scrollTo(0,0);return}
+  if(t.dataset.prole){if(t.disabled)return;pick.role=t.dataset.prole;renderPlay();const b=$('wrole');if(b)b.scrollIntoView({block:'nearest',behavior:'smooth'});return}
+  if(t.id==='wrole'){if(!pick.role||!me.crew)return;me.role=pick.role;me.in=false;inp={};seq++;sendPresence();renderPlay();scrollTo(0,0);return}
+  if(t.id==='wstart'){me.in=true;sendPresence();renderPlay();scrollTo(0,0);return}
+  if(t.dataset.wback){const b=+t.dataset.wback;if(b===1){me.nameOk=false}if(b<=2){me.crew='';pick.crew=''}me.role='';pick.role='';me.in=false;sendPresence();renderPlay();return}
+  if(t.dataset.auto){me.name=(($('nm')||{}).value||me.name).trim();let best=null;(LOCK?[AS[LOCK]]:active()).forEach(a=>RK.forEach(k=>{const free=seatsFor(k)-taken(a.id,k,PID);if(free>0&&(!best||crewOpen(a.id)>best.o))best={c:a.id,r:k,o:crewOpen(a.id)}}));if(!best){const a=(LOCK?[AS[LOCK]]:active())[0];best={c:a.id,r:'ad'}}me.crew=best.c;me.role=best.r;me.in=false;inp={};seq++;sendPresence();renderPlay();scrollTo(0,0);return}
   if(t.dataset.role){if(!me.crew||t.disabled)return;me.role=t.dataset.role;me.name=(($('nm')||{}).value||me.name).trim();inp={};seq++;sendPresence();renderPlay();scrollTo(0,0);return}
-  if(t.id==='switch'){me.role='';sendPresence();renderPlay();return}
+  if(t.id==='switch'){me.role='';me.in=false;pick.role='';sendPresence();renderPlay();scrollTo(0,0);return}
   if(t.dataset.ph){localPh=t.dataset.ph;renderPlay();return}
   if(t.id==='chatsend'){sendChat();return}
-  if(t.dataset.a){const asg=synced()&&S.players[PID];const role=asg&&asg.c===me.crew?asg.r:me.role;const r=wsAction(t.dataset,me.crew,role,myW(role));if(r){inp[r[0]]=r[1];seq++;sendPresence();renderPlay()}}
+  if(t.dataset.a){const asg=synced()&&S.players[PID];const role=asg&&asg.c===me.crew?asg.r:me.role;const r=wsAction(t.dataset,me.crew,role,myW(role));if(r){inp[r[0]]=r[1];seq++;sendPresence();renderPlay();ptoast(r[0]==='hud'?'Sent to your crew':'Saved · your crew can see it')}}
 });
 document.addEventListener('change',e=>{if(e.target.id==='hca'){hc.a=e.target.value;renderHost()}if(e.target.id==='hcr'){hc.r=e.target.value;renderHost()}});
-addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='chatin'){e.preventDefault();sendChat();return}if(view==='play'||e.target.closest('input,select'))return;
+addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nm'){e.preventDefault();const b=$('wname');if(b)b.click();return}if(e.key==='Enter'&&e.target.id==='chatin'){e.preventDefault();sendChat();return}if(view==='play'||e.target.closest('input,select'))return;
   if(view==='show'){const f=['ArrowRight','PageDown',' '].includes(e.key)?1:['ArrowLeft','PageUp'].includes(e.key)?-1:0;if(!f)return;e.preventDefault();if(isSynced())cmd({c:'adv',d:f});else{localScene=Math.max(0,Math.min(SCENES.length-1,localScene+f));renderShow()}return}
   if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();cmd({c:'adv',d:1})}
   if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();cmd({c:'adv',d:-1})}

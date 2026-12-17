@@ -406,6 +406,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
+const BUILD='b24';
 const PRICE=210,DEMAND=742,PLANT='Bonneville Energy Center';
 const ASSETS=[
 {id:'A',tag:'GT-1',name:'Gas turbine 1',cc:'#E2574F',mw:250,oh:31,
@@ -717,9 +718,23 @@ function takeState(d){
 const FB_URL=(()=>{try{return localStorage.getItem('rrfb')||''}catch(e){return ''}})()||'https://bonneville-live-plant-default-rtdb.firebaseio.com';
 const FB=FB_URL+'/bonneville/';
 let fbAdopted=false,fbUp=false,fbBusy=false,fbDirty=false;const fbPlayers={},fbScreens={},fbSeen={};
-const fbPut=(p,v)=>fetch(FB+p+'.json',{method:'PUT',body:JSON.stringify(v)}).catch(()=>{});
-function fbListen(p,fn){try{const es=new EventSource(FB+p+'.json');es.addEventListener('put',e=>{try{const m=JSON.parse(e.data);fn(m.path,m.data)}catch(x){}});es.onopen=()=>{if(!fbUp){fbUp=true;const lv=$('live');if(lv){lv.textContent='live · phones connected';lv.className='on'}render()}}}catch(e){}}
-async function fbFlush(){if(!fbOn||fbBusy||!fbDirty||!isLeader())return;fbBusy=true;fbDirty=false;await fbPut('state',JSON.stringify(S));setTimeout(()=>{fbBusy=false;fbFlush()},250)}
+let lastContact=0,wasOff=false;const fbSubs=[];
+function fbFetch(p,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);return fetch(FB+p+'.json',Object.assign({signal:c.signal},opt||{})).then(r=>{clearTimeout(t);if(r.ok)lastContact=Date.now();return r}).catch(()=>{clearTimeout(t);return null})}
+const fbPut=(p,v)=>fbFetch(p,{method:'PUT',body:JSON.stringify(v)});
+function fbOpen(sub){try{if(sub.es)sub.es.close()}catch(e){}
+  try{const es=sub.es=new EventSource(FB+sub.p+'.json');sub.last=Date.now();
+    es.addEventListener('put',e=>{sub.last=lastContact=Date.now();try{const m=JSON.parse(e.data);sub.fn(m.path,m.data)}catch(x){}});
+    es.addEventListener('keep-alive',()=>{sub.last=lastContact=Date.now()});
+    es.onopen=()=>{sub.last=lastContact=Date.now();if(!fbUp){fbUp=true;const lv=$('live');if(lv){lv.textContent='live · phones connected';lv.className='on'}render()}}}catch(e){}}
+function fbListen(p,fn){const sub={p,fn,es:null,last:0};fbSubs.push(sub);fbOpen(sub)}
+function fbWatch(force){const now=Date.now();fbSubs.forEach(s=>{if(!s.es||s.es.readyState===2||now-s.last>75000||(force&&now-s.last>20000))fbOpen(s)})}
+async function fbPoll(){ // safety net: a tiny version stamp tells a screen it missed an update
+  if(!fbOn||isLeader()||document.hidden)return;
+  const r=await fbFetch('sv');if(!r||!r.ok)return;let sv=null;try{sv=await r.json()}catch(e){}
+  if(typeof sv!=='string'||sv===S.ep+':'+S.v)return;
+  const r2=await fbFetch('state');if(!r2||!r2.ok)return;try{const d=await r2.json();if(typeof d==='string')takeState(JSON.parse(d))}catch(e){}
+}
+async function fbFlush(){if(!fbOn||fbBusy||!fbDirty||!isLeader())return;fbBusy=true;fbDirty=false;const sv=S.ep+':'+S.v;await fbPut('state',JSON.stringify(S));fbPut('sv',sv);setTimeout(()=>{fbBusy=false;fbFlush()},250)}
 function fbPeers(){onPeersChange({peers:Object.values(fbPlayers).map(j=>{try{return {sameTab:false,presence:JSON.parse(j)}}catch(e){return null}}).filter(Boolean)})}
 function fbCalc(){const now=Date.now(),mine=PID+view,live=Object.keys(fbScreens).filter(k=>k!==mine&&now-(fbSeen[k]||0)<13000).map(k=>(fbScreens[k]||{}).view);
   const c=live.includes('show');if(c!==showSeen){showSeen=c;render()}
@@ -737,6 +752,10 @@ let leadKnown=false;
 function fbConnect(){
   fbOn=true;
   fbListen('state',(p,d)=>{if(typeof d==='string'){try{takeState(JSON.parse(d))}catch(e){}}});
+  setInterval(fbPoll,5000);setInterval(()=>fbWatch(false),15000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){fbWatch(true);fbPoll();if(view==='play')sendPresence()}});
+  addEventListener('online',()=>{fbWatch(true);fbPoll()});
+  if(view==='play')setInterval(()=>{const off=Date.now()-lastContact>25000;if(off!==wasOff){wasOff=off;renderPlay()}},4000);
   if(view==='play'){sendPresence();return}
   if(view==='cards')return;
   const key=PID+view,beat=()=>fbPut('screens/'+key,{view,t:Date.now(),born:BORN});beat();setInterval(beat,5000);
@@ -744,7 +763,7 @@ function fbConnect(){
   setInterval(fbCalc,4000);
   fbListen('leader',(p,d)=>{if(p!=='/')return;leadRec=d;leadKnown=true;leadCalc()});
   setInterval(()=>{if(iLead&&view==='stage')claim()},20000);
-  let first=true;fbListen('cmd',(p,d)=>{if(first){first=false;return}if(typeof d==='string'&&isLeader()){try{takeCmd(JSON.parse(d))}catch(e){}}});
+  let first=true;fbListen('cmd',(p,d)=>{if(first){first=false;try{doneCmd.add(JSON.parse(d).id)}catch(e){}return}if(typeof d==='string'&&isLeader()){try{takeCmd(JSON.parse(d))}catch(e){}}});
   fbListen('players',(p,d)=>{if(p==='/'){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);Object.assign(fbPlayers,d||{})}else{const k=p.split('/')[1];if(d==null)delete fbPlayers[k];else fbPlayers[k]=d}if(isLeader()&&fbAdopted)fbPeers()});
 
 }
@@ -1239,6 +1258,7 @@ function myW(role=me.role){ // crew work as seen by this phone: shared state mer
 }
 const synced=()=>!!((fbOn?fbUp:(room&&room.connected&&room.connected()))&&S.v>0);
 let phAch={},lastReg=0;
+const offB=()=>fbOn&&wasOff?'<div class="card" style="border:1px solid var(--amb);margin:0 0 12px"><b style="color:var(--ink)">Reconnecting…</b><p class="note" style="margin:4px 0 0">Your screen may be behind. Check your signal; it catches up by itself.</p></div>':'';
 function crewSummary(aid){
   const a=AS[aid],w=S.work[aid]||{},out=[];
   const row=(l,v)=>`<div class="crow" style="margin-top:6px"><span>${l}</span><b style="color:var(--ink);text-align:right">${v}</b></div>`;
@@ -1304,6 +1324,7 @@ function renderPlay(){
       <h1>You’re in, ${esc(me.name)}</h1><p class="wrole">${ROLES[r0].n}</p><p>Crew ${me.crew} · ${esc(a.tag)} · ${esc(a.name)}</p>
       ${r0!==me.role?`<p class="note">The ${ROLES[me.role].n} seat was just taken, so you joined as Crew Advisor.</p>`:''}
       <div class="card" style="text-align:left"><h3>Your mission</h3><p style="margin:0">${esc(ROLES[r0].m)}</p></div>
+      ${live?(()=>{const mt=Object.entries(S.players).filter(([id,q])=>q.c===me.crew&&id!==PID);return `<div class="card" style="text-align:left"><h3>Your crewmates so far</h3>${mt.map(([,q])=>`<div class="crow" style="margin-top:6px"><span>${ROLES[q.r].n}</span><b style="color:var(--ink)">${esc(q.n||'No name')}</b></div>`).join('')||'<p class="note" style="margin:0">You are the first one here.</p>'}</div>`})():''}
       <button class="btn p wgo" id="wstart">Let’s go</button><button class="wback" data-wback="3">← Change character</button></div>`;
     }
     P.innerHTML=head+dots+body;
@@ -1313,11 +1334,11 @@ function renderPlay(){
   const role=asg&&asg.c===me.crew?asg.r:me.role;
   const bump=asg&&asg.r==='ad'&&me.role!=='ad';
   const ph=localPh||PH[S.phase][0];
-  if(ph==='intro'&&live){P.innerHTML=head+`<div class="card" style="text-align:center;padding:30px 16px"><span class="phase">Opening</span><h1 style="font-size:32px;margin-top:12px">${PLANT}</h1><p>750 MW · demand 742 MW this week.<br>Eyes on the big screen.</p></div>`;return}
+  if(ph==='intro'&&live){P.innerHTML=head+offB()+`<div class="card" style="text-align:center;padding:30px 16px"><span class="phase">Opening</span><h1 style="font-size:32px;margin-top:12px">${PLANT}</h1><p>750 MW · demand 742 MW this week.<br>Eyes on the big screen.</p></div>`+crewPanel()+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p>`;return}
   let tabs='';
   if(!live)tabs=`<div class="tabs">${PH.map(p=>`<button data-ph="${p[0]}" class="${p[0]===ph?'on':''}">${p[1]}</button>`).join('')}</div><p class="note">Not connected to the big screen: follow the facilitator and pick the round here. Show your result to the facilitator.</p>`;
   const rc=RC[ph];
-  P.innerHTML=head+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+workspace(me.crew,role,ph,myW(role))+crewPanel()+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p>`;
+  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+workspace(me.crew,role,ph,myW(role))+crewPanel()+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
 }
 
 /* ======================= HOST ======================= */
@@ -1348,7 +1369,7 @@ function renderHost(){
   <p class="sm" style="margin-top:10px">Table cards with a QR per crew: open the link with #cards.</p></div>
   <div class="hsec"><h3>Setup</h3><div class="row" style="margin-bottom:8px"><button class="btn ${SND?'p':''}" data-h="sound">Sound ${SND?'on':'off'}</button></div><div class="row"><span class="sm">Crews</span>${[1,2,3,4].map(n=>`<button class="btn ${S.nCrews===n?'p':''}" data-h="crews" data-v="${n}">${n}</button>`).join('')}</div>
   <p class="sm" style="margin-top:10px">Join link in the QR code</p><input id="hjoin" value="${esc(S.joinUrl||DEFAULT_JOIN)}"><div class="row" style="margin-top:8px"><button class="btn" data-h="join">Save link</button><button class="btn g" data-h="reset">Reset game</button></div>
-  <p class="sm" style="margin-top:10px">Views: add #stage (projector), #play (phones), #host (your phone as remote) to the link.</p></div>`;
+  <p class="sm" style="margin-top:10px">Version ${BUILD}</p><p class="sm" style="margin-top:10px">Views: add #stage (projector), #play (phones), #host (your phone as remote) to the link.</p></div>`;
   H.scrollTop=sc;
 }
 function hostClick(e){

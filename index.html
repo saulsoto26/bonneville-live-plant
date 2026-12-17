@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risk-Driven Reliability Live Plant</title>
+<meta name="claude:search" content="An interactive workshop game set in a 2x1 combined-cycle power plant. Attendees join by QR code as Reliability Engineers, Operators, Technicians, Planners and Supervisors, and work as crews through asset risk analysis, RCM, work requests, planning, scheduling and execution while an animated plant and live KPI board react on the big screen. A facilitator console runs the phases and can play any character.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#141414;--c1:#1A1A1A;--c2:#242426;--c3:#2E2E31;--ink:#F5F3EF;--body:#D9D9DB;--mu:#A9A9AD;--red:#C8322C;--deep:#A11116;--amb:#D9A23B;--grn:#5E9E78;--blu:#6E93B3;--line:#3A3A3E}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:15px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lora,Georgia,serif;color:var(--ink);margin:0;line-height:1.1}
+button{font:inherit;cursor:pointer;border:0;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+.hide{display:none!important}
+.sm{font-size:13px;color:var(--mu)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ STAGE ============ -->
+<style>
+#stage{height:100vh;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+.top{display:flex;align-items:center;gap:18px;padding:10px 20px;background:var(--c1);border-bottom:1px solid var(--line)}
+.top img{height:30px}
+.top .ttl{display:flex;flex-direction:column}
+.top .ttl b{font:700 18px Lora,serif;color:var(--ink)}
+.top .ttl span{font-size:12px;color:var(--mu)}
+.steps{display:flex;gap:4px;margin-inline:auto;flex-wrap:wrap}
+.steps div{padding:5px 10px;border-radius:20px;font-size:12.5px;color:var(--mu);background:var(--c2);white-space:nowrap}
+.steps div.on{background:var(--red);color:#fff;font-weight:600}
+.steps div.done{color:var(--body)}
+.mw{text-align:right}
+.mw b{display:block;font:700 30px Lora,serif;color:var(--ink);line-height:1}
+.mw span{font-size:11.5px;color:var(--mu)}
+.main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(330px,1fr);min-height:0}
+.plantwrap{position:relative;min-height:0;display:flex;flex-direction:column}
+#plant{width:100%;height:100%;display:block}
+.side{background:var(--c1);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#crews{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.crew{background:var(--c2);border-radius:10px;padding:10px;border-top:3px solid var(--cc)}
+.crew h3{font-size:15px;display:flex;justify-content:space-between;gap:6px}
+.crew h3 small{font:500 11px Poppins;color:var(--mu)}
+.crew .roles{display:flex;gap:4px;margin:6px 0;flex-wrap:wrap}
+.crew .roles span{font-size:10.5px;padding:2px 6px;border-radius:10px;background:var(--c3);color:var(--mu)}
+.crew .roles span.in{background:var(--cc);color:#111;font-weight:600}
+.crew .met{font-size:12.5px;color:var(--body);min-height:40px}
+.crew .big{font:700 22px Lora,serif;color:var(--ink)}
+.bar{height:7px;background:var(--c3);border-radius:4px;overflow:hidden;margin:3px 0}
+.bar i{display:block;height:100%;background:var(--grn);border-radius:4px;transition:width .5s}
+.lvl{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#111}
+.L{background:#5E9E78}.M{background:#D9A23B}.H{background:#C8322C;color:#fff}
+.feedh{padding:4px 12px;font-size:11.5px;color:var(--mu);text-transform:none;border-top:1px solid var(--line)}
+#feed{flex:1;overflow:auto;padding:0 12px 12px;display:flex;flex-direction:column;gap:5px;min-height:0}
+#feed div{font-size:12.5px;background:var(--c2);border-left:3px solid var(--cc);padding:5px 8px;border-radius:4px;animation:fin .4s}
+#feed div b{color:var(--ink);font-weight:600}
+@keyframes fin{from{opacity:0;transform:translateY(-6px)}}
+.ovl{position:absolute;inset:0;background:rgba(20,20,20,.94);display:flex;align-items:center;justify-content:center;padding:24px;z-index:5}
+.lobby{display:grid;grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:center;max-width:1100px}
+.qrbox{background:#fff;padding:16px;border-radius:14px;text-align:center}
+.qrbox #qr{width:260px;height:260px}
+.qrbox #qr img,.qrbox #qr canvas{width:100%!important;height:auto!important}
+.qrbox p{color:#141414;margin:8px 0 0;font-weight:600;font-size:14px}
+.lobby h2{font-size:44px;margin-bottom:10px}
+.seats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.seats>div{background:var(--c2);border-radius:10px;padding:10px;border-top:3px solid var(--cc)}
+.seats h3{font-size:15px;margin-bottom:6px}
+.seat{display:flex;gap:8px;align-items:center;font-size:13px;color:#6f7073;padding:3px 0}
+.seat span{display:inline-grid;place-items:center;width:30px;height:22px;border-radius:6px;background:var(--c3);font-size:11px;font-weight:700;color:var(--mu)}
+.seat.in{color:var(--ink)}.seat.in span{background:var(--cc);color:#111}
+.rolegrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:20px}
+.rolegrid div{background:var(--c2);border-radius:10px;padding:12px;text-align:center}
+.rolegrid svg{width:54px;height:62px}
+.rolegrid b{display:block;color:var(--ink);font-size:13px;line-height:1.2;min-height:32px}
+.rolegrid span{font:700 26px Lora,serif;color:var(--ink)}
+.kpis{width:100%;max-width:1200px}
+.kpis h2{font-size:36px;margin-bottom:6px}
+.ktab{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+.ktab th{text-align:left;color:var(--mu);font-weight:500;font-size:12px;padding:6px 8px;border-bottom:1px solid var(--line)}
+.ktab td{padding:9px 8px;border-bottom:1px solid var(--line);color:var(--ink)}
+.ktab td.n{font:700 20px Lora,serif}
+.ktab tr.win td{background:rgba(200,50,44,.14)}
+.good{color:#7FCB9B}.bad{color:#FF7A72}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);padding:6px 14px;border-top:1px solid var(--line);background:var(--c1)}
+.legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+.fbtn{position:fixed;right:14px;bottom:14px;z-index:20;background:var(--red);color:#fff;border-radius:24px;padding:10px 16px;font-weight:600;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#live{font-size:11px;color:var(--mu)}
+/* opening + round cards + game feel */
+.ovl.dark,.ovl.cine{position:fixed;z-index:15;padding:40px}
+.ovl.dark{background:#0b0b0c}
+.ovl.cine{background:radial-gradient(ellipse at 50% 40%,rgba(20,20,22,.78),rgba(11,11,12,.96) 75%)}
+.scn{width:100%;max-width:1200px;text-align:center}
+.scn.l{text-align:left}
+.fu{opacity:0;animation:fu .9s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes fu{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.kick{font:600 15px Poppins;color:var(--red);letter-spacing:.02em}
+.mega{font:700 clamp(60px,11vw,150px)/1 Lora,serif;color:var(--ink)}
+.h1{font:700 clamp(40px,5.4vw,76px)/1.04 Lora,serif;color:var(--ink)}
+.lead{font-size:clamp(18px,1.7vw,24px);color:var(--body);max-width:900px;margin:18px auto 0}
+.scn.l .lead{margin-left:0}
+.facts{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:28px}
+.facts div{background:rgba(36,36,38,.9);border:1px solid var(--line);border-radius:12px;padding:14px 18px;min-width:150px}
+.facts b{display:block;font:700 34px Lora,serif;color:var(--ink)}
+.facts span{font-size:13px;color:var(--mu)}
+.capbar{position:relative;height:64px;background:#242426;border-radius:12px;overflow:hidden;margin:34px auto 10px;max-width:1000px}
+.capbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#3E4C57,#6E93B3);width:0;animation:grow 2.4s 0.6s cubic-bezier(.2,.7,.2,1) forwards}
+.capbar em{position:absolute;right:0;top:0;bottom:0;width:1.07%;background:var(--red);animation:pulse 1s infinite}
+@keyframes grow{to{width:98.93%}}
+@keyframes draw{to{stroke-dashoffset:0}}
+.capleg{display:flex;justify-content:space-between;max-width:1000px;margin:0 auto;font-size:15px;color:var(--mu)}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:30px}
+.stats div{background:#1d1d1f;border-radius:12px;padding:18px;border-top:3px solid var(--red);text-align:left}
+.stats b{display:block;font:700 44px Lora,serif;color:var(--ink);line-height:1}
+.stats div>span{font-size:14px;color:var(--mu)}
+.disc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px;text-align:left}
+.disc>div{background:#1d1d1f;border-radius:14px;padding:22px;border:1px solid var(--line)}
+.disc b{display:block;font:700 26px Lora,serif;color:var(--ink);margin:8px 0}
+.disc i{font-style:normal;font-size:13px;color:var(--mu)}
+.disc .n{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:9px;background:var(--red);color:#fff;font:700 18px Lora}
+.chain{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin-top:26px}
+.chain span{padding:8px 14px;border-radius:20px;background:#242426;color:var(--ink);font-size:15px;font-weight:600;animation:lit 3.5s infinite}
+.chain em{color:var(--mu);font-style:normal}
+@keyframes lit{0%,8%{background:var(--red);color:#fff;box-shadow:0 0 22px rgba(200,50,44,.7)}22%,100%{background:#242426}}
+.tw{display:inline-block;overflow:hidden;white-space:nowrap;border-right:3px solid var(--red);width:0;animation:type 2.2s steps(48) .3s forwards,caret .8s step-end infinite}
+@keyframes type{to{width:var(--w)}}
+@keyframes caret{50%{border-color:transparent}}
+.hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:13px;color:#6f7073}
+.rc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;max-width:1200px;width:100%}
+.rc .q{font:700 clamp(36px,4.4vw,62px)/1.06 Lora,serif;color:var(--ink);margin:10px 0 16px}
+.rc .who{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.rc .who div{background:#242426;border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600;font-size:14px}
+.rc .who svg{width:28px;height:32px}
+.rc .feeds{margin-top:18px;font-size:16px;color:var(--mu)}
+.rc .feeds b{color:var(--ink)}
+.viz{background:#1d1d1f;border:1px solid var(--line);border-radius:16px;padding:22px}
+.viz h4{margin:0 0 12px;font:600 14px Poppins;color:var(--mu)}
+.mx{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.mx i{aspect-ratio:1.6;border-radius:4px;display:grid;place-items:center;font:600 12px Poppins;color:#111;font-style:normal}
+.frm{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:16px;flex-wrap:wrap}
+.frm span{background:#242426;padding:10px 14px;border-radius:10px;color:var(--ink);font-weight:600}
+.frm b{color:var(--red);font-size:22px}
+.tree div{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:8px;background:#242426;margin-top:6px;font-size:15px;color:var(--ink)}
+.tree div span{color:var(--amb);font-weight:600;white-space:nowrap}
+.stg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stg div{background:#242426;border-radius:10px;padding:12px;font-size:13px;color:var(--mu)}
+.stg b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+#tmr{font:700 26px Lora,serif;color:var(--ink);min-width:86px;text-align:center;padding:2px 10px;border-radius:8px}
+#tmr.lo{background:var(--red);color:#fff;animation:pulse 1s infinite}
+.mw b.short{color:#FF7A72}
+#toasts{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:25;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{display:flex;gap:12px;align-items:center;background:#F5F3EF;color:#141414;border-radius:14px;padding:10px 18px 10px 10px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:tin .5s cubic-bezier(.2,1.4,.4,1),tout .5s 4.5s forwards}
+.toast .bd{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font:700 22px Lora;color:#fff}
+.toast b{display:block;font:700 18px Lora,serif}
+.toast span{font-size:13px;color:#343436}
+@keyframes tin{from{opacity:0;transform:translateY(-30px) scale(.8)}}
+@keyframes tout{to{opacity:0;transform:translateY(-14px)}}
+.crew{position:relative}
+.pop{position:absolute;right:10px;top:-6px;font:700 22px Lora,serif;color:#7FCB9B;animation:popu 1.8s forwards;pointer-events:none}
+@keyframes popu{0%{opacity:0;transform:translateY(10px) scale(.6)}20%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:translateY(-30px)}}
+.crew.flash{animation:cflash 1s}
+@keyframes cflash{30%{box-shadow:0 0 0 3px var(--cc),0 0 30px var(--cc)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+#confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+.ktab tbody tr{opacity:0;animation:fu .7s forwards}
+.ktab tr.win td{animation:winrow 2s 1}
+@keyframes winrow{0%,50%{background:rgba(200,50,44,.55)}}
+.short{background:#3a1f1e;border:1px solid var(--red);color:#fff;border-radius:12px;padding:12px 16px;margin-top:10px;font-size:16px}
+
+#live.on{color:#7FCB9B}
+/* plant svg anims */
+.flow{fill:none;stroke-width:3.5;stroke-dasharray:10 9;animation:flow 1.2s linear infinite}
+.flow.slow{animation-duration:2.4s}
+.flow.off{animation:none;opacity:.25}
+@keyframes flow{to{stroke-dashoffset:-38}}
+.spin{animation:spin 1.6s linear infinite;transform-box:fill-box;transform-origin:center}
+.spin.off{animation:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.plume circle{animation:plume 4s ease-out infinite;transform-box:fill-box}
+@keyframes plume{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:.5}100%{opacity:0;transform:translate(20px,-70px) scale(1.8)}}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+.bob{animation:bob .9s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.alarm{animation:alarm .6s steps(2) infinite}
+@keyframes alarm{50%{opacity:0}}
+</style>
+<div id="stage" class="hide">
+  <div class="top">
+    <img src="logo.png" alt="VisualK">
+    <div class="ttl"><b>Bonneville Energy Center · Live plant</b><span>Risk-Driven Reliability: from asset risk to schedule · <span id="live">offline mode</span></span></div>
+    <div class="steps" id="steps"></div>
+    <div id="tmr" class="hide"></div>
+    <div class="mw"><b id="mwv">750</b><span>MW net · demand <span id="dmd">742</span> MW</span></div>
+  </div>
+  <div class="main">
+    <div class="plantwrap">
+      <svg id="plant" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Combined-cycle plant"></svg>
+      <div class="legend"><span><i style="background:#D9A23B"></i>Fuel gas</span><span><i style="background:#E07B39"></i>Exhaust</span><span><i style="background:#F5F3EF"></i>Steam</span><span><i style="background:#6E93B3"></i>Water</span><span><i style="background:#C8322C"></i>Power</span><span>Simulated plant and data for workshop use</span></div>
+      <div class="ovl hide" id="ovl"></div>
+    </div>
+    <div class="side">
+      <div id="crews"></div>
+      <div class="feedh">Live crew activity</div>
+      <div id="feed"></div>
+    </div>
+  </div>
+</div>
+<button class="fbtn hide" id="fbtn">Facilitator</button>
+<div id="toasts"></div><div id="confetti"></div>
+<style>
+#spot{position:fixed;left:0;right:0;top:64px;bottom:0;z-index:12;background:#151517;border-top:4px solid var(--cc);padding:14px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.sph{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.sph span{font:600 13px Poppins;color:var(--cc)}.sph h2{font-size:32px}.sph small{font:400 16px Poppins;color:var(--mu)}
+.spg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.spr{background:var(--c1);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden;border:1px solid var(--line)}
+.spr.lead{grid-column:span 2;border-color:var(--cc);box-shadow:0 0 0 1px var(--cc)}
+.spr:not(.lead){opacity:.8}
+.spn{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--c2)}
+.spn svg{width:30px;height:34px;flex:none}.spn b{display:block;color:var(--ink);font-size:14px}.spn span{font-size:12px;color:var(--mu)}
+.spn em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;background:var(--cc);color:#111;padding:2px 8px;border-radius:10px}
+.spw{flex:1;min-height:0;overflow:hidden;padding:0 10px 10px;font-size:13px;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 80%,transparent)}
+.spw .card{padding:10px;margin-top:8px}.spw .card h3{font-size:15px}.spw .opts button{min-height:32px;padding:5px 9px;font-size:12px}
+.spw .res b{font-size:22px}.spw .hud{display:none}
+</style>
+<div id="spot" class="hide"></div>
+
+<!-- ============ HOST DRAWER ============ -->
+<style>
+#host{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:#1d1d1f;border-left:1px solid var(--line);z-index:30;overflow:auto;padding:16px;box-shadow:-10px 0 30px rgba(0,0,0,.5)}
+#host.full{width:100vw;border:0}
+#mon{position:fixed;top:0;left:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:#141414;z-index:1}
+#mon #stage{height:900px;width:1600px}
+#monl{position:fixed;z-index:31;font-size:12px;font-weight:600;color:#fff;background:var(--red);padding:2px 10px;border-radius:10px}
+#host h2{font-size:22px;display:flex;justify-content:space-between;align-items:center}
+.hsec{background:var(--c2);border-radius:10px;padding:12px;margin-top:12px}
+.hsec h3{font-size:15px;margin-bottom:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--c3);color:var(--ink);padding:10px 14px;border-radius:8px;font-size:14px;min-height:44px}
+.btn.p{background:var(--red);color:#fff;font-weight:600}
+.btn.g{background:transparent;border:1px solid var(--line)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.x{background:var(--c3);border-radius:50%;width:40px;height:40px;font-size:20px}
+</style>
+<div id="host" class="hide"></div>
+
+<!-- ============ PLAYER ============ -->
+<style>
+#play{max-width:560px;margin:0 auto;padding:16px 16px 60px}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ph img{height:24px}
+.ph .who{margin-left:auto;text-align:right;font-size:12px;color:var(--mu)}
+.ph .who b{display:block;color:var(--ink);font-size:14px}
+.card{background:var(--c2);border-radius:12px;padding:14px;margin-top:12px}
+.card h3{font-size:17px;margin-bottom:6px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pick button{background:var(--c3);border-radius:10px;padding:12px;text-align:left;min-height:56px;border:2px solid transparent}
+.pick button b{display:block;color:var(--ink)}
+.pick button span{font-size:12px;color:var(--mu)}
+.pick button.on{border-color:var(--red);background:#3a1f1e}
+.phase{display:inline-block;background:var(--red);color:#fff;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600}
+.opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.opts button{background:var(--c3);border-radius:8px;padding:8px 12px;min-height:44px;min-width:44px;font-size:14px;border:2px solid transparent;color:var(--ink)}
+.opts button.on{background:var(--red);color:#fff;font-weight:600}
+.opts button[disabled]{opacity:.35}
+.ev{border-left:3px solid var(--amb);background:var(--c3);border-radius:6px;padding:8px 10px;margin-top:8px;font-size:14px}
+.ev b{color:var(--ink);display:block;font-size:13px}
+.ev.lock{border-color:var(--line);color:var(--mu);font-style:italic}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:10px;font-size:14px}
+.res{display:flex;justify-content:space-between;align-items:center;background:var(--c1);border-radius:10px;padding:12px;margin-top:12px}
+.res b{font:700 28px Lora,serif;color:var(--ink)}
+.job{background:var(--c3);border-radius:10px;padding:10px;margin-top:8px;font-size:14px}
+.job .jt{display:flex;justify-content:space-between;gap:8px;color:var(--ink)}
+.job .jt small{color:var(--mu);white-space:nowrap}
+.chk{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chk button{font-size:12.5px;padding:7px 10px;border-radius:16px;background:var(--c1);color:var(--body);min-height:36px;border:1px solid var(--line)}
+.chk button.on{background:var(--grn);color:#0d1a12;border-color:var(--grn);font-weight:600}
+.chk button.blk{background:transparent;color:#FF7A72;border-style:dashed;cursor:not-allowed}
+.chk button.ro{cursor:default}
+.tag{font-size:11px;padding:2px 7px;border-radius:8px;background:var(--c1);color:var(--mu);margin-left:4px}
+.tag.r{background:var(--deep);color:#fff}
+.note{font-size:13px;color:var(--mu);margin-top:8px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:44px;height:44px;border-radius:8px;background:var(--c3);font-size:20px;color:var(--ink)}
+.stepper b{min-width:48px;text-align:center;color:var(--ink);font-size:18px}
+.hud{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hud button{background:var(--c3);border-radius:16px;padding:8px 12px;font-size:13px;color:var(--ink);min-height:40px}
+.tabs{display:flex;gap:4px;overflow-x:auto;margin-top:10px}
+.tabs button{flex:none;background:var(--c2);padding:6px 10px;border-radius:14px;font-size:12px;color:var(--mu);white-space:nowrap;min-height:34px}
+.tabs button.on{background:var(--red);color:#fff}
+</style>
+<div id="play" class="hide"></div>
+<style>
+#cards{padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;background:#fff;color:#141414;min-height:100vh}
+#cards .tc{border:2px solid #E5E3DF;border-radius:16px;padding:22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;border-top:10px solid var(--cc)}
+#cards .q{width:190px;height:190px}#cards .q img,#cards .q canvas{width:100%!important;height:auto!important}
+#cards h2{color:#141414;font-size:34px}#cards p{margin:6px 0;color:#343436}
+#cards .rl{font-size:13px;color:#6F7073;margin-top:10px}
+@media(max-width:800px){#cards{grid-template-columns:1fr}}
+</style>
+<div id="cards" class="hide"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="cinema.js"></script>
+<script>
+{
+/* ======================= GAME DATA ======================= */
+const W={ops:.50,env:.15,saf:.35,cost:.10};
+const CAT=[['ops','Operation / production'],['env','Environmental'],['saf','Safety / regulatory compliance'],['cost','Cost of maintenance']];
+const PH=[['intro','Opening'],['lobby','Crew up'],['ara','Asset risk'],['rcm','RCM strategy'],['operate','Operate'],['plan','Plan'],['schedule','Schedule & execute'],['control','Control & KPIs']];
+const ROLES={
+ re:{n:'Reliability Engineer',s:'RE',hat:'#F5F3EF',m:'Quantify the asset risk (Consequence × Probability) and choose the maintenance strategy for each failure mode.'},
+ te:{n:'Technician',s:'TE',hat:'#E3B23C',m:'You hold the field truth: failure history, what you hear and see. Share it, walk the jobs and execute the work.'},
+ op:{n:'Operator',s:'OP',hat:'#6E93B3',m:'You see the plant first. Spot abnormal conditions, raise work requests with the right priority and give operating windows.'},
+ pl:{n:'Planner',s:'PL',hat:'#5E9E78',m:'Turn the work bank into ready-to-execute packages. Target 85% readiness and find the key blocker.'},
+ su:{n:'Supervisor',s:'SU',hat:'#C8322C',m:'Set weekly crew capacity, build the schedule by risk and readiness, and handle the break-in.'},
+ ad:{n:'Crew Advisor',s:'AD',hat:'#A9A9AD',m:'You coach your crew: watch every decision live and push your advice to the big screen. The characters make the call.'}
+};
+const seatsFor=r=>r==='ad'?99:r==='te'?Math.max(2,S.seats||1):(S.seats||1);
+const taken=(c,r,except)=>Object.entries(S.players).filter(([id,q])=>q.c===c&&q.r===r&&id!==except).length;
+const crewOpen=c=>RK.reduce((n,r)=>n+Math.max(0,seatsFor(r)-taken(c,r)),0);
+const RK=['re','te','op','pl','su'];
+const LEAD={intro:[],lobby:RK,ara:['re','te'],rcm:['re','te'],operate:['op','te'],plan:['pl','op','te','su'],schedule:['su','te'],control:RK};
+const STRAT={CBM:'Condition-based',TB:'Time-based PM',FF:'Failure-finding test',RTF:'Run to failure',RD:'Redesign'};
+const SH={CBM:3,TB:8,FF:4};
+const PRI={P1:'P1 Emergency',P2:'P2 This week',P3:'P3 Routine',NONE:'No WR · monitor'};
+const PRANK={P1:1,P2:2,P3:3,NONE:4};
+const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
+const CRAFTS=['Mech','Elec','I&C'];
+const CAPDEF={Mech:32,Elec:16,'I&C':12};
+const PRICE=210,DEMAND=742,PLANT='Bonneville Energy Center';
+const ASSETS=[
+{id:'A',tag:'GT-1',name:'Gas turbine 1',cc:'#E2574F',mw:250,oh:31,
+ ev:[['Age vs design life','In service 14 years of a 25-year design life: 56% of life consumed.'],
+     ['Failure history (CMMS, 5 years)','8 forced outages in 5 years: 1.6 failures per year.'],
+     ['Field note','Exhaust-spread alarms twice last quarter. The last hot-gas-path inspection was deferred 9 months.'],
+     ['Last trip impact','Trip in March: 250 MW lost for 31 h, a NOx exceedance report to the regulator, $410k repair.']],
+ ref:{p:4,c:{ops:5,env:3,saf:4,cost:5}},
+ fms:[{id:'f1',name:'Combustion liner cracking',tech:'Exhaust temperature spread climbs 2–6 weeks before a liner lets go. We can borescope in a 4 h window.',best:'CBM',ok:['TB'],craft:'Mech',CBM:'Exhaust-spread trend + borescope',TB:'Fixed-interval combustion inspection'},
+      {id:'f2',name:'Compressor fouling (output loss)',tech:'Output drops 1–2% a month, very predictable. An offline water wash restores it.',best:'TB',ok:['CBM'],craft:'Mech',TB:'Offline compressor wash every 4 months',CBM:'Corrected-output trend with wash trigger'},
+      {id:'f3',name:'CO₂ fire system fails to discharge (hidden)',tech:'Nobody knows it failed until there is a fire. Only a test shows it.',best:'FF',ok:[],craft:'Elec',FF:'Semiannual CO₂ functional test + cylinder weigh'}],
+ an:[{id:'a1',text:'Exhaust temperature spread up from 28°F to 46°F in 10 days',fm:'f1',p:'P2',h:6,craft:'Mech'},
+     {id:'a2',text:'Output 6 MW below expected at the same ambient; compressor discharge pressure −2%',fm:'f2',p:'P3',h:8,craft:'Mech',blk:['window','Unit dispatched base-load all week: no offline window']},
+     {id:'a3',text:'Fuel-gas detector in the GT-1 enclosure reads 8% LEL, faint gas odor',fm:'other',p:'P1',h:4,craft:'Mech'}],
+ bl:[{id:'b1',text:'Recalibrate inlet-filter ΔP transmitter',h:2,craft:'I&C'},
+     {id:'b2',text:'Replace inlet bleed-heat valve actuator',h:8,craft:'Mech',blk:['parts','Actuator on order: ETA 3 weeks']}],
+ bi:{text:'Break-in: GT-1 lube-oil pump motor tripped, standby running',h:8,craft:'Elec'}},
+{id:'B',tag:'BFP-1A',name:'HP boiler feed pump',cc:'#E3A33B',mw:60,oh:9,
+ ev:[['Age vs design life','18 years of a 20-year design life: 90% of life consumed.'],
+     ['Failure history (CMMS, 5 years)','4 failures in 5 years: 0.8 failures per year.'],
+     ['Field note','Standby pump BFP-1B is out for rebuild until next month. 1A has no backup.'],
+     ['Last trip impact','Last trip: HRSG-1 ran back to 50% for 9 h (−60 MW). $85k repair. No safety or environmental impact.']],
+ ref:{p:5,c:{ops:4,env:1,saf:2,cost:3}},
+ fms:[{id:'f1',name:'Thrust bearing wear',tech:'Vibration rises 4–8 weeks before the bearing fails. We already run a monthly vibration route.',best:'CBM',ok:['TB'],craft:'Mech',CBM:'Vibration route + oil analysis',TB:'Replace bearings every 3 years'},
+      {id:'f2',name:'Mechanical seal leakage',tech:'Leak rate climbs gradually; operators see it on rounds well before it matters.',best:'CBM',ok:['TB'],craft:'Mech',CBM:'Seal leak-rate check on operator rounds',TB:'Replace seal every 2 years'},
+      {id:'f3',name:'Lube-oil cooler fouling',tech:'Fouling builds steadily with cooling-water quality: about 9–12 months to alarm.',best:'TB',ok:['CBM'],craft:'Mech',TB:'Clean lube-oil cooler every 6 months',CBM:'Oil temperature trend alarm'}],
+ an:[{id:'a1',text:'Outboard bearing vibration up from 0.18 to 0.32 in/s in 2 weeks',fm:'f1',p:'P2',h:6,craft:'Mech'},
+     {id:'a2',text:'Seal leakage up to 10 drops/min (was 2)',fm:'f2',p:'P3',h:4,craft:'Mech',blk:['parts','Seal kit not in stock: ETA 10 days']},
+     {id:'a3',text:'Lube-oil temperature 165°F and rising; alarm at 170°F; no standby pump',fm:'f3',p:'P1',h:4,craft:'Mech'}],
+ bl:[{id:'b1',text:'Replace coupling-guard fasteners',h:1,craft:'Mech'},
+     {id:'b2',text:'Install online vibration transmitter',h:6,craft:'I&C',blk:['scope','Engineering drawing not issued']}],
+ bi:{text:'Break-in: BFP-1A discharge check valve passing, recirculation line hot',h:6,craft:'Mech'}},
+{id:'C',tag:'HRSG-1',name:'Heat recovery steam generator 1',cc:'#5E9E78',mw:370,oh:96,
+ ev:[['Age vs design life','14 years of a 30-year design life: 47% of life consumed.'],
+     ['Failure history (CMMS, 5 years)','3 tube leaks in 5 years: 0.6 failures per year.'],
+     ['Field note','Unit cycles daily. Leaks cluster at HP evaporator bends: flow-accelerated corrosion.'],
+     ['Last trip impact','2023 tube leak: GT-1 and HRSG-1 offline 4 days (−370 MW). High-energy steam near walkways.']],
+ ref:{p:3,c:{ops:5,env:2,saf:4,cost:4}},
+ fms:[{id:'f1',name:'HP evaporator tube leak (FAC)',tech:'Makeup-water flow creeps up days before a leak is visible. UT at the bends shows thinning years ahead.',best:'CBM',ok:['RD'],craft:'Mech',CBM:'UT thickness survey + makeup-rate alarm'},
+      {id:'f2',name:'Drum-level transmitter drift → trip',tech:'Transmitters drift slowly. Comparing all three shows it weeks ahead.',best:'CBM',ok:['TB'],craft:'I&C',CBM:'2-of-3 transmitter deviation alarm',TB:'Calibrate level transmitters quarterly'},
+      {id:'f3',name:'HP drum safety valve fails to lift (hidden)',tech:'You only find out it is stuck when you test it. Code requires periodic testing.',best:'FF',ok:[],craft:'Mech',FF:'In-situ safety valve lift test'}],
+ an:[{id:'a1',text:'Makeup-water flow +35% over 2 weeks, no visible leak',fm:'f1',p:'P2',h:12,craft:'Mech',blk:['window','Needs unit offline: next window in 9 days']},
+     {id:'a2',text:'Drum-level transmitters LT-A and LT-B disagree by 3 in',fm:'f2',p:'P2',h:3,craft:'I&C'},
+     {id:'a3',text:'Damaged insulation on HP drum platform, hot surface exposed',fm:'other',p:'P3',h:4,craft:'Mech'}],
+ bl:[{id:'b1',text:'Repair blowdown-tank vent silencer',h:6,craft:'Mech'},
+     {id:'b2',text:'Replace HP drum gauge glass',h:4,craft:'Mech',blk:['parts','Mica kit backordered']}],
+ bi:{text:'Break-in: HRSG-1 attemperator spray valve stuck open',h:6,craft:'I&C'}},
+{id:'D',tag:'GSU-2',name:'Generator step-up transformer 2',cc:'#6E93B3',mw:250,oh:168,
+ ev:[['Age vs design life','22 years of a 40-year design life: 55% of life consumed.'],
+     ['Failure history (CMMS, 10 years)','1 failure in 10 years: 0.1 failures per year.'],
+     ['Field note','No spare. Replacement lead time 12–14 months. Oil sampled once a year.'],
+     ['Fleet event','A sister unit’s GSU failed: fire, 18,000 gal oil release, 11 months at half output.']],
+ ref:{p:3,c:{ops:5,env:4,saf:5,cost:5}},
+ fms:[{id:'f1',name:'Winding insulation breakdown',tech:'Dissolved-gas analysis shows fault gases months before failure, if we sample often enough.',best:'CBM',ok:[],craft:'Elec',CBM:'Online DGA monitor + quarterly oil sample'},
+      {id:'f2',name:'Bushing failure',tech:'Hot connections and power-factor drift show up in thermography and offline tests.',best:'CBM',ok:['TB'],craft:'Elec',CBM:'Quarterly IR thermography + bushing PF test',TB:'Replace bushings every 15 years'},
+      {id:'f3',name:'Cooling fan failure',tech:'Eight fans, six needed at full load. One fan down costs nothing until three are out.',best:'RTF',ok:['CBM'],craft:'Elec',CBM:'Fan status check on rounds'}],
+ an:[{id:'a1',text:'DGA: acetylene 4 ppm (was 0), ethylene trending up',fm:'f1',p:'P1',h:4,craft:'Elec'},
+     {id:'a2',text:'Thermography: X2 bushing connection 38°C above ambient',fm:'f2',p:'P2',h:6,craft:'Elec',blk:['window','Needs GSU de-energized: outage request pending']},
+     {id:'a3',text:'Cooling fan #3 not running; top-oil temperature normal',fm:'f3',p:'P3',h:2,craft:'Elec'}],
+ bl:[{id:'b1',text:'Repaint oil-containment curbs',h:8,craft:'Mech'},
+     {id:'b2',text:'Replace Buchholz relay',h:4,craft:'Elec',blk:['parts','Relay on order: ETA 2 weeks']}],
+ bi:{text:'Break-in: GSU-2 deluge valve alarm, fire protection impaired',h:4,craft:'I&C'}}
+];
+const AS=Object.fromEntries(ASSETS.map(a=>[a.id,a]));
+const HUD={
+ ara:['Production impact is bigger than that','Think safety & regulatory','Check the failure history','Agree, lock it in'],
+ rcm:['Can we detect it early?','Hidden failure: test it!','Is run-to-failure OK here?','Agree'],
+ operate:['That looks urgent','Confirm it in the field first','Which failure mode is it?','Agree'],
+ plan:['Critical-asset jobs first','What is the key blocker?','85% is ready enough','Agree'],
+ schedule:['Load past 100%','Don’t schedule unready work','Protect the critical jobs','Agree'],
+ intro:['Ready!'],lobby:['Ready!'],control:['We learned a lot!']
+};
+
+/* ======================= HELPERS ======================= */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const r1=x=>Math.round(x*10)/10;
+const cScore=c=>c?CAT.reduce((s,[k])=>s+(c[k]||0)*W[k],0):0;
+const lvl=r=>r<7?'L':r<15?'M':'H';
+const LVN={L:'Low',M:'Medium',H:'High'};
+const refRpn=a=>r1(cScore(a.ref.c)*a.ref.p);
+const araDone=w=>w.ara&&w.ara.p&&CAT.every(([k])=>w.ara.c&&w.ara.c[k]);
+const crewRpn=w=>araDone(w)?r1(cScore(w.ara.c)*w.ara.p):null;
+const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,joinUrl:''});
+let S=blank();
+const active=()=>ASSETS.slice(0,S.nCrews);
+
+function jobs(aid,w){
+  const a=AS[aid],out=[];
+  if(S.breakin) out.push({id:'bi',type:'BI',text:a.bi.text,h:a.bi.h,craft:a.bi.craft,p:'P1'});
+  a.an.forEach(n=>{const wr=w.wr&&w.wr[n.id];if(wr&&wr.p&&wr.p!=='NONE')out.push({id:'cm'+n.id,type:'CM',text:n.text,h:n.h,craft:n.craft,p:wr.p,blk:n.blk,an:n.id})});
+  a.fms.forEach(f=>{const s=w.rcm&&w.rcm[f.id];if(s&&SH[s])out.push({id:'pm'+f.id,type:'PM',text:f[s]||(STRAT[s]+': '+f.name),h:SH[s],craft:f.craft,p:'PM',fm:f.id})});
+  a.bl.forEach(b=>out.push({id:'bl'+b.id,type:'BL',text:b.text,h:b.h,craft:b.craft,p:'P3',blk:b.blk}));
+  const rp=crewRpn(w)??refRpn(a),U={P1:1,P2:.8,PM:.6,P3:.4};
+  out.forEach(j=>{j.score=Math.min(100,Math.round(rp/25*100*U[j.p]));j.ready=readiness(j,w)});
+  return out.sort((x,y)=>y.score-x.score);
+}
+function itemOn(j,w,k){
+  if(j.type==='BI') return true;
+  if(j.blk&&j.blk[0]===k) return false;
+  if(k==='window') return !!(w.win&&w.win[j.id]);
+  if(k==='walk') return !!(w.walk&&w.walk[j.id]);
+  return !!(w.plan&&w.plan[j.id]&&w.plan[j.id][k]);
+}
+function readiness(j,w){return RITEMS.reduce((s,[k,,wt])=>s+(itemOn(j,w,k)?wt:0),0)}
+function cap(w){return Object.assign({},CAPDEF,w.cap||{})}
+function results(aid){
+  const a=AS[aid],w=S.work[aid]||{},js=jobs(aid,w);
+  const sched=js.filter(j=>j.type==='BI'||(w.sched||[]).includes(j.id));
+  const c=cap(w),load={},used={},ex={};
+  CRAFTS.forEach(k=>{load[k]=0;used[k]=0});
+  sched.forEach(j=>load[j.craft]+=j.h);
+  sched.forEach(j=>{
+    if(j.type==='BI'){used[j.craft]+=j.h;ex[j.id]={st:'done'};return}
+    if(j.ready<85){const miss=RITEMS.find(([k])=>!itemOn(j,w,k));ex[j.id]={st:'delay',why:(j.blk&&j.blk[0]===miss[0]?j.blk[1]:miss[1]+' missing')};return}
+    if(used[j.craft]+j.h>c[j.craft]){ex[j.id]={st:'nohours',why:'Out of '+j.craft+' hours'};return}
+    used[j.craft]+=j.h;ex[j.id]={st:'done'};
+  });
+  const shown=id=>S.weekRun||(w.exec&&w.exec[id]);
+  const reg=sched.filter(j=>j.type!=='BI');
+  const ranRegs=reg.filter(j=>shown(j.id));
+  const comp=reg.length?reg.filter(j=>shown(j.id)&&ex[j.id].st==='done').length/reg.length:0;
+  const pctReady=reg.length?reg.filter(j=>j.ready>=85).length/reg.length:0;
+  const bank=js.filter(j=>j.type!=='BI');
+  const avgReady=bank.length?bank.reduce((s,j)=>s+j.ready,0)/bank.length:0;
+  const loadPct={};CRAFTS.forEach(k=>loadPct[k]=c[k]?Math.round(load[k]/c[k]*100):0);
+  // failure-mode outcomes
+  let lost=0,trip=false;
+  const fmo=a.fms.map(f=>{
+    const s=(w.rcm||{})[f.id];const sv=s===f.best?1:(s&&f.ok.includes(s))?.5:0;
+    const n=a.an.find(x=>x.fm===f.id);let val=sv;
+    if(n){const wr=(w.wr||{})[n.id];let h=0;
+      if(wr&&wr.p&&wr.p!=='NONE'){h=.5;const jj='cm'+n.id;if(Math.abs(PRANK[wr.p]-PRANK[n.p])<=1&&ex[jj]&&ex[jj].st==='done'&&shown(jj))h=1}
+      val=(sv+h)/2}
+    const l=S.weekRun?Math.round(a.mw*a.oh*(1-val)**2):0;lost+=l;if(S.weekRun&&val<.5)trip=true;
+    return {f,s,sv,val,l}});
+  const pm=reg.filter(j=>j.type==='PM'&&shown(j.id)&&ex[j.id].st==='done').length;
+  const cm=reg.filter(j=>j.type==='CM'&&shown(j.id)&&ex[j.id].st==='done').length;
+  // score
+  const rp=crewRpn(w),ref=refRpn(a);
+  const sAra=rp==null?0:Math.max(0,15-Math.abs(rp-ref)*2);
+  const sRcm=fmo.reduce((s,o)=>s+o.sv,0)/3*20;
+  const sOp=a.an.reduce((s,n)=>{const wr=(w.wr||{})[n.id];if(!wr)return s;let p=0;if(wr.p===n.p)p+=3;else if(Math.abs(PRANK[wr.p]-PRANK[n.p])<=1)p+=1.5;if(wr.fm===n.fm)p+=2;return s+p},0);
+  const sPl=avgReady/100*15;
+  const main=CRAFTS.reduce((m,k)=>load[k]>load[m]?k:m,'Mech');const sSc=reg.length?pctReady*10+(loadPct[main]>=90&&loadPct[main]<=125?5:0):0;
+  const sEx=comp*20;
+  const score=Math.round(sAra+sRcm+sOp+sPl+sSc+sEx);
+  return {js,sched,reg,ex,load,loadPct,cap:c,comp,pctReady,avgReady,fmo,lost,trip,pm,cm,rp,ref,score,ranRegs,shown,parts:{sAra,sRcm,sOp,sPl,sSc,sEx}};
+}
+
+/* ======================= INPUT APPLY (leader) ======================= */
+const ALLOW={ad:['hud'],re:['ara','rcm','hud'],te:['ev','det','conf','walk','exec','hud'],op:['wr','win','hud'],pl:['plan','hud'],su:['cap','sched','hud']};
+function describe(aid,role,key,val,old){
+  const a=AS[aid];
+  try{
+  if(key==='ara'){const p=val.p?'P'+val.p:'P?';const c=val.c?r1(cScore(val.c)):'?';const ok=araDone({ara:val});return ok?`scored ${p} × C ${c} → RPN ${r1(cScore(val.c)*val.p)}`:`is scoring ${p} · C ${c}`}
+  if(key==='rcm'){const f=a.fms.find(f=>val[f.id]&&(!old||old[f.id]!==val[f.id]));return f?`${f.name}: ${STRAT[val[f.id]]}`:null}
+  if(key==='ev'){const n=(val||[]).find(i=>!(old||[]).includes(i));return n!=null?`shared “${a.ev[n][0]}”`:null}
+  if(key==='det'){const n=(val||[]).find(i=>!(old||[]).includes(i));const f=a.fms.find(f=>f.id===n);return f?`shared field insight: ${f.name}`:null}
+  if(key==='conf'){const n=(val||[]).find(i=>!(old||[]).includes(i));const x=a.an.find(x=>x.id===n);return x?`confirmed in the field: ${x.text}`:null}
+  if(key==='wr'){const id=Object.keys(val).find(k=>!old||JSON.stringify(old[k])!==JSON.stringify(val[k]));if(!id)return null;const x=a.an.find(x=>x.id===id),v=val[id];return v.p==='NONE'?`will monitor: ${x.text}`:`raised WR ${v.p||''}: ${x.text}`}
+  if(key==='plan'){const id=Object.keys(val).find(k=>!old||JSON.stringify(old[k])!==JSON.stringify(val[k]));const j=id&&jobs(aid,S.work[aid]).find(j=>j.id===id);return j?`packaging “${j.text}” → ${j.ready}% ready`:null}
+  if(key==='win'){const id=Object.keys(val).find(k=>val[k]&&!(old&&old[k]));const j=id&&jobs(aid,S.work[aid]).find(j=>j.id===id);return j?`granted ops window: ${j.text}`:null}
+  if(key==='walk'){const id=Object.keys(val).find(k=>val[k]&&!(old&&old[k]));const j=id&&jobs(aid,S.work[aid]).find(j=>j.id===id);return j?`job-walked & estimated: ${j.text}`:null}
+  if(key==='cap'){return `set weekly capacity: Mech ${val.Mech}h · Elec ${val.Elec}h · I&C ${val['I&C']}h`}
+  if(key==='sched'){const R=results(aid);return `scheduled ${R.reg.length} jobs · Mech load ${R.loadPct.Mech}%`}
+  if(key==='exec'){const id=Object.keys(val).find(k=>!old||JSON.stringify(old[k])!==JSON.stringify(val[k]));if(!id)return null;const R=results(aid);const j=R.js.find(j=>j.id===id);const e=R.ex[id];if(!j||!e)return null;return e.st==='done'?`completed “${j.text}”${val[id].a?' · as-found: '+val[id].a:''}`:`blocked on “${j.text}”: ${e.why}`}
+  if(key==='hud'){return `“${val.t}”`}
+  }catch(e){}
+  return null;
+}
+function applyInput(aid,role,key,val,who){
+  if(!AS[aid]||!ALLOW[role]||!ALLOW[role].includes(key))return false;
+  const w=S.work[aid]||(S.work[aid]={});
+  const old=w[key];
+  if(JSON.stringify(old)===JSON.stringify(val))return false;
+  if(key==='hud'){if(old&&old.t===val.t&&old.n===val.n)return false}
+  w[key]=val;
+  const d=describe(aid,role,key,val,old);
+  if(d){S.feed.unshift({t:Date.now(),c:aid,r:role,who:String(who||'').slice(0,24),d});S.feed=S.feed.slice(0,40)}
+  return true;
+}
+
+/* ======================= SYNC ======================= */
+let LOCK='';
+const VIEW=()=>{const h=location.hash.slice(1);const m=/^crew-([a-d])$/.exec(h);if(m){LOCK=m[1].toUpperCase();return 'play'}LOCK='';if(['stage','play','host','cards','show'].includes(h))return h;return innerWidth<760?'play':'stage'};
+let view=VIEW(),room=null,db=null,leader=false,stageSeen=false,seen={},wTimer=null,writing=false,dirty=false;
+let PID='';try{PID=localStorage.getItem('rrpid')||''}catch(e){}
+if(!PID){PID=Math.random().toString(36).slice(2,10);try{localStorage.setItem('rrpid',PID)}catch(e){}}
+function isLeader(){return view==='stage'||(view==='host'&&!stageSeen)}
+const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','timer'];
+let leaderSeen=false,lastNav=0,navV=0;
+function sendNav(){if(room&&isLeader()){const n={};NAV.forEach(k=>n[k]=S[k]);room.emit('st',n).catch(()=>{})}}
+function commit(){ // leader changed state
+  S.v++;render();sendNav();
+  try{localStorage.setItem('rrstate',JSON.stringify(S))}catch(e){}
+  dirty=true;flush();
+}
+async function flush(){
+  if(!db||writing||!dirty||!isLeader())return;
+  writing=true;dirty=false;
+  try{await db.doc('live/state').set(JSON.parse(JSON.stringify(S)))}catch(e){}
+  writing=false;if(dirty)setTimeout(flush,300);
+}
+const doneCmd=new Set();
+function cmd(c){ // facilitator command
+  if(isLeader()){runCmd(c);return}
+  c=Object.assign({id:Math.random().toString(36).slice(2,10)},c);
+  if(room)room.emit('cmd',c).catch(()=>{});
+  try{localStorage.setItem('rrcmd',JSON.stringify(c))}catch(e){}
+}
+function takeCmd(c){if(!c||!c.id){runCmd(c);return}if(doneCmd.has(c.id))return;doneCmd.add(c.id);runCmd(c)}
+const showOpen=()=>{try{return Date.now()-(+localStorage.getItem('rrshow')||0)<5000}catch(e){return false}};
+addEventListener('storage',e=>{
+  if(e.key==='rrcmd'&&isLeader()){try{takeCmd(JSON.parse(e.newValue))}catch(x){}}
+  if(e.key==='rrstate'&&!isLeader()){try{const d=JSON.parse(e.newValue);if(d&&d.v>=S.v){S=Object.assign(blank(),d);render()}}catch(x){}}
+});
+function autoplay(aid,role,ph){
+  const a=AS[aid],w=S.work[aid]||(S.work[aid]={});const set=(k,v)=>applyInput(aid,role,k,v,'Facilitator');
+  if(role==='re'&&ph==='ara')set('ara',{p:a.ref.p,c:Object.assign({},a.ref.c)});
+  if(role==='re'&&ph==='rcm')set('rcm',Object.fromEntries(a.fms.map(f=>[f.id,f.best])));
+  if(role==='te'&&ph==='ara')set('ev',[0,1,2,3]);
+  if(role==='te'&&ph==='rcm')set('det',a.fms.map(f=>f.id));
+  if(role==='te'&&ph==='operate')set('conf',a.an.map(x=>x.id));
+  if(role==='op'&&ph==='operate')set('wr',Object.fromEntries(a.an.map(x=>[x.id,{p:x.p,fm:x.fm}])));
+  const js=jobs(aid,w);
+  if(role==='te'&&ph==='plan')set('walk',Object.fromEntries(js.filter(j=>j.type!=='BI'&&!(j.blk&&j.blk[0]==='walk')).map(j=>[j.id,true])));
+  if(role==='op'&&ph==='plan')set('win',Object.fromEntries(js.filter(j=>j.type!=='BI'&&!(j.blk&&j.blk[0]==='window')).map(j=>[j.id,true])));
+  if(role==='pl'&&ph==='plan')set('plan',Object.fromEntries(js.filter(j=>j.type!=='BI').map(j=>[j.id,Object.fromEntries(RITEMS.filter(([k,,,who])=>who==='pl'&&!(j.blk&&j.blk[0]===k)).map(([k])=>[k,true]))])));
+  if(role==='su'&&ph==='plan')set('cap',Object.assign({},CAPDEF));
+  if(role==='su'&&ph==='schedule'){const c=cap(w),ld={Mech:0,Elec:0,'I&C':0};js.filter(j=>j.type==='BI').forEach(j=>ld[j.craft]+=j.h);const pick=[];js.filter(j=>j.type!=='BI'&&j.ready>=85).forEach(j=>{if(ld[j.craft]+j.h<=c[j.craft]*1.1){ld[j.craft]+=j.h;pick.push(j.id)}});set('sched',pick)}
+  if(role==='te'&&ph==='schedule'){const R=results(aid);set('exec',Object.fromEntries(R.reg.map(j=>[j.id,{a:'Degraded'}])))}
+}
+function advance(d){
+  const ph=PH[S.phase][0];
+  if(ph==='control'&&S.deb!=null){const n=active().length;S.deb=d>0?Math.min(n,S.deb+1):S.deb-1;if(S.deb<0)S.deb=null;return}
+  if(d>0){
+    if(ph==='intro'&&S.scene<SCENES.length-1){S.scene++;return}
+    if(S.intro){S.intro=false;return}
+    if(S.phase<PH.length-1){S.phase++;S.reveal=false;S.timer=null;S.intro=PH[S.phase][0]!=='lobby';S.scene=0}
+  }else{
+    if(ph==='intro'&&S.scene>0){S.scene--;return}
+    if(!S.intro&&ph!=='intro'&&ph!=='lobby'){S.intro=true;return}
+    if(S.phase>0){S.phase--;S.intro=false;if(PH[S.phase][0]==='intro')S.scene=SCENES.length-1}
+  }
+}
+function runCmd(c){
+  if(!c||typeof c!=='object')return;
+  if(c.c==='adv'){advance(c.d>0?1:-1)}
+  else if(c.c==='phase'){S.phase=Math.max(0,Math.min(PH.length-1,c.v|0));S.reveal=false;S.intro=false;S.scene=0}
+  else if(c.c==='timer'){S.timer=c.v?Date.now()+c.v*60000:null}
+  else if(c.c==='crews'){S.nCrews=Math.max(1,Math.min(4,c.v|0))}
+  else if(c.c==='breakin'){S.breakin=!S.breakin}
+  else if(c.c==='seats'){S.seats=c.v===2?2:1}
+  else if(c.c==='spot'){S.spot=['A','B','C','D','auto'].includes(c.v)?c.v:null}
+  else if(c.c==='deb'){S.deb=c.v==null?null:Math.max(0,c.v|0);if(S.deb!=null){S.weekRun=true;S.spot=null}}
+  else if(c.c==='seat'){const q=S.players[c.pid];if(!q)return;if(c.r==='x')delete S.players[c.pid];else if(ROLES[c.r]&&(c.r==='ad'||taken(q.c,c.r,c.pid)<seatsFor(c.r)))q.r=c.r;else return}
+  else if(c.c==='week'){S.weekRun=!S.weekRun}
+  else if(c.c==='reveal'){S.reveal=!S.reveal}
+  else if(c.c==='join'){S.joinUrl=String(c.v||'').slice(0,300)}
+  else if(c.c==='reset'){const j=S.joinUrl,n=S.nCrews;S=blank();S.joinUrl=j;S.nCrews=n;seen={}}
+  else if(c.c==='auto'){const ph=PH[S.phase][0];(c.r==='all'?RK:[c.r]).forEach(r=>(c.a==='all'?active().map(a=>a.id):[c.a]).forEach(a=>autoplay(a,r,ph)))}
+  else if(c.c==='input'){applyInput(c.a,c.r,c.k,c.v,'Facilitator')}
+  else return;
+  commit();
+}
+function onPeersChange(ch){
+  stageSeen=ch.peers.some(p=>!p.sameTab&&p.presence&&p.presence.view==='stage');showSeen=ch.peers.some(p=>!p.sameTab&&p.presence&&p.presence.view==='show');
+  const ls=ch.peers.some(p=>!p.sameTab&&p.presence&&(p.presence.view==='stage'||p.presence.view==='host'));if(ls!==leaderSeen){leaderSeen=ls;if(view==='show')renderShow()}
+  if(!isLeader())return;
+  let changed=false;
+  ch.peers.forEach(p=>{
+    const q=p.presence||{};
+    if(q.view!=='play'||!q.pid||!AS[q.crew]||!ROLES[q.role])return;
+    if(AS[q.crew]&&ASSETS.indexOf(AS[q.crew])>=S.nCrews)return;
+    const pid=String(q.pid).slice(0,16);
+    const pl=S.players[pid];const name=String(q.name||'').slice(0,24);
+    if(!pl||pl.c!==q.crew||pl.w!==q.role){ // new pick: give the seat if one is free, else advisor
+      const r=taken(q.crew,q.role,pid)<seatsFor(q.role)?q.role:'ad';
+      S.players[pid]={n:name,c:q.crew,w:q.role,r,t:Date.now()};changed=true;
+      if(r!==q.role)S.feed.unshift({t:Date.now(),c:q.crew,r:'ad',who:name,d:`joined as advisor (${ROLES[q.role].n} seat taken)`});
+    }else if(pl.n!==name){pl.n=name;changed=true}
+    const role=S.players[pid].r;
+    const sq=q.seq|0;
+    if(q.inp&&typeof q.inp==='object'&&sq>(seen[pid]||0)){
+      seen[pid]=sq;
+      Object.keys(q.inp).forEach(k=>{if((role===q.role||k==='hud')&&applyInput(q.crew,role,k,q.inp[k],name||ROLES[role].s))changed=true});
+    }
+  });
+  if(changed)commit();
+}
+async function connect(){
+  if(!(window.claude&&window.claude.use))return;
+  const use=n=>window.claude.use(n);
+  try{db=await use('db')}catch(e){db=null}
+  try{room=await use('room')}catch(e){room=null}
+  if(db){
+    db.doc('live/state').onSnapshot(sn=>{
+      if(!sn.exists)return;const d=sn.data();
+      if(isLeader()){if(S.v===0&&d.v>0){S=JSON.parse(JSON.stringify(d));render()}return}
+      if(view==='show'||d.v>=S.v||d.v<5&&S.v>50){if(view==='show'&&d.v<navV)return;S=JSON.parse(JSON.stringify(d));render()}
+    },()=>{});
+  }
+  if(room){
+    const lv=$('live');
+    room.onConnection(ok=>{if(lv){lv.textContent=ok?'live · phones connected':'reconnecting…';lv.className=ok?'on':''}},()=>{if(lv)lv.textContent='offline mode'});
+    room.onPeers(onPeersChange,()=>{});
+    room.on('cmd',m=>{if(!m.sameTab&&isLeader())takeCmd(m.data)});
+    room.on('st',m=>{if(m.sameTab||isLeader()||!m.data||typeof m.data!=='object')return;lastNav=Date.now();const n=m.data;if(view==='show'||(n.v|0)>S.v){const ch=NAV.some(k=>JSON.stringify(S[k])!==JSON.stringify(n[k]));NAV.forEach(k=>{if(k in n)S[k]=n[k]});navV=S.v;if(ch)render()}});
+    setInterval(sendNav,3000);
+    if(view==='play')sendPresence();else room.presence({view}).catch(()=>{});
+    if(isLeader())flush();
+  }
+  render();
+}
+
+/* ======================= PLANT SVG ======================= */
+const POS={A:{x:95,y:150,w:170,h:66,cl:[80,262]},B:{x:548,y:420,w:46,h:46,cl:[500,520]},C:{x:305,y:120,w:140,h:120,cl:[300,262]},D:{x:110,y:490,w:70,h:56,cl:[210,535]}};
+function person(x,y,role,cc,bob,cnt){
+  const h=ROLES[role].hat;
+  return `<g transform="translate(${x},${y})"><g class="${bob?'bob':''}">
+   <rect x="-9" y="6" width="18" height="20" rx="5" fill="${cc}"/>
+   <rect x="-2" y="6" width="4" height="20" fill="#F5F3EF" opacity=".5"/>
+   <circle cy="-1" r="7" fill="#E9C9A8"/>
+   <path d="M-9 -3 a9 8 0 0 1 18 0 z" fill="${h}"/><rect x="-11" y="-4" width="22" height="3" rx="1.5" fill="${h}"/>
+   </g><text y="38" text-anchor="middle" font-size="9.5" font-weight="600" fill="#D9D9DB" font-family="Poppins">${ROLES[role].s}${cnt>1?'×'+cnt:''}</text></g>`;
+}
+function plantSVG(){
+  const ph=PH[S.phase][0],now=Date.now();
+  const R={};active().forEach(a=>R[a.id]=results(a.id));
+  const tripA=R.A&&R.A.trip,tripC=R.C&&R.C.trip,tripD=R.D&&R.D.trip,tripB=R.B&&R.B.trip;
+  const t1off=tripA||tripC,t2off=tripD;
+  const fl=(d,col,off,slow)=>`<path d="${d}" class="flow${off?' off':''}${slow?' slow':''}" stroke="${col}"/>`;
+  let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1d22"/><stop offset="1" stop-color="#141414"/></linearGradient></defs>
+  <rect width="1000" height="600" fill="url(#sky)"/>
+  <path d="M0 95 L70 60 L120 78 L190 30 L260 70 L330 42 L420 85 L500 50 L590 80 L660 35 L740 72 L820 45 L900 78 L1000 55 L1000 110 L0 110Z" fill="#202227"/>
+  <rect y="108" width="1000" height="492" fill="#18191c"/>
+  <text x="18" y="132" font-size="11" fill="#6f7073" font-family="Poppins">Train 1</text><text x="18" y="360" font-size="11" fill="#6f7073" font-family="Poppins">Train 2</text>`;
+  // flows
+  s+=fl('M40 140 L40 420 M40 183 L95 183 M40 398 L95 398','#D9A23B',false,true);
+  s+=fl('M265 183 L305 183','#E07B39',t1off);
+  s+=fl('M265 398 L305 398','#E07B39',t2off);
+  s+=fl('M445 150 L520 150 L520 190 L600 190','#F5F3EF',t1off);
+  s+=fl('M445 365 L520 365 L520 215 L600 215','#F5F3EF',t2off);
+  s+=fl('M680 318 L680 443 L594 443','#6E93B3',false);
+  s+=fl('M548 443 L480 443 L480 220 L445 220 M480 430 L445 430','#6E93B3',tripB);
+  s+=fl('M740 300 L800 300 M800 330 L740 330','#6E93B3',false,true);
+  s+=fl('M240 164 L255 164 L255 96 M290 70 L930 70','#C8322C',t1off);
+  s+=fl('M145 490 L145 590 L975 590 L975 70','#C8322C',t2off);
+  s+=fl('M835 205 L870 205 L870 70','#C8322C',false);
+  // GT1 / GT2
+  const gt=(x,y,lab,off)=>`<g><rect x="${x}" y="${y}" width="40" height="66" rx="4" fill="#2E2E31" stroke="#4a4a4e"/><path d="M${x+40} ${y+8} L${x+120} ${y+18} L${x+120} ${y+48} L${x+40} ${y+58}Z" fill="#3E4C57"/><rect x="${x+120}" y="${y+14}" width="50" height="38" rx="3" fill="#2E2E31" stroke="#4a4a4e"/><circle cx="${x+80}" cy="${y+33}" r="13" fill="none" stroke="#A9A9AD" stroke-width="2" stroke-dasharray="6 5" class="spin${off?' off':''}"/><text x="${x+85}" y="${y+84}" text-anchor="middle" font-size="12" fill="#D9D9DB" font-family="Poppins" font-weight="600">${lab}</text></g>`;
+  s+=gt(95,150,'',tripA)+gt(95,365,'GT-2 · 250 MW',false);
+  // GSUs
+  const tx=(x,y,lab)=>`<g><rect x="${x}" y="${y}" width="70" height="56" rx="4" fill="#2E2E31" stroke="#4a4a4e"/>${[0,1,2,3,4].map(i=>`<rect x="${x+8+i*12}" y="${y+10}" width="6" height="36" fill="#3E4C57"/>`).join('')}<circle cx="${x+20}" cy="${y-8}" r="5" fill="#6f7073"/><circle cx="${x+50}" cy="${y-8}" r="5" fill="#6f7073"/><text x="${x+35}" y="${y+72}" text-anchor="middle" font-size="12" fill="#D9D9DB" font-family="Poppins" font-weight="600">${lab}</text></g>`;
+  s+=tx(220,40,'GSU-1');
+  s+=tx(110,490,S.nCrews>3?'':'GSU-2');
+  // HRSGs
+  const hr=(x,y,lab,off)=>`<g><rect x="${x}" y="${y}" width="140" height="120" rx="4" fill="#2E2E31" stroke="#4a4a4e"/>${[0,1,2,3,4,5].map(i=>`<line x1="${x+14+i*21}" y1="${y+14}" x2="${x+14+i*21}" y2="${y+106}" stroke="#3E4C57" stroke-width="5"/>`).join('')}<rect x="${x+150}" y="${y-60}" width="20" height="180" fill="#2E2E31" stroke="#4a4a4e"/><g class="plume" ${off?'style="display:none"':''}><circle cx="${x+160}" cy="${y-64}" r="10" fill="#A9A9AD"/><circle cx="${x+160}" cy="${y-64}" r="8" fill="#A9A9AD" style="animation-delay:1.3s"/><circle cx="${x+160}" cy="${y-64}" r="9" fill="#A9A9AD" style="animation-delay:2.6s"/></g><text x="${x+70}" y="${y+138}" text-anchor="middle" font-size="12" fill="#D9D9DB" font-family="Poppins" font-weight="600">${lab}</text></g>`;
+  s+=hr(305,120,S.nCrews>2?'':'HRSG-1',t1off)+hr(305,335,'HRSG-2',t2off);
+  // ST + gen
+  s+=`<g><path d="M600 175 L700 160 L700 245 L600 230Z" fill="#3E4C57"/><rect x="700" y="172" width="20" height="60" fill="#2E2E31"/><circle cx="790" cy="205" r="42" fill="#2E2E31" stroke="#4a4a4e"/><circle cx="790" cy="205" r="22" fill="none" stroke="#A9A9AD" stroke-width="2" stroke-dasharray="7 6" class="spin"/><text x="700" y="268" text-anchor="middle" font-size="12" fill="#D9D9DB" font-family="Poppins" font-weight="600">ST-1 · 250 MW</text></g>`;
+  // condenser
+  s+=`<g><rect x="620" y="285" width="120" height="50" rx="20" fill="#2E2E31" stroke="#4a4a4e"/><text x="680" y="314" text-anchor="middle" font-size="11" fill="#A9A9AD" font-family="Poppins">Condenser</text></g>`;
+  // cooling tower
+  s+=`<g><path d="M820 400 Q840 330 828 280 L912 280 Q900 330 920 400Z" fill="#2E2E31" stroke="#4a4a4e"/><g class="plume"><circle cx="870" cy="275" r="18" fill="#8A8A8D"/><circle cx="860" cy="275" r="14" fill="#8A8A8D" style="animation-delay:1.4s"/><circle cx="880" cy="275" r="16" fill="#8A8A8D" style="animation-delay:2.8s"/></g><text x="870" y="420" text-anchor="middle" font-size="11" fill="#A9A9AD" font-family="Poppins">Cooling tower</text></g>`;
+  // pump
+  s+=`<g><circle cx="571" cy="443" r="23" fill="#2E2E31" stroke="#4a4a4e"/><circle cx="571" cy="443" r="11" fill="none" stroke="#A9A9AD" stroke-width="2" stroke-dasharray="5 4" class="spin${tripB?' off':''}"/><rect x="594" y="430" width="0" height="0"/><text x="571" y="486" text-anchor="middle" font-size="12" fill="#D9D9DB" font-family="Poppins" font-weight="600">${S.nCrews>1?'':'BFP-1A'}</text></g>`;
+  // switchyard
+  s+=`<g stroke="#6f7073" stroke-width="2" fill="none"><path d="M930 140 L945 40 L960 140 M935 105 L955 105 M940 70 L950 70 M925 45 L965 45"/></g><text x="945" y="158" text-anchor="middle" font-size="11" fill="#A9A9AD" font-family="Poppins">Grid</text>`;
+  const base=s;s='';
+  // playable assets: status + crew
+  active().forEach(a=>{
+    const p=POS[a.id],w=S.work[a.id]||{},rp=crewRpn(w),r=R[a.id];
+    let ring='#C8322C',label='Awaiting ARA',cls='pulse';
+    if(rp!=null){const L=lvl(rp);ring=L==='H'?'#C8322C':L==='M'?'#D9A23B':'#5E9E78';label=`RPN ${rp} · ${LVN[L]}`;cls=''}
+    if(r.trip){ring='#FF3B30';label='FORCED OUTAGE';cls='alarm'}
+    s+=`<rect x="${p.x-8}" y="${p.y-8}" width="${p.w+16}" height="${p.h+16}" rx="10" fill="none" stroke="${ring}" stroke-width="3" class="${cls}"/>`;
+    const lx=p.x+p.w/2,ly=p.y-18;
+    s+=`<g transform="translate(${lx},${ly})"><rect x="-92" y="-13" width="184" height="22" rx="11" fill="${a.cc}"/><text y="3" text-anchor="middle" font-size="11" font-weight="700" fill="#111" font-family="Poppins">${a.id} · ${esc(a.tag)} · ${esc(label)}</text></g>`;
+    if((ph==='operate'||ph==='plan')&&!S.weekRun){const open=a.an.filter(n=>!(w.wr&&w.wr[n.id]));if(open.length)s+=`<g transform="translate(${p.x+p.w+4},${p.y+4})" class="alarm"><circle r="11" fill="#FF3B30"/><text y="5" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">!</text></g>`}
+    // crew people
+    const lead=LEAD[ph]||[];const [cx,cy]=p.cl;
+    const last={};S.feed.forEach(f=>{if(f.c===a.id&&!last[f.r]&&now-f.t<12000)last[f.r]=f});
+    RK.forEach((role,i)=>{const n=Object.values(S.players).filter(q=>q.c===a.id&&q.r===role).length;s+=`<g opacity="${n||!Object.keys(S.players).length?1:.45}">${person(cx+i*32,cy,role,a.cc,lead.includes(role)&&ph!=='lobby'&&ph!=='control',n)}</g>`});
+    const bub=Object.values(last).sort((x,y)=>y.t-x.t)[0];
+    if(bub){const full=ROLES[bub.r].s+': '+bub.d,tx=full.length>34?full.slice(0,33)+'…':full;const bw=Math.max(120,tx.length*6.1+16);const bx=Math.min(cx-10,990-bw),by=cy-34;
+      s+=`<g><rect x="${bx}" y="${by-14}" width="${bw}" height="22" rx="8" fill="#F5F3EF"/><path d="M${cx+RK.indexOf(bub.r)*32-5} ${by+8} l5 7 l5 -7z" fill="#F5F3EF"/><text x="${bx+8}" y="${by+1}" font-size="10.5" fill="#141414" font-family="Poppins" font-weight="500">${esc(tx)}</text></g>`}
+  });
+  return [base,s,[tripA,tripB,tripC,tripD,S.nCrews].join()];
+}
+
+
+/* ======================= OPENING SCENES ======================= */
+const d=(ms)=>`style="animation-delay:${ms}ms"`;
+const SCENES={length:window.Cine?window.Cine.n:9};
+const SCENES_OLD=[
+ ()=>({cls:'dark',h:`<div class="scn"><div class="kick fu" ${d(200)}>Monday, January 18, 2027 · 5:42 AM · Salt Lake Valley</div><div class="mega fu" ${d(900)}>−8°F</div><div class="lead fu" ${d(1900)}>A polar front settles over the Wasatch Front.<br>Half a million furnaces switch on at the same time.</div></div>`}),
+ ()=>({cls:'dark',h:`<div class="scn"><div class="kick fu">Load on our plant, live</div><div class="mega fu" ${d(300)}><span data-count="742" data-from="430">430</span> <span style="font-size:.4em">MW</span></div>
+   <svg viewBox="0 0 900 220" style="width:100%;max-width:900px;margin-top:14px" class="fu" ${d(500)}><line x1="0" y1="30" x2="900" y2="30" stroke="#C8322C" stroke-width="2" stroke-dasharray="8 6"/><text x="896" y="22" text-anchor="end" fill="#C8322C" font-size="14" font-family="Poppins">Capacity 750 MW</text>
+   <path d="M0 190 C80 186 120 170 170 150 S260 120 300 128 S380 150 430 120 S520 60 580 52 S700 60 740 44 S840 36 900 34" fill="none" stroke="#F5F3EF" stroke-width="4" stroke-dasharray="1400" stroke-dashoffset="1400" style="animation:draw 3s .6s forwards"/>
+   <text x="0" y="214" fill="#6f7073" font-size="13" font-family="Poppins">Mon</text><text x="890" y="214" text-anchor="end" fill="#6f7073" font-size="13" font-family="Poppins">Sun · forecast peak</text></svg>
+   <div class="lead fu" ${d(2600)}>And it keeps climbing all week.</div></div>`}),
+ ()=>({cls:'cine',h:`<div class="scn"><div class="kick fu" ${d(200)}>Wasatch Power Cooperative presents</div><div class="h1 fu" ${d(700)} style="font-size:clamp(54px,7.4vw,112px)">${PLANT}</div>
+   <div class="facts">${[['750 MW','2×1 combined cycle'],['2012','in commercial operation'],['560,000','homes it keeps warm'],['#1','must-run unit in winter peaks']].map((f,i)=>`<div class="fu" ${d(1500+i*250)}><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')}</div>
+   <div class="lead fu" ${d(2700)}>Two gas turbines, two heat-recovery steam generators, one steam turbine. Fourteen winters old.</div></div>`}),
+ ()=>({cls:'cine',h:`<div class="scn"><div class="kick fu">This week</div><div class="h1 fu" ${d(300)}>Capacity 750 MW. Demand 742 MW.<br>Margin: <span style="color:var(--red)">8 MW</span>.</div>
+   <div class="capbar fu" ${d(500)}><i></i><em></em></div><div class="capleg fu" ${d(600)}><span>0 MW</span><span>Demand 742 · 98.9% of capacity</span><span>750 MW</span></div>
+   <div class="lead fu" ${d(2800)}>One trip at peak and the cooperative buys power at <b style="color:var(--ink)">$${PRICE}/MWh</b>, if it can find any.<br>A 250 MW trip costs <b style="color:var(--ink)">$<span data-count="${250*PRICE}" data-from="0" data-delay="3000">0</span> every hour</b>.</div></div>`}),
+ ()=>({cls:'cine',h:`<div class="scn l"><div class="kick fu">Operating context · last winter</div><div class="h1 fu" ${d(300)}>Bonneville already told us its story.</div>
+   <div class="stats">${[['11','forced outages',11],['6.8%','EFOR · target 3%',null],['62%','of maintenance was reactive',62],['41%','schedule compliance',41],['$9.4M','replacement power bought',null]].map((x,i)=>`<div class="fu" ${d(900+i*350)}><b>${x[2]!=null?`<span data-count="${x[2]}" data-from="0" data-delay="${900+i*350}">0</span>${x[0].replace(/[0-9]/g,'')}`:x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
+   <div class="lead fu" ${d(3000)}>Backlog: 2,400 hours. Planners chasing parts. Technicians waiting on permits. Engineers writing PMs nobody executes.</div></div>`}),
+ ()=>({cls:'cine',h:`<div class="scn"><div class="h1 fu" ${d(200)}>The problem is not effort.</div><div class="h1 fu" ${d(1300)} style="color:var(--red)">It is direction.</div>
+   <div class="lead fu" ${d(2400)}>Everyone works hard. Nobody works on the same risk.</div>
+   <svg viewBox="0 0 900 110" style="width:100%;max-width:820px;margin-top:26px" class="fu" ${d(3000)}>${RK.map((k,i)=>`<g transform="translate(${90+i*180},40)">${person(0,0,k,'#3E4C57',false,0).replace(/<text[\s\S]*?<\/text>/,'')}<text y="58" text-anchor="middle" fill="#A9A9AD" font-size="13" font-family="Poppins">${ROLES[k].n}</text></g>`).join('')}<path d="M110 52 L250 52 M290 52 L430 52 M470 52 L610 52 M650 52 L790 52" stroke="#C8322C" stroke-width="3" stroke-dasharray="8 7" class="flow"/></svg></div>`}),
+ ()=>({cls:'cine',h:`<div class="scn"><div class="kick fu">Risk-Driven Reliability</div><div class="h1 fu" ${d(300)}>Three disciplines. One chain of decisions.</div>
+   <div class="disc">${[['Asset Risk Analysis','Where is the risk?','Consequence × Probability = RPN','ISO 55001 · ISO 31000'],['Reliability-Centered Maintenance','What is worth doing about it?','The right task for each failure mode','SAE JA1011 · IEC 60300-3-11'],['Planning & Scheduling','Is the work ready, and done on time?','≥85% readiness · capacity-based schedule','Doc Palmer · SMRP · EN 15341']].map((x,i)=>`<div class="fu" ${d(1000+i*700)}><span class="n">${i+1}</span><b>${x[0]}</b><div style="color:var(--ink);font-size:17px">${x[1]}</div><div style="margin-top:8px">${x[2]}</div><i>${x[3]}</i></div>`).join('')}</div>
+   <div class="chain fu" ${d(3300)}>${['Risk','Strategy','Work request','Plan','Schedule','Execute','Control'].map((x,i)=>`<span style="animation-delay:${i*.5}s">${x}</span>`).join('<em>→</em>')}</div></div>`}),
+ ()=>({cls:'cine',h:`<div class="scn"><div class="kick fu">Your mission</div><div class="mega fu" ${d(300)} style="font-size:clamp(50px,7vw,104px)">4 assets. 4 crews.<br>1 winter week.</div>
+   <div class="lead fu" ${d(1500)}>Every decision you make will move the megawatts on this screen.<br>Keep ${PLANT} above <b style="color:var(--ink)">742 MW</b>.</div>
+   <div class="kick fu" ${d(2600)} style="margin-top:26px;font-size:20px">Next: pick your character →</div></div>`})
+];
+/* ======================= ROUND CONCEPT CARDS ======================= */
+const roleChips=ks=>`<div class="who">${ks.map(k=>`<div><svg viewBox="-20 -16 40 44">${person(0,0,k,'#3E4C57',false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg>${ROLES[k].n}</div>`).join('')}</div>`;
+const RC={
+ ara:{n:1,q:'Which asset can hurt us most?',lead:['re','te'],feeds:'RPN and criticality → <b>the Reliability Engineer’s RCM</b>',
+  viz:()=>`<h4>Quantified risk exposure</h4><div class="frm"><span>Consequence</span><b>×</b><span>Probability</span><b>=</b><span style="background:var(--red);color:#fff">RPN</span></div>
+  <div class="mx">${[5,4,3,2,1].map(p=>[1,2,3,4,5].map(c=>{const r=p*c,L=lvl(r);return `<i style="background:${L==='H'?'#C8322C':L==='M'?'#D9A23B':'#5E9E78'};${L==='H'?'color:#fff':''}">${r}</i>`}).join('')).join('')}</div>
+  <p class="sm" style="margin:12px 0 0">Consequence weights: Operation .50 · Safety/regulatory .35 · Environmental .15 · Maintenance cost .10<br>RPN 1–6 Low · 7–14 Medium · 15–25 High</p>`},
+ rcm:{n:2,q:'How does it fail, and what is worth doing about it?',lead:['re','te'],feeds:'Maintenance tasks → <b>the Planner’s work bank</b>',
+  viz:()=>`<h4>RCM decision logic (SAE JA1011)</h4><div class="tree">${[['Gives a warning you can measure?','Condition-based'],['Wears out with age, predictably?','Time-based PM'],['Hidden until you need it?','Failure-finding test'],['Low consequence, redundant?','Run to failure'],['Nothing works?','Redesign']].map(x=>`<div>${x[0]}<span>${x[1]}</span></div>`).join('')}</div>`},
+ operate:{n:3,q:'What is the plant telling us?',lead:['op','te'],feeds:'Work requests with priority → <b>the Planner</b>',
+  viz:()=>`<h4>The P-F interval: your window to plan</h4><svg viewBox="0 0 420 190" style="width:100%"><path d="M20 30 L200 34 C280 40 320 90 360 170" fill="none" stroke="#F5F3EF" stroke-width="3"/><circle cx="235" cy="44" r="8" fill="#D9A23B"/><text x="235" y="24" text-anchor="middle" fill="#D9A23B" font-size="14" font-family="Poppins" font-weight="600">P · detectable</text><circle cx="360" cy="170" r="8" fill="#C8322C"/><text x="350" y="160" text-anchor="end" fill="#C8322C" font-size="14" font-family="Poppins" font-weight="600">F · failure</text><path d="M235 120 L360 120" stroke="#6E93B3" stroke-width="2" marker-end="url(#ar)"/><text x="297" y="112" text-anchor="middle" fill="#6E93B3" font-size="13" font-family="Poppins">plan it here</text><text x="20" y="185" fill="#6f7073" font-size="12" font-family="Poppins">Time →</text><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6E93B3"/></marker></defs></svg><p class="sm" style="margin:6px 0 0">P1 emergency · P2 this week · P3 routine. Detect early and the job becomes planned work.</p>`},
+ plan:{n:4,q:'Is the work ready to execute?',lead:['pl','op','te','su'],feeds:'Ready, risk-ranked backlog → <b>the Supervisor’s schedule</b>',
+  viz:()=>`<h4>Planning discipline (Doc Palmer)</h4><div class="stg">${[['Capacity','Hours by specialty'],['Work bank','CM · PM · PdM · backlog'],['Package','≥85% readiness, key blocker'],['Prioritize','Risk × urgency × readiness']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>
+  <div class="tree" style="margin-top:10px">${RITEMS.map(r=>`<div>${r[1]} <span>${r[2]}% · ${ROLES[r[3]].s}</span></div>`).join('')}</div><p class="sm" style="margin:10px 0 0">“The plan does not have to be perfect.”</p>`},
+ schedule:{n:5,q:'Which jobs first, and how much can we load?',lead:['su','te'],feeds:'Executed work and as-found data → <b>back to the Reliability Engineer</b>',
+  viz:()=>`<h4>Capacity-based scheduling</h4>${[['Mech',108],['Elec',96],['I&C',112]].map(x=>`<div class="crow" style="color:var(--ink)"><span>${x[0]}</span><b>${x[1]}%</b></div><div class="bar" style="height:12px"><i style="width:${Math.min(100,x[1])}%"></i></div>`).join('')}<p class="sm" style="margin:12px 0 0">Load slightly above 100%: something always drops. Schedule by risk, never schedule unready work, expect a break-in.</p>`},
+ control:{n:6,q:'Did our decisions protect the megawatts?',lead:RK,feeds:'Lessons → <b>the next risk review</b>',
+  viz:()=>`<h4>The scoreboard (SMRP · EN 15341)</h4><div class="tree">${[['WOs ≥85% ready when scheduled','≥90%'],['Average backlog readiness','≥80%'],['Schedule compliance','≥85%'],['PM : CM ratio','rising'],['MW kept above demand','742 MW']].map(x=>`<div>${x[0]}<span>${x[1]}</span></div>`).join('')}</div>`}
+};
+/* ======================= GAME FEEL ======================= */
+let SND=true;try{SND=localStorage.getItem('rrsnd')!=='0'}catch(e){}
+let actx=null;
+const wake=()=>{if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume().catch(()=>{});Amb.apply()};addEventListener('pointerdown',wake);addEventListener('keydown',wake);
+let showSeen=false;
+function audible(){return SND&&view!=='play'&&view!=='cards'&&!((view==='stage'||view==='host')&&(showOpen()||showSeen))&&!(view==='host'&&!isLeader())}
+function sweep(type,f0,f1,dur,vol=.1,lp=2000){if(!actx||!audible())return;try{const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain(),f=actx.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+dur*.15);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(f).connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+.1)}catch(e){}}
+function chords(seq,type='triangle',vol=.07){if(!actx||!audible())return;try{let t=actx.currentTime+.02;seq.forEach(([notes,dur])=>{notes.forEach(fr=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.04);g.gain.setValueAtTime(vol,t+dur*.6);g.gain.exponentialRampToValueAtTime(.001,t+dur*1.25);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur*1.3)});t+=dur})}catch(e){}}
+const Amb=(()=>{let built=false,g={},master,crack,target={};
+  function build(){if(built||!actx)return;built=true;const c=actx;master=c.createGain();master.gain.value=0;master.connect(c.destination);
+    const buf=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const noise=()=>{const n=c.createBufferSource();n.buffer=buf;n.loop=true;n.start();return n};
+    const G=n=>{const x=c.createGain();x.gain.value=0;x.connect(master);g[n]=x;return x};
+    const osc=(type,f,vol,dest)=>{const o=c.createOscillator(),x=c.createGain();o.type=type;o.frequency.value=f;x.gain.value=vol;o.connect(x).connect(dest);o.start();return o};
+    const lfo=(f,depth,param)=>{const o=c.createOscillator(),x=c.createGain();o.frequency.value=f;x.gain.value=depth;o.connect(x).connect(param);o.start()};
+    const filt=(type,f,q,dest)=>{const x=c.createBiquadFilter();x.type=type;x.frequency.value=f;x.Q.value=q;x.connect(dest);return x};
+    {const out=G('wind'),f=filt('bandpass',520,.8,out);noise().connect(f);lfo(.11,280,f.frequency);lfo(.31,90,f.frequency)}
+    {const out=G('city'),pre=c.createGain();pre.gain.value=1.6;pre.connect(out);noise().connect(filt('lowpass',200,.3,pre));osc('sine',98,.05,out);osc('sine',147,.03,out)}
+    {const out=G('hum'),f=filt('lowpass',520,.5,out);osc('sawtooth',60,.22,f);osc('sine',120,.25,out);osc('sine',180,.06,out);crack=c.createGain();crack.gain.value=0;crack.connect(out);noise().connect(filt('highpass',5200,.5,crack))}
+    {const out=G('plant'),f=filt('lowpass',320,.5,out);osc('sawtooth',82,.12,f);osc('sine',41,.4,out);const w=osc('sine',2100,.012,out);lfo(.3,30,w.frequency);const st=c.createGain();st.gain.value=.12;st.connect(out);noise().connect(filt('bandpass',1800,.5,st))}
+    {const out=G('tension'),f=filt('lowpass',240,2,out);osc('sawtooth',55,.3,f);osc('sawtooth',55.7,.3,f);lfo(.09,130,f.frequency);osc('sine',466,.025,out);osc('sine',494,.025,out)}
+    setInterval(()=>{if(!(target.hum>0)||Math.random()>.5)return;const t=c.currentTime;crack.gain.setValueAtTime(.6,t);crack.gain.exponentialRampToValueAtTime(.001,t+.04+Math.random()*.08)},260);
+    setInterval(()=>{if(!target.heart||!audible())return;[0,.2].forEach(dl=>{const t=c.currentTime+dl,o=c.createOscillator(),x=c.createGain();o.frequency.setValueAtTime(72,t);o.frequency.exponentialRampToValueAtTime(38,t+.16);x.gain.setValueAtTime(.5,t);x.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(x).connect(c.destination);o.start(t);o.stop(t+.25)})},1000);
+    setInterval(apply,1500);
+  }
+  function apply(){build();if(!built)return;const t=actx.currentTime;master.gain.setTargetAtTime(audible()?.5:0,t,.3);Object.keys(g).forEach(n=>g[n].gain.setTargetAtTime(target[n]||0,t,.5))}
+  return {set(l){target=l||{};apply()},apply};
+})();
+window.__amb=l=>Amb.set(l);
+function tone(notes,type='sine',vol=.12){
+  if(!actx||!audible())return;
+  try{let t=actx.currentTime;notes.forEach(([f,dur])=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+.05);t+=dur*.55})}catch(e){}
+}
+const sfx=window.__sfx={chime:()=>tone([[660,.18],[880,.18],[1320,.35]]),whoosh:()=>tone([[70,.6]],'sine',.25),alarm:()=>tone([[440,.25],[330,.25],[440,.25],[330,.25]],'square',.06),fanfare:()=>tone([[523,.2],[659,.2],[784,.2],[1047,.6]],'triangle',.14),tick:()=>tone([[1200,.05]],'square',.03),low:()=>tone([[180,.25],[140,.3]],'sawtooth',.06),
+  riser:()=>{sweep('sawtooth',70,520,2.4,.1,1400);sweep('sine',200,1800,2.4,.05,6000)},
+  powerdown:()=>{sweep('sawtooth',260,28,2.8,.16,900);sweep('sine',1900,60,2.2,.05,6000)},
+  rewind:()=>{sweep('sawtooth',160,1900,1,.08,5000);setTimeout(()=>sweep('sawtooth',200,2400,.9,.07,5000),700)},
+  stage:()=>{tone([[392,.12],[523,.12],[659,.12],[784,.14],[1047,.5]],'triangle',.13);chords([[[196,392],1.1]],'sine',.06)},
+  warm:()=>chords([[[261.6,329.6,392],1.4],[[349.2,440,523.3],1.4],[[392,493.9,587.3,784],2.4]],'sine',.06),
+  triumph:()=>chords([[[261.6,329.6,392],.5],[[261.6,329.6,392],.25],[[349.2,440,523.3],.6],[[392,493.9,587.3],.6],[[523.3,659.3,784,1046.5],2.6]],'triangle',.08),
+  somber:()=>chords([[[220,261.6,329.6],1.4],[[196,233.1,293.7],1.4],[[174.6,207.7,261.6],2.6]],'sine',.07)};
+window.__confetti=n=>confetti(n);
+function confetti(n=90){
+  const box=$('confetti');if(!box||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const col=['#C8322C','#E3A33B','#F5F3EF','#5E9E78','#6E93B3'];
+  let h='';for(let i=0;i<n;i++){h+=`<i style="left:${Math.random()*100}%;background:${col[i%5]};--dx:${(Math.random()-.5)*300}px;--r:${Math.random()*900}deg;animation-duration:${2.2+Math.random()*2}s;animation-delay:${Math.random()*.6}s"></i>`}
+  box.insertAdjacentHTML('beforeend',h);setTimeout(()=>{box.innerHTML=''},5000);
+}
+function achievements(aid){
+  const a=AS[aid],w=S.work[aid]||{},out=[],rp=crewRpn(w);
+  if((w.ev||[]).length===4)out.push(['ev','Field truth shared','All evidence reached the RE']);
+  if(rp!=null&&Math.abs(rp-refRpn(a))<=1)out.push(['rpn','Risk nailed','RPN within 1 point of the expert']);
+  const rc=w.rcm||{};
+  a.fms.forEach(f=>{if(f.best==='FF'&&rc[f.id]==='FF')out.push(['ff'+f.id,'Hidden failure caught','Failure-finding test on '+f.name]);if(f.best==='RTF'&&rc[f.id]==='RTF')out.push(['rtf','Smart run-to-failure','Not every failure deserves a PM'])});
+  if(a.fms.every(f=>rc[f.id]===f.best))out.push(['rcm','Perfect strategy','Right task for every failure mode']);
+  const wr=w.wr||{};if(a.an.every(n=>wr[n.id]&&wr[n.id].p===n.p))out.push(['tri','Perfect triage','Every priority right']);
+  const R=results(aid);
+  if(R.js.filter(j=>j.type!=='BI'&&j.ready>=85).length>=4)out.push(['rdy','Ready to execute','4+ packages at ≥85% readiness']);
+  if(R.reg.length>=3&&R.pctReady===1)out.push(['sch','Clean schedule','Only ready work on the schedule']);
+  if(S.weekRun&&R.comp>=.85)out.push(['cmp','Compliance ≥85%','The schedule actually happened']);
+  return out;
+}
+let seenAch=null,prevScore={},prevTrip={},lastScene=-1,lastKey='';
+function gameFeel(){
+  const firstRun=seenAch===null;if(firstRun)seenAch={};
+  const toasts=[];
+  active().forEach(a=>{
+    achievements(a.id).forEach(x=>{const k=a.id+x[0];if(!seenAch[k]){seenAch[k]=1;if(!firstRun)toasts.push([a,x])}});
+    const r=results(a.id);
+    if(!firstRun&&prevScore[a.id]!=null&&r.score>prevScore[a.id]){const el=document.querySelector(`.crew[data-c="${a.id}"]`);if(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');el.insertAdjacentHTML('beforeend',`<span class="pop">+${r.score-prevScore[a.id]}</span>`)}}
+    prevScore[a.id]=r.score;
+    if(!firstRun&&r.trip&&!prevTrip[a.id]){sfx.alarm();sfx.powerdown()}
+    prevTrip[a.id]=r.trip;
+  });
+  if(toasts.length){sfx.chime();toasts.slice(0,3).forEach(([a,x])=>{const t=document.createElement('div');t.className='toast';t.innerHTML=`<div class="bd" style="background:${a.cc}">${a.id}</div><div><b>${esc(x[1])}</b><span>Crew ${a.id} · ${esc(x[2])}</span></div>`;const tb=$('toasts');tb.appendChild(t);while(tb.children.length>3)tb.firstChild.remove();setTimeout(()=>t.remove(),5200)});if(toasts.length>=1)confetti(30)}
+}
+function animateCounts(root){
+  root.querySelectorAll('[data-count]').forEach(el=>{
+    const to=+el.dataset.count,from=+el.dataset.from||0,del=+el.dataset.delay||400,dur=1800;
+    setTimeout(()=>{const t0=performance.now();const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-(1-k)**3;el.textContent=Math.round(from+(to-from)*e).toLocaleString();if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)},del);
+  });
+}
+
+/* ======================= SPOTLIGHT ======================= */
+let spotIdx=0,spotT=0;
+function renderSpot(){
+  const el=$('spot');const ph=PH[S.phase][0];
+  if(!S.spot||ph==='intro'||ph==='lobby'||S.intro||(ph==='control'&&S.deb!=null)){el.classList.add('hide');return}
+  let aid=S.spot;
+  if(aid==='auto'){if(Date.now()-spotT>15000){spotT=Date.now();spotIdx=(spotIdx+1)%active().length}aid=active()[spotIdx%active().length].id}
+  const a=AS[aid];if(!a){el.classList.add('hide');return}
+  const w=S.work[aid]||{},lead=LEAD[ph]||RK,ord=lead.concat(RK.filter(k=>!lead.includes(k)));
+  const ppl=k=>Object.values(S.players).filter(q=>q.c===aid&&q.r===k).map(q=>q.n||'?');
+  const nad=Object.values(S.players).filter(q=>q.c===aid&&q.r==='ad').length;
+  el.classList.remove('hide');el.style.setProperty('--cc',a.cc);
+  const html=`<div class="sph"><div><span>Live · ${PH[S.phase][1]}</span><h2>Crew ${aid} · ${esc(a.tag)} <small>${esc(a.name)}</small></h2></div><div class="sm">${S.spot==='auto'?'Rotating crews every 15 s · ':''}${nad} advisors coaching</div></div>
+  <div class="spg">${ord.map(k=>`<div class="spr ${lead.includes(k)?'lead':''}"><div class="spn"><svg viewBox="-20 -16 40 44">${person(0,0,k,a.cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg><div><b>${ROLES[k].n}</b><span>${esc(ppl(k).join(', ')||'Open seat')}</span></div>${lead.includes(k)?'<em>leading</em>':''}</div><div class="spw">${workspace(aid,k,ph,w)}</div></div>`).join('')}</div>`;
+  if(el.dataset.h!==html){el.innerHTML=html;el.dataset.h=html}
+}
+/* ======================= DEBRIEF DATA ======================= */
+function debPayload(i){
+  const rows=active().map(a=>({a,r:results(a.id)})).sort((x,y)=>x.r.score-y.r.score); // last place first
+  const total=rows.length;
+  if(i>=total){const ranked=rows.slice().reverse();let lost=0,lostMW=0;ranked.forEach(x=>{lost+=x.r.lost;if(x.r.trip)lostMW+=x.a.id==='B'?60:x.a.id==='C'?370:250});const avail=750-lostMW;
+    return {podium:1,short:avail<DEMAND,avail,demand:DEMAND,lost,cost:lost*PRICE,rows:ranked.map(x=>({crew:x.a.id,tag:x.a.tag,color:x.a.cc,score:x.r.score}))}}
+  const {a,r}=rows[i],w=S.work[a.id]||{};
+  const rc=w.rcm||{},wr=w.wr||{};
+  const nR=a.fms.filter(f=>rc[f.id]===f.best).length,nOk=a.fms.filter(f=>rc[f.id]&&(rc[f.id]===f.best||f.ok.includes(rc[f.id]))).length;
+  const nP=a.an.filter(n=>wr[n.id]&&wr[n.id].p===n.p).length;
+  const main=CRAFTS.reduce((m,k)=>r.load[k]>r.load[m]?k:m,'Mech');
+  const people=Object.values(S.players).filter(q=>q.c===a.id&&q.r!=='ad').map(q=>(q.n||'?')+' ('+ROLES[q.r].s+')');
+  return {crew:a.id,tag:a.tag,name:a.name,color:a.cc,people,
+    beats:[
+      ['Risk',r.rp==null?'Not scored':`RPN ${r.rp} · expert ${r.ref}`,r.rp!=null&&Math.abs(r.rp-r.ref)<=1.5],
+      ['Strategy',`${nR}/3 best tasks · ${nOk}/3 defensible`,nOk>=2],
+      ['Detection',`${nP}/3 priorities right`,nP>=2],
+      ['Planning',`Average readiness ${Math.round(r.avgReady)}%`,r.avgReady>=80],
+      ['Scheduling',r.reg.length?`${Math.round(r.pctReady*100)}% ready work · ${main} load ${r.loadPct[main]}%`:'Nothing scheduled',r.reg.length>0&&r.pctReady>=.9],
+      ['Execution',`Schedule compliance ${Math.round(r.comp*100)}%`,r.comp>=.85]],
+    trip:r.trip,lost:r.lost,cost:r.lost*PRICE,score:r.score,rank:total-i,total};
+}
+let lastDeb='',prevPh=-1;
+function playDeb(){const k=S.deb+'|'+S.v;if(lastDeb===String(S.deb))return;lastDeb=String(S.deb);const d=debPayload(S.deb);if(d.podium)window.Cine.podium(d);else window.Cine.debrief(d)}
+/* ======================= STAGE RENDER ======================= */
+let qrMade='';
+function renderStage(){
+  $('stage').classList.remove('hide');$('fbtn').classList.toggle('hide',view!=='stage');
+  $('steps').innerHTML=PH.map((p,i)=>`<div class="${i===S.phase?'on':i<S.phase?'done':''}">${p[1]}</div>`).join('');
+  const [pb,pd,pk]=plantSVG(),pl=$('plant');
+  if(pl.dataset.k!==pk){pl.innerHTML='<g id="pbase"></g><g id="pdyn"></g>';$('pbase').innerHTML=pb;pl.dataset.k=pk}
+  if($('pdyn').dataset.h!==pd){$('pdyn').innerHTML=pd;$('pdyn').dataset.h=pd}
+  let lost=0;active().forEach(a=>{const r=results(a.id);if(r.trip)lost+=a.id==='B'?60:a.id==='C'?370:250});
+  $('mwv').textContent=Math.max(0,750-lost);
+  const ph=PH[S.phase][0];
+  $('crews').innerHTML=active().map(a=>{
+    const w=S.work[a.id]||{},r=results(a.id),pl=Object.values(S.players).filter(q=>q.c===a.id);
+    const nad=pl.filter(q=>q.r==='ad').length;
+    const roles=RK.map(k=>{const n=pl.filter(q=>q.r===k).length;return `<span class="${n?'in':''}">${ROLES[k].s}${n>1?' '+n:''}</span>`}).join('')+(nad?`<span>+${nad} advisor${nad>1?'s':''}</span>`:'');
+    let m='';
+    if(ph==='lobby')m=`${pl.length} on crew<br><span class="sm">${esc(a.name)}</span>`;
+    else if(ph==='ara'){const rp=r.rp;m=rp==null?`<span class="sm">Evidence shared: ${(w.ev||[]).length}/4 · scoring…</span>`:`<span class="big">${rp}</span> <span class="lvl ${lvl(rp)}">${LVN[lvl(rp)]}</span><br><span class="sm">C ${r1(cScore(w.ara.c))} × P ${w.ara.p}${S.reveal?` · reference ${r.ref}`:''}</span>`}
+    else if(ph==='rcm')m=a.fms.map(f=>{const s=(w.rcm||{})[f.id];return `<div class="sm">${esc(f.name)}: <b style="color:var(--ink)">${s?STRAT[s]:'…'}</b>${S.reveal?` <span class="${s===f.best?'good':'bad'}">(${STRAT[f.best]})</span>`:''}</div>`}).join('');
+    else if(ph==='operate')m=a.an.map(n=>{const x=(w.wr||{})[n.id];return `<div class="sm">${x?`<b style="color:var(--ink)">${x.p==='NONE'?'Monitor':x.p}</b>`:'…'} ${esc(n.text.slice(0,34))}…${S.reveal?` <span class="${x&&x.p===n.p?'good':'bad'}">(${n.p})</span>`:''}</div>`}).join('');
+    else if(ph==='plan'){const bank=r.js.filter(j=>j.type!=='BI');m=`Work bank ${bank.length} · ready ≥85%: ${bank.filter(j=>j.ready>=85).length}<div class="bar"><i style="width:${r.avgReady}%"></i></div><span class="sm">Avg readiness ${Math.round(r.avgReady)}%</span>`}
+    else if(ph==='schedule'){m=CRAFTS.map(k=>`<div class="sm">${k} ${r.load[k]}/${r.cap[k]}h · ${r.loadPct[k]}%</div><div class="bar"><i style="width:${Math.min(100,r.loadPct[k])}%;background:${r.loadPct[k]>125?'#C8322C':r.loadPct[k]>=90?'#5E9E78':'#D9A23B'}"></i></div>`).join('')+`<span class="sm">Executed ${r.ranRegs.length}/${r.reg.length} · compliance ${Math.round(r.comp*100)}%</span>`}
+    else m=`<span class="big">${r.score}</span> <span class="sm">points</span>`;
+    return `<div class="crew" data-c="${a.id}" style="--cc:${a.cc}"><h3>Crew ${a.id} · ${esc(a.tag)}<small>${ph==='control'?'':r.score+' pts'}</small></h3><div class="roles">${roles}</div><div class="met">${m}</div></div>`;
+  }).join('');
+  gameFeel();
+  $('feed').innerHTML=S.feed.slice(0,25).map(f=>`<div style="--cc:${AS[f.c].cc}"><b>${esc(f.c)} · ${ROLES[f.r].s}${f.who?' '+esc(f.who):''}</b> ${esc(f.d)}</div>`).join('')||'<span class="sm">Crew actions will appear here as people play.</span>';
+  // overlays
+  const o=$('ovl');
+  if(prevPh>=2&&S.phase===prevPh+1){sfx.stage();confetti(50)}
+  prevPh=S.phase;
+  const debOn=ph==='control'&&S.deb!=null&&window.Cine;
+  if(ph!=='intro'&&!debOn)Amb.set(ph==='lobby'?{city:.2,wind:.15}:S.intro?{plant:.25,hum:.1}:{plant:.12,hum:.05});
+  if(!debOn)lastDeb='';
+  if(ph!=='intro'&&!debOn&&window.Cine)window.Cine.hide();
+  if(debOn){o.classList.add('hide');playDeb();renderSpot();return}
+  renderSpot();
+  // timer
+  const tm=$('tmr');
+  if(S.timer&&ph!=='intro'){const left=Math.max(0,Math.round((S.timer-Date.now())/1000));tm.classList.remove('hide');tm.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');tm.classList.toggle('lo',left<=60)}else tm.classList.add('hide');
+  const net=+$('mwv').textContent;$('mwv').classList.toggle('short',net<DEMAND);
+  if(ph==='intro'){
+    o.classList.remove('hide');
+
+    if(window.Cine){o.classList.add('hide');if(lastKey!=='scene'+S.scene){lastKey='scene'+S.scene;window.Cine.show(S.scene)}return}
+    if(lastKey!=='scene'+S.scene){lastKey='scene'+S.scene;const sc=SCENES_OLD[Math.min(S.scene,SCENES_OLD.length-1)]();o.className='ovl '+sc.cls;o.innerHTML=sc.h;animateCounts(o);sfx.whoosh()}
+    return;
+  }
+  if(S.intro&&RC[ph]){
+    o.classList.remove('hide');
+    if(lastKey!=='rc'+ph){lastKey='rc'+ph;const c=RC[ph];o.className='ovl cine';
+      o.innerHTML=`<div class="rc"><div><div class="kick fu">Round ${c.n} · ${PH[S.phase][1]}</div><div class="q fu" ${d(250)}>${c.q}</div><div class="fu" ${d(600)}>${roleChips(c.lead)}</div><div class="feeds fu" ${d(900)}>Your output feeds ${c.feeds}</div></div><div class="viz fu" ${d(500)}>${c.viz()}</div></div><div class="hint">press → to start the round</div>`;sfx.whoosh()}
+    return;
+  }
+  if(ph==='lobby'){if(!lastKey.startsWith('lobby')){o.innerHTML='';lastKey='lobby'}o.className='ovl';
+    o.classList.remove('hide');
+    const url=S.joinUrl||DEFAULT_JOIN;
+    const cnt=k=>Object.values(S.players).filter(q=>q.r===k).length;
+    if(!o.querySelector('.lobby')||o.dataset.url!==url){
+      o.dataset.url=url;
+      o.innerHTML=`<div class="lobby"><div class="qrbox"><div id="qr"></div><p>Scan to pick your character</p></div><div><h2>Who do you want to be?</h2><p style="font-size:18px">Scan, pick a free seat. One person per character; everyone else joins as Crew Advisor.</p><div id="seatboard"></div><p class="sm" style="margin-top:14px">${esc(url)}</p></div></div>`;
+      qrMade='';
+    }
+    const sb=o.querySelector('#seatboard');
+    if(sb)sb.innerHTML=`<div class="seats">${active().map(a=>`<div style="--cc:${a.cc}"><h3>Crew ${a.id} · ${esc(a.tag)}</h3>${RK.map(k=>{const who=Object.values(S.players).filter(q=>q.c===a.id&&q.r===k);return `<div class="seat ${who.length?'in':''}"><span>${ROLES[k].s}</span>${who.length?esc(who.map(q=>q.n||'✓').join(', ')):'open'}</div>`}).join('')}<div class="sm">${Object.values(S.players).filter(q=>q.c===a.id&&q.r==='ad').length} advisors</div></div>`).join('')}</div>`;
+    if(qrMade!==url&&window.QRCode){const q=$('qr');q.innerHTML='';try{new QRCode(q,{text:url,width:520,height:520,colorDark:'#141414',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});qrMade=url}catch(e){}}
+  }else if(ph==='control'&&S.weekRun){
+    o.classList.remove('hide');o.dataset.url='';o.className='ovl';
+    const ck='ctl'+S.v;if(lastKey===ck)return;
+    const rows=active().map(a=>({a,r:results(a.id)})).sort((x,y)=>y.r.score-x.r.score);
+    const totL=rows.reduce((s,x)=>s+x.r.lost,0);
+    const firstShow=!lastKey.startsWith('ctl');lastKey=ck;
+    const avail=750-active().reduce((s2,a)=>s2+(results(a.id).trip?(a.id==='B'?60:a.id==='C'?370:250):0),0);
+    if(firstShow){sfx.fanfare();setTimeout(()=>confetti(160),rows.length*600+400)}
+    o.innerHTML=`<div class="kpis"><h2>The week is done. Here is what your decisions were worth.</h2>${avail<DEMAND?`<div class="short">${PLANT} ended the week at <b>${avail} MW</b>, short of the ${DEMAND} MW demand. The cooperative bought <b>${totL.toLocaleString()} MWh</b> at $${PRICE}/MWh: <b>$${(totL*PRICE).toLocaleString()}</b>.</div>`:`<p style="font-size:18px">${PLANT} held <b style="color:var(--ink)">${avail} MW</b> against ${DEMAND} MW demand. Replacement power still bought: <b style="color:var(--ink)">${totL.toLocaleString()} MWh · $${(totL*PRICE).toLocaleString()}</b>.</p>`}
+    <table class="ktab"><thead><tr><th>Crew</th><th>Score</th><th>RPN (ref)</th><th>Risk covered</th><th>Avg backlog readiness</th><th>Scheduled ≥85% ready</th><th>Schedule compliance</th><th>PM : CM done</th><th>MWh lost</th></tr></thead><tbody>
+    ${rows.map((x,i)=>{const cov=Math.round(x.r.fmo.reduce((s,o)=>s+o.val,0)/3*100);return `<tr class="${i===0?'win':''}" style="animation-delay:${firstShow?(rows.length-1-i)*600+300:0}ms"><td><b style="color:${x.a.cc}">${x.a.id}</b> ${esc(x.a.tag)}</td><td class="n">${x.r.score}</td><td>${x.r.rp??'—'} (${x.r.ref})</td><td class="${cov>=80?'good':cov<50?'bad':''}">${cov}%</td><td class="${x.r.avgReady>=80?'good':''}">${Math.round(x.r.avgReady)}%</td><td class="${x.r.pctReady>=.9?'good':'bad'}">${Math.round(x.r.pctReady*100)}%</td><td class="${x.r.comp>=.85?'good':'bad'}">${Math.round(x.r.comp*100)}%</td><td>${x.r.pm} : ${x.r.cm}</td><td class="${x.r.lost?'bad':'good'}">${x.r.lost.toLocaleString()}</td></tr>`}).join('')}
+    </tbody></table><p class="sm" style="margin-top:12px">Targets: readiness ≥85% when scheduled (≥90% of WOs) · backlog readiness ≥80% · schedule compliance ≥85% · load the schedule slightly above 100%.</p></div>`;
+  }else{o.classList.add('hide');lastKey=''}
+}
+
+/* ======================= WORKSPACE (phone + facilitator) ======================= */
+function workspace(aid,role,ph,w,inp){
+  // w: crew work (merged); returns html
+  const a=AS[aid];let h='';
+  const hud=()=>`<div class="card"><h3>Huddle with your crew</h3><p class="note">${LEAD[ph]&&LEAD[ph].includes(role)?'':'This round is led by the '+(LEAD[ph]||[]).map(k=>ROLES[k].n).join(' & ')+'. Coach them:'}</p><div class="hud">${(HUD[ph]||[]).map(t=>`<button data-a="hud" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
+  if(ph==='lobby'){return `<div class="card"><h3>You are the ${ROLES[role].n}</h3><p>${ROLES[role].m}</p><p class="note">Crew ${aid} owns <b style="color:var(--ink)">${esc(a.tag)} · ${esc(a.name)}</b>. Wait for the facilitator to start round 1.</p></div>`+hud()}
+  if(ph==='ara'){
+    const rp=crewRpn(w);
+    const res=`<div class="res"><div><span class="sm">Consequence ${r1(cScore(w.ara&&w.ara.c))} × Probability ${w.ara&&w.ara.p||'?'}</span><br>${rp!=null?`<span class="lvl ${lvl(rp)}">${LVN[lvl(rp)]} risk</span>`:'<span class="sm">Complete all scores</span>'}</div><b>${rp??'—'}</b></div>`;
+    if(role==='re'){
+      const ev=w.ev||[];
+      h+=`<div class="card"><h3>Evidence from your Technician</h3>${a.ev.map((e,i)=>ev.includes(i)?`<div class="ev"><b>${esc(e[0])}</b>${esc(e[1])}</div>`:`<div class="ev lock">Locked: ask your Technician to share “${esc(e[0])}”</div>`).join('')}</div>`;
+      h+=`<div class="card"><h3>Probability (1–5)</h3><p class="note">% life consumed: &lt;20=1 · 20–40=2 · 40–60=3 · 60–80=4 · &gt;80=5<br>Failures/yr: &lt;0.2=1 · 0.2–0.5=2 · 0.5–1=3 · 1–2=4 · &gt;2=5<br>Conservative rule: use the higher of the two.</p><div class="opts">${[1,2,3,4,5].map(n=>`<button data-a="p" data-v="${n}" class="${w.ara&&w.ara.p===n?'on':''}">${n}</button>`).join('')}</div></div>`;
+      h+=`<div class="card"><h3>Consequence (severity 1–5)</h3>${CAT.map(([k,l])=>`<div class="crow"><span>${l} <span class="sm">×${W[k]}</span></span></div><div class="opts">${[1,2,3,4,5].map(n=>`<button data-a="c" data-k="${k}" data-v="${n}" class="${w.ara&&w.ara.c&&w.ara.c[k]===n?'on':''}">${n}</button>`).join('')}</div>`).join('')}${res}</div>`;
+      return h;
+    }
+    if(role==='te'){const ev=w.ev||[];return `<div class="card"><h3>Your field evidence</h3><p class="note">Only you can see these. Your RE cannot score the risk without them: share each one.</p>${a.ev.map((e,i)=>`<div class="ev"><b>${esc(e[0])}</b>${esc(e[1])}<div class="opts"><button data-a="ev" data-v="${i}" class="${ev.includes(i)?'on':''}">${ev.includes(i)?'Shared with RE ✓':'Share with RE'}</button></div></div>`).join('')}</div><div class="card"><h3>Live crew score</h3>${res}</div>`+hud()}
+    return `<div class="card"><h3>Live crew score</h3>${res}</div>`+hud();
+  }
+  if(ph==='rcm'){
+    const rc=w.rcm||{},dt=w.det||[];
+    if(role==='re')return `<div class="card"><h3>Choose a strategy per failure mode</h3><p class="note">Your RPN: ${crewRpn(w)??'not scored'}. Ask your Technician whether each failure gives a warning (P-F interval) or is hidden.</p></div>`+a.fms.map(f=>`<div class="card"><h3>${esc(f.name)}</h3>${dt.includes(f.id)?`<div class="ev"><b>Technician insight</b>${esc(f.tech)}</div>`:`<div class="ev lock">Locked: ask your Technician what the field shows</div>`}<div class="opts">${Object.keys(STRAT).map(k=>`<button data-a="rcm" data-k="${f.id}" data-v="${k}" class="${rc[f.id]===k?'on':''}">${STRAT[k]}</button>`).join('')}</div></div>`).join('');
+    if(role==='te')return `<div class="card"><h3>What does the field tell you?</h3><p class="note">Share how each failure shows up before it happens.</p>${a.fms.map(f=>`<div class="ev"><b>${esc(f.name)}</b>${esc(f.tech)}<div class="opts"><button data-a="det" data-v="${f.id}" class="${dt.includes(f.id)?'on':''}">${dt.includes(f.id)?'Shared ✓':'Share with RE'}</button></div></div>`).join('')}</div>`+hud();
+    return `<div class="card"><h3>Crew strategy so far</h3>${a.fms.map(f=>`<div class="crow"><span>${esc(f.name)}</span><b style="color:var(--ink)">${rc[f.id]?STRAT[rc[f.id]]:'…'}</b></div>`).join('')}</div>`+hud();
+  }
+  if(ph==='operate'){
+    const wr=w.wr||{},cf=w.conf||[];
+    if(role==='op')return `<div class="card"><h3>Your rounds found 3 abnormal conditions</h3><p class="note">For each one: raise a work request with a priority, and link it to a failure mode from your RCM.</p></div>`+a.an.map(n=>{const x=wr[n.id]||{};return `<div class="card"><h3 style="font-size:15px">${esc(n.text)}</h3>${cf.includes(n.id)?'<span class="tag r">Confirmed by Technician</span>':''}<div class="opts">${Object.keys(PRI).map(k=>`<button data-a="wrp" data-k="${n.id}" data-v="${k}" class="${x.p===k?'on':''}">${PRI[k]}</button>`).join('')}</div><p class="note">Failure mode</p><div class="opts">${a.fms.map(f=>`<button data-a="wrf" data-k="${n.id}" data-v="${f.id}" class="${x.fm===f.id?'on':''}">${esc(f.name)}</button>`).join('')}<button data-a="wrf" data-k="${n.id}" data-v="other" class="${x.fm==='other'?'on':''}">New / not in RCM</button></div></div>`}).join('');
+    if(role==='te')return `<div class="card"><h3>Field checks</h3><p class="note">Go look. Confirm what the Operator reported.</p>${a.an.map(n=>`<div class="ev"><b>${esc(n.text)}</b><div class="opts"><button data-a="conf" data-v="${n.id}" class="${cf.includes(n.id)?'on':''}">${cf.includes(n.id)?'Confirmed ✓':'Confirm in field'}</button></div></div>`).join('')}</div>`+hud();
+    return `<div class="card"><h3>Work requests</h3>${a.an.map(n=>`<div class="crow"><span>${esc(n.text)}</span><b style="color:var(--ink)">${wr[n.id]?(wr[n.id].p==='NONE'?'Monitor':wr[n.id].p||'…'):'…'}</b></div>`).join('')}</div>`+hud();
+  }
+  if(ph==='plan'||ph==='schedule'){
+    const js=jobs(aid,w);
+    const jhead=j=>`<div class="jt"><span>${esc(j.text)} <span class="tag ${j.type==='BI'||j.p==='P1'?'r':''}">${j.type==='PM'?'PM':j.p}</span></span><small>${j.h}h ${j.craft}</small></div>`;
+    const rbar=j=>`<div class="bar"><i style="width:${j.ready}%;background:${j.ready>=85?'#5E9E78':'#D9A23B'}"></i></div><span class="sm">Readiness ${j.ready}% · priority ${j.score}${j.blk?` · <span class="bad">Key blocker: ${esc(j.blk[1])}</span>`:''}</span>`;
+    if(ph==='plan'){
+      if(role==='su'){const c=cap(w);return `<div class="card"><h3>Weekly capacity by specialty</h3><p class="note">Hours your crew really has this week after meetings, training and absences.</p>${CRAFTS.map(k=>`<div class="crow"><span>${k}</span><div class="stepper"><button data-a="cap" data-k="${k}" data-v="-4">−</button><b>${c[k]}h</b><button data-a="cap" data-k="${k}" data-v="4">+</button></div></div>`).join('')}</div>`+hud()}
+      if(role==='re'||role==='ad')return `<div class="card"><h3>Work bank by risk</h3>${js.filter(j=>j.type!=='BI').map(j=>`<div class="job">${jhead(j)}${rbar(j)}</div>`).join('')}</div>`+hud();
+      const own=RITEMS.filter(r=>r[3]===role);
+      return `<div class="card"><h3>${role==='pl'?'Build the work packages':role==='op'?'Grant operating windows':'Job walks & labor estimates'}</h3><p class="note">${role==='pl'?'Target ≥85% readiness. The plan does not have to be perfect. Find the key blocker.':role==='op'?'Can operations release the equipment for this job this week?':'Walk each job with the Planner and confirm hours and hazards.'}</p></div>`+js.filter(j=>j.type!=='BI').map(j=>`<div class="job">${jhead(j)}<div class="chk">${RITEMS.map(([k,l,wt,who])=>{const on=itemOn(j,w,k),b=j.blk&&j.blk[0]===k,mine=who===role;return `<button ${mine&&!b?`data-a="chk" data-k="${j.id}" data-v="${k}"`:''} class="${b?'blk':on?'on':''} ${mine?'':'ro'}" ${!mine||b?'aria-disabled="true"':''}>${b?'⛔ ':on?'✓ ':''}${l}</button>`}).join('')}</div>${rbar(j)}</div>`).join('');
+    }
+    // schedule
+    const R=results(aid);const sc=w.sched||[];
+    if(role==='su'){
+      return `<div class="card"><h3>Build next week’s schedule</h3><p class="note">Pick by risk and readiness. Good practice: load slightly above 100% of capacity.</p>${CRAFTS.map(k=>`<div class="crow"><span>${k} ${R.load[k]} / ${R.cap[k]}h</span><b style="color:${R.loadPct[k]>125?'#FF7A72':R.loadPct[k]>=90?'#7FCB9B':'#D9A23B'}">${R.loadPct[k]}%</b></div><div class="bar"><i style="width:${Math.min(100,R.loadPct[k])}%"></i></div>`).join('')}</div>`+js.map(j=>`<div class="job">${jhead(j)}${rbar(j)}<div class="opts">${j.type==='BI'?'<button class="on" aria-disabled="true">Emergency: auto-scheduled</button>':`<button data-a="sch" data-v="${j.id}" class="${sc.includes(j.id)?'on':''}">${sc.includes(j.id)?'Scheduled ✓':'Add to schedule'}</button>`}${j.ready<85&&sc.includes(j.id)?'<span class="bad sm">Not ready: expect a delay</span>':''}</div></div>`).join('');
+    }
+    if(role==='te'){
+      if(!R.sched.length)return `<div class="card"><h3>Execution</h3><p>Waiting for your Supervisor to publish the schedule.</p></div>`+hud();
+      return `<div class="card"><h3>Execute the week</h3><p class="note">Tap each scheduled job to execute it, then report the as-found condition back to your RE.</p></div>`+R.sched.map(j=>{const e=R.ex[j.id],x=(w.exec||{})[j.id],sh=j.type==='BI'||R.shown(j.id);return `<div class="job">${jhead(j)}${sh?`<p class="${e.st==='done'?'good':'bad'}" style="margin:6px 0">${e.st==='done'?'✓ Completed':'✗ '+esc(e.why)}</p>`:''}${j.type==='BI'?'':`<div class="opts">${!x?`<button data-a="ex" data-v="${j.id}">Execute</button>`:e.st==='done'?['Good','Degraded','Failed'].map(t=>`<button data-a="exa" data-k="${j.id}" data-v="${t}" class="${x.a===t?'on':''}">${t}</button>`).join(''):''}</div>`}</div>`}).join('');
+    }
+    return `<div class="card"><h3>Crew schedule</h3>${R.sched.map(j=>`<div class="crow"><span>${esc(j.text)}</span><b style="color:var(--ink)">${j.ready}%</b></div>`).join('')||'<p class="note">No jobs scheduled yet.</p>'}</div>`+hud();
+  }
+  if(ph==='control'){const R=results(aid);return `<div class="card"><h3>Crew ${aid} results</h3><div class="res"><span>Score</span><b>${R.score}</b></div><div class="crow"><span>RPN (reference)</span><b>${R.rp??'—'} (${R.ref})</b></div><div class="crow"><span>Risk covered</span><b>${Math.round(R.fmo.reduce((s,o)=>s+o.val,0)/3*100)}%</b></div><div class="crow"><span>Avg backlog readiness</span><b>${Math.round(R.avgReady)}%</b></div><div class="crow"><span>Schedule compliance</span><b>${Math.round(R.comp*100)}%</b></div><div class="crow"><span>MWh lost</span><b>${R.lost.toLocaleString()}</b></div></div>`+R.fmo.map(o=>`<div class="ev"><b>${esc(o.f.name)}</b>You chose ${o.s?STRAT[o.s]:'nothing'} · best: ${STRAT[o.f.best]}</div>`).join('')}
+  return '';
+}
+// produce new value for a workspace action
+function wsAction(d,aid,role,w){
+  const a=d.a,k=d.k,v=d.v;const cl=x=>JSON.parse(JSON.stringify(x||null));
+  if(a==='p'){const x=cl(w.ara)||{c:{}};x.p=+v;return ['ara',x]}
+  if(a==='c'){const x=cl(w.ara)||{c:{}};x.c=x.c||{};x.c[k]=+v;return ['ara',x]}
+  if(a==='ev'){const x=cl(w.ev)||[];const i=+v;return ['ev',x.includes(i)?x.filter(y=>y!==i):x.concat(i)]}
+  if(a==='det'||a==='conf'){const x=cl(w[a])||[];return [a,x.includes(v)?x.filter(y=>y!==v):x.concat(v)]}
+  if(a==='rcm'){const x=cl(w.rcm)||{};x[k]=v;return ['rcm',x]}
+  if(a==='wrp'||a==='wrf'){const x=cl(w.wr)||{};x[k]=Object.assign({},x[k]||{});x[k][a==='wrp'?'p':'fm']=v;return ['wr',x]}
+  if(a==='chk'){
+    if(role==='pl'){const x=cl(w.plan)||{};x[k]=Object.assign({},x[k]||{});x[k][v]=!x[k][v];return ['plan',x]}
+    if(role==='op'){const x=cl(w.win)||{};x[k]=!x[k];return ['win',x]}
+    if(role==='te'){const x=cl(w.walk)||{};x[k]=!x[k];return ['walk',x]}
+  }
+  if(a==='cap'){const x=cap(w);x[k]=Math.max(0,Math.min(120,x[k]+(+v)));return ['cap',x]}
+  if(a==='sch'){const x=cl(w.sched)||[];return ['sched',x.includes(v)?x.filter(y=>y!==v):x.concat(v)]}
+  if(a==='ex'){const x=cl(w.exec)||{};x[v]={a:null};return ['exec',x]}
+  if(a==='exa'){const x=cl(w.exec)||{};x[k]={a:v};return ['exec',x]}
+  if(a==='hud'){return ['hud',{t:v,n:Date.now()}]}
+  return null;
+}
+
+/* ======================= PLAYER ======================= */
+let me={name:'',crew:'',role:''};try{Object.assign(me,JSON.parse(localStorage.getItem('rrme')||'{}'))}catch(e){}
+let inp={},seq=0,localPh=null;
+try{const x=JSON.parse(localStorage.getItem('rrinp')||'{}');inp=x.inp||{};seq=x.seq||0}catch(e){}
+function sendPresence(){
+  try{localStorage.setItem('rrme',JSON.stringify(me));localStorage.setItem('rrinp',JSON.stringify({inp,seq}))}catch(e){}
+  if(room&&view==='play')room.presence({view:'play',pid:PID,name:me.name.slice(0,24),crew:me.crew,role:me.role,seq,inp}).catch(()=>{});
+}
+function myW(role=me.role){ // crew work as seen by this phone: shared state merged with my own pending inputs
+  const w=JSON.parse(JSON.stringify((S.work||{})[me.crew]||{}));
+  Object.keys(inp).forEach(k=>{if(k!=='hud'&&ALLOW[role]&&ALLOW[role].includes(k))w[k]=inp[k]});
+  return w;
+}
+const synced=()=>!!(room&&room.connected&&room.connected()&&S.v>0);
+let phAch={};
+function renderPlay(){
+  const P=$('play');P.classList.remove('hide');
+  const nmE=$('nm');if(nmE){me.name=nmE.value;if(document.activeElement===nmE)return}
+  const head=`<div class="ph"><img src="logo.png" alt="VisualK"><div class="who">${me.role?`<b>${ROLES[me.role].n}</b>Crew ${esc(me.crew)} · ${esc(AS[me.crew]?AS[me.crew].tag:'')}`:'Reliability Day · POWERGEN'}</div></div>`;
+  const live=synced();
+  if(LOCK&&me.crew!==LOCK){me.crew=LOCK;me.role='';inp={}}
+  if(!me.crew||!me.role){
+    const ppl=(c,r)=>Object.entries(S.players).filter(([id,q])=>q.c===c&&q.r===r&&id!==PID).map(([,q])=>q.n||'someone');
+    const crewBtns=LOCK?`<div class="card" style="border-left:5px solid ${AS[LOCK].cc}"><h3>Your table is Crew ${LOCK}</h3><p style="margin:0">${esc(AS[LOCK].tag)} · ${esc(AS[LOCK].name)}</p></div>`:
+      `<div class="card"><h3>1 · Choose your crew</h3><div class="pick">${active().map(a=>{const o=crewOpen(a.id);return `<button data-crew="${a.id}" class="${me.crew===a.id?'on':''}" style="border-left:5px solid ${a.cc}"><b>Crew ${a.id} · ${esc(a.tag)}</b><span>${live?(o?o+' character seats open':'Full: advisors only'):esc(a.name)}</span></button>`}).join('')}</div></div>`;
+    const roleBtns=me.crew?`<div class="card"><h3>${LOCK?'1':'2'} · Choose your character</h3><p class="note" style="margin-top:0">${live?'One seat per character. Taken seats are locked; you can always join as Crew Advisor.':'Agree with your table who plays each character: one person per character.'}</p><div class="pick">${RK.map(k=>{const who=ppl(me.crew,k),full=live&&who.length>=seatsFor(k);return `<button data-role="${k}" class="${me.role===k?'on':''}" ${full?'disabled style="opacity:.45"':''}><b>${ROLES[k].n}</b><span>${live?(full?'Taken by '+esc(who.join(', ')):(seatsFor(k)-who.length)+' seat'+(seatsFor(k)-who.length>1?'s':'')+' open'):''}</span></button>`}).join('')}<button data-role="ad" style="grid-column:1/-1"><b>Crew Advisor</b><span>Unlimited · coach the crew and send advice to the big screen</span></button></div></div>`:'';
+    P.innerHTML=head+`<h1 style="font-size:30px">Pick your character</h1><p>You are joining a crew of ${PLANT}, 750 MW. Each crew owns one critical asset.</p>
+    <div class="card"><h3>Your first name (optional)</h3><input id="nm" maxlength="24" autocomplete="given-name" value="${esc(me.name)}" placeholder="e.g. Maria"></div>
+    ${live?`<div class="card"><button class="btn p" data-auto="1" style="width:100%">Put me where I’m needed</button></div>`:''}${crewBtns}${roleBtns}`;
+    return;
+  }
+  const asg=live&&S.players[PID];
+  const role=asg&&asg.c===me.crew?asg.r:me.role;
+  const bump=asg&&asg.r==='ad'&&me.role!=='ad';
+  const ph=localPh||PH[S.phase][0];
+  if(ph==='intro'&&live){P.innerHTML=head+`<div class="card" style="text-align:center;padding:30px 16px"><span class="phase">Opening</span><h1 style="font-size:32px;margin-top:12px">${PLANT}</h1><p>750 MW · demand 742 MW this week.<br>Eyes on the big screen.</p></div>`;return}
+  let tabs='';
+  if(!live)tabs=`<div class="tabs">${PH.map(p=>`<button data-ph="${p[0]}" class="${p[0]===ph?'on':''}">${p[1]}</button>`).join('')}</div><p class="note">Not connected to the big screen: follow the facilitator and pick the round here. Show your result to the facilitator.</p>`;
+  const rc=RC[ph];
+  P.innerHTML=head+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+workspace(me.crew,role,ph,myW(role))+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p>`;
+}
+
+/* ======================= HOST ======================= */
+let hostOpen=false,hc={a:'A',r:'re'};
+function renderHost(){
+  const H=$('host');
+  if(!(hostOpen||view==='host')){H.classList.add('hide');return}
+  H.classList.remove('hide');H.classList.toggle('full',view==='host');
+  const ph=PH[S.phase][0];
+  const np=Object.keys(S.players).length;
+  const sc=H.scrollTop;
+  H.innerHTML=`<h2>Facilitator ${view==='host'?'':'<button class="x" id="hx" aria-label="Close">×</button>'}</h2>
+  <p class="sm">${isLeader()?'This screen runs the game.':'Remote control: the big screen runs the game.'} ${np} players registered.</p>
+  <div class="hsec"><h3>Presentation</h3><p class="sm" style="margin-top:0">Opens the cinematic opening in its own window. Drag it to the projector, press Full screen, and advance from here or with your clicker.</p><div class="row"><a class="btn p" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc((S.joinUrl||DEFAULT_JOIN).split('#')[0])}#show" target="_blank" rel="noopener">Open presentation window ↗</a>${ph!=='intro'?'<button class="btn" data-h="toopen">Go to opening</button>':''}</div>${showOpen()?'<p class="sm good" style="margin-top:6px">Presentation window is open.</p>':''}</div>
+  <div class="hsec"><h3>${ph==='intro'?`Opening · scene ${S.scene+1} of ${SCENES.length}`:(ph==='lobby'?'Crew up · seats':`Round ${S.phase-1}: ${PH[S.phase][1]}${S.intro?' · concept card':''}`)}</h3><div class="row"><button class="btn g" data-h="prev">◀ Back</button><button class="btn p" data-h="next">${ph==='intro'?'Next scene ▶':S.intro?'Start round ▶':'Next round ▶'}</button><button class="btn" data-h="reveal">${S.reveal?'Hide answers':'Reveal answers'}</button></div>
+  <p class="sm" style="margin-top:6px">Clicker or arrow keys also advance. Space = next.</p>
+  <div class="row" style="margin-top:8px"><span class="sm">Round timer</span>${[3,5,8,10].map(n=>`<button class="btn" data-h="timer" data-v="${n}">${n} min</button>`).join('')}<button class="btn g" data-h="timer" data-v="0">Stop</button></div>
+  <div class="row" style="margin-top:8px">${ph==='schedule'||ph==='control'?`<button class="btn ${S.breakin?'p':''}" data-h="breakin">${S.breakin?'Break-in active':'Trigger break-in'}</button><button class="btn ${S.weekRun?'p':''}" data-h="week">${S.weekRun?'Week executed ✓':'Run the week'}</button>`:''}</div></div>
+  <div class="hsec"><h3>Project a crew</h3><p class="sm" style="margin-top:0">Shows that crew’s five characters working live on the big screen.</p><div class="row">${active().map(a=>`<button class="btn ${S.spot===a.id?'p':''}" data-h="spot" data-v="${a.id}">${a.id}</button>`).join('')}<button class="btn ${S.spot==='auto'?'p':''}" data-h="spot" data-v="auto">Rotate</button><button class="btn g" data-h="spot" data-v="">Plant view</button></div></div>
+  ${ph==='control'?`<div class="hsec"><h3>Crew debriefs</h3><p class="sm" style="margin-top:0">A cinematic replay of each crew, from last place to the winner, then the podium. Advance with Next or your clicker.</p><div class="row">${S.deb==null?'<button class="btn p" data-h="deb" data-v="0">Play crew debriefs ▶</button>':`<span class="sm">${S.deb>=active().length?'Podium':'Crew '+(S.deb+1)+' of '+active().length}</span><button class="btn g" data-h="deb" data-v="">Exit debriefs</button>`}</div></div>`:''}
+  <div class="hsec"><h3>Fill in for missing players</h3><p class="sm">Plays the reference answer for this round.</p><div class="row"><button class="btn" data-h="autoall">Auto-play all empty roles</button></div></div>
+  <div class="hsec"><h3>Play as a character</h3><div class="row"><select id="hca">${active().map(a=>`<option value="${a.id}" ${hc.a===a.id?'selected':''}>Crew ${a.id} · ${esc(a.tag)}</option>`).join('')}</select><select id="hcr">${RK.map(k=>`<option value="${k}" ${hc.r===k?'selected':''}>${ROLES[k].n}</option>`).join('')}</select></div><div class="row" style="margin-top:8px"><button class="btn" data-h="auto1">Auto-play this character</button></div>
+  <div id="hws">${workspace(hc.a,hc.r,ph,S.work[hc.a]||{})}</div></div>
+  <div class="hsec"><h3>Seats & roster</h3><div class="row"><span class="sm">Seats per character</span><button class="btn ${S.seats!==2?'p':''}" data-h="seats" data-v="1">1</button><button class="btn ${S.seats===2?'p':''}" data-h="seats" data-v="2">2</button><span class="sm">(Technician always 2)</span></div>
+  ${active().map(a=>{const pl=Object.entries(S.players).filter(([,q])=>q.c===a.id);return `<div style="margin-top:10px"><b style="color:${a.cc}">Crew ${a.id} · ${esc(a.tag)}</b> <span class="sm">${pl.length} people</span>${pl.map(([id,q])=>`<div class="row" style="justify-content:space-between;margin-top:4px"><span>${esc(q.n||'(no name)')} · ${ROLES[q.r].s}${q.r==='ad'&&q.w&&q.w!=='ad'?' (wanted '+ROLES[q.w].s+')':''}</span><span class="row">${q.r==='ad'?RK.filter(k=>taken(a.id,k,id)<seatsFor(k)).map(k=>`<button class="btn" style="min-height:34px;padding:4px 8px" data-h="seat" data-pid="${esc(id)}" data-r="${k}">${ROLES[k].s}</button>`).join(''):`<button class="btn" style="min-height:34px;padding:4px 8px" data-h="seat" data-pid="${esc(id)}" data-r="ad">→ AD</button>`}<button class="btn g" style="min-height:34px;padding:4px 8px" data-h="seat" data-pid="${esc(id)}" data-r="x">Remove</button></span></div>`).join('')}</div>`}).join('')}
+  <p class="sm" style="margin-top:10px">Table cards with a QR per crew: open the link with #cards.</p></div>
+  <div class="hsec"><h3>Setup</h3><div class="row" style="margin-bottom:8px"><button class="btn ${SND?'p':''}" data-h="sound">Sound ${SND?'on':'off'}</button></div><div class="row"><span class="sm">Crews</span>${[1,2,3,4].map(n=>`<button class="btn ${S.nCrews===n?'p':''}" data-h="crews" data-v="${n}">${n}</button>`).join('')}</div>
+  <p class="sm" style="margin-top:10px">Join link in the QR code</p><input id="hjoin" value="${esc(S.joinUrl||DEFAULT_JOIN)}"><div class="row" style="margin-top:8px"><button class="btn" data-h="join">Save link</button><button class="btn g" data-h="reset">Reset game</button></div>
+  <p class="sm" style="margin-top:10px">Views: add #stage (projector), #play (phones), #host (your phone as remote) to the link.</p></div>`;
+  H.scrollTop=sc;
+}
+function hostClick(e){
+  const b=e.target.closest('[data-h]');
+  if(b){const h=b.dataset.h;
+    if(h==='next')cmd({c:'adv',d:1});
+    if(h==='prev')cmd({c:'adv',d:-1});
+    if(h==='timer')cmd({c:'timer',v:+b.dataset.v});
+    if(h==='seats')cmd({c:'seats',v:+b.dataset.v});
+    if(h==='toopen')cmd({c:'phase',v:0});
+    if(h==='spot')cmd({c:'spot',v:b.dataset.v});
+    if(h==='deb')cmd({c:'deb',v:b.dataset.v===''?null:+b.dataset.v});
+    if(h==='seat')cmd({c:'seat',pid:b.dataset.pid,r:b.dataset.r});
+    if(h==='sound'){SND=!SND;try{localStorage.setItem('rrsnd',SND?'1':'0')}catch(e){}}
+    if(h==='reveal')cmd({c:'reveal'});
+    if(h==='breakin')cmd({c:'breakin'});
+    if(h==='week')cmd({c:'week'});
+    if(h==='crews')cmd({c:'crews',v:+b.dataset.v});
+    if(h==='join')cmd({c:'join',v:$('hjoin').value.trim()});
+    if(h==='reset'){if(b.dataset.sure){cmd({c:'reset'})}else{b.dataset.sure=1;b.textContent='Tap again to reset';return}}
+    if(h==='auto1')cmd({c:'auto',a:hc.a,r:hc.r});
+    if(h==='autoall'){const ph=PH[S.phase][0];active().forEach(a=>(LEAD[ph]||[]).forEach(r=>{if(!Object.values(S.players).some(q=>q.c===a.id&&q.r===r))cmd({c:'auto',a:a.id,r})}))}
+    renderHost();return}
+  const x=e.target.closest('#hws [data-a]');
+  if(x){const res=wsAction(x.dataset,hc.a,hc.r,S.work[hc.a]||{});if(res)cmd({c:'input',a:hc.a,r:hc.r,k:res[0],v:res[1]});if(!isLeader())setTimeout(renderHost,400)}
+}
+
+/* ======================= RENDER / EVENTS ======================= */
+let DEFAULT_JOIN='https://claude.ai/artifact/FCE16mREqCncDdZHQbBVBb#play';
+if(/github\.io$/.test(location.hostname))DEFAULT_JOIN=location.href.split('#')[0]+'#play';
+function renderCards(){
+  const C=$('cards');C.classList.remove('hide');
+  const base=(S.joinUrl||DEFAULT_JOIN).split('#')[0];
+  if(C.dataset.b===base+S.nCrews)return;C.dataset.b=base+S.nCrews;
+  C.innerHTML=active().map(a=>`<div class="tc" style="--cc:${a.cc}"><div class="q" id="tq${a.id}"></div><div><p style="font-weight:600;color:${a.cc}">${PLANT}</p><h2>Crew ${a.id}</h2><p><b>${esc(a.tag)}</b> · ${esc(a.name)}</p><p>Scan and take a free seat:<br>Reliability Engineer · Technician · Operator · Planner · Supervisor</p><p class="rl">All seats taken? Join as Crew Advisor and coach your crew.</p></div></div>`).join('');
+  active().forEach(a=>{try{new QRCode($('tq'+a.id),{text:base+'#crew-'+a.id.toLowerCase(),width:400,height:400,colorDark:'#141414',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}});
+}
+let lastShow='',localScene=0;
+function renderShow(){
+  if(!window.Cine)return;
+  const linked=isSynced();
+  let fs0=$('fsbtn');
+  if(!fs0){document.body.insertAdjacentHTML('beforeend','<button id="fsbtn" class="btn" style="position:fixed;top:12px;right:12px;z-index:30;opacity:.55">Full screen</button>');fs0=$('fsbtn')}
+  fs0.classList.toggle('hide',!!document.fullscreenElement);
+  if(linked){if(lastShow!=='live'){lastShow='live';lastKey='';lastDeb=''}renderStage();return}
+  if(lastShow==='live'){lastKey='';$('stage').classList.add('hide');$('spot').classList.add('hide')}
+  lastDeb='';
+  const sc=linked?(PH[S.phase][0]==='intro'?S.scene:SCENES.length-1):localScene;
+  const k=(linked?'L':'l')+sc;
+  if(lastShow!==k){lastShow=k;window.Cine.show(sc)}
+  let fs=$('fsbtn');
+  if(!fs){document.body.insertAdjacentHTML('beforeend','<button id="fsbtn" class="btn" style="position:fixed;top:12px;right:12px;z-index:30;opacity:.55">Full screen</button>');fs=$('fsbtn')}
+  fs.classList.toggle('hide',!!document.fullscreenElement);
+}
+function isSynced(){let t=0;try{t=+localStorage.getItem('rrstage')||0}catch(e){}return (room&&room.connected&&room.connected()&&(stageSeen||leaderSeen))||Date.now()-lastNav<8000||Date.now()-t<5000}
+let linkedLocal=false;
+function layoutMon(){
+  let m=$('mon');
+  if(!m){m=document.createElement('div');m.id='mon';document.body.appendChild(m);['stage','spot','toasts','confetti'].forEach(i=>m.appendChild($(i)));const c=$('cine');if(c)m.appendChild(c);
+    m.insertAdjacentHTML('afterend','<div id="monl">On screen now</div>')}
+  const wide=innerWidth>=900,mw=wide?innerWidth-460:innerWidth,k=mw/1600,H=$('host'),l=$('monl');
+  m.style.transform=`scale(${k})`;
+  H.style.cssText=wide?`left:${mw}px;width:460px;top:0`:`left:0;width:100vw;top:${900*k}px`;
+  l.style.cssText=`top:${wide?900*k+8:900*k-24}px;left:10px`;
+}
+addEventListener('resize',()=>{if(view==='host')layoutMon()});
+function render(){
+  if(view==='show'){renderShow();return}
+  if(view==='cards'){renderCards();return}
+  if(view==='play'){renderPlay();return}
+  if(view==='host')layoutMon();
+  if(view==='stage'||view==='host')renderStage();
+  renderHost();
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('#host')){if(e.target.id==='hx'){hostOpen=false;renderHost();return}hostClick(e);return}
+  if(e.target.id==='fbtn'){hostOpen=!hostOpen;renderHost();return}
+  if(e.target.id==='fsbtn'){try{document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}return}
+  if(view==='show'&&isSynced()&&e.target.closest('#ovl')&&S.intro){cmd({c:'adv',d:1});return}
+  if(view==='show'&&e.target.closest('#cine')){if(isSynced())cmd({c:'adv',d:1});else{localScene=Math.min(SCENES.length-1,localScene+1);renderShow()}return}
+  if((view==='stage'||view==='host')&&e.target.closest('#cine')){cmd({c:'adv',d:1});return}
+  if(view==='stage'&&e.target.closest('#ovl')&&(PH[S.phase][0]==='intro'||S.intro)){cmd({c:'adv',d:1});return}
+  if(view!=='play')return;
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.crew){me.crew=t.dataset.crew;me.name=($('nm')||{}).value||me.name;sendPresence();renderPlay();return}
+  if(t.dataset.auto){me.name=(($('nm')||{}).value||me.name).trim();let best=null;(LOCK?[AS[LOCK]]:active()).forEach(a=>RK.forEach(k=>{const free=seatsFor(k)-taken(a.id,k,PID);if(free>0&&(!best||crewOpen(a.id)>best.o))best={c:a.id,r:k,o:crewOpen(a.id)}}));if(!best){const a=(LOCK?[AS[LOCK]]:active())[0];best={c:a.id,r:'ad'}}me.crew=best.c;me.role=best.r;inp={};seq++;sendPresence();renderPlay();scrollTo(0,0);return}
+  if(t.dataset.role){if(!me.crew||t.disabled)return;me.role=t.dataset.role;me.name=(($('nm')||{}).value||me.name).trim();inp={};seq++;sendPresence();renderPlay();scrollTo(0,0);return}
+  if(t.id==='switch'){me.role='';sendPresence();renderPlay();return}
+  if(t.dataset.ph){localPh=t.dataset.ph;renderPlay();return}
+  if(t.dataset.a){const asg=synced()&&S.players[PID];const role=asg&&asg.c===me.crew?asg.r:me.role;const r=wsAction(t.dataset,me.crew,role,myW(role));if(r){inp[r[0]]=r[1];seq++;sendPresence();renderPlay()}}
+});
+document.addEventListener('change',e=>{if(e.target.id==='hca'){hc.a=e.target.value;renderHost()}if(e.target.id==='hcr'){hc.r=e.target.value;renderHost()}});
+addEventListener('keydown',e=>{if(view==='play'||e.target.closest('input,select'))return;
+  if(view==='show'){const f=['ArrowRight','PageDown',' '].includes(e.key)?1:['ArrowLeft','PageUp'].includes(e.key)?-1:0;if(!f)return;e.preventDefault();if(isSynced())cmd({c:'adv',d:f});else{localScene=Math.max(0,Math.min(SCENES.length-1,localScene+f));renderShow()}return}
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();cmd({c:'adv',d:1})}
+  if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();cmd({c:'adv',d:-1})}
+  if(e.key==='f'){hostOpen=!hostOpen;renderHost()}});
+addEventListener('hashchange',()=>{if(view==='host'||VIEW()==='host'){location.reload();return}view=VIEW();if(window.Cine)window.Cine.hide();lastShow='';['stage','play','host','cards'].forEach(i=>$(i).classList.add('hide'));$('fbtn').classList.add('hide');if(room)room.presence(view==='play'?{view:'play'}:{view}).catch(()=>{});if(view==='play')sendPresence();render()});
+// restore state locally (leader, or presentation window in the same browser)
+if(isLeader()||view==='show'){try{const x=JSON.parse(localStorage.getItem('rrstate')||'null');if(x&&x.work)S=Object.assign(blank(),x)}catch(e){}}
+setInterval(()=>{if(view==='stage'||view==='host')renderStage();if(view==='show')renderShow()},3000);
+setInterval(()=>{try{if(view==='show')localStorage.setItem('rrshow',String(Date.now()));if(isLeader())localStorage.setItem('rrstage',String(Date.now()))}catch(e){}},1500);
+addEventListener('storage',e=>{if(e.key==='rrstate'&&view==='show'){linkedLocal=true;renderShow()}});
+addEventListener('fullscreenchange',()=>{if(view==='show')renderShow()});
+setInterval(()=>{if((view==='stage'||view==='host'||(view==='show'&&isSynced()))&&S.timer){const left=Math.round((S.timer-Date.now())/1000);if(left>=0){renderStage();if(left<=10&&left>0)sfx.tick()}}},1000);
+render();
+connect();
+window.__rr={S:()=>S,runCmd,applyInput,results,jobs,onPeersChange};
+}
+</script>
+</body>
+</html>

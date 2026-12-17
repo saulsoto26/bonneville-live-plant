@@ -15,5 +15,13 @@ Simulated plant and data for workshop use.
 
 ## Sync
 
-Windows in the same browser stay in sync through local storage.
-Phones on other devices are not connected yet: that needs a realtime backend (planned: Firebase Realtime Database).
+Outside Claude the page syncs every device through Firebase Realtime Database (REST and server-sent events, no SDK).
+The database URL is set in `index.html` (`FB_URL`). All game data lives under `/bonneville`.
+
+Database rules needed:
+
+```json
+{ "rules": { "bonneville": { ".read": true, ".write": true } } }
+```
+
+Set both to `false` after the event. "Reset game" in the facilitator console clears the registered players.

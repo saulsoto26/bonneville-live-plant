@@ -406,7 +406,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b24';
+const BUILD='b26';
 const PRICE=210,DEMAND=742,PLANT='Bonneville Energy Center';
 const ASSETS=[
 {id:'A',tag:'GT-1',name:'Gas turbine 1',cc:'#E2574F',mw:250,oh:31,
@@ -601,7 +601,8 @@ let view=VIEW(),room=null,db=null,leader=false,stageSeen=false,seen={},wTimer=nu
 let PID='';try{PID=localStorage.getItem('rrpid')||''}catch(e){}
 if(!PID){PID=Math.random().toString(36).slice(2,10);try{localStorage.setItem('rrpid',PID)}catch(e){}}
 let fbOn=false,iLead=false,leadRec=null;const BORN=Date.now();
-function isLeader(){return fbOn?(view==='stage'&&iLead):(view==='stage'||(view==='host'&&!stageSeen))}
+const canLead=()=>view==='stage'||view==='host',myId=()=>PID+':'+view;
+function isLeader(){return fbOn?(canLead()&&iLead):(view==='stage'||(view==='host'&&!stageSeen))}
 const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','timer'];
 let leaderSeen=false,lastNav=0,navV=0;
 function sendNav(){if(room&&isLeader()){const n={};NAV.forEach(k=>n[k]=S[k]);room.emit('st',n).catch(()=>{})}}
@@ -621,6 +622,11 @@ const doneCmd=new Set();
 function cmd(c){ // facilitator command
   if(isLeader()){runCmd(c);return}
   c=Object.assign({id:Math.random().toString(36).slice(2,10)},c);
+  if(fbOn&&canLead()){ // this console must always work: take over if the screen in charge is gone or silent
+    const age=leadRec?Math.abs(Date.now()-(leadRec.t||0)):1e9,v0=S.v,ep0=S.ep;
+    if(!leadRec||age>25000){takeLead();takeCmd(c);return}
+    setTimeout(()=>{if(!isLeader()&&S.v===v0&&S.ep===ep0&&!doneCmd.has(c.id)){takeLead();takeCmd(c)}},3000);
+  }
   if(room)room.emit('cmd',c).catch(()=>{});
   if(fbOn)fbPut('cmd',JSON.stringify(c));
   try{localStorage.setItem('rrcmd',JSON.stringify(c))}catch(e){}
@@ -710,7 +716,7 @@ let myEp='';try{myEp=localStorage.getItem('rrep')||''}catch(e){}
 function takeState(d){
   if(!d||typeof d!=='object')return;
   if(isLeader()){if((S.v===0||(fbOn&&!fbAdopted))&&d.v>0){S=Object.assign(blank(),d);render()}fbAdopted=true;return}
-  if(view==='show'||d.ep!==S.ep||d.v>=S.v){if(view==='show'&&d.ep===S.ep&&d.v<navV)return;S=Object.assign(blank(),d);
+  if(view==='show'||forceAdopt||d.ep!==S.ep||d.v>=S.v){forceAdopt=false;if(view==='show'&&d.ep===S.ep&&d.v<navV)return;S=Object.assign(blank(),d);
     if(view==='play'&&S.ep&&S.ep!==myEp){if(myEp){me.role='';me.in=false;inp={};seq++}myEp=S.ep;try{localStorage.setItem('rrep',myEp);localStorage.setItem('rrme',JSON.stringify(me))}catch(e){}}
     render()}
 }
@@ -722,11 +728,21 @@ let lastContact=0,wasOff=false;const fbSubs=[];
 function fbFetch(p,opt){const c=new AbortController(),t=setTimeout(()=>c.abort(),8000);return fetch(FB+p+'.json',Object.assign({signal:c.signal},opt||{})).then(r=>{clearTimeout(t);if(r.ok)lastContact=Date.now();return r}).catch(()=>{clearTimeout(t);return null})}
 const fbPut=(p,v)=>fbFetch(p,{method:'PUT',body:JSON.stringify(v)});
 function fbOpen(sub){try{if(sub.es)sub.es.close()}catch(e){}
-  try{const es=sub.es=new EventSource(FB+sub.p+'.json');sub.last=Date.now();
+  try{const es=sub.es=new EventSource(sub.p?FB+sub.p+'.json':FB_URL+'/bonneville.json');sub.last=Date.now();
     es.addEventListener('put',e=>{sub.last=lastContact=Date.now();try{const m=JSON.parse(e.data);sub.fn(m.path,m.data)}catch(x){}});
     es.addEventListener('keep-alive',()=>{sub.last=lastContact=Date.now()});
     es.onopen=()=>{sub.last=lastContact=Date.now();if(!fbUp){fbUp=true;const lv=$('live');if(lv){lv.textContent='live · phones connected';lv.className='on'}render()}}}catch(e){}}
-function fbListen(p,fn){const sub={p,fn,es:null,last:0};fbSubs.push(sub);fbOpen(sub)}
+// control screens share ONE stream for everything (browsers allow few connections per site); phones listen to the game state only
+const fbRoutes=[];
+function fbListen(p,fn){
+  if(view==='play'){const sub={p,fn,es:null,last:0};fbSubs.push(sub);fbOpen(sub);return}
+  fbRoutes.push({p,fn});
+  if(fbSubs.length)return;
+  const root={p:'',es:null,last:0,fn:(path,d)=>{
+    if(path==='/'){fbRoutes.forEach(r=>{try{r.fn('/',d&&typeof d==='object'&&d[r.p]!==undefined?d[r.p]:null)}catch(e){}});return}
+    const seg=path.split('/'),r=fbRoutes.find(x=>x.p===seg[1]);if(r){try{r.fn('/'+seg.slice(2).join('/'),d)}catch(e){}}}};
+  fbSubs.push(root);setTimeout(()=>fbOpen(root),0);
+}
 function fbWatch(force){const now=Date.now();fbSubs.forEach(s=>{if(!s.es||s.es.readyState===2||now-s.last>75000||(force&&now-s.last>20000))fbOpen(s)})}
 async function fbPoll(){ // safety net: a tiny version stamp tells a screen it missed an update
   if(!fbOn||isLeader()||document.hidden)return;
@@ -740,13 +756,15 @@ function fbCalc(){const now=Date.now(),mine=PID+view,live=Object.keys(fbScreens)
   const c=live.includes('show');if(c!==showSeen){showSeen=c;render()}
   leadCalc();
   if(isLeader()&&fbAdopted)fbPeers()}
-const claim=()=>fbPut('leader',{id:PID,t:Date.now()});
+const claim=()=>fbPut('leader',{id:myId(),t:Date.now()});
+let forceAdopt=false;
+function takeLead(){leadRec={id:myId(),t:Date.now()};leadKnown=true;iLead=true;fbAdopted=true;claim();S.v+=10;fbPeers();leadCalc();commit()}
 function leadCalc(){
-  const now=Date.now(),fresh=!!(leadRec&&leadRec.id&&Math.abs(now-(leadRec.t||0))<150000),was=iLead;
-  if(view==='stage'&&leadKnown){if(!fresh||leadRec.id===PID){if(!iLead){iLead=true;if(!fresh)claim();setTimeout(()=>{fbAdopted=true;fbPeers();if(S.v>0){fbDirty=true;fbFlush()}},1500)}}else iLead=false}
-  const seen=fresh&&!(view==='stage'&&iLead);
+  const now=Date.now(),fresh=!!(leadRec&&leadRec.id&&Math.abs(now-(leadRec.t||0))<90000),was=iLead;
+  if(canLead()&&leadKnown){if(!fresh||leadRec.id===myId()){if(!iLead){iLead=true;if(!fresh)claim();setTimeout(()=>{fbAdopted=true;fbPeers();if(S.v>0){fbDirty=true;fbFlush()}},1500)}}else{if(iLead)forceAdopt=true;iLead=false}}
+  const seen=fresh&&!(canLead()&&iLead);
   if(seen!==leaderSeen||was!==iLead){leaderSeen=stageSeen=seen;
-    const lv=$('live');if(lv&&view==='stage')lv.textContent=iLead?'live · phones connected':'mirror · another screen runs the game';render()}
+    const lv=$('live');if(lv&&view==='stage')lv.textContent=iLead?'live · phones connected':'live · following the main screen';render()}
 }
 let leadKnown=false;
 function fbConnect(){
@@ -762,7 +780,7 @@ function fbConnect(){
   fbListen('screens',(p,d)=>{const now=Date.now();if(p==='/'){Object.keys(d||{}).forEach(k=>{fbScreens[k]=d[k];fbSeen[k]=Math.abs(now-((d[k]||{}).t||0))<20000?now:0})}else{const k=p.split('/')[1];if(d==null)delete fbScreens[k];else{if(p.split('/').length===2)fbScreens[k]=d;fbSeen[k]=now}}fbCalc()});
   setInterval(fbCalc,4000);
   fbListen('leader',(p,d)=>{if(p!=='/')return;leadRec=d;leadKnown=true;leadCalc()});
-  setInterval(()=>{if(iLead&&view==='stage')claim()},20000);
+  setInterval(()=>{if(iLead&&canLead())claim()},8000);
   let first=true;fbListen('cmd',(p,d)=>{if(first){first=false;try{doneCmd.add(JSON.parse(d).id)}catch(e){}return}if(typeof d==='string'&&isLeader()){try{takeCmd(JSON.parse(d))}catch(e){}}});
   fbListen('players',(p,d)=>{if(p==='/'){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);Object.assign(fbPlayers,d||{})}else{const k=p.split('/')[1];if(d==null)delete fbPlayers[k];else fbPlayers[k]=d}if(isLeader()&&fbAdopted)fbPeers()});
 
@@ -1352,8 +1370,8 @@ function renderHost(){
   const sc=H.scrollTop;
   H.innerHTML=`<h2>Facilitator ${view==='host'?'':'<button class="x" id="hx" aria-label="Close">×</button>'}</h2>
   <p class="sm">${isLeader()?'This screen runs the game.':'Remote control: the big screen runs the game.'} ${np} players registered.</p>
-  ${fbOn&&!isLeader()&&!leaderSeen?`<div class="hsec" style="border:1px solid var(--red)"><h3>No main game screen is open</h3><p class="sm" style="margin:0">Nothing you press here will take effect. Open the game screen on the main computer: add #stage to this address.</p></div>`:''}
-  ${fbOn&&view==='stage'&&!iLead&&leaderSeen?`<div class="hsec" style="border:1px solid var(--amb)"><h3>This screen is a mirror</h3><p class="sm" style="margin-top:0">Another computer runs the game. Your controls here still work through it.</p><button class="btn" data-h="takelead">Run the game from this screen</button></div>`:''}
+
+  ${fbOn&&canLead()&&!iLead&&leaderSeen?`<div class="hsec" style="border:1px solid var(--line)"><p class="sm" style="margin:0 0 8px">Another screen is running the game. Your controls here work through it, and this screen takes over by itself if that one stops answering.</p><button class="btn" data-h="takelead">Run the game from this screen</button></div>`:''}
   <div class="hsec"><h3>Presentation</h3><p class="sm" style="margin-top:0">Opens the cinematic opening in its own window. Drag it to the projector, press Full screen, and advance from here or with your clicker.</p><div class="row"><a class="btn p" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc((S.joinUrl||DEFAULT_JOIN).split('#')[0])}#show" target="_blank" rel="noopener">Open presentation window ↗</a>${ph!=='intro'?'<button class="btn" data-h="toopen">Go to opening</button>':''}</div>${showOpen()?'<p class="sm good" style="margin-top:6px">Presentation window is open.</p>':''}</div>
   <div class="hsec"><h3>${ph==='intro'?`Opening · scene ${S.scene+1} of ${SCENES.length}`:(ph==='lobby'?'Crew up · seats':`Round ${S.phase-1}: ${PH[S.phase][1]}${S.intro?' · concept card':''}`)}</h3><div class="row"><button class="btn g" data-h="prev">◀ Back</button><button class="btn p" data-h="next">${ph==='intro'?'Next scene ▶':S.intro?'Start round ▶':'Next round ▶'}</button><button class="btn" data-h="reveal">${S.reveal?'Hide answers':'Reveal answers'}</button></div>
   <p class="sm" style="margin-top:6px">Clicker or arrow keys also advance. Space = next.</p>
@@ -1380,7 +1398,7 @@ function hostClick(e){
     if(h==='timer')cmd({c:'timer',v:+b.dataset.v});
     if(h==='seats')cmd({c:'seats',v:+b.dataset.v});
     if(h==='toopen')cmd({c:'phase',v:0});
-    if(h==='takelead'){leadRec={id:PID,t:Date.now()};claim();leadCalc()}
+    if(h==='takelead')takeLead();
     if(h==='spot')cmd({c:'spot',v:b.dataset.v});
     if(h==='deb')cmd({c:'deb',v:b.dataset.v===''?null:+b.dataset.v});
     if(h==='seat')cmd({c:'seat',pid:b.dataset.pid,r:b.dataset.r});

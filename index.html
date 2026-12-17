@@ -360,8 +360,13 @@ b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color
 .opts button.on,.chk button.on{animation:popin .25s}
 @keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
 .sdots{display:flex;gap:4px;margin-top:8px}.sdots span{flex:1;text-align:center;font-size:10.5px;color:var(--mu);line-height:1.2}
-.sdots i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;margin:0 auto 3px;background:var(--c3);font-style:normal;font-size:12px;font-weight:700;color:#0d1a12}
-.sdots .d i{background:#5E9E78}.sdots .d{color:var(--body)}.sdots .c i{box-shadow:0 0 0 2px var(--ink)}
+.sdots i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;margin:0 auto 3px;background:transparent;border:2px solid #6f7073;font-style:normal;font-size:12px;font-weight:700;color:#A9A9AD}
+.sdots .d i{border-color:#5E9E78;color:#0d1a12}
+.cpl{font:700 11.5px Poppins;padding:3px 9px;border-radius:12px;background:var(--c3);color:var(--mu);white-space:nowrap}.cpl.mid{background:#D9A23B;color:#111}.cpl.ok{background:#5E9E78;color:#0d1a12}
+.cpend{font-size:12px;color:var(--body);margin-top:6px}.cpend b{color:var(--amb)}
+.csum{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--c2);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--body)}.csum b{color:var(--ink);font-size:15px}.csum .ok{color:#7FCB9B;font-weight:600}
+.crew .roles span[style]{background:none;color:var(--mu)}
+.sdots .d i{background:#5E9E78}.sdots .d{color:var(--body)}.sdots .c i{box-shadow:0 0 0 3px rgba(245,243,239,.35)}.sdots .c{color:var(--ink);font-weight:600}
 .alld{margin-top:8px;text-align:center;font-weight:700;font-size:12.5px;background:#5E9E78;color:#0d1a12;border-radius:8px;padding:4px}
 #cele{position:fixed;inset:0;z-index:26;display:none;place-items:center;background:rgba(10,10,12,.82);text-align:center}
 #cele.on{display:grid;animation:fin .4s}
@@ -448,7 +453,18 @@ function roleStatus(aid,r,ph,w){ // one of: turn · wait · done · coach · ope
 const crewComplete=(aid,ph,w)=>!!TASKS[ph]&&Object.keys(TASKS[ph]).every(r=>isDone(w,ph,r));
 const STAGES=['ara','rcm','operate','plan','schedule'];
 const allDone=aid=>STAGES.every(ph=>crewComplete(aid,ph,S.work[aid]||{}));
-const stageDots=(aid,cur)=>`<div class="sdots">${STAGES.map(ph=>{const d=crewComplete(aid,ph,S.work[aid]||{});return `<span class="${d?'d':''}${ph===cur?' c':''}"><i>${d?'✓':''}</i>${{ara:'Risk',rcm:'RCM',operate:'Operate',plan:'Plan',schedule:'Schedule'}[ph]}</span>`}).join('')}</div>`;
+const SNAME={ara:'Risk',rcm:'RCM',operate:'Operate',plan:'Plan',schedule:'Schedule'};
+const nDone=aid=>STAGES.filter(ph=>crewComplete(aid,ph,S.work[aid]||{})).length;
+function crewProgress(aid,ph){ // headline + what is still pending, for the big screen
+  const w=S.work[aid]||{},n=nDone(aid),pill=n===5?'<span class="cpl ok">Completed ✓</span>':`<span class="cpl ${n?'mid':''}">${n} of 5 stages</span>`;
+  let line='';
+  if(n<5){
+    if(TASKS[ph]&&!crewComplete(aid,ph,w)){const miss=Object.keys(TASKS[ph]).filter(r=>!isDone(w,ph,r)).map(r=>{const h=holders(aid,r).map(([,q])=>q.n||'No name');return ROLES[r].s+' '+(h.length?esc(h.join(', ')):'(open seat)')});line=`<b>Waiting for:</b> ${miss.join(' · ')}`}
+    else line=`<b>Pending:</b> ${STAGES.filter(x=>!crewComplete(aid,x,w)).map(x=>SNAME[x]).join(' · ')}`;
+  }
+  return {pill,line:line?`<div class="cpend">${line}</div>`:''};
+}
+const stageDots=(aid,cur)=>`<div class="sdots">${STAGES.map((ph,i)=>{const d=crewComplete(aid,ph,S.work[aid]||{});return `<span class="${d?'d':''}${ph===cur?' c':''}"><i>${d?'✓':i+1}</i>${{ara:'Risk',rcm:'RCM',operate:'Operate',plan:'Plan',schedule:'Schedule'}[ph]}</span>`}).join('')}</div>`;
 const ST={turn:['Working','#C8322C','#fff'],wait:['Waiting','#D9A23B','#111'],done:['Submitted ✓','#5E9E78','#0d1a12'],coach:['Coaching','#3A3A3E','#D9D9DB'],open:['Open seat','transparent','#8A8A8D']};
 const chip=(aid,r,ph,w,me)=>{let st=roleStatus(aid,r,ph,w).s;if(st!=='coach'&&st!=='done'&&!holders(aid,r).length)st='open';const c=ST[st];return `<span class="stc" style="background:${c[1]};color:${c[2]};${st==='open'?'border:1px dashed #6f7073':''}">${me&&st==='turn'?'Your turn':c[0]}</span>`};
 function dropTraces(pid,q){ // someone left a crew: take their messages and activity with them
@@ -467,7 +483,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b28';
+const BUILD='b29';
 const PRICE=210,DEMAND=742,PLANT='Bonneville Energy Center';
 const ASSETS=[
 {id:'A',tag:'GT-1',name:'Gas turbine 1',cc:'#E2574F',mw:250,oh:31,
@@ -1189,7 +1205,9 @@ function renderStage(){
   let lost=0;active().forEach(a=>{const r=results(a.id);if(r.trip)lost+=a.id==='B'?60:a.id==='C'?370:250});
   $('mwv').textContent=Math.max(0,750-lost);
   const ph=PH[S.phase][0];
-  $('crews').innerHTML=active().map(a=>{
+  const cDone=active().filter(a=>allDone(a.id)),cPend=active().filter(a=>!allDone(a.id));
+  const cSum=ph==='intro'||ph==='lobby'?'':`<div class="csum"><b>${cDone.length} of ${active().length} crews completed</b>${cDone.length?`<span class="ok">Done: ${cDone.map(a=>a.id).join(', ')}</span>`:''}${cPend.length?`<span>Pending: ${cPend.map(a=>a.id+' ('+nDone(a.id)+'/5)').join(' · ')}</span>`:''}</div>`;
+  $('crews').innerHTML=cSum+active().map(a=>{
     const w=S.work[a.id]||{},r=results(a.id),pl=Object.values(S.players).filter(q=>q.c===a.id);
     const nad=pl.filter(q=>q.r==='ad').length;
     const roles=RK.map(k=>{const n=pl.filter(q=>q.r===k).length,dn=isDone(w,ph,k);return `<span class="${n?'in':''}${dn?' dn':''}">${dn?'✓ ':''}${ROLES[k].s}${n>1?' '+n:''}</span>`}).join('')+(nad?`<span>+${nad} advisor${nad>1?'s':''}</span>`:'');
@@ -1201,7 +1219,7 @@ function renderStage(){
     else if(ph==='plan'){const bank=r.js.filter(j=>j.type!=='BI');m=`Work bank ${bank.length} · ready ≥85%: ${bank.filter(j=>j.ready>=85).length}<div class="bar"><i style="width:${r.avgReady}%"></i></div><span class="sm">Avg readiness ${Math.round(r.avgReady)}%</span>`}
     else if(ph==='schedule'){m=CRAFTS.map(k=>`<div class="sm">${k} ${r.load[k]}/${r.cap[k]}h · ${r.loadPct[k]}%</div><div class="bar"><i style="width:${Math.min(100,r.loadPct[k])}%;background:${r.loadPct[k]>125?'#C8322C':r.loadPct[k]>=90?'#5E9E78':'#D9A23B'}"></i></div>`).join('')+`<span class="sm">Executed ${r.ranRegs.length}/${r.reg.length} · compliance ${Math.round(r.comp*100)}%</span>`}
     else m=`<span class="big">${r.score}</span> <span class="sm">points</span>`;
-    return `<div class="crew" data-c="${a.id}" style="--cc:${a.cc}"><h3>Crew ${a.id} · ${esc(a.tag)}<small>${ph==='control'?'':r.score+' pts'}</small></h3><div class="roles">${roles}</div><div class="met">${m}</div>${stageDots(a.id,ph)}${allDone(a.id)?'<div class="alld">All stages complete ✓</div>':''}</div>`;
+    return `<div class="crew" data-c="${a.id}" style="--cc:${a.cc}"><h3>Crew ${a.id} · ${esc(a.tag)}<small>${crewProgress(a.id,ph).pill}</small></h3><div class="roles">${roles}<span style="margin-left:auto">${r.score} pts</span></div><div class="met">${m}</div>${stageDots(a.id,ph)}${crewProgress(a.id,ph).line}</div>`;
   }).join('');
   gameFeel();
   $('feed').innerHTML=S.feed.slice(0,25).map(f=>`<div style="--cc:${AS[f.c].cc}"><b>${esc(f.c)} · ${ROLES[f.r].s}${f.who?' '+esc(f.who):''}</b> ${esc(f.d)}</div>`).join('')||'<span class="sm">Crew actions will appear here as people play.</span>';

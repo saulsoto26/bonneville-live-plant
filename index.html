@@ -37,7 +37,8 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 .steps div.done{color:var(--body)}
 .mw{text-align:right}
 .mw b{display:block;font:700 30px Lora,serif;color:var(--ink);line-height:1}
-.mw span{font-size:11.5px;color:var(--mu)}
+.mw span{font-size:11.5px;color:var(--mu);white-space:nowrap}
+.mw{flex:none}
 .main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(330px,1fr);min-height:0}
 .plantwrap{position:relative;min-height:0;display:flex;flex-direction:column}
 #plant{width:100%;height:100%;display:block}
@@ -522,7 +523,8 @@ const VIEW=()=>{const h=location.hash.slice(1);const m=/^crew-([a-d])$/.exec(h);
 let view=VIEW(),room=null,db=null,leader=false,stageSeen=false,seen={},wTimer=null,writing=false,dirty=false;
 let PID='';try{PID=localStorage.getItem('rrpid')||''}catch(e){}
 if(!PID){PID=Math.random().toString(36).slice(2,10);try{localStorage.setItem('rrpid',PID)}catch(e){}}
-function isLeader(){return view==='stage'||(view==='host'&&!stageSeen)}
+let olderStage=false;const BORN=Date.now();
+function isLeader(){return (view==='stage'&&!olderStage)||(view==='host'&&!stageSeen)}
 const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','timer'];
 let leaderSeen=false,lastNav=0,navV=0;
 function sendNav(){if(room&&isLeader()){const n={};NAV.forEach(k=>n[k]=S[k]);room.emit('st',n).catch(()=>{})}}
@@ -591,7 +593,7 @@ function runCmd(c){
   else if(c.c==='seats'){S.seats=c.v===2?2:1}
   else if(c.c==='spot'){S.spot=['A','B','C','D','auto'].includes(c.v)?c.v:null}
   else if(c.c==='deb'){S.deb=c.v==null?null:Math.max(0,c.v|0);if(S.deb!=null){S.weekRun=true;S.spot=null}}
-  else if(c.c==='seat'){const q=S.players[c.pid];if(!q)return;if(c.r==='x')delete S.players[c.pid];else if(ROLES[c.r]&&(c.r==='ad'||taken(q.c,c.r,c.pid)<seatsFor(c.r)))q.r=c.r;else return}
+  else if(c.c==='seat'){const q=S.players[c.pid];if(!q)return;if(c.r==='x'){delete S.players[c.pid];if(fbOn){delete fbPlayers[c.pid];fetch(FB+'players/'+c.pid+'.json',{method:'DELETE'}).catch(()=>{})}}else if(ROLES[c.r]&&(c.r==='ad'||taken(q.c,c.r,c.pid)<seatsFor(c.r)))q.r=c.r;else return}
   else if(c.c==='week'){S.weekRun=!S.weekRun}
   else if(c.c==='reveal'){S.reveal=!S.reveal}
   else if(c.c==='join'){S.joinUrl=String(c.v||'').slice(0,300)}
@@ -630,33 +632,36 @@ function onPeersChange(ch){
 let myEp='';try{myEp=localStorage.getItem('rrep')||''}catch(e){}
 function takeState(d){
   if(!d||typeof d!=='object')return;
-  if(isLeader()){if(S.v===0&&d.v>0){S=Object.assign(blank(),d);render()}return}
+  if(isLeader()){if((S.v===0||(fbOn&&!fbAdopted))&&d.v>0){S=Object.assign(blank(),d);render()}fbAdopted=true;return}
   if(view==='show'||d.ep!==S.ep||d.v>=S.v){if(view==='show'&&d.ep===S.ep&&d.v<navV)return;S=Object.assign(blank(),d);
-    if(view==='play'&&S.ep&&S.ep!==myEp){if(myEp){me.role='';inp={};seq=0}myEp=S.ep;try{localStorage.setItem('rrep',myEp);localStorage.setItem('rrme',JSON.stringify(me))}catch(e){}}
+    if(view==='play'&&S.ep&&S.ep!==myEp){if(myEp){me.role='';inp={};seq++}myEp=S.ep;try{localStorage.setItem('rrep',myEp);localStorage.setItem('rrme',JSON.stringify(me))}catch(e){}}
     render()}
 }
 /* ---- Firebase Realtime Database (REST + server-sent events), used when the page runs outside Claude ---- */
 const FB_URL=(()=>{try{return localStorage.getItem('rrfb')||''}catch(e){return ''}})()||'https://bonneville-live-plant-default-rtdb.firebaseio.com';
 const FB=FB_URL+'/bonneville/';
-let fbOn=false,fbUp=false,fbBusy=false,fbDirty=false;const fbPlayers={},fbScreens={},fbSeen={};
+let fbAdopted=false,fbOn=false,fbUp=false,fbBusy=false,fbDirty=false;const fbPlayers={},fbScreens={},fbSeen={};
 const fbPut=(p,v)=>fetch(FB+p+'.json',{method:'PUT',body:JSON.stringify(v)}).catch(()=>{});
 function fbListen(p,fn){try{const es=new EventSource(FB+p+'.json');es.addEventListener('put',e=>{try{const m=JSON.parse(e.data);fn(m.path,m.data)}catch(x){}});es.onopen=()=>{if(!fbUp){fbUp=true;const lv=$('live');if(lv){lv.textContent='live · phones connected';lv.className='on'}render()}}}catch(e){}}
 async function fbFlush(){if(!fbOn||fbBusy||!fbDirty||!isLeader())return;fbBusy=true;fbDirty=false;await fbPut('state',JSON.stringify(S));setTimeout(()=>{fbBusy=false;fbFlush()},250)}
 function fbPeers(){onPeersChange({peers:Object.values(fbPlayers).map(j=>{try{return {sameTab:false,presence:JSON.parse(j)}}catch(e){return null}}).filter(Boolean)})}
 function fbCalc(){const now=Date.now(),mine=PID+view,live=Object.keys(fbScreens).filter(k=>k!==mine&&now-(fbSeen[k]||0)<13000).map(k=>(fbScreens[k]||{}).view);
   const a=live.includes('stage'),b=a||live.includes('host'),c=live.includes('show');
-  if(a!==stageSeen||b!==leaderSeen||c!==showSeen){stageSeen=a;leaderSeen=b;showSeen=c;if(isLeader()){fbPeers();fbDirty=S.v>0;fbFlush()}render()}}
+  const o=Object.keys(fbScreens).some(k=>k!==mine&&now-(fbSeen[k]||0)<13000&&(fbScreens[k]||{}).view==='stage'&&((fbScreens[k].born||0)<BORN));
+  if(a!==stageSeen||b!==leaderSeen||c!==showSeen||o!==olderStage){stageSeen=a;leaderSeen=b;showSeen=c;olderStage=o;if(isLeader()){fbDirty=S.v>0;fbFlush()}
+    const lv=$('live');if(lv&&view==='stage')lv.textContent=o?'mirror of the main game screen':'live · phones connected';render()}
+  if(isLeader()&&fbAdopted)fbPeers()}
 function fbConnect(){
   fbOn=true;
   fbListen('state',(p,d)=>{if(typeof d==='string'){try{takeState(JSON.parse(d))}catch(e){}}});
   if(view==='play'){sendPresence();return}
   if(view==='cards')return;
-  const key=PID+view,beat=()=>fbPut('screens/'+key,{view,t:Date.now()});beat();setInterval(beat,5000);
-  fbListen('screens',(p,d)=>{const now=Date.now();if(p==='/'){Object.keys(d||{}).forEach(k=>{fbScreens[k]=d[k];fbSeen[k]=now})}else{const k=p.split('/')[1];if(d==null)delete fbScreens[k];else{if(p.split('/').length===2)fbScreens[k]=d;fbSeen[k]=now}}fbCalc()});
+  const key=PID+view,beat=()=>fbPut('screens/'+key,{view,t:Date.now(),born:BORN});beat();setInterval(beat,5000);
+  fbListen('screens',(p,d)=>{const now=Date.now();if(p==='/'){Object.keys(d||{}).forEach(k=>{fbScreens[k]=d[k];fbSeen[k]=Math.abs(now-((d[k]||{}).t||0))<20000?now:0})}else{const k=p.split('/')[1];if(d==null)delete fbScreens[k];else{if(p.split('/').length===2)fbScreens[k]=d;fbSeen[k]=now}}fbCalc()});
   setInterval(fbCalc,4000);
   let first=true;fbListen('cmd',(p,d)=>{if(first){first=false;return}if(typeof d==='string'&&isLeader()){try{takeCmd(JSON.parse(d))}catch(e){}}});
-  fbListen('players',(p,d)=>{if(p==='/'){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);Object.assign(fbPlayers,d||{})}else{const k=p.split('/')[1];if(d==null)delete fbPlayers[k];else fbPlayers[k]=d}if(isLeader())fbPeers()});
-  setTimeout(()=>{if(isLeader()&&S.v>0){fbDirty=true;fbFlush()}},2500);
+  fbListen('players',(p,d)=>{if(p==='/'){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);Object.assign(fbPlayers,d||{})}else{const k=p.split('/')[1];if(d==null)delete fbPlayers[k];else fbPlayers[k]=d}if(isLeader()&&fbAdopted)fbPeers()});
+  setTimeout(()=>{fbAdopted=true;if(isLeader()&&S.v>0){fbDirty=true;fbFlush()}},3000);
 }
 async function connect(){
   if(!(window.claude&&window.claude.use)){if(/^https?:/.test(location.protocol)||FB_URL.indexOf('firebaseio')<0)fbConnect();return}
@@ -1095,7 +1100,7 @@ function sendPresence(){
   try{localStorage.setItem('rrme',JSON.stringify(me));localStorage.setItem('rrinp',JSON.stringify({inp,seq}))}catch(e){}
   const pr={view:'play',pid:PID,name:me.name.slice(0,24),crew:me.crew,role:me.role,seq,inp};
   if(room&&view==='play')room.presence(pr).catch(()=>{});
-  if(fbOn&&view==='play'&&me.crew)fbPut('players/'+PID,JSON.stringify(pr));
+  if(fbOn&&view==='play'&&me.crew)fbPut('players/'+PID,JSON.stringify(Object.assign({n:Date.now()},pr)));
 }
 function myW(role=me.role){ // crew work as seen by this phone: shared state merged with my own pending inputs
   const w=JSON.parse(JSON.stringify((S.work||{})[me.crew]||{}));

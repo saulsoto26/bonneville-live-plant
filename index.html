@@ -291,6 +291,11 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 .stepper b{min-width:48px;text-align:center;color:var(--ink);font-size:18px}
 .hud{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .hud button{background:var(--c3);border-radius:16px;padding:8px 12px;font-size:13px;color:var(--ink);min-height:40px}
+.chatlog{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.msg{background:var(--c3);border-radius:10px 10px 10px 2px;padding:7px 10px;font-size:14px;align-self:flex-start;max-width:88%;overflow-wrap:anywhere}
+.msg b{display:block;font-size:11.5px;color:var(--mu);font-weight:600}
+.msg.mine{align-self:flex-end;background:#3a1f1e;border-radius:10px 10px 2px 10px}
+.chatrow{display:flex;gap:8px;margin-top:10px}.chatrow input{flex:1}
 .tabs{display:flex;gap:4px;overflow-x:auto;margin-top:10px}
 .tabs button{flex:none;background:var(--c2);padding:6px 10px;border-radius:14px;font-size:12px;color:var(--mu);white-space:nowrap;min-height:34px}
 .tabs button.on{background:var(--red);color:#fff}
@@ -485,7 +490,7 @@ function results(aid){
 }
 
 /* ======================= INPUT APPLY (leader) ======================= */
-const ALLOW={ad:['hud'],re:['ara','rcm','hud'],te:['ev','det','conf','walk','exec','hud'],op:['wr','win','hud'],pl:['plan','hud'],su:['cap','sched','hud']};
+const ALLOW={ad:['hud','msg'],re:['ara','rcm','hud','msg'],te:['ev','det','conf','walk','exec','hud','msg'],op:['wr','win','hud','msg'],pl:['plan','hud','msg'],su:['cap','sched','hud','msg']};
 function describe(aid,role,key,val,old){
   const a=AS[aid];
   try{
@@ -508,6 +513,10 @@ function describe(aid,role,key,val,old){
 function applyInput(aid,role,key,val,who){
   if(!AS[aid]||!ALLOW[role]||!ALLOW[role].includes(key))return false;
   const w=S.work[aid]||(S.work[aid]={});
+  if(key==='msg'){
+    const txt=String(val&&val.t||'').replace(/\s+/g,' ').trim().slice(0,140),n=+(val&&val.n)||0,id=String(who||role);
+    w.mseen=w.mseen||{};if(!txt||!n||n<=(w.mseen[id]||0))return false;
+    w.mseen[id]=n;w.chat=(w.chat||[]).concat({w:String(who||'').slice(0,24),r:role,t:txt,n}).slice(-30);return true}
   const old=w[key];
   if(JSON.stringify(old)===JSON.stringify(val))return false;
   if(key==='hud'){if(old&&old.t===val.t&&old.n===val.n)return false}
@@ -624,7 +633,7 @@ function onPeersChange(ch){
     const sq=q.seq|0;
     if(q.inp&&typeof q.inp==='object'&&sq>(seen[pid]||0)){
       seen[pid]=sq;
-      Object.keys(q.inp).forEach(k=>{if((role===q.role||k==='hud')&&applyInput(q.crew,role,k,q.inp[k],name||ROLES[role].s))changed=true});
+      Object.keys(q.inp).forEach(k=>{if((role===q.role||k==='hud'||k==='msg')&&applyInput(q.crew,role,k,q.inp[k],name||ROLES[role].s))changed=true});
     }
   });
   if(changed)commit();
@@ -1104,15 +1113,42 @@ function sendPresence(){
 }
 function myW(role=me.role){ // crew work as seen by this phone: shared state merged with my own pending inputs
   const w=JSON.parse(JSON.stringify((S.work||{})[me.crew]||{}));
-  Object.keys(inp).forEach(k=>{if(k!=='hud'&&ALLOW[role]&&ALLOW[role].includes(k))w[k]=inp[k]});
+  Object.keys(inp).forEach(k=>{if(k!=='hud'&&k!=='msg'&&ALLOW[role]&&ALLOW[role].includes(k))w[k]=inp[k]});
   return w;
 }
 const synced=()=>!!((fbOn?fbUp:(room&&room.connected&&room.connected()))&&S.v>0);
 let phAch={},lastReg=0;
+function crewSummary(aid){
+  const a=AS[aid],w=S.work[aid]||{},out=[];
+  const row=(l,v)=>`<div class="crow" style="margin-top:6px"><span>${l}</span><b style="color:var(--ink);text-align:right">${v}</b></div>`;
+  if((w.ev||[]).length)out.push(row('Evidence shared',(w.ev||[]).length+' of 4'));
+  if(w.ara&&(w.ara.p||w.ara.c)){const rp=crewRpn(w);out.push(row('Probability',w.ara.p||'…'));CAT.forEach(([k,l])=>{if(w.ara.c&&w.ara.c[k])out.push(row(l,w.ara.c[k]))});out.push(row('Risk priority number',rp!=null?`${rp} · ${LVN[lvl(rp)]}`:'in progress'))}
+  a.fms.forEach(f=>{if(w.rcm&&w.rcm[f.id])out.push(row(esc(f.name),STRAT[w.rcm[f.id]]))});
+  a.an.forEach(n=>{const x=w.wr&&w.wr[n.id];if(x&&x.p)out.push(row(esc(n.text),x.p==='NONE'?'Monitor':x.p))});
+  if(w.plan||w.win||w.walk){const js=jobs(aid,w).filter(j=>j.type!=='BI');out.push(row('Packages ready (≥85%)',js.filter(j=>j.ready>=85).length+' of '+js.length))}
+  if(w.cap){const c=cap(w);out.push(row('Weekly capacity',CRAFTS.map(k=>k+' '+c[k]+'h').join(' · ')))}
+  if((w.sched||[]).length){const R=results(aid);out.push(row('Jobs scheduled',R.reg.length));out.push(row('Jobs executed',R.ranRegs.length+' of '+R.reg.length))}
+  return out.join('')||'<p class="note" style="margin:0">Nothing answered yet.</p>';
+}
+function crewPanel(){
+  if(!synced())return '';
+  const aid=me.crew,w=S.work[aid]||{};
+  const mates=Object.entries(S.players).filter(([,q])=>q.c===aid);
+  const seats=RK.map(k=>{const who=mates.filter(([,q])=>q.r===k);return `<div class="crow" style="margin-top:6px"><span>${ROLES[k].n}</span><b style="color:${who.length?'var(--ink)':'var(--mu)'};text-align:right">${who.length?who.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')).join(', '):'open seat'}</b></div>`}).join('');
+  const ads=mates.filter(([,q])=>q.r==='ad');
+  const chat=(w.chat||[]).map(m=>`<div class="msg ${m.w===me.name&&me.name?'mine':''}"><b>${esc(m.w||ROLES[m.r].n)} · ${ROLES[m.r]?ROLES[m.r].s:''}</b>${esc(m.t)}</div>`).join('')||'<p class="note" style="margin:0">No messages yet.</p>';
+  return `<div class="card"><h3>Your crew · ${esc(AS[aid].tag)}</h3>${seats}${ads.length?`<div class="crow" style="margin-top:6px"><span>Advisors</span><b style="color:var(--ink);text-align:right">${ads.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')).join(', ')}</b></div>`:''}</div>
+  <div class="card"><h3>What your crew has answered</h3>${crewSummary(aid)}</div>
+  <div class="card"><h3>Message your crew</h3><div id="chatlog" class="chatlog">${chat}</div><div class="chatrow"><input id="chatin" maxlength="140" placeholder="Write to Crew ${esc(aid)}" autocomplete="off" enterkeyhint="send"><button class="btn p" id="chatsend">Send</button></div><p class="note">Only your crew sees these messages.</p></div>`;
+}
+function sendChat(){const el=$('chatin');if(!el)return;const t=el.value.trim();if(!t)return;el.value='';inp.msg={t:t.slice(0,140),n:Date.now()};seq++;sendPresence();
+  const lg=$('chatlog');if(lg){lg.insertAdjacentHTML('beforeend',`<div class="msg mine" style="opacity:.6"><b>Sending…</b>${esc(t)}</div>`);lg.scrollTop=lg.scrollHeight}}
 function renderPlay(){
   const P=$('play');P.classList.remove('hide');
   if(fbOn&&synced()&&me.crew&&me.role&&!S.players[PID]&&Date.now()-lastReg>3000){lastReg=Date.now();sendPresence()}
   const nmE=$('nm');if(nmE){me.name=nmE.value;if(document.activeElement===nmE)return}
+  const ci=$('chatin'),keep=ci?{v:ci.value,f:document.activeElement===ci,a:ci.selectionStart,b:ci.selectionEnd}:null;
+  setTimeout(()=>{const n=$('chatin'),lg=$('chatlog');if(lg)lg.scrollTop=lg.scrollHeight;if(n&&keep){n.value=keep.v;if(keep.f){n.focus({preventScroll:true});try{n.setSelectionRange(keep.a,keep.b)}catch(e){}}}},0);
   const head=`<div class="ph"><img src="logo.png" alt="VisualK"><div class="who">${me.role?`<b>${ROLES[me.role].n}</b>Crew ${esc(me.crew)} · ${esc(AS[me.crew]?AS[me.crew].tag:'')}`:'Reliability Day · POWERGEN'}</div></div>`;
   const live=synced();
   if(LOCK&&me.crew!==LOCK){me.crew=LOCK;me.role='';inp={}}
@@ -1134,7 +1170,7 @@ function renderPlay(){
   let tabs='';
   if(!live)tabs=`<div class="tabs">${PH.map(p=>`<button data-ph="${p[0]}" class="${p[0]===ph?'on':''}">${p[1]}</button>`).join('')}</div><p class="note">Not connected to the big screen: follow the facilitator and pick the round here. Show your result to the facilitator.</p>`;
   const rc=RC[ph];
-  P.innerHTML=head+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+workspace(me.crew,role,ph,myW(role))+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p>`;
+  P.innerHTML=head+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+workspace(me.crew,role,ph,myW(role))+crewPanel()+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p>`;
 }
 
 /* ======================= HOST ======================= */
@@ -1253,10 +1289,11 @@ document.addEventListener('click',e=>{
   if(t.dataset.role){if(!me.crew||t.disabled)return;me.role=t.dataset.role;me.name=(($('nm')||{}).value||me.name).trim();inp={};seq++;sendPresence();renderPlay();scrollTo(0,0);return}
   if(t.id==='switch'){me.role='';sendPresence();renderPlay();return}
   if(t.dataset.ph){localPh=t.dataset.ph;renderPlay();return}
+  if(t.id==='chatsend'){sendChat();return}
   if(t.dataset.a){const asg=synced()&&S.players[PID];const role=asg&&asg.c===me.crew?asg.r:me.role;const r=wsAction(t.dataset,me.crew,role,myW(role));if(r){inp[r[0]]=r[1];seq++;sendPresence();renderPlay()}}
 });
 document.addEventListener('change',e=>{if(e.target.id==='hca'){hc.a=e.target.value;renderHost()}if(e.target.id==='hcr'){hc.r=e.target.value;renderHost()}});
-addEventListener('keydown',e=>{if(view==='play'||e.target.closest('input,select'))return;
+addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='chatin'){e.preventDefault();sendChat();return}if(view==='play'||e.target.closest('input,select'))return;
   if(view==='show'){const f=['ArrowRight','PageDown',' '].includes(e.key)?1:['ArrowLeft','PageUp'].includes(e.key)?-1:0;if(!f)return;e.preventDefault();if(isSynced())cmd({c:'adv',d:f});else{localScene=Math.max(0,Math.min(SCENES.length-1,localScene+f));renderShow()}return}
   if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();cmd({c:'adv',d:1})}
   if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();cmd({c:'adv',d:-1})}

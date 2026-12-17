@@ -460,7 +460,7 @@ const allDone=aid=>STAGES.every(ph=>crewComplete(aid,ph,S.work[aid]||{}));
 const SNAME={ara:'Risk',rcm:'RCM',operate:'Operate',plan:'Plan',schedule:'Schedule'};
 const nDone=aid=>STAGES.filter(ph=>crewComplete(aid,ph,S.work[aid]||{})).length;
 function crewProgress(aid,ph){ // headline + what is still pending, for the big screen
-  const w=S.work[aid]||{},n=nDone(aid),pill=n===5?'<span class="cpl ok">Completed ✓</span>':`<span class="cpl ${n?'mid':''}">${n} of 5 stages</span>`;
+  const w=S.work[aid]||{},n=nDone(aid),pill=n===5?`<span class="cpl ok">Completed ✓${w.auto?' · auto':''}</span>`:`<span class="cpl ${n?'mid':''}">${n} of 5 stages</span>`;
   let line='';
   if(n<5){
     if(TASKS[ph]&&!crewComplete(aid,ph,w)){const miss=CORE[ph].filter(r=>!isDone(w,ph,r)).map(r=>{const h=holders(aid,r).map(([,q])=>q.n||'No name');return ROLES[r].s+' '+(h.length?esc(h.join(', ')):'(open seat)')});line=`<b>Waiting for:</b> ${miss.join(' · ')}`}
@@ -474,6 +474,24 @@ const chip=(aid,r,ph,w,me)=>{let st=roleStatus(aid,r,ph,w).s;if(st!=='coach'&&st
 function closeRounds(){ // when the facilitator moves on, finished answers count as submitted
   const cur=PH[S.phase][0],ci=STAGES.indexOf(cur),upto=cur==='control'?STAGES.length:ci<0?0:ci;
   STAGES.slice(0,upto).forEach(ph=>active().forEach(a=>{const w=S.work[a.id]||(S.work[a.id]={});Object.keys(TASKS[ph]).forEach(r=>{if(isDone(w,ph,r))return;const T=TASKS[ph][r],n=T.n(w,a.id);if(n[0]>0&&n[0]>=(T.min||n[1])){w.done=w.done||{};w.done[ph]=w.done[ph]||{};w.done[ph][r]=2}})}));
+}
+function randFill(aid){ // facilitator: finish whatever a crew left unanswered, at random; answers already given are kept
+  const a=AS[aid],w=S.work[aid]||(S.work[aid]={}),rnd=n=>Math.floor(Math.random()*n),pick=x=>x[rnd(x.length)],chance=p=>Math.random()<p;
+  w.ev=[0,1,2,3];
+  w.ara=w.ara||{};w.ara.c=w.ara.c||{};if(!w.ara.p)w.ara.p=1+rnd(5);CAT.forEach(([k])=>{if(!w.ara.c[k])w.ara.c[k]=1+rnd(5)});
+  w.det=a.fms.map(f=>f.id);w.rcm=w.rcm||{};a.fms.forEach(f=>{if(!w.rcm[f.id])w.rcm[f.id]=pick(Object.keys(STRAT))});
+  w.conf=a.an.map(n=>n.id);w.wr=w.wr||{};a.an.forEach(n=>{const x=w.wr[n.id]=w.wr[n.id]||{};if(!x.p)x.p=pick(['P1','P2','P2','P3','P3','NONE']);if(!x.fm)x.fm=pick(a.fms.map(f=>f.id).concat('other'))});
+  if(!w.cap)w.cap={Mech:24+4*rnd(5),Elec:12+4*rnd(4),'I&C':8+4*rnd(4)};
+  let js=jobs(aid,w).filter(j=>j.type!=='BI');
+  w.plan=w.plan||{};w.win=w.win||{};w.walk=w.walk||{};
+  js.forEach(j=>{if(!w.plan[j.id]){w.plan[j.id]={};RITEMS.filter(r=>r[3]==='pl'&&!(j.blk&&j.blk[0]===r[0])).forEach(r=>{if(chance(.75))w.plan[j.id][r[0]]=true})}
+    if(w.win[j.id]===undefined&&!(j.blk&&j.blk[0]==='window'))w.win[j.id]=chance(.8);if(w.walk[j.id]===undefined)w.walk[j.id]=chance(.8)});
+  js=jobs(aid,w).filter(j=>j.type!=='BI');
+  if(!(w.sched||[]).length){w.sched=js.filter(()=>chance(.6)).map(j=>j.id);if(!w.sched.length&&js.length)w.sched=[js[0].id]}
+  w.exec=w.exec||{};w.sched.forEach(id=>{if(!w.exec[id])w.exec[id]={a:pick(['Good','Degraded','Degraded','Failed'])}});
+  w.done=w.done||{};STAGES.forEach(ph=>{w.done[ph]=w.done[ph]||{};Object.keys(TASKS[ph]).forEach(r=>{if(!w.done[ph][r])w.done[ph][r]=1})});
+  w.auto=1;
+  S.feed.unshift({t:Date.now(),c:aid,r:'ad',who:'Facilitator',d:'completed the remaining answers at random'});S.feed=S.feed.slice(0,40);
 }
 function dropTraces(pid,q){ // someone left a crew: take their messages and activity with them
   const w=S.work[q.c];if(w&&w.chat)w.chat=w.chat.filter(m=>m.f!==pid&&m.to!==pid);
@@ -491,7 +509,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b32';
+const BUILD='b33';
 const PRICE=210,DEMAND=742,PLANT='Bonneville Energy Center';
 const ASSETS=[
 {id:'A',tag:'GT-1',name:'Gas turbine 1',cc:'#E2574F',mw:250,oh:31,
@@ -773,6 +791,7 @@ function runCmd(c){
   else if(c.c==='reveal'){S.reveal=!S.reveal}
   else if(c.c==='join'){S.joinUrl=String(c.v||'').slice(0,300)}
   else if(c.c==='reset'){const j=S.joinUrl,n=S.nCrews;S=blank();S.joinUrl=j;S.nCrews=n;seen={};S.ep=Math.random().toString(36).slice(2,8);if(fbOn){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);fetch(FB+'players.json',{method:'DELETE'}).catch(()=>{})}}
+  else if(c.c==='rand'){const list=c.a==='all'?active().filter(a=>!allDone(a.id)).map(a=>a.id):[c.a];if(!list.length||!list.every(x=>AS[x]))return;list.forEach(randFill)}
   else if(c.c==='auto'){const ph=PH[S.phase][0];(c.r==='all'?RK:[c.r]).forEach(r=>(c.a==='all'?active().map(a=>a.id):[c.a]).forEach(a=>autoplay(a,r,ph)))}
   else if(c.c==='input'){applyInput(c.a,c.r,c.k,c.v,'Facilitator')}
   else return;
@@ -1105,7 +1124,7 @@ function gameFeel(){
   const firstRun=seenAch===null;if(firstRun)seenAch={};
   const fresh=[];Object.entries(S.players).forEach(([id,q])=>{const k=id+q.c+q.r;if(!seenPl[k]){seenPl[k]=1;if(!firstRun){fresh.push(q);joinT[id]=Date.now()}}});
   active().forEach(a=>{const ph0=PH[S.phase][0],k=a.id+ph0;if(crewComplete(a.id,ph0,S.work[a.id]||{})){if(!seenPl['c'+k]){seenPl['c'+k]=1;if(!firstRun){sfx.stage();const t=document.createElement('div');t.className='toast';t.innerHTML=`<div class="bd" style="background:${a.cc}">${a.id}</div><div><b>Crew ${a.id} completed ${PH[S.phase][1]}</b><span>Everyone submitted · ${esc(a.tag)}</span></div>`;const tb=$('toasts');tb.appendChild(t);while(tb.children.length>3)tb.firstChild.remove();setTimeout(()=>t.remove(),5200)}}}else delete seenPl['c'+k]});
-  active().forEach(a=>{if(allDone(a.id)){if(!seenPl['all'+a.id]){seenPl['all'+a.id]=1;if(!firstRun)celebrate(a)}}else delete seenPl['all'+a.id]});
+  active().forEach(a=>{if(allDone(a.id)){if(!seenPl['all'+a.id]){seenPl['all'+a.id]=1;if(!firstRun&&!(S.work[a.id]||{}).auto)celebrate(a)}}else delete seenPl['all'+a.id]});
   if(fresh.length){sfx.join();fresh.slice(0,3).forEach(q=>{const a=AS[q.c];if(!a)return;const t=document.createElement('div');t.className='toast';t.innerHTML=`<div class="bd" style="background:${a.cc}">${a.id}</div><div><b>${esc(q.n||'New player')} joined Crew ${a.id}</b><span>${ROLES[q.r].n} · ${esc(a.tag)}</span></div>`;const tb=$('toasts');tb.appendChild(t);while(tb.children.length>3)tb.firstChild.remove();setTimeout(()=>t.remove(),5200)})}
   const toasts=[];
   active().forEach(a=>{
@@ -1190,7 +1209,7 @@ function debPayload(i){
   const nR=a.fms.filter(f=>rc[f.id]===f.best).length,nOk=a.fms.filter(f=>rc[f.id]&&(rc[f.id]===f.best||f.ok.includes(rc[f.id]))).length;
   const nP=a.an.filter(n=>wr[n.id]&&wr[n.id].p===n.p).length;
   const main=CRAFTS.reduce((m,k)=>r.load[k]>r.load[m]?k:m,'Mech');
-  const people=Object.values(S.players).filter(q=>q.c===a.id&&q.r!=='ad').map(q=>(q.n||'?')+' ('+ROLES[q.r].s+')');
+  const people=Object.values(S.players).filter(q=>q.c===a.id&&q.r!=='ad').map(q=>(q.n||'?')+' ('+ROLES[q.r].s+')');if(w.auto)people.push('remaining answers auto-completed at random');
   return {crew:a.id,tag:a.tag,name:a.name,color:a.cc,people,
     beats:[
       ['Risk',r.rp==null?'Not scored':`RPN ${r.rp} · expert ${r.ref}`,r.rp!=null&&Math.abs(r.rp-r.ref)<=1.5],
@@ -1511,7 +1530,8 @@ function renderHost(){
   <div class="row" style="margin-top:8px">${ph==='schedule'||ph==='control'?`<button class="btn ${S.breakin?'p':''}" data-h="breakin">${S.breakin?'Break-in active':'Trigger break-in'}</button><button class="btn ${S.weekRun?'p':''}" data-h="week">${S.weekRun?'Week executed ✓':'Run the week'}</button>`:''}</div></div>
   <div class="hsec"><h3>Project a crew</h3><p class="sm" style="margin-top:0">Shows that crew’s five characters working live on the big screen.</p><div class="row">${active().map(a=>`<button class="btn ${S.spot===a.id?'p':''}" data-h="spot" data-v="${a.id}">${a.id}</button>`).join('')}<button class="btn ${S.spot==='auto'?'p':''}" data-h="spot" data-v="auto">Rotate</button><button class="btn g" data-h="spot" data-v="">Plant view</button></div></div>
   ${ph==='control'?`<div class="hsec"><h3>Crew debriefs</h3><p class="sm" style="margin-top:0">A cinematic replay of each crew, from last place to the winner, then the podium. Advance with Next or your clicker.</p><div class="row">${S.deb==null?'<button class="btn p" data-h="deb" data-v="0">Play crew debriefs ▶</button>':`<span class="sm">${S.deb>=active().length?'Podium':'Crew '+(S.deb+1)+' of '+active().length}</span><button class="btn g" data-h="deb" data-v="">Exit debriefs</button>`}</div></div>`:''}
-  <div class="hsec"><h3>Fill in for missing players</h3><p class="sm">Plays the reference answer for this round.</p><div class="row"><button class="btn" data-h="autoall">Auto-play all empty roles</button></div></div>
+  <div class="hsec"><h3>Fill in for missing players</h3><p class="sm">Plays the reference answer for this round.</p><div class="row"><button class="btn" data-h="autoall">Auto-play all empty roles</button></div>
+  <p class="sm" style="margin-top:12px">Crews that are not complete: finish every stage with random values and selections. Answers already given are kept.</p><div class="row">${active().some(a=>!allDone(a.id))?`<button class="btn p" data-h="rand" data-v="all">Random-complete all pending crews</button>${active().filter(a=>!allDone(a.id)).map(a=>`<button class="btn" data-h="rand" data-v="${a.id}">${a.id}</button>`).join('')}`:'<span class="sm good">All crews are complete.</span>'}</div></div>
   <div class="hsec"><h3>Play as a character</h3><div class="row"><select id="hca">${active().map(a=>`<option value="${a.id}" ${hc.a===a.id?'selected':''}>Crew ${a.id} · ${esc(a.tag)}</option>`).join('')}</select><select id="hcr">${RK.map(k=>`<option value="${k}" ${hc.r===k?'selected':''}>${ROLES[k].n}</option>`).join('')}</select></div><div class="row" style="margin-top:8px"><button class="btn" data-h="auto1">Auto-play this character</button></div>
   <div id="hws">${workspace(hc.a,hc.r,ph,S.work[hc.a]||{})}${TASKS[ph]&&TASKS[ph][hc.r]?`<div class="row" style="margin-top:10px"><button class="btn ${isDone(S.work[hc.a]||{},ph,hc.r)?'':'p'}" data-a="done" data-k="${ph}" data-v="${isDone(S.work[hc.a]||{},ph,hc.r)?0:1}">${isDone(S.work[hc.a]||{},ph,hc.r)?'Submitted ✓ · reopen':'Submit for this character'}</button></div>`:''}</div></div>
   <div class="hsec"><h3>Seats & roster</h3><div class="row"><span class="sm">Seats per character</span><button class="btn ${S.seats!==2?'p':''}" data-h="seats" data-v="1">1</button><button class="btn ${S.seats===2?'p':''}" data-h="seats" data-v="2">2</button><span class="sm">(Technician always 2)</span></div>
@@ -1530,6 +1550,7 @@ function hostClick(e){
     if(h==='timer')cmd({c:'timer',v:+b.dataset.v});
     if(h==='seats')cmd({c:'seats',v:+b.dataset.v});
     if(h==='toopen')cmd({c:'phase',v:0});
+    if(h==='rand'){if(b.dataset.v==='all'&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to confirm';return}cmd({c:'rand',a:b.dataset.v})}
     if(h==='takelead')takeLead();
     if(h==='spot')cmd({c:'spot',v:b.dataset.v});
     if(h==='deb')cmd({c:'deb',v:b.dataset.v===''?null:+b.dataset.v});

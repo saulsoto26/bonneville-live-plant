@@ -389,6 +389,7 @@ b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color
 .locked{pointer-events:none;opacity:.55;filter:saturate(.6)}
 .subm{display:flex;align-items:center;gap:12px;justify-content:space-between;border:2px solid var(--line)}.subm b{display:block;color:var(--ink)}.subm span{font-size:13px;color:var(--mu)}
 .subm .btn{flex:none;min-width:110px}.subm.ok{border-color:var(--grn)}
+.sumok{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:13px;color:var(--body)}.sumok input{width:22px;height:22px;flex:none;margin-top:1px;padding:0}
 .chatlog{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px}
 .msg{background:var(--c3);border-radius:10px 10px 10px 2px;padding:7px 10px;font-size:14px;align-self:flex-start;max-width:88%;overflow-wrap:anywhere}
 .msg b{display:block;font-size:11.5px;color:var(--mu);font-weight:600}
@@ -509,7 +510,10 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b34';
+const BUILD='b35';
+// Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
+const MAIL_URL='';
+const VK_EMAIL='saul.soto@visualk.com';
 const PRICE=210,DEMAND=742,PLANT='Bonneville Energy Center';
 const ASSETS=[
 {id:'A',tag:'GT-1',name:'Gas turbine 1',cc:'#E2574F',mw:250,oh:31,
@@ -1418,6 +1422,46 @@ function crewSummary(aid){
   if((w.sched||[]).length){const R=results(aid);out.push(row('Jobs scheduled',R.reg.length));out.push(row('Jobs executed',R.ranRegs.length+' of '+R.reg.length))}
   return out.join('')||'<p class="note" style="margin:0">Nothing answered yet.</p>';
 }
+let sumDraft={email:'',co:'',ok:false},sumState='';
+try{sumState=sessionStorage.getItem('rrsum')||''}catch(e){}
+function sumPayload(){
+  const a=AS[me.crew],R=results(me.crew),asg=S.players[PID],role=asg&&asg.c===me.crew?asg.r:me.role;
+  const rank=active().map(x=>results(x.id).score).filter(v=>v>R.score).length+1;
+  return {name:me.name.slice(0,40),email:sumDraft.email.trim().slice(0,120),company:sumDraft.co.trim().slice(0,80),consent:true,role,crew:me.crew,tag:a.tag,asset:a.name,game:S.ep||'',
+    score:R.score,rank,crews:active().length,rpn:R.rp,ref:R.ref,cover:Math.round(R.fmo.reduce((t,o)=>t+o.val,0)/3*100),ready:Math.round(R.avgReady),comp:Math.round(R.comp*100),lost:R.lost,stages:nDone(me.crew),weekRun:!!S.weekRun,
+    strat:R.fmo.map(o=>({fm:o.f.name.slice(0,80),chosen:o.s||'',best:o.f.best}))};
+}
+function sumText(d){ // plain-text version, used when the participant's own mail app sends it
+  const L=[`Hi ${d.name},`,'',`Thank you for playing Risk-Driven Reliability at ${PLANT}.`,'',`YOUR RESULT`,`Character: ${ROLES[d.role].n} · Crew ${d.crew} · ${d.tag} (${d.asset})`,`Crew score: ${d.score} (#${d.rank} of ${d.crews}) · stages completed: ${d.stages} of 5`,`Risk: your RPN ${d.rpn??'not scored'} vs expert ${d.ref}`,...d.strat.map(x=>`Strategy · ${x.fm}: you chose ${STRAT[x.chosen]||'none'}, expert ${STRAT[x.best]}`),`Average work readiness: ${d.ready}% (target 85%)`,`Schedule compliance: ${d.comp}% (target 85%)`,'',
+   'WHAT YOU PRACTICED','1. Asset Risk Analysis: Consequence x Probability = RPN tells you where to act first.','2. RCM: the right task for each failure mode (condition-based, time-based, failure-finding, run to failure).','3. Planning & Scheduling: package work to 85% readiness and load the week by capacity.','',
+   'RECOMMENDED NEXT STEPS','- Rank your critical assets by quantified risk.','- Review the maintenance strategy of your top-risk assets with RCM logic.','- Measure readiness and schedule compliance every week.','',
+   'Understanding risk is essential to delivery protection.','','To request a meeting with the VisualK team, reply to this email.','','VisualK · visualk.com'];
+  return L.join('\n');
+}
+async function sendSummary(){
+  const em=sumDraft.email.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){sumState='bad';renderPlay();return}
+  if(!sumDraft.ok){sumState='consent';renderPlay();return}
+  const d=sumPayload();
+  if(!MAIL_URL){sumState='mailto';renderPlay();location.href='mailto:'+encodeURIComponent(em)+'?cc='+encodeURIComponent(VK_EMAIL)+'&subject='+encodeURIComponent('My Risk-Driven Reliability summary · '+PLANT)+'&body='+encodeURIComponent(sumText(d));return}
+  sumState='sending';renderPlay();
+  let ok=false;
+  try{const r=await fetch(MAIL_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});const j=await r.json();ok=!!(j&&j.ok);if(!ok&&j&&j.error==='limit'){sumState='limit';renderPlay();return}}
+  catch(e){try{await fetch(MAIL_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(d)});ok=true}catch(x){ok=false}}
+  sumState=ok?'sent':'err';try{if(ok)sessionStorage.setItem('rrsum','sent')}catch(e){}
+  if(ok)ptoast('Summary on its way');renderPlay();
+}
+function summaryCard(){
+  const msg={bad:'Check the email address.',consent:'Please tick the box to receive your summary.',err:'It could not be sent. Check your signal and try again.',limit:'Too many requests right now. Try again in a few minutes.',mailto:'Your mail app opened with the summary. Press Send there.'}[sumState]||'';
+  if(sumState==='sent')return `<div class="card" style="border:2px solid var(--grn)"><h3>Summary sent ✓</h3><p style="margin:0">Check your inbox at <b style="color:var(--ink)">${esc(sumDraft.email)}</b> (and the spam folder). The email has a button to request a meeting with the VisualK team.</p><p class="note"><button class="btn g" id="sumAgain">Send to another address</button></p></div>`;
+  return `<div class="card" style="border:2px solid var(--red)"><h3>Get your summary by email</h3><p class="note" style="margin-top:0">What your crew did, what you practiced and recommended next steps, with a link to book a meeting with VisualK.</p>
+  <label class="note" for="sumEmail">Work email</label><input id="sumEmail" type="text" inputmode="email" autocapitalize="off" spellcheck="false" autocomplete="email" maxlength="120" placeholder="you@company.com" value="${esc(sumDraft.email)}">
+  <label class="note" for="sumCo" style="display:block;margin-top:8px">Company (optional)</label><input id="sumCo" maxlength="80" autocomplete="organization" value="${esc(sumDraft.co)}">
+  <label class="sumok"><input type="checkbox" id="sumOk" ${sumDraft.ok?'checked':''}><span>Send me the summary and share my name, email and results with the VisualK team so they can contact me.</span></label>
+  ${msg?`<p class="${sumState==='mailto'?'good':'bad'}" style="margin:8px 0 0">${msg}</p>`:''}
+  <button class="btn p wgo" id="sumSend" ${sumState==='sending'?'disabled':''}>${sumState==='sending'?'Sending…':'Email me my summary'}</button></div>`;
+}
+const showSummary=ph=>synced()&&(ph==='control'||allDone(me.crew));
 function congrats(){
   const k='rrcg'+(S.ep||'')+me.crew;let seenIt=false;try{seenIt=!!sessionStorage.getItem(k);sessionStorage.setItem(k,'1')}catch(e){}
   if(!seenIt){setTimeout(()=>{confetti(120);try{navigator.vibrate&&navigator.vibrate([30,60,30,60,80])}catch(e){}},200)}
@@ -1458,6 +1502,8 @@ function renderPlay(){
   const nmE=$('nm');if(nmE){me.name=nmE.value;if(document.activeElement===nmE)return}
   const ci=$('chatin'),keep=ci?{v:ci.value,f:document.activeElement===ci,a:ci.selectionStart,b:ci.selectionEnd,to:($('chatto')||{}).value||''}:null;
   if(document.activeElement&&document.activeElement.id==='chatto')return;
+  const af=document.activeElement,afk=af&&(af.id==='sumEmail'||af.id==='sumCo')?{id:af.id,a:af.selectionStart,b:af.selectionEnd}:null;
+  if(afk)setTimeout(()=>{const n=$(afk.id);if(n){n.focus({preventScroll:true});try{n.setSelectionRange(afk.a,afk.b)}catch(e){}}},0);
   setTimeout(()=>{const n=$('chatin'),lg=$('chatlog');if(lg)lg.scrollTop=lg.scrollHeight;if(n&&keep){const sl=$('chatto');if(sl&&keep.to&&[...sl.options].some(o=>o.value===keep.to))sl.value=keep.to;n.value=keep.v;if(keep.f){n.focus({preventScroll:true});try{n.setSelectionRange(keep.a,keep.b)}catch(e){}}}},0);
   const head=`<div class="ph"><img src="logo.png" alt="VisualK"><div class="who">${me.role?`<b>${ROLES[me.role].n}</b>Crew ${esc(me.crew)} · ${esc(AS[me.crew]?AS[me.crew].tag:'')}`:'Reliability Day · POWERGEN'}</div></div>`;
   const live=synced();
@@ -1508,7 +1554,7 @@ function renderPlay(){
   const wsN=workspace(me.crew,role,ph,wN);
   const late=live&&localPh&&localPh!==PH[S.phase][0]?`<div class="card" style="border:2px solid var(--amb)"><b style="color:var(--ink)">You are completing an earlier round: ${PH.find(p=>p[0]===ph)[1]}</b><p class="note" style="margin:4px 0 8px">The facilitator is on “${PH[S.phase][1]}”.</p><button class="btn" data-ph="">Back to the current round</button></div>`:'';
   const subN=!stN.T?'':stN.s==='done'?`<div class="card subm ok"><div><b>Submitted ✓</b><span>Your crew can see your answers.</span></div><button class="btn g" data-a="done" data-k="${ph}" data-v="0">Edit my answers</button></div>`:`<div class="card subm"><div><b>${stN.n[0]} of ${stN.n[1]} done</b><span>${stN.s==='wait'?'Waiting for your crewmate first.':stN.can?'Ready? Submit so your crew knows you finished.':'Finish your part to submit.'}</span></div><button class="btn p" data-a="done" data-k="${ph}" data-v="1" ${stN.can&&stN.s!=='wait'?'':'disabled'}>Submit</button></div>`;
-  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}`+late+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+crewPanel(1,wN,ph,role)+`${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wsN)+subN+crewPanel(2,wN,ph)+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
+  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}`+late+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+(showSummary(PH[S.phase][0])&&!localPh?summaryCard():'')+crewPanel(1,wN,ph,role)+`${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wsN)+subN+crewPanel(2,wN,ph)+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
 }
 
 /* ======================= HOST ======================= */
@@ -1641,10 +1687,13 @@ document.addEventListener('click',e=>{
   if(t.id==='switch'){me.role='';me.in=false;pick.role='';sendPresence();renderPlay();scrollTo(0,0);return}
   if(t.dataset.ph!==undefined){localPh=t.dataset.ph||null;renderPlay();scrollTo(0,0);return}
   if(t.id==='chatsend'){sendChat();return}
+  if(t.id==='sumSend'){sendSummary();return}
+  if(t.id==='sumAgain'){sumState='';try{sessionStorage.removeItem('rrsum')}catch(e){}renderPlay();return}
   if(t.dataset.a){const asg=synced()&&S.players[PID];const role=asg&&asg.c===me.crew?asg.r:me.role;const r=wsAction(t.dataset,me.crew,role,myW(role));if(r){inp[r[0]]=r[1];seq++;sendPresence();renderPlay();ptoast(r[0]==='hud'?'Sent to your crew':r[0]==='done'?(r[1].v?'Submitted':'Reopened'):'Saved · your crew can see it')}}
 });
 document.addEventListener('change',e=>{if(e.target.id==='hca'){hc.a=e.target.value;renderHost()}if(e.target.id==='hcr'){hc.r=e.target.value;renderHost()}});
-addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nm'){e.preventDefault();const b=$('wname');if(b)b.click();return}if(e.key==='Enter'&&e.target.id==='chatin'){e.preventDefault();sendChat();return}if(view==='play'||e.target.closest('input,select'))return;
+addEventListener('input',e=>{const t=e.target;if(t.id==='sumEmail')sumDraft.email=t.value;if(t.id==='sumCo')sumDraft.co=t.value;if(t.id==='sumOk')sumDraft.ok=t.checked});
+addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='sumEmail'||e.target.id==='sumCo')){e.preventDefault();sendSummary();return}if(e.key==='Enter'&&e.target.id==='nm'){e.preventDefault();const b=$('wname');if(b)b.click();return}if(e.key==='Enter'&&e.target.id==='chatin'){e.preventDefault();sendChat();return}if(view==='play'||e.target.closest('input,select'))return;
   if(view==='show'){const f=['ArrowRight','PageDown',' '].includes(e.key)?1:['ArrowLeft','PageUp'].includes(e.key)?-1:0;if(!f)return;e.preventDefault();if(isSynced())cmd({c:'adv',d:f});else{localScene=Math.max(0,Math.min(SCENES.length-1,localScene+f));renderShow()}return}
   if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();cmd({c:'adv',d:1})}
   if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();cmd({c:'adv',d:-1})}

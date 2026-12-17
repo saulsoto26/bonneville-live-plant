@@ -509,7 +509,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b33';
+const BUILD='b34';
 const PRICE=210,DEMAND=742,PLANT='Bonneville Energy Center';
 const ASSETS=[
 {id:'A',tag:'GT-1',name:'Gas turbine 1',cc:'#E2574F',mw:250,oh:31,
@@ -790,7 +790,7 @@ function runCmd(c){
   else if(c.c==='week'){S.weekRun=!S.weekRun}
   else if(c.c==='reveal'){S.reveal=!S.reveal}
   else if(c.c==='join'){S.joinUrl=String(c.v||'').slice(0,300)}
-  else if(c.c==='reset'){const j=S.joinUrl,n=S.nCrews;S=blank();S.joinUrl=j;S.nCrews=n;seen={};S.ep=Math.random().toString(36).slice(2,8);if(fbOn){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);fetch(FB+'players.json',{method:'DELETE'}).catch(()=>{})}}
+  else if(c.c==='reset'){const j=S.joinUrl,n=S.nCrews;S=blank();S.joinUrl=j;S.nCrews=n;seen={};try{localReset()}catch(e){}S.ep=Math.random().toString(36).slice(2,8);if(fbOn){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);fetch(FB+'players.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'screens.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'cmd.json',{method:'DELETE'}).catch(()=>{})}}
   else if(c.c==='rand'){const list=c.a==='all'?active().filter(a=>!allDone(a.id)).map(a=>a.id):[c.a];if(!list.length||!list.every(x=>AS[x]))return;list.forEach(randFill)}
   else if(c.c==='auto'){const ph=PH[S.phase][0];(c.r==='all'?RK:[c.r]).forEach(r=>(c.a==='all'?active().map(a=>a.id):[c.a]).forEach(a=>autoplay(a,r,ph)))}
   else if(c.c==='input'){applyInput(c.a,c.r,c.k,c.v,'Facilitator')}
@@ -829,8 +829,8 @@ let myEp='';try{myEp=localStorage.getItem('rrep')||''}catch(e){}
 function takeState(d){
   if(!d||typeof d!=='object')return;
   if(isLeader()){if((S.v===0||(fbOn&&!fbAdopted))&&d.v>0){S=Object.assign(blank(),d);render()}fbAdopted=true;return}
-  if(view==='show'||forceAdopt||d.ep!==S.ep||d.v>=S.v){forceAdopt=false;if(view==='show'&&d.ep===S.ep&&d.v<navV)return;S=Object.assign(blank(),d);
-    if(view==='play'&&S.ep&&S.ep!==myEp){if(myEp){me.role='';me.in=false;inp={};seq++}myEp=S.ep;try{localStorage.setItem('rrep',myEp);localStorage.setItem('rrme',JSON.stringify(me))}catch(e){}}
+  if(view==='show'||forceAdopt||d.ep!==S.ep||d.v>=S.v){forceAdopt=false;if(view==='show'&&d.ep===S.ep&&d.v<navV)return;const newGame=!!S.ep&&d.ep!==S.ep;S=Object.assign(blank(),d);if(newGame&&view!=='play'){navV=0;try{localReset()}catch(e){}}
+    if(view==='play'&&S.ep&&S.ep!==myEp){if(myEp){me.role='';me.in=false;me.nameOk=false;if(!LOCK)me.crew='';pick={crew:'',role:''};localPh=null;inp={};seq++}myEp=S.ep;try{localStorage.setItem('rrep',myEp);localStorage.setItem('rrme',JSON.stringify(me))}catch(e){}}
     render()}
 }
 /* ---- Firebase Realtime Database (REST + server-sent events), used when the page runs outside Claude ---- */
@@ -1120,6 +1120,7 @@ function achievements(aid){
 }
 let seenAch=null,prevScore={},prevTrip={},lastScene=-1,lastKey='';
 const seenPl={},joinT={};
+function localReset(){seenAch={};prevScore={};prevTrip={};[seenPl,joinT,typeof plSeen==='object'?plSeen:{}].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));spKey='';lastKey='';lastDeb='';prevPh=-1;const t=$('toasts');if(t)t.innerHTML='';const c=$('cele');if(c)c.classList.remove('on')}
 function gameFeel(){
   const firstRun=seenAch===null;if(firstRun)seenAch={};
   const fresh=[];Object.entries(S.players).forEach(([id,q])=>{const k=id+q.c+q.r;if(!seenPl[k]){seenPl[k]=1;if(!firstRun){fresh.push(q);joinT[id]=Date.now()}}});
@@ -1523,6 +1524,7 @@ function renderHost(){
   <p class="sm">${isLeader()?'This screen runs the game.':'Remote control: the big screen runs the game.'} ${np} players registered.</p>
 
   ${fbOn&&canLead()&&!iLead&&leaderSeen?`<div class="hsec" style="border:1px solid var(--line)"><p class="sm" style="margin:0 0 8px">Another screen is running the game. Your controls here work through it, and this screen takes over by itself if that one stops answering.</p><button class="btn" data-h="takelead">Run the game from this screen</button></div>`:''}
+  <div class="hsec"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">New game</h3><span class="sm">Erases all players, answers, messages and scores, and restarts at the opening.</span></div><button class="btn p" data-h="reset">New game</button></div></div>
   <div class="hsec"><h3>Presentation</h3><p class="sm" style="margin-top:0">Opens the cinematic opening in its own window. Drag it to the projector, press Full screen, and advance from here or with your clicker.</p><div class="row"><a class="btn p" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc((S.joinUrl||DEFAULT_JOIN).split('#')[0])}#show" target="_blank" rel="noopener">Open presentation window ↗</a>${ph!=='intro'?'<button class="btn" data-h="toopen">Go to opening</button>':''}</div>${showOpen()?'<p class="sm good" style="margin-top:6px">Presentation window is open.</p>':''}</div>
   <div class="hsec"><h3>${ph==='intro'?`Opening · scene ${S.scene+1} of ${SCENES.length}`:(ph==='lobby'?'Crew up · seats':`Round ${S.phase-1}: ${PH[S.phase][1]}${S.intro?' · concept card':''}`)}</h3><div class="row"><button class="btn g" data-h="prev">◀ Back</button><button class="btn p" data-h="next">${ph==='intro'?'Next scene ▶':S.intro?'Start round ▶':'Next round ▶'}</button><button class="btn" data-h="reveal">${S.reveal?'Hide answers':'Reveal answers'}</button></div>
   <p class="sm" style="margin-top:6px">Clicker or arrow keys also advance. Space = next.</p>
@@ -1538,7 +1540,7 @@ function renderHost(){
   ${active().map(a=>{const pl=Object.entries(S.players).filter(([,q])=>q.c===a.id);return `<div style="margin-top:10px"><b style="color:${a.cc}">Crew ${a.id} · ${esc(a.tag)}</b> <span class="sm">${pl.length} people</span>${pl.map(([id,q])=>`<div class="row" style="justify-content:space-between;margin-top:4px"><span>${esc(q.n||'(no name)')} · ${ROLES[q.r].s}${q.r==='ad'&&q.w&&q.w!=='ad'?' (wanted '+ROLES[q.w].s+')':''}</span><span class="row">${q.r==='ad'?RK.filter(k=>taken(a.id,k,id)<seatsFor(k)).map(k=>`<button class="btn" style="min-height:34px;padding:4px 8px" data-h="seat" data-pid="${esc(id)}" data-r="${k}">${ROLES[k].s}</button>`).join(''):`<button class="btn" style="min-height:34px;padding:4px 8px" data-h="seat" data-pid="${esc(id)}" data-r="ad">→ AD</button>`}<button class="btn g" style="min-height:34px;padding:4px 8px" data-h="seat" data-pid="${esc(id)}" data-r="x">Remove</button></span></div>`).join('')}</div>`}).join('')}
   <p class="sm" style="margin-top:10px">Table cards with a QR per crew: open the link with #cards.</p></div>
   <div class="hsec"><h3>Setup</h3><div class="row" style="margin-bottom:8px"><button class="btn ${SND?'p':''}" data-h="sound">Sound ${SND?'on':'off'}</button></div><div class="row"><span class="sm">Crews</span>${[1,2,3,4].map(n=>`<button class="btn ${S.nCrews===n?'p':''}" data-h="crews" data-v="${n}">${n}</button>`).join('')}</div>
-  <p class="sm" style="margin-top:10px">Join link in the QR code</p><input id="hjoin" value="${esc(S.joinUrl||DEFAULT_JOIN)}"><div class="row" style="margin-top:8px"><button class="btn" data-h="join">Save link</button><button class="btn g" data-h="reset">Reset game</button></div>
+  <p class="sm" style="margin-top:10px">Join link in the QR code</p><input id="hjoin" value="${esc(S.joinUrl||DEFAULT_JOIN)}"><div class="row" style="margin-top:8px"><button class="btn" data-h="join">Save link</button></div>
   <p class="sm" style="margin-top:10px">Version ${BUILD}</p><p class="sm" style="margin-top:10px">Views: add #stage (projector), #play (phones), #host (your phone as remote) to the link.</p></div>`;
   H.scrollTop=sc;
 }
@@ -1561,7 +1563,7 @@ function hostClick(e){
     if(h==='week')cmd({c:'week'});
     if(h==='crews')cmd({c:'crews',v:+b.dataset.v});
     if(h==='join')cmd({c:'join',v:$('hjoin').value.trim()});
-    if(h==='reset'){if(b.dataset.sure){cmd({c:'reset'})}else{b.dataset.sure=1;b.textContent='Tap again to reset';return}}
+    if(h==='reset'){if(b.dataset.sure){cmd({c:'reset'});$('host').scrollTop=0}else{b.dataset.sure=1;b.textContent='Tap again to erase everything';return}}
     if(h==='auto1')cmd({c:'auto',a:hc.a,r:hc.r});
     if(h==='autoall'){const ph=PH[S.phase][0];active().forEach(a=>(LEAD[ph]||[]).forEach(r=>{if(!Object.values(S.players).some(q=>q.c===a.id&&q.r===r))cmd({c:'auto',a:a.id,r})}))}
     renderHost();return}

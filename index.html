@@ -363,7 +363,7 @@ b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color
 .sdots i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;margin:0 auto 3px;background:transparent;border:2px solid #6f7073;font-style:normal;font-size:12px;font-weight:700;color:#A9A9AD}
 .sdots .d i{border-color:#5E9E78;color:#0d1a12}
 .cpl{font:700 11.5px Poppins;padding:3px 9px;border-radius:12px;background:var(--c3);color:var(--mu);white-space:nowrap}.cpl.mid{background:#D9A23B;color:#111}.cpl.ok{background:#5E9E78;color:#0d1a12}
-.cpend{font-size:12px;color:var(--body);margin-top:6px}.cpend b{color:var(--amb)}
+.cpend{font-size:12px;color:var(--body);margin-top:6px}.cpend b{color:var(--amb)}.cpend div{margin-top:3px}.cpend div b{color:var(--ink)}
 .csum{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;background:var(--c2);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--body)}.csum b{color:var(--ink);font-size:15px}.csum .ok{color:#7FCB9B;font-weight:600}
 .crew .roles span[style]{background:none;color:var(--mu)}
 .sdots .d i{background:#5E9E78}.sdots .d{color:var(--body)}.sdots .c i{box-shadow:0 0 0 3px rgba(245,243,239,.35)}.sdots .c{color:var(--ink);font-weight:600}
@@ -450,7 +450,11 @@ function roleStatus(aid,r,ph,w){ // one of: turn · wait · done · coach · ope
   if(T.blocked&&T.blocked(w))return {s:'wait',on:T.needs,n,T,can};
   return {s:'turn',n,T,can};
 }
-const crewComplete=(aid,ph,w)=>!!TASKS[ph]&&Object.keys(TASKS[ph]).every(r=>isDone(w,ph,r));
+// a stage is complete when the character who owns its deliverable is done; supporting characters do not block it
+const CORE={ara:['re'],rcm:['re'],operate:['op'],plan:['pl'],schedule:['su']};
+const crewComplete=(aid,ph,w)=>!!CORE[ph]&&CORE[ph].every(r=>isDone(w,ph,r));
+const closedN=ph=>ph==='control'?5:Math.max(0,STAGES.indexOf(ph));
+function pendingDetail(aid,upto=5){const w=S.work[aid]||{};return STAGES.slice(0,upto).filter(ph=>!crewComplete(aid,ph,w)).map(ph=>CORE[ph].filter(r=>!isDone(w,ph,r)).map(r=>{const T=TASKS[ph][r],n=T.n(w,aid),h=holders(aid,r).map(([,q])=>q.n||'No name');return `<div><b>${SNAME[ph]}</b> ${ROLES[r].n}${h.length?' ('+esc(h.join(', '))+')':''}: ${T.blocked&&T.blocked(w)?'waiting for the '+T.needs.map(x=>ROLES[x].n).join(' and ')+' to '+T.why:n[0]+' of '+n[1]+' answered'+(n[0]>=(T.min||n[1])&&n[0]>0?', not submitted':'')}</div>`}).join('')).join('')}
 const STAGES=['ara','rcm','operate','plan','schedule'];
 const allDone=aid=>STAGES.every(ph=>crewComplete(aid,ph,S.work[aid]||{}));
 const SNAME={ara:'Risk',rcm:'RCM',operate:'Operate',plan:'Plan',schedule:'Schedule'};
@@ -459,8 +463,8 @@ function crewProgress(aid,ph){ // headline + what is still pending, for the big 
   const w=S.work[aid]||{},n=nDone(aid),pill=n===5?'<span class="cpl ok">Completed ✓</span>':`<span class="cpl ${n?'mid':''}">${n} of 5 stages</span>`;
   let line='';
   if(n<5){
-    if(TASKS[ph]&&!crewComplete(aid,ph,w)){const miss=Object.keys(TASKS[ph]).filter(r=>!isDone(w,ph,r)).map(r=>{const h=holders(aid,r).map(([,q])=>q.n||'No name');return ROLES[r].s+' '+(h.length?esc(h.join(', ')):'(open seat)')});line=`<b>Waiting for:</b> ${miss.join(' · ')}`}
-    else line=`<b>Pending:</b> ${STAGES.filter(x=>!crewComplete(aid,x,w)).map(x=>SNAME[x]).join(' · ')}`;
+    if(TASKS[ph]&&!crewComplete(aid,ph,w)){const miss=CORE[ph].filter(r=>!isDone(w,ph,r)).map(r=>{const h=holders(aid,r).map(([,q])=>q.n||'No name');return ROLES[r].s+' '+(h.length?esc(h.join(', ')):'(open seat)')});line=`<b>Waiting for:</b> ${miss.join(' · ')}`}
+    else{const pd=pendingDetail(aid,closedN(ph));line=pd?`<b>Pending</b>${pd}`:''}
   }
   return {pill,line:line?`<div class="cpend">${line}</div>`:''};
 }
@@ -487,7 +491,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b30';
+const BUILD='b31';
 const PRICE=210,DEMAND=742,PLANT='Bonneville Energy Center';
 const ASSETS=[
 {id:'A',tag:'GT-1',name:'Gas turbine 1',cc:'#E2574F',mw:250,oh:31,
@@ -862,7 +866,7 @@ function fbConnect(){
   fbOn=true;
   fbListen('state',(p,d)=>{if(typeof d==='string'){try{takeState(JSON.parse(d))}catch(e){}}});
   setInterval(fbPoll,5000);setInterval(()=>fbWatch(false),15000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){fbWatch(true);fbPoll();if(view==='play')sendPresence()}});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastContact=Date.now();fbWatch(true);fbPoll();if(view==='play')sendPresence()}});
   addEventListener('online',()=>{fbWatch(true);fbPoll()});
   if(view==='play')setInterval(()=>{if(!document.hidden&&me.crew&&me.role)sendPresence()},30000);
   if(view==='play')setInterval(()=>{const off=Date.now()-lastContact>25000;if(off!==wasOff){wasOff=off;renderPlay()}},4000);
@@ -1401,7 +1405,7 @@ function congrats(){
 }
 function statusBanner(aid,r,ph,w,st){
   const T=TASKS[ph];if(!T)return '';
-  const pending=Object.keys(T).filter(k=>!isDone(w,ph,k));let cls=st.s,h,sub;
+  const pending=(CORE[ph]||[]).filter(k=>!isDone(w,ph,k));let cls=st.s,h,sub;
   if(st.s==='coach'){h='You coach this round';sub=`Led by ${Object.keys(T).map(k=>whoIs(aid,k)).join(' and ')}. Follow their answers below and send advice.`}
   else if(st.s==='done'){h='Submitted ✓';sub=pending.length?`Waiting for ${pending.map(k=>whoIs(aid,k)).join(' and ')}.`:'Your crew finished this round. Wait for the facilitator.'}
   else if(st.s==='wait'){h=`Waiting for ${st.on.map(k=>whoIs(aid,k)).join(' and ')}`;sub=`They need to ${st.T.why} first. Then it is your turn.`}
@@ -1417,7 +1421,7 @@ function crewPanel(part,wIn,ph){
   const nameOf=id=>{const q=S.players[id];return q?(q.n||ROLES[q.r].n):'teammate'};
   const chat=(w.chat||[]).filter(m=>!m.to||m.to===PID||m.f===PID).map(m=>`<div class="msg ${m.f===PID?'mine':''}"><b>${esc(m.w||ROLES[m.r].n)} · ${ROLES[m.r]?ROLES[m.r].s:''}${m.to?' → '+esc(m.to===PID?'you':nameOf(m.to))+' (private)':''}</b>${esc(m.t)}</div>`).join('')||'<p class="note" style="margin:0">No messages yet.</p>';
   const others=mates.filter(([id])=>id!==PID);
-  const crewCard=`<div class="card"><h3>Your crew · ${esc(AS[aid].tag)}${TASKS[ph]&&crewComplete(aid,ph,w)?' <span class="stc" style="background:#5E9E78;color:#0d1a12">Round complete ✓</span>':''}</h3>${seats}${ads.length?`<p class="note">Advisors: ${ads.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')).join(', ')}</p>`:''}<p class="note" style="margin-bottom:2px">Stages completed by your crew</p>${stageDots(aid,ph)}</div>`;
+  const crewCard=`<div class="card"><h3>Your crew · ${esc(AS[aid].tag)}${TASKS[ph]&&crewComplete(aid,ph,w)?' <span class="stc" style="background:#5E9E78;color:#0d1a12">Round complete ✓</span>':''}</h3>${seats}${ads.length?`<p class="note">Advisors: ${ads.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')).join(', ')}</p>`:''}<p class="note" style="margin-bottom:2px">Stages completed by your crew</p>${stageDots(aid,ph)}${pendingDetail(aid,closedN(ph))?`<div class="cpend"><b>Still pending from earlier rounds</b>${pendingDetail(aid,closedN(ph))}</div>`:''}</div>`;
   if(part===1)return crewCard;
   if(part===2)return `<div class="card"><h3>What your crew has answered</h3>${crewSummary(aid)}</div>`+chatCard();
   return crewCard+chatCard();

@@ -73,6 +73,7 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 .seats h3{font-size:15px;margin-bottom:6px}
 .seat{display:flex;gap:8px;align-items:center;font-size:13px;color:#6f7073;padding:3px 0}
 .seat span{display:inline-grid;place-items:center;width:30px;height:22px;border-radius:6px;background:var(--c3);font-size:11px;font-weight:700;color:var(--mu)}
+.seat.new{animation:popin .5s cubic-bezier(.2,1.5,.4,1)}.seat.new span{box-shadow:0 0 0 4px color-mix(in srgb,var(--cc) 40%,transparent)}
 .seat.in{color:var(--ink)}.seat.in span{background:var(--cc);color:#111}
 .rolegrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:20px}
 .rolegrid div{background:var(--c2);border-radius:10px;padding:12px;text-align:center}
@@ -929,6 +930,7 @@ function tone(notes,type='sine',vol=.12){
   try{let t=actx.currentTime;notes.forEach(([f,dur])=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+.05);t+=dur*.55})}catch(e){}
 }
 const sfx=window.__sfx={chime:()=>tone([[660,.18],[880,.18],[1320,.35]]),whoosh:()=>tone([[70,.6]],'sine',.25),alarm:()=>tone([[440,.25],[330,.25],[440,.25],[330,.25]],'square',.06),fanfare:()=>tone([[523,.2],[659,.2],[784,.2],[1047,.6]],'triangle',.14),tick:()=>tone([[1200,.05]],'square',.03),low:()=>tone([[180,.25],[140,.3]],'sawtooth',.06),
+  join:()=>tone([[784,.09],[1175,.1],[1568,.28]],'sine',.13),
   riser:()=>{sweep('sawtooth',70,520,2.4,.1,1400);sweep('sine',200,1800,2.4,.05,6000)},
   powerdown:()=>{sweep('sawtooth',260,28,2.8,.16,900);sweep('sine',1900,60,2.2,.05,6000)},
   rewind:()=>{sweep('sawtooth',160,1900,1,.08,5000);setTimeout(()=>sweep('sawtooth',200,2400,.9,.07,5000),700)},
@@ -958,8 +960,11 @@ function achievements(aid){
   return out;
 }
 let seenAch=null,prevScore={},prevTrip={},lastScene=-1,lastKey='';
+const seenPl={},joinT={};
 function gameFeel(){
   const firstRun=seenAch===null;if(firstRun)seenAch={};
+  const fresh=[];Object.entries(S.players).forEach(([id,q])=>{const k=id+q.c+q.r;if(!seenPl[k]){seenPl[k]=1;if(!firstRun){fresh.push(q);joinT[id]=Date.now()}}});
+  if(fresh.length){sfx.join();fresh.slice(0,3).forEach(q=>{const a=AS[q.c];if(!a)return;const t=document.createElement('div');t.className='toast';t.innerHTML=`<div class="bd" style="background:${a.cc}">${a.id}</div><div><b>${esc(q.n||'New player')} joined Crew ${a.id}</b><span>${ROLES[q.r].n} · ${esc(a.tag)}</span></div>`;const tb=$('toasts');tb.appendChild(t);while(tb.children.length>3)tb.firstChild.remove();setTimeout(()=>t.remove(),5200)})}
   const toasts=[];
   active().forEach(a=>{
     achievements(a.id).forEach(x=>{const k=a.id+x[0];if(!seenAch[k]){seenAch[k]=1;if(!firstRun)toasts.push([a,x])}});
@@ -1120,7 +1125,7 @@ function renderStage(){
       qrMade='';
     }
     const sb=o.querySelector('#seatboard');
-    if(sb)sb.innerHTML=`<div class="seats">${active().map(a=>`<div style="--cc:${a.cc}"><h3>Crew ${a.id} · ${esc(a.tag)}</h3>${RK.map(k=>{const who=Object.values(S.players).filter(q=>q.c===a.id&&q.r===k);return `<div class="seat ${who.length?'in':''}"><span>${ROLES[k].s}</span>${who.length?esc(who.map(q=>q.n||'✓').join(', ')):'open'}</div>`}).join('')}<div class="sm">${Object.values(S.players).filter(q=>q.c===a.id&&q.r==='ad').length} advisors</div></div>`).join('')}</div>`;
+    if(sb)sb.innerHTML=`<div class="seats">${active().map(a=>`<div style="--cc:${a.cc}"><h3>Crew ${a.id} · ${esc(a.tag)}</h3>${RK.map(k=>{const who=Object.values(S.players).filter(q=>q.c===a.id&&q.r===k),nw=Object.entries(S.players).some(([id,q])=>q.c===a.id&&q.r===k&&Date.now()-(joinT[id]||0)<2500);return `<div class="seat ${who.length?'in':''}${nw?' new':''}"><span>${ROLES[k].s}</span>${who.length?esc(who.map(q=>q.n||'✓').join(', ')):'open'}</div>`}).join('')}<div class="sm">${Object.values(S.players).filter(q=>q.c===a.id&&q.r==='ad').length} advisors</div></div>`).join('')}</div>`;
     if(qrMade!==url&&window.QRCode){const q=$('qr');q.innerHTML='';try{new QRCode(q,{text:url,width:520,height:520,colorDark:'#141414',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});qrMade=url}catch(e){}}
   }else if(ph==='control'&&S.weekRun){
     o.classList.remove('hide');o.dataset.url='';o.className='ovl';

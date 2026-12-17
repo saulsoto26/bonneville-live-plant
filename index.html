@@ -50,6 +50,7 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 .crew .roles{display:flex;gap:4px;margin:6px 0;flex-wrap:wrap}
 .crew .roles span{font-size:10.5px;padding:2px 6px;border-radius:10px;background:var(--c3);color:var(--mu)}
 .crew .roles span.in{background:var(--cc);color:#111;font-weight:600}
+.crew .roles span.dn{background:#5E9E78;color:#0d1a12;font-weight:700}
 .crew .met{font-size:12.5px;color:var(--body);min-height:40px}
 .crew .big{font:700 22px Lora,serif;color:var(--ink)}
 .bar{height:7px;background:var(--c3);border-radius:4px;overflow:hidden;margin:3px 0}
@@ -232,7 +233,7 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 .spc{background:var(--c1);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;opacity:.72;transition:all .4s}
 .spc svg{width:44px;height:50px}
 .spc b{display:block;color:var(--ink);font-size:15px}.spc span{font-size:13px;color:var(--mu)}
-.spc i{font-style:normal;font-size:11px;font-weight:700;background:var(--cc);color:#111;padding:2px 8px;border-radius:10px}
+
 .spc em{grid-column:1/-1;font-style:normal;font-size:13px;color:var(--body);background:var(--c3);border-radius:8px;padding:5px 8px;min-height:30px}
 .spc em.w,.w{color:#6f7073}
 .spc.lead{opacity:1;border-color:var(--cc);box-shadow:0 0 0 1px var(--cc)}
@@ -358,6 +359,20 @@ b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color
 .opts button,.chk button,.hud button{transition:transform .12s,background .2s}.opts button:active,.chk button:active,.hud button:active{transform:scale(.93)}
 .opts button.on,.chk button.on{animation:popin .25s}
 @keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.sban{display:flex;gap:12px;align-items:center;border-radius:14px;padding:14px;margin-top:12px;background:var(--c2);border:2px solid var(--line)}
+.sban b{display:block;font:700 20px Lora,serif;color:var(--ink)}.sban span{font-size:14px;color:var(--body)}.sban span b{display:inline;font:600 14px Poppins;color:var(--ink)}
+.sban i{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center}
+.sban.turn{border-color:var(--red);background:#3a1f1e}.sban.turn i{background:var(--red);animation:pulse 1.2s infinite}
+.sban.wait{border-color:var(--amb)}.sban.wait i{border:4px solid #5a4a22;border-top-color:var(--amb);animation:spin 1.1s linear infinite}
+.sban.done{border-color:var(--grn);background:#1c2c23}.sban.done i{background:var(--grn)}.sban.done i::after{content:'✓';color:#0d1a12;font-weight:700;font-style:normal;font-size:20px}
+.sban.coach i{background:var(--c3)}.sban.coach i::after{content:'i';color:var(--ink);font-style:normal;font-weight:700}
+.stc{display:inline-block;font:600 11.5px Poppins;padding:3px 9px;border-radius:12px;white-space:nowrap;vertical-align:middle}
+.crs{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.crs:first-of-type{border-top:0}
+.crs svg{width:28px;height:32px;flex:none}.crs>div{flex:1;min-width:0}.crs b{display:block;color:var(--ink);font-size:14px}.crs span{font-size:12px;color:var(--mu)}
+.crs.me{background:rgba(255,255,255,.04);border-radius:8px;padding-inline:6px}
+.locked{pointer-events:none;opacity:.55;filter:saturate(.6)}
+.subm{display:flex;align-items:center;gap:12px;justify-content:space-between;border:2px solid var(--line)}.subm b{display:block;color:var(--ink)}.subm span{font-size:13px;color:var(--mu)}
+.subm .btn{flex:none;min-width:110px}.subm.ok{border-color:var(--grn)}
 .chatlog{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:6px}
 .msg{background:var(--c3);border-radius:10px 10px 10px 2px;padding:7px 10px;font-size:14px;align-self:flex-start;max-width:88%;overflow-wrap:anywhere}
 .msg b{display:block;font-size:11.5px;color:var(--mu);font-weight:600}
@@ -394,8 +409,40 @@ const ROLES={
  su:{n:'Supervisor',s:'SU',hat:'#C8322C',m:'Set weekly crew capacity, build the schedule by risk and readiness, and handle the break-in.'},
  ad:{n:'Crew Advisor',s:'AD',hat:'#A9A9AD',m:'You coach your crew: watch every decision live and push your advice to the big screen. The characters make the call.'}
 };
+const TASKS={
+ ara:{te:{t:'Share the 4 evidence cards with your Reliability Engineer',n:w=>[(w.ev||[]).length,4]},
+      re:{t:'Score the probability and the 4 consequences',n:w=>[(w.ara&&w.ara.p?1:0)+CAT.filter(([k])=>w.ara&&w.ara.c&&w.ara.c[k]).length,5],needs:['te'],blocked:w=>!(w.ev||[]).length,why:'share the field evidence'}},
+ rcm:{te:{t:'Share what the field shows for the 3 failure modes',n:w=>[(w.det||[]).length,3]},
+      re:{t:'Choose a strategy for the 3 failure modes',n:w=>[Object.keys(w.rcm||{}).length,3],needs:['te'],blocked:w=>!(w.det||[]).length,why:'share the field insight'}},
+ operate:{op:{t:'Raise the 3 work requests with a priority',n:w=>[Object.values(w.wr||{}).filter(x=>x&&x.p).length,3]},
+          te:{t:'Confirm the 3 conditions in the field',n:w=>[(w.conf||[]).length,3]}},
+ plan:{su:{t:'Set the weekly capacity by specialty',n:()=>[1,1]},
+       pl:{t:'Build the work packages to 85% readiness',min:1,n:(w,aid)=>{const js=jobs(aid,w).filter(j=>j.type!=='BI');return [js.filter(j=>w.plan&&w.plan[j.id]&&Object.values(w.plan[j.id]).some(Boolean)).length,js.length]},needs:['op','te']},
+       op:{t:'Grant the operating windows',min:1,n:(w,aid)=>[Object.values(w.win||{}).filter(Boolean).length,jobs(aid,w).filter(j=>j.type!=='BI'&&!(j.blk&&j.blk[0]==='window')).length]},
+       te:{t:'Job-walk and estimate the jobs',min:1,n:(w,aid)=>[Object.values(w.walk||{}).filter(Boolean).length,jobs(aid,w).filter(j=>j.type!=='BI').length]}},
+ schedule:{su:{t:'Build next week’s schedule',min:1,n:w=>[(w.sched||[]).length,Math.max(1,(w.sched||[]).length)]},
+           te:{t:'Execute the scheduled jobs',n:(w,aid)=>{const R=results(aid);return [R.ranRegs.length,Math.max(1,R.reg.length)]},needs:['su'],blocked:w=>!(w.sched||[]).length,why:'publish the schedule'}}
+};
+const isDone=(w,ph,r)=>!!(w.done&&w.done[ph]&&w.done[ph][r]);
+const holders=(aid,r)=>Object.entries(S.players).filter(([,q])=>q.c===aid&&q.r===r&&!q.aw);
+const whoIs=(aid,r)=>{const h=holders(aid,r).map(([,q])=>q.n||'No name');return h.length?esc(h.join(' & '))+' ('+ROLES[r].n+')':'the '+ROLES[r].n+' (open seat)'};
+function roleStatus(aid,r,ph,w){ // one of: turn · wait · done · coach · open
+  const T=TASKS[ph]&&TASKS[ph][r];
+  if(!T)return {s:'coach'};
+  const n=T.n(w,aid),can=n[0]>=(T.min||n[1]);
+  if(isDone(w,ph,r))return {s:'done',n,T};
+  if(T.blocked&&T.blocked(w))return {s:'wait',on:T.needs,n,T,can};
+  return {s:'turn',n,T,can};
+}
+const crewComplete=(aid,ph,w)=>!!TASKS[ph]&&Object.keys(TASKS[ph]).every(r=>isDone(w,ph,r));
+const ST={turn:['Working','#C8322C','#fff'],wait:['Waiting','#D9A23B','#111'],done:['Submitted ✓','#5E9E78','#0d1a12'],coach:['Coaching','#3A3A3E','#D9D9DB'],open:['Open seat','transparent','#8A8A8D']};
+const chip=(aid,r,ph,w,me)=>{let st=roleStatus(aid,r,ph,w).s;if(st!=='coach'&&st!=='done'&&!holders(aid,r).length)st='open';const c=ST[st];return `<span class="stc" style="background:${c[1]};color:${c[2]};${st==='open'?'border:1px dashed #6f7073':''}">${me&&st==='turn'?'Your turn':c[0]}</span>`};
+function dropTraces(pid,q){ // someone left a crew: take their messages and activity with them
+  const w=S.work[q.c];if(w&&w.chat)w.chat=w.chat.filter(m=>m.f!==pid&&m.to!==pid);
+  if(q.n)S.feed=S.feed.filter(f=>!(f.c===q.c&&f.who===q.n));
+}
 const seatsFor=r=>r==='ad'?99:r==='te'?Math.max(2,S.seats||1):(S.seats||1);
-const taken=(c,r,except)=>Object.entries(S.players).filter(([id,q])=>q.c===c&&q.r===r&&id!==except).length;
+const taken=(c,r,except)=>Object.entries(S.players).filter(([id,q])=>q.c===c&&q.r===r&&id!==except&&!q.aw).length;
 const crewOpen=c=>RK.reduce((n,r)=>n+Math.max(0,seatsFor(r)-taken(c,r)),0);
 const RK=['re','te','op','pl','su'];
 const LEAD={intro:[],lobby:RK,ara:['re','te'],rcm:['re','te'],operate:['op','te'],plan:['pl','op','te','su'],schedule:['su','te'],control:RK};
@@ -406,7 +453,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b26';
+const BUILD='b27';
 const PRICE=210,DEMAND=742,PLANT='Bonneville Energy Center';
 const ASSETS=[
 {id:'A',tag:'GT-1',name:'Gas turbine 1',cc:'#E2574F',mw:250,oh:31,
@@ -558,7 +605,7 @@ function results(aid){
 }
 
 /* ======================= INPUT APPLY (leader) ======================= */
-const ALLOW={ad:['hud','msg'],re:['ara','rcm','hud','msg'],te:['ev','det','conf','walk','exec','hud','msg'],op:['wr','win','hud','msg'],pl:['plan','hud','msg'],su:['cap','sched','hud','msg']};
+const ALLOW={ad:['hud','msg'],re:['ara','rcm','hud','msg','done'],te:['ev','det','conf','walk','exec','hud','msg','done'],op:['wr','win','hud','msg','done'],pl:['plan','hud','msg','done'],su:['cap','sched','hud','msg','done']};
 function describe(aid,role,key,val,old){
   const a=AS[aid];
   try{
@@ -581,6 +628,11 @@ function describe(aid,role,key,val,old){
 function applyInput(aid,role,key,val,who){
   if(!AS[aid]||!ALLOW[role]||!ALLOW[role].includes(key))return false;
   const w=S.work[aid]||(S.work[aid]={});
+  if(key==='done'){
+    const ph=String(val&&val.ph||''),v=!!(val&&val.v);if(!TASKS[ph]||!TASKS[ph][role])return false;
+    w.done=w.done||{};w.done[ph]=w.done[ph]||{};if(!!w.done[ph][role]===v)return false;
+    if(v)w.done[ph][role]=1;else delete w.done[ph][role];
+    S.feed.unshift({t:Date.now(),c:aid,r:role,who:String(who||'').slice(0,24),d:v?'submitted ✓':'reopened their answers'});S.feed=S.feed.slice(0,40);return true}
   if(key==='msg'){
     const txt=String(val&&val.t||'').replace(/\s+/g,' ').trim().slice(0,140),n=+(val&&val.n)||0,id=String(who||role);
     w.mseen=w.mseen||{};if(!txt||!n||n<=(w.mseen[id]||0))return false;
@@ -639,6 +691,7 @@ addEventListener('storage',e=>{
 });
 function autoplay(aid,role,ph){
   const a=AS[aid],w=S.work[aid]||(S.work[aid]={});const set=(k,v)=>applyInput(aid,role,k,v,'Facilitator');
+  setTimeout(()=>{if(TASKS[ph]&&TASKS[ph][role]&&applyInput(aid,role,'done',{ph,v:1},'Facilitator'))commit()},0);
   if(role==='re'&&ph==='ara')set('ara',{p:a.ref.p,c:Object.assign({},a.ref.c)});
   if(role==='re'&&ph==='rcm')set('rcm',Object.fromEntries(a.fms.map(f=>[f.id,f.best])));
   if(role==='te'&&ph==='ara')set('ev',[0,1,2,3]);
@@ -676,7 +729,7 @@ function runCmd(c){
   else if(c.c==='seats'){S.seats=c.v===2?2:1}
   else if(c.c==='spot'){S.spot=['A','B','C','D','auto'].includes(c.v)?c.v:null}
   else if(c.c==='deb'){S.deb=c.v==null?null:Math.max(0,c.v|0);if(S.deb!=null){S.weekRun=true;S.spot=null}}
-  else if(c.c==='seat'){const q=S.players[c.pid];if(!q)return;if(c.r==='x'){delete S.players[c.pid];if(fbOn){delete fbPlayers[c.pid];fetch(FB+'players/'+c.pid+'.json',{method:'DELETE'}).catch(()=>{})}}else if(ROLES[c.r]&&(c.r==='ad'||taken(q.c,c.r,c.pid)<seatsFor(c.r)))q.r=c.r;else return}
+  else if(c.c==='seat'){const q=S.players[c.pid];if(!q)return;if(c.r==='x'){dropTraces(c.pid,q);delete S.players[c.pid];if(fbOn){delete fbPlayers[c.pid];fetch(FB+'players/'+c.pid+'.json',{method:'DELETE'}).catch(()=>{})}}else if(ROLES[c.r]&&(c.r==='ad'||taken(q.c,c.r,c.pid)<seatsFor(c.r)))q.r=c.r;else return}
   else if(c.c==='week'){S.weekRun=!S.weekRun}
   else if(c.c==='reveal'){S.reveal=!S.reveal}
   else if(c.c==='join'){S.joinUrl=String(c.v||'').slice(0,300)}
@@ -693,11 +746,13 @@ function onPeersChange(ch){
   let changed=false;
   ch.peers.forEach(p=>{
     const q=p.presence||{};
-    if(q.view==='play'&&q.pid&&!q.role&&S.players[String(q.pid).slice(0,16)]){delete S.players[String(q.pid).slice(0,16)];changed=true;return}
+    if(q.view==='play'&&q.pid&&!q.role&&S.players[String(q.pid).slice(0,16)]){const k=String(q.pid).slice(0,16);dropTraces(k,S.players[k]);delete S.players[k];changed=true;return}
     if(q.view!=='play'||!q.pid||!AS[q.crew]||!ROLES[q.role])return;
     if(AS[q.crew]&&ASSETS.indexOf(AS[q.crew])>=S.nCrews)return;
     const pid=String(q.pid).slice(0,16);
     const pl=S.players[pid];const name=String(q.name||'').slice(0,24);
+    if(pl&&pl.aw){delete pl.aw;changed=true}
+    if(pl&&pl.c!==q.crew)dropTraces(pid,pl);
     if(!pl||pl.c!==q.crew||pl.w!==q.role){ // new pick: give the seat if one is free, else advisor
       const r=taken(q.crew,q.role,pid)<seatsFor(q.role)?q.role:'ad';
       S.players[pid]={n:name,c:q.crew,w:q.role,r,t:Date.now()};changed=true;
@@ -755,7 +810,8 @@ function fbPeers(){onPeersChange({peers:Object.values(fbPlayers).map(j=>{try{ret
 function fbCalc(){const now=Date.now(),mine=PID+view,live=Object.keys(fbScreens).filter(k=>k!==mine&&now-(fbSeen[k]||0)<13000).map(k=>(fbScreens[k]||{}).view);
   const c=live.includes('show');if(c!==showSeen){showSeen=c;render()}
   leadCalc();
-  if(isLeader()&&fbAdopted)fbPeers()}
+  if(isLeader()&&fbAdopted){fbPeers();let ch=false;const now2=Date.now();Object.entries(S.players).forEach(([id,q])=>{if(plSeen[id]===undefined)plSeen[id]=now2;const aw=now2-plSeen[id]>100000;if(!!q.aw!==aw){if(aw)q.aw=1;else delete q.aw;ch=true}});if(ch)commit()}}
+const plSeen={};
 const claim=()=>fbPut('leader',{id:myId(),t:Date.now()});
 let forceAdopt=false;
 function takeLead(){leadRec={id:myId(),t:Date.now()};leadKnown=true;iLead=true;fbAdopted=true;claim();S.v+=10;fbPeers();leadCalc();commit()}
@@ -773,6 +829,7 @@ function fbConnect(){
   setInterval(fbPoll,5000);setInterval(()=>fbWatch(false),15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){fbWatch(true);fbPoll();if(view==='play')sendPresence()}});
   addEventListener('online',()=>{fbWatch(true);fbPoll()});
+  if(view==='play')setInterval(()=>{if(!document.hidden&&me.crew&&me.role)sendPresence()},30000);
   if(view==='play')setInterval(()=>{const off=Date.now()-lastContact>25000;if(off!==wasOff){wasOff=off;renderPlay()}},4000);
   if(view==='play'){sendPresence();return}
   if(view==='cards')return;
@@ -782,7 +839,7 @@ function fbConnect(){
   fbListen('leader',(p,d)=>{if(p!=='/')return;leadRec=d;leadKnown=true;leadCalc()});
   setInterval(()=>{if(iLead&&canLead())claim()},8000);
   let first=true;fbListen('cmd',(p,d)=>{if(first){first=false;try{doneCmd.add(JSON.parse(d).id)}catch(e){}return}if(typeof d==='string'&&isLeader()){try{takeCmd(JSON.parse(d))}catch(e){}}});
-  fbListen('players',(p,d)=>{if(p==='/'){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);Object.assign(fbPlayers,d||{})}else{const k=p.split('/')[1];if(d==null)delete fbPlayers[k];else fbPlayers[k]=d}if(isLeader()&&fbAdopted)fbPeers()});
+  fbListen('players',(p,d)=>{if(p==='/'){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);Object.assign(fbPlayers,d||{})}else{const k=p.split('/')[1];if(d==null)delete fbPlayers[k];else{fbPlayers[k]=d;plSeen[k]=Date.now()}}if(p==='/')Object.keys(fbPlayers).forEach(k=>plSeen[k]=Date.now());if(isLeader()&&fbAdopted)fbPeers()});
 
 }
 async function connect(){
@@ -1001,6 +1058,7 @@ const seenPl={},joinT={};
 function gameFeel(){
   const firstRun=seenAch===null;if(firstRun)seenAch={};
   const fresh=[];Object.entries(S.players).forEach(([id,q])=>{const k=id+q.c+q.r;if(!seenPl[k]){seenPl[k]=1;if(!firstRun){fresh.push(q);joinT[id]=Date.now()}}});
+  active().forEach(a=>{const ph0=PH[S.phase][0],k=a.id+ph0;if(crewComplete(a.id,ph0,S.work[a.id]||{})){if(!seenPl['c'+k]){seenPl['c'+k]=1;if(!firstRun){sfx.stage();const t=document.createElement('div');t.className='toast';t.innerHTML=`<div class="bd" style="background:${a.cc}">${a.id}</div><div><b>Crew ${a.id} completed ${PH[S.phase][1]}</b><span>Everyone submitted · ${esc(a.tag)}</span></div>`;const tb=$('toasts');tb.appendChild(t);while(tb.children.length>3)tb.firstChild.remove();setTimeout(()=>t.remove(),5200)}}}else delete seenPl['c'+k]});
   if(fresh.length){sfx.join();fresh.slice(0,3).forEach(q=>{const a=AS[q.c];if(!a)return;const t=document.createElement('div');t.className='toast';t.innerHTML=`<div class="bd" style="background:${a.cc}">${a.id}</div><div><b>${esc(q.n||'New player')} joined Crew ${a.id}</b><span>${ROLES[q.r].n} · ${esc(a.tag)}</span></div>`;const tb=$('toasts');tb.appendChild(t);while(tb.children.length>3)tb.firstChild.remove();setTimeout(()=>t.remove(),5200)})}
   const toasts=[];
   active().forEach(a=>{
@@ -1036,7 +1094,7 @@ function renderSpot(){
   const ppl=k=>mates.filter(q=>q.r===k).map(q=>q.n||'No name');
   const fig=k=>`<svg viewBox="-20 -16 40 46">${person(0,0,k,a.cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg>`;
   const chars=RK.map(k=>{const last=S.feed.find(f=>f.c===aid&&f.r===k),n=ppl(k),L=lead.includes(k);
-    return `<div class="spc ${L?'lead':''}${J('act'+k,last?last.t:null)}">${fig(k)}<div><b>${ROLES[k].n}</b><span>${esc(n.join(', ')||'Open seat')}</span></div>${L?'<i>leading</i>':''}${last?`<em>${esc(last.d.length>64?last.d.slice(0,63)+'…':last.d)}</em>`:'<em class="w">Waiting…</em>'}</div>`}).join('');
+    return `<div class="spc ${L?'lead':''}${J('act'+k,last?last.t:null)}">${fig(k)}<div><b>${ROLES[k].n}</b><span>${esc(n.join(', ')||'Open seat')}</span></div>${TASKS[ph]?chip(aid,k,ph,w):''}${last?`<em>${esc(last.d.length>64?last.d.slice(0,63)+'…':last.d)}</em>`:'<em class="w">Waiting…</em>'}</div>`}).join('');
   const pill=(txt,k,v,cls='')=>`<span class="spp ${cls}${J(k,v)}">${txt}</span>`;
   const chk='<svg class="spk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11"/><path d="M6.5 12.5l3.5 3.5 7.5-8"/></svg>';
   const dots=(n,k)=>`<span class="spd${J(k,n)}">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`;
@@ -1068,7 +1126,7 @@ function renderSpot(){
   spPrev=cur;
   el.classList.remove('hide');el.style.setProperty('--cc',a.cc);const tp=document.querySelector('#stage .top');if(tp&&tp.offsetHeight)el.style.top=tp.offsetHeight+'px';
   const open=!!(el.querySelector('details')||{}).open;
-  const html=`<div class="sph"><div class="spa">${ASSET_ICON[aid]}</div><div><span>Live · ${PH[S.phase][1]}${RC[ph]?' · '+RC[ph].q:''}</span><h2>Crew ${aid} · ${esc(a.tag)} <small>${esc(a.name)}</small></h2></div>
+  const html=`<div class="sph"><div class="spa">${ASSET_ICON[aid]}</div><div><span>Live · ${PH[S.phase][1]}${RC[ph]?' · '+RC[ph].q:''}${crewComplete(aid,ph,w)?' · Round complete ✓':''}</span><h2>Crew ${aid} · ${esc(a.tag)} <small>${esc(a.name)}</small></h2></div>
    <div class="spsw">${active().map(x=>`<button data-spot="${x.id}" class="${x.id===aid?'on':''}" style="--cc:${x.cc}">${x.id}</button>`).join('')}
    <details class="spm"><summary>Crew members · ${mates.length}</summary><div>${mates.map(q=>`<p><b>${esc(q.n||'No name')}</b>${ROLES[q.r].n}</p>`).join('')||'<p>No one has joined yet</p>'}</div></details></div></div>
   <div class="spcs">${chars}</div>${board}`;
@@ -1112,7 +1170,7 @@ function renderStage(){
   $('crews').innerHTML=active().map(a=>{
     const w=S.work[a.id]||{},r=results(a.id),pl=Object.values(S.players).filter(q=>q.c===a.id);
     const nad=pl.filter(q=>q.r==='ad').length;
-    const roles=RK.map(k=>{const n=pl.filter(q=>q.r===k).length;return `<span class="${n?'in':''}">${ROLES[k].s}${n>1?' '+n:''}</span>`}).join('')+(nad?`<span>+${nad} advisor${nad>1?'s':''}</span>`:'');
+    const roles=RK.map(k=>{const n=pl.filter(q=>q.r===k).length,dn=isDone(w,ph,k);return `<span class="${n?'in':''}${dn?' dn':''}">${dn?'✓ ':''}${ROLES[k].s}${n>1?' '+n:''}</span>`}).join('')+(nad?`<span>+${nad} advisor${nad>1?'s':''}</span>`:'');
     let m='';
     if(ph==='lobby')m=`${pl.length} on crew<br><span class="sm">${esc(a.name)}</span>`;
     else if(ph==='ara'){const rp=r.rp;m=rp==null?`<span class="sm">Evidence shared: ${(w.ev||[]).length}/4 · scoring…</span>`:`<span class="big">${rp}</span> <span class="lvl ${lvl(rp)}">${LVN[lvl(rp)]}</span><br><span class="sm">C ${r1(cScore(w.ara.c))} × P ${w.ara.p}${S.reveal?` · reference ${r.ref}`:''}</span>`}
@@ -1253,6 +1311,7 @@ function wsAction(d,aid,role,w){
   if(a==='ex'){const x=cl(w.exec)||{};x[v]={a:null};return ['exec',x]}
   if(a==='exa'){const x=cl(w.exec)||{};x[k]={a:v};return ['exec',x]}
   if(a==='hud'){return ['hud',{t:v,n:Date.now()}]}
+  if(a==='done'){return ['done',{ph:k,v:v==='1'?1:0}]}
   return null;
 }
 
@@ -1271,7 +1330,8 @@ function sendPresence(){
 }
 function myW(role=me.role){ // crew work as seen by this phone: shared state merged with my own pending inputs
   const w=JSON.parse(JSON.stringify((S.work||{})[me.crew]||{}));
-  Object.keys(inp).forEach(k=>{if(k!=='hud'&&k!=='msg'&&ALLOW[role]&&ALLOW[role].includes(k))w[k]=inp[k]});
+  Object.keys(inp).forEach(k=>{if(k!=='hud'&&k!=='msg'&&k!=='done'&&ALLOW[role]&&ALLOW[role].includes(k))w[k]=inp[k]});
+  if(inp.done&&inp.done.ph&&ALLOW[role]&&ALLOW[role].includes('done')){w.done=w.done||{};w.done[inp.done.ph]=w.done[inp.done.ph]||{};if(inp.done.v)w.done[inp.done.ph][role]=1;else delete w.done[inp.done.ph][role]}
   return w;
 }
 const synced=()=>!!((fbOn?fbUp:(room&&room.connected&&room.connected()))&&S.v>0);
@@ -1289,15 +1349,29 @@ function crewSummary(aid){
   if((w.sched||[]).length){const R=results(aid);out.push(row('Jobs scheduled',R.reg.length));out.push(row('Jobs executed',R.ranRegs.length+' of '+R.reg.length))}
   return out.join('')||'<p class="note" style="margin:0">Nothing answered yet.</p>';
 }
-function crewPanel(){
+function statusBanner(aid,r,ph,w,st){
+  const T=TASKS[ph];if(!T)return '';
+  const pending=Object.keys(T).filter(k=>!isDone(w,ph,k));let cls=st.s,h,sub;
+  if(st.s==='coach'){h='You coach this round';sub=`Led by ${Object.keys(T).map(k=>whoIs(aid,k)).join(' and ')}. Follow their answers below and send advice.`}
+  else if(st.s==='done'){h='Submitted ✓';sub=pending.length?`Waiting for ${pending.map(k=>whoIs(aid,k)).join(' and ')}.`:'Your crew finished this round. Wait for the facilitator.'}
+  else if(st.s==='wait'){h=`Waiting for ${st.on.map(k=>whoIs(aid,k)).join(' and ')}`;sub=`They need to ${st.T.why} first. Then it is your turn.`}
+  else{h='Your turn';const dep=Object.keys(T).filter(k=>k!==r&&(T[k].needs||[]).includes(r)&&!isDone(w,ph,k));sub=`${st.T.t} · ${st.n[0]} of ${st.n[1]}`+(dep.length?`<br><b>${dep.map(k=>whoIs(aid,k)).join(' and ')} depend${dep.length>1?'':'s'} on you.</b>`:'')}
+  return `<div class="sban ${cls}"><i></i><div><b>${h}</b><span>${sub}</span></div></div>`;
+}
+function crewPanel(part,wIn,ph){
   if(!synced())return '';
-  const aid=me.crew,w=S.work[aid]||{};
+  const aid=me.crew,w=wIn||S.work[aid]||{};
   const mates=Object.entries(S.players).filter(([,q])=>q.c===aid);
-  const seats=RK.map(k=>{const who=mates.filter(([,q])=>q.r===k);return `<div class="crow" style="margin-top:6px"><span>${ROLES[k].n}</span><b style="color:${who.length?'var(--ink)':'var(--mu)'};text-align:right">${who.length?who.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')).join(', '):'open seat'}</b></div>`}).join('');
+  const seats=RK.map(k=>{const who=mates.filter(([,q])=>q.r===k);const mine=who.some(([id])=>id===PID);return `<div class="crs ${mine?'me':''}"><svg viewBox="-20 -16 40 46">${person(0,0,k,AS[aid].cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg><div><b>${who.length?who.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')+(q.aw?' · away':'')).join(', '):'Open seat'}</b><span>${ROLES[k].n}</span></div>${TASKS[ph]?chip(aid,k,ph,w,mine):''}</div>`}).join('');
   const ads=mates.filter(([,q])=>q.r==='ad');
   const nameOf=id=>{const q=S.players[id];return q?(q.n||ROLES[q.r].n):'teammate'};
   const chat=(w.chat||[]).filter(m=>!m.to||m.to===PID||m.f===PID).map(m=>`<div class="msg ${m.f===PID?'mine':''}"><b>${esc(m.w||ROLES[m.r].n)} · ${ROLES[m.r]?ROLES[m.r].s:''}${m.to?' → '+esc(m.to===PID?'you':nameOf(m.to))+' (private)':''}</b>${esc(m.t)}</div>`).join('')||'<p class="note" style="margin:0">No messages yet.</p>';
   const others=mates.filter(([id])=>id!==PID);
+  const crewCard=`<div class="card"><h3>Your crew · ${esc(AS[aid].tag)}${TASKS[ph]&&crewComplete(aid,ph,w)?' <span class="stc" style="background:#5E9E78;color:#0d1a12">Round complete ✓</span>':''}</h3>${seats}${ads.length?`<p class="note">Advisors: ${ads.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')).join(', ')}</p>`:''}</div>`;
+  if(part===1)return crewCard;
+  if(part===2)return `<div class="card"><h3>What your crew has answered</h3>${crewSummary(aid)}</div>`+chatCard();
+  return crewCard+chatCard();
+  function chatCard(){return `<div class="card"><h3>Message your crew</h3><div id="chatlog" class="chatlog">${chat}</div><label class="note" for="chatto" style="display:block;margin-top:10px">Send to</label><select id="chatto"><option value="">Whole crew ${esc(aid)}</option>${others.map(([id,q])=>`<option value="${esc(id)}">${esc(q.n||'No name')} · ${ROLES[q.r].n}</option>`).join('')}</select><div class="chatrow"><input id="chatin" maxlength="140" placeholder="Write a message" autocomplete="off" enterkeyhint="send"><button class="btn p" id="chatsend">Send</button></div><p class="note">Only your crew sees crew messages. A message to one person is shown only to the two of you.</p></div>`}
   return `<div class="card"><h3>Your crew · ${esc(AS[aid].tag)}</h3>${seats}${ads.length?`<div class="crow" style="margin-top:6px"><span>Advisors</span><b style="color:var(--ink);text-align:right">${ads.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')).join(', ')}</b></div>`:''}</div>
   <div class="card"><h3>What your crew has answered</h3>${crewSummary(aid)}</div>
   <div class="card"><h3>Message your crew</h3><div id="chatlog" class="chatlog">${chat}</div><label class="note" for="chatto" style="display:block;margin-top:10px">Send to</label><select id="chatto"><option value="">Whole crew ${esc(aid)}</option>${others.map(([id,q])=>`<option value="${esc(id)}">${esc(q.n||'No name')} · ${ROLES[q.r].n}</option>`).join('')}</select><div class="chatrow"><input id="chatin" maxlength="140" placeholder="Write a message" autocomplete="off" enterkeyhint="send"><button class="btn p" id="chatsend">Send</button></div><p class="note">Only your crew sees crew messages. A message to one person is shown only to the two of you.</p></div>`;
@@ -1352,11 +1426,13 @@ function renderPlay(){
   const role=asg&&asg.c===me.crew?asg.r:me.role;
   const bump=asg&&asg.r==='ad'&&me.role!=='ad';
   const ph=localPh||PH[S.phase][0];
-  if(ph==='intro'&&live){P.innerHTML=head+offB()+`<div class="card" style="text-align:center;padding:30px 16px"><span class="phase">Opening</span><h1 style="font-size:32px;margin-top:12px">${PLANT}</h1><p>750 MW · demand 742 MW this week.<br>Eyes on the big screen.</p></div>`+crewPanel()+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p>`;return}
+  if(ph==='intro'&&live){P.innerHTML=head+offB()+`<div class="card" style="text-align:center;padding:30px 16px"><span class="phase">Opening</span><h1 style="font-size:32px;margin-top:12px">${PLANT}</h1><p>750 MW · demand 742 MW this week.<br>Eyes on the big screen.</p></div>`+crewPanel(0,myW(),'intro')+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p>`;return}
   let tabs='';
   if(!live)tabs=`<div class="tabs">${PH.map(p=>`<button data-ph="${p[0]}" class="${p[0]===ph?'on':''}">${p[1]}</button>`).join('')}</div><p class="note">Not connected to the big screen: follow the facilitator and pick the round here. Show your result to the facilitator.</p>`;
   const rc=RC[ph];
-  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+workspace(me.crew,role,ph,myW(role))+crewPanel()+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
+  const wN=myW(role),stN=roleStatus(me.crew,role,ph,wN),wsN=workspace(me.crew,role,ph,wN);
+  const subN=!stN.T?'':stN.s==='done'?`<div class="card subm ok"><div><b>Submitted ✓</b><span>Your crew can see your answers.</span></div><button class="btn g" data-a="done" data-k="${ph}" data-v="0">Edit my answers</button></div>`:`<div class="card subm"><div><b>${stN.n[0]} of ${stN.n[1]} done</b><span>${stN.s==='wait'?'Waiting for your crewmate first.':stN.can?'Ready? Submit so your crew knows you finished.':'Finish your part to submit.'}</span></div><button class="btn p" data-a="done" data-k="${ph}" data-v="1" ${stN.can&&stN.s!=='wait'?'':'disabled'}>Submit</button></div>`;
+  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}`+statusBanner(me.crew,role,ph,wN,stN)+crewPanel(1,wN,ph)+`${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wsN)+subN+crewPanel(2,wN,ph)+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
 }
 
 /* ======================= HOST ======================= */
@@ -1381,7 +1457,7 @@ function renderHost(){
   ${ph==='control'?`<div class="hsec"><h3>Crew debriefs</h3><p class="sm" style="margin-top:0">A cinematic replay of each crew, from last place to the winner, then the podium. Advance with Next or your clicker.</p><div class="row">${S.deb==null?'<button class="btn p" data-h="deb" data-v="0">Play crew debriefs ▶</button>':`<span class="sm">${S.deb>=active().length?'Podium':'Crew '+(S.deb+1)+' of '+active().length}</span><button class="btn g" data-h="deb" data-v="">Exit debriefs</button>`}</div></div>`:''}
   <div class="hsec"><h3>Fill in for missing players</h3><p class="sm">Plays the reference answer for this round.</p><div class="row"><button class="btn" data-h="autoall">Auto-play all empty roles</button></div></div>
   <div class="hsec"><h3>Play as a character</h3><div class="row"><select id="hca">${active().map(a=>`<option value="${a.id}" ${hc.a===a.id?'selected':''}>Crew ${a.id} · ${esc(a.tag)}</option>`).join('')}</select><select id="hcr">${RK.map(k=>`<option value="${k}" ${hc.r===k?'selected':''}>${ROLES[k].n}</option>`).join('')}</select></div><div class="row" style="margin-top:8px"><button class="btn" data-h="auto1">Auto-play this character</button></div>
-  <div id="hws">${workspace(hc.a,hc.r,ph,S.work[hc.a]||{})}</div></div>
+  <div id="hws">${workspace(hc.a,hc.r,ph,S.work[hc.a]||{})}${TASKS[ph]&&TASKS[ph][hc.r]?`<div class="row" style="margin-top:10px"><button class="btn ${isDone(S.work[hc.a]||{},ph,hc.r)?'':'p'}" data-a="done" data-k="${ph}" data-v="${isDone(S.work[hc.a]||{},ph,hc.r)?0:1}">${isDone(S.work[hc.a]||{},ph,hc.r)?'Submitted ✓ · reopen':'Submit for this character'}</button></div>`:''}</div></div>
   <div class="hsec"><h3>Seats & roster</h3><div class="row"><span class="sm">Seats per character</span><button class="btn ${S.seats!==2?'p':''}" data-h="seats" data-v="1">1</button><button class="btn ${S.seats===2?'p':''}" data-h="seats" data-v="2">2</button><span class="sm">(Technician always 2)</span></div>
   ${active().map(a=>{const pl=Object.entries(S.players).filter(([,q])=>q.c===a.id);return `<div style="margin-top:10px"><b style="color:${a.cc}">Crew ${a.id} · ${esc(a.tag)}</b> <span class="sm">${pl.length} people</span>${pl.map(([id,q])=>`<div class="row" style="justify-content:space-between;margin-top:4px"><span>${esc(q.n||'(no name)')} · ${ROLES[q.r].s}${q.r==='ad'&&q.w&&q.w!=='ad'?' (wanted '+ROLES[q.w].s+')':''}</span><span class="row">${q.r==='ad'?RK.filter(k=>taken(a.id,k,id)<seatsFor(k)).map(k=>`<button class="btn" style="min-height:34px;padding:4px 8px" data-h="seat" data-pid="${esc(id)}" data-r="${k}">${ROLES[k].s}</button>`).join(''):`<button class="btn" style="min-height:34px;padding:4px 8px" data-h="seat" data-pid="${esc(id)}" data-r="ad">→ AD</button>`}<button class="btn g" style="min-height:34px;padding:4px 8px" data-h="seat" data-pid="${esc(id)}" data-r="x">Remove</button></span></div>`).join('')}</div>`}).join('')}
   <p class="sm" style="margin-top:10px">Table cards with a QR per crew: open the link with #cards.</p></div>
@@ -1486,7 +1562,7 @@ document.addEventListener('click',e=>{
   if(t.id==='switch'){me.role='';me.in=false;pick.role='';sendPresence();renderPlay();scrollTo(0,0);return}
   if(t.dataset.ph){localPh=t.dataset.ph;renderPlay();return}
   if(t.id==='chatsend'){sendChat();return}
-  if(t.dataset.a){const asg=synced()&&S.players[PID];const role=asg&&asg.c===me.crew?asg.r:me.role;const r=wsAction(t.dataset,me.crew,role,myW(role));if(r){inp[r[0]]=r[1];seq++;sendPresence();renderPlay();ptoast(r[0]==='hud'?'Sent to your crew':'Saved · your crew can see it')}}
+  if(t.dataset.a){const asg=synced()&&S.players[PID];const role=asg&&asg.c===me.crew?asg.r:me.role;const r=wsAction(t.dataset,me.crew,role,myW(role));if(r){inp[r[0]]=r[1];seq++;sendPresence();renderPlay();ptoast(r[0]==='hud'?'Sent to your crew':r[0]==='done'?(r[1].v?'Submitted':'Reopened'):'Saved · your crew can see it')}}
 });
 document.addEventListener('change',e=>{if(e.target.id==='hca'){hc.a=e.target.value;renderHost()}if(e.target.id==='hcr'){hc.r=e.target.value;renderHost()}});
 addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nm'){e.preventDefault();const b=$('wname');if(b)b.click();return}if(e.key==='Enter'&&e.target.id==='chatin'){e.preventDefault();sendChat();return}if(view==='play'||e.target.closest('input,select'))return;

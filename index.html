@@ -473,7 +473,7 @@ const ST={turn:['Working','#C8322C','#fff'],wait:['Waiting','#D9A23B','#111'],do
 const chip=(aid,r,ph,w,me)=>{let st=roleStatus(aid,r,ph,w).s;if(st!=='coach'&&st!=='done'&&!holders(aid,r).length)st='open';const c=ST[st];return `<span class="stc" style="background:${c[1]};color:${c[2]};${st==='open'?'border:1px dashed #6f7073':''}">${me&&st==='turn'?'Your turn':c[0]}</span>`};
 function closeRounds(){ // when the facilitator moves on, finished answers count as submitted
   const cur=PH[S.phase][0],ci=STAGES.indexOf(cur),upto=cur==='control'?STAGES.length:ci<0?0:ci;
-  STAGES.slice(0,upto).forEach(ph=>active().forEach(a=>{const w=S.work[a.id]||(S.work[a.id]={});Object.keys(TASKS[ph]).forEach(r=>{if(isDone(w,ph,r))return;const T=TASKS[ph][r],n=T.n(w,a.id);if(n[0]>0&&n[0]>=(T.min||n[1])){w.done=w.done||{};w.done[ph]=w.done[ph]||{};w.done[ph][r]=1}})}));
+  STAGES.slice(0,upto).forEach(ph=>active().forEach(a=>{const w=S.work[a.id]||(S.work[a.id]={});Object.keys(TASKS[ph]).forEach(r=>{if(isDone(w,ph,r))return;const T=TASKS[ph][r],n=T.n(w,a.id);if(n[0]>0&&n[0]>=(T.min||n[1])){w.done=w.done||{};w.done[ph]=w.done[ph]||{};w.done[ph][r]=2}})}));
 }
 function dropTraces(pid,q){ // someone left a crew: take their messages and activity with them
   const w=S.work[q.c];if(w&&w.chat)w.chat=w.chat.filter(m=>m.f!==pid&&m.to!==pid);
@@ -491,7 +491,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b31';
+const BUILD='b32';
 const PRICE=210,DEMAND=742,PLANT='Bonneville Energy Center';
 const ASSETS=[
 {id:'A',tag:'GT-1',name:'Gas turbine 1',cc:'#E2574F',mw:250,oh:31,
@@ -668,7 +668,7 @@ function applyInput(aid,role,key,val,who){
   const w=S.work[aid]||(S.work[aid]={});
   if(key==='done'){
     const ph=String(val&&val.ph||''),v=!!(val&&val.v);if(!TASKS[ph]||!TASKS[ph][role])return false;
-    w.done=w.done||{};w.done[ph]=w.done[ph]||{};if(!!w.done[ph][role]===v)return false;
+    w.done=w.done||{};w.done[ph]=w.done[ph]||{};if((w.done[ph][role]===1)===v&&(v||!w.done[ph][role]))return false;
     if(v)w.done[ph][role]=1;else delete w.done[ph][role];
     S.feed.unshift({t:Date.now(),c:aid,r:role,who:String(who||'').slice(0,24),d:v?'submitted ✓':'reopened their answers'});S.feed=S.feed.slice(0,40);return true}
   if(key==='msg'){
@@ -1412,7 +1412,7 @@ function statusBanner(aid,r,ph,w,st){
   else{h='Your turn';const dep=Object.keys(T).filter(k=>k!==r&&(T[k].needs||[]).includes(r)&&!isDone(w,ph,k));sub=`${st.T.t} · ${st.n[0]} of ${st.n[1]}`+(dep.length?`<br><b>${dep.map(k=>whoIs(aid,k)).join(' and ')} depend${dep.length>1?'':'s'} on you.</b>`:'')}
   return `<div class="sban ${cls}"><i></i><div><b>${h}</b><span>${sub}</span></div></div>`;
 }
-function crewPanel(part,wIn,ph){
+function crewPanel(part,wIn,ph,myRole){
   if(!synced())return '';
   const aid=me.crew,w=wIn||S.work[aid]||{};
   const mates=Object.entries(S.players).filter(([,q])=>q.c===aid);
@@ -1421,7 +1421,7 @@ function crewPanel(part,wIn,ph){
   const nameOf=id=>{const q=S.players[id];return q?(q.n||ROLES[q.r].n):'teammate'};
   const chat=(w.chat||[]).filter(m=>!m.to||m.to===PID||m.f===PID).map(m=>`<div class="msg ${m.f===PID?'mine':''}"><b>${esc(m.w||ROLES[m.r].n)} · ${ROLES[m.r]?ROLES[m.r].s:''}${m.to?' → '+esc(m.to===PID?'you':nameOf(m.to))+' (private)':''}</b>${esc(m.t)}</div>`).join('')||'<p class="note" style="margin:0">No messages yet.</p>';
   const others=mates.filter(([id])=>id!==PID);
-  const crewCard=`<div class="card"><h3>Your crew · ${esc(AS[aid].tag)}${TASKS[ph]&&crewComplete(aid,ph,w)?' <span class="stc" style="background:#5E9E78;color:#0d1a12">Round complete ✓</span>':''}</h3>${seats}${ads.length?`<p class="note">Advisors: ${ads.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')).join(', ')}</p>`:''}<p class="note" style="margin-bottom:2px">Stages completed by your crew</p>${stageDots(aid,ph)}${pendingDetail(aid,closedN(ph))?`<div class="cpend"><b>Still pending from earlier rounds</b>${pendingDetail(aid,closedN(ph))}</div>`:''}</div>`;
+  const crewCard=`<div class="card"><h3>Your crew · ${esc(AS[aid].tag)}${TASKS[ph]&&crewComplete(aid,ph,w)?' <span class="stc" style="background:#5E9E78;color:#0d1a12">Round complete ✓</span>':''}</h3>${seats}${ads.length?`<p class="note">Advisors: ${ads.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')).join(', ')}</p>`:''}<p class="note" style="margin-bottom:2px">Stages completed by your crew</p>${stageDots(aid,ph)}${(()=>{const cur=PH[S.phase][0],pd=pendingDetail(aid,closedN(cur));if(!pd)return '';const mine=STAGES.slice(0,closedN(cur)).filter(x=>!crewComplete(aid,x,w)&&CORE[x].includes(myRole)&&x!==ph);return `<div class="cpend"><b>Still pending from earlier rounds</b>${pd}${mine.map(x=>`<button class="btn p" style="width:100%;margin-top:8px" data-ph="${x}">Complete ${SNAME[x]} now</button>`).join('')}</div>`})()}</div>`;
   if(part===1)return crewCard;
   if(part===2)return `<div class="card"><h3>What your crew has answered</h3>${crewSummary(aid)}</div>`+chatCard();
   return crewCard+chatCard();
@@ -1484,9 +1484,11 @@ function renderPlay(){
   let tabs='';
   if(!live)tabs=`<div class="tabs">${PH.map(p=>`<button data-ph="${p[0]}" class="${p[0]===ph?'on':''}">${p[1]}</button>`).join('')}</div><p class="note">Not connected to the big screen: follow the facilitator and pick the round here. Show your result to the facilitator.</p>`;
   const rc=RC[ph];
-  const wN=myW(role),stN=roleStatus(me.crew,role,ph,wN),wsN=workspace(me.crew,role,ph,wN);
+  const wN=myW(role);let stN=roleStatus(me.crew,role,ph,wN);if(stN.s==='done'&&wN.done[ph][role]!==1)stN={s:'turn',n:stN.n,T:stN.T,can:true};
+  const wsN=workspace(me.crew,role,ph,wN);
+  const late=live&&localPh&&localPh!==PH[S.phase][0]?`<div class="card" style="border:2px solid var(--amb)"><b style="color:var(--ink)">You are completing an earlier round: ${PH.find(p=>p[0]===ph)[1]}</b><p class="note" style="margin:4px 0 8px">The facilitator is on “${PH[S.phase][1]}”.</p><button class="btn" data-ph="">Back to the current round</button></div>`:'';
   const subN=!stN.T?'':stN.s==='done'?`<div class="card subm ok"><div><b>Submitted ✓</b><span>Your crew can see your answers.</span></div><button class="btn g" data-a="done" data-k="${ph}" data-v="0">Edit my answers</button></div>`:`<div class="card subm"><div><b>${stN.n[0]} of ${stN.n[1]} done</b><span>${stN.s==='wait'?'Waiting for your crewmate first.':stN.can?'Ready? Submit so your crew knows you finished.':'Finish your part to submit.'}</span></div><button class="btn p" data-a="done" data-k="${ph}" data-v="1" ${stN.can&&stN.s!=='wait'?'':'disabled'}>Submit</button></div>`;
-  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}`+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+crewPanel(1,wN,ph)+`${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wsN)+subN+crewPanel(2,wN,ph)+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
+  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}`+late+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+crewPanel(1,wN,ph,role)+`${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wsN)+subN+crewPanel(2,wN,ph)+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
 }
 
 /* ======================= HOST ======================= */
@@ -1614,7 +1616,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.auto){me.name=(($('nm')||{}).value||me.name).trim();let best=null;(LOCK?[AS[LOCK]]:active()).forEach(a=>RK.forEach(k=>{const free=seatsFor(k)-taken(a.id,k,PID);if(free>0&&(!best||crewOpen(a.id)>best.o))best={c:a.id,r:k,o:crewOpen(a.id)}}));if(!best){const a=(LOCK?[AS[LOCK]]:active())[0];best={c:a.id,r:'ad'}}me.crew=best.c;me.role=best.r;me.in=false;inp={};seq++;sendPresence();renderPlay();scrollTo(0,0);return}
   if(t.dataset.role){if(!me.crew||t.disabled)return;me.role=t.dataset.role;me.name=(($('nm')||{}).value||me.name).trim();inp={};seq++;sendPresence();renderPlay();scrollTo(0,0);return}
   if(t.id==='switch'){me.role='';me.in=false;pick.role='';sendPresence();renderPlay();scrollTo(0,0);return}
-  if(t.dataset.ph){localPh=t.dataset.ph;renderPlay();return}
+  if(t.dataset.ph!==undefined){localPh=t.dataset.ph||null;renderPlay();scrollTo(0,0);return}
   if(t.id==='chatsend'){sendChat();return}
   if(t.dataset.a){const asg=synced()&&S.players[PID];const role=asg&&asg.c===me.crew?asg.r:me.role;const r=wsAction(t.dataset,me.crew,role,myW(role));if(r){inp[r[0]]=r[1];seq++;sendPresence();renderPlay();ptoast(r[0]==='hud'?'Sent to your crew':r[0]==='done'?(r[1].v?'Submitted':'Reopened'):'Saved · your crew can see it')}}
 });

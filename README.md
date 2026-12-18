@@ -1,6 +1,6 @@
 # Bonneville Energy Center · Live Plant
 
-Interactive workshop game for **Risk-Driven Reliability: From Asset Risk to Schedule** (VisualK Reliability Day).
+Interactive workshop game for **Risk-Driven Reliability: From Asset Risk to Schedule**.
 Simulated plant and data for workshop use.
 
 ## Views (add to the page URL)

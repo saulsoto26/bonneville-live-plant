@@ -510,7 +510,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b47';
+const BUILD='b48';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1505,7 +1505,7 @@ function renderPlay(){
   const af=document.activeElement,afk=af&&(af.id==='sumEmail'||af.id==='sumCo')?{id:af.id,a:af.selectionStart,b:af.selectionEnd}:null;
   if(afk)setTimeout(()=>{const n=$(afk.id);if(n){n.focus({preventScroll:true});try{n.setSelectionRange(afk.a,afk.b)}catch(e){}}},0);
   setTimeout(()=>{const n=$('chatin'),lg=$('chatlog');if(lg)lg.scrollTop=lg.scrollHeight;if(n&&keep){const sl=$('chatto');if(sl&&keep.to&&[...sl.options].some(o=>o.value===keep.to))sl.value=keep.to;n.value=keep.v;if(keep.f){n.focus({preventScroll:true});try{n.setSelectionRange(keep.a,keep.b)}catch(e){}}}},0);
-  const head=`<div class="ph"><img src="logo.png" alt="VisualK"><div class="who">${me.role?`<b>${ROLES[me.role].n}</b>Crew ${esc(me.crew)} · ${esc(AS[me.crew]?AS[me.crew].tag:'')}`:'Reliability Day · POWERGEN'}</div></div>`;
+  const head=`<div class="ph"><img src="logo.png" alt="VisualK"><div class="who">${me.role?`<b>${ROLES[me.role].n}</b>Crew ${esc(me.crew)} · ${esc(AS[me.crew]?AS[me.crew].tag:'')}`:'POWERGEN 2027 · PGU201'}</div></div>`;
   const live=synced();
   if(LOCK&&me.crew!==LOCK){me.crew=LOCK;me.role='';me.in=false;inp={}}
   if(!me.nameOk||!me.crew||!me.role||!me.in){

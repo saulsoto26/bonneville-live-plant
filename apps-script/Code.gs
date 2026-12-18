@@ -44,7 +44,7 @@ function doPost(e) {
     cache.put(key, '1', 600);
 
     const v = clean(d, email);
-    MailApp.sendEmail({to: email, cc: VK_EMAIL, replyTo: VK_EMAIL, name: 'VisualK · Reliability Day',
+    MailApp.sendEmail({to: email, cc: VK_EMAIL, replyTo: VK_EMAIL, name: 'VisualK · POWERGEN 2027',
       subject: 'Your Risk-Driven Reliability summary · Bonneville Energy Center', body: plain(v), htmlBody: html(v)});
     log(v);
     return out({ok: true});
@@ -170,5 +170,5 @@ function setup() {
 function sendSample() {
   const v = clean({name: 'Sample', company: 'VisualK', role: 're', crew: 'A', score: 62, rank: 2, crews: 4, stages: 5, rpn: 14.2, ref: 19.4, cover: 67, ready: 71, comp: 60, lost: 1200, weekRun: true,
     strat: [{fm: 'Combustion liner cracking', chosen: 'FF', best: 'CBM'}, {fm: 'Compressor fouling (output loss)', chosen: 'TB', best: 'TB'}, {fm: 'CO2 fire system fails to discharge (hidden)', chosen: 'RTF', best: 'FF'}]}, VK_EMAIL);
-  MailApp.sendEmail({to: VK_EMAIL, name: 'VisualK · Reliability Day', subject: '[Sample] Your Risk-Driven Reliability summary', body: plain(v), htmlBody: html(v)});
+  MailApp.sendEmail({to: VK_EMAIL, name: 'VisualK · POWERGEN 2027', subject: '[Sample] Your Risk-Driven Reliability summary', body: plain(v), htmlBody: html(v)});
 }

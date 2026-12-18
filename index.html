@@ -121,6 +121,7 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 #segt.hide{display:none}#segt b{color:#F5F3EF;font-weight:600}#segt span{font-variant-numeric:tabular-nums;color:#F5F3EF}#segt em{font-style:normal;color:#A9A9AD}
 #segt i{display:block;width:90px;height:6px;border-radius:3px;background:#3A3A3E;overflow:hidden}#segt u{display:block;height:100%;background:#5E9E78;text-decoration:none}
 #segt.warn{border-color:#D9A23B}#segt.warn u{background:#D9A23B}#segt.over{border-color:#C8322C;box-shadow:0 0 18px rgba(200,50,44,.6)}#segt.over u{background:#C8322C}#segt.over span{color:#FF7A72}
+.mus{margin:22px auto 0;width:min(520px,80%)}.mus iframe{width:100%;border:0;border-radius:14px;background:#000;display:block}.mus small{display:block;margin-top:6px;font-size:13px;color:#A9A9AD}
 .hold{text-align:center;max-width:1100px}.hold img{height:clamp(50px,6vw,90px);margin-bottom:26px}.hold .q{font:700 clamp(36px,5vw,76px)/1.08 Lora,serif;color:#F5F3EF;margin:10px 0 18px}.hold p{font-size:clamp(17px,1.8vw,26px);color:#D9D9DB;margin:0 auto;max-width:860px}
 .hc{margin-top:34px;display:inline-flex;align-items:baseline;gap:18px;background:rgba(36,36,38,.9);border:2px solid #C8322C;border-radius:18px;padding:12px 30px}.hc span{font-size:20px;color:#A9A9AD}.hc b{font:700 clamp(48px,6vw,92px)/1 Lora,serif;color:#F5F3EF;font-variant-numeric:tabular-nums}
 .vt{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}.vt #vtt{font-variant-numeric:tabular-nums;color:var(--ink);margin-left:6px}.vt .btn{min-height:36px;white-space:nowrap;padding-left:12px;padding-right:12px}.vt #vtt,.vt .sm{white-space:nowrap}
@@ -636,7 +637,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b66';
+const BUILD='b67';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -740,7 +741,7 @@ const LVN={L:'Low',M:'Medium',H:'High'};
 const refRpn=a=>r1(cScore(a.ref.c)*a.ref.p);
 const araDone=w=>w.ara&&w.ara.p&&CAT.every(([k])=>w.ara.c&&w.ara.c[k]);
 const crewRpn=w=>araDone(w)?r1(cScore(w.ara.c)*w.ara.p):null;
-const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fun:true,cameo:null,bots:{},play:false,pz:false,sT:null,sP:0,sK:-1,hold:'',seg:1,segT:null,segLog:{},ag:null,t0:null,tshow:true,joinUrl:''});
+const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fun:true,cameo:null,mus:{arrive:'',break:''},bots:{},play:false,pz:false,sT:null,sP:0,sK:-1,hold:'',seg:1,segT:null,segLog:{},ag:null,t0:null,tshow:true,joinUrl:''});
 let S=blank();
 const active=()=>ASSETS.slice(0,S.nCrews);
 
@@ -886,7 +887,7 @@ if(!PID){PID=Math.random().toString(36).slice(2,10);try{localStorage.setItem('rr
 let fbOn=false,iLead=false,leadRec=null;const BORN=Date.now();
 const canLead=()=>view==='stage'||view==='host',myId=()=>PID+':'+view;
 function isLeader(){return fbOn?(canLead()&&iLead):(view==='stage'||(view==='host'&&!stageSeen))}
-const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','learn','qr','fun','cameo','play','pz','sT','sP','sK','hold','seg','segT','segLog','ag','t0','tshow','timer'];
+const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','learn','qr','fun','cameo','mus','play','pz','sT','sP','sK','hold','seg','segT','segLog','ag','t0','tshow','timer'];
 let leaderSeen=false,lastNav=0,navV=0;
 function sendNav(){if(room&&isLeader()){const n={};NAV.forEach(k=>n[k]=S[k]);room.emit('st',n).catch(()=>{})}}
 function commit(){ // leader changed state
@@ -1043,8 +1044,9 @@ function runCmd(c){
   else if(c.c==='fun'){S.fun=!(S.fun!==false)}
   else if(c.c==='cameo'){S.cameo={n:Date.now(),k:Math.floor(Math.random()*CAM.length),d:Math.random()<.5?1:-1}}
   else if(c.c==='qr'){S.qr=c.v==null?((S.qr|0)+1)%3:Math.max(0,Math.min(2,c.v|0))}
+  else if(c.c==='music'){S.mus={arrive:String(c.a||'').trim().slice(0,400),break:String(c.b||'').trim().slice(0,400)}}
   else if(c.c==='join'){S.joinUrl=String(c.v||'').slice(0,300)}
-  else if(c.c==='reset'){const j=S.joinUrl,n=S.nCrews,ag0=S.ag,ts0=S.tshow;S=blank();S.joinUrl=j;S.nCrews=n;S.ag=ag0;S.tshow=ts0;seen={};try{localReset()}catch(e){}S.ep=Math.random().toString(36).slice(2,8);if(fbOn){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);fetch(FB+'players.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'screens.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'cmd.json',{method:'DELETE'}).catch(()=>{})}}
+  else if(c.c==='reset'){const j=S.joinUrl,n=S.nCrews,ag0=S.ag,ts0=S.tshow,mu0=S.mus;S=blank();S.joinUrl=j;S.nCrews=n;S.ag=ag0;S.tshow=ts0;if(mu0)S.mus=mu0;seen={};try{localReset()}catch(e){}S.ep=Math.random().toString(36).slice(2,8);if(fbOn){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);fetch(FB+'players.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'screens.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'cmd.json',{method:'DELETE'}).catch(()=>{})}}
   else if(c.c==='rand'){const list=c.a==='all'?active().filter(a=>!allDone(a.id)).map(a=>a.id):[c.a];if(!list.length||!list.every(x=>AS[x]))return;list.forEach(x=>{randFill(x);const w=S.work[x]||(S.work[x]={}),open=RK.filter(k=>!holders(x,k).length);w.ap=w.ap||{};(open.length?open:RK).forEach(k=>w.ap[k]=1)})}
   else if(c.c==='auto'){const ph=PH[S.phase][0];(c.r==='all'?RK:[c.r]).forEach(r=>(c.a==='all'?active().map(a=>a.id):[c.a]).forEach(a=>autoplay(a,r,ph)))}
   else if(c.c==='input'){applyInput(c.a,c.r,c.k,c.v,'Facilitator')}
@@ -1287,6 +1289,16 @@ const SCENES_OLD=[
 ];
 /* ======================= ROUND CONCEPT CARDS ======================= */
 const roleChips=ks=>`<div class="who">${ks.map(k=>`<div><svg viewBox="-20 -16 40 44">${person(0,0,k,'#3E4C57',false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg>${ROLES[k].n}</div>`).join('')}</div>`;
+// ---- music for the arrival and break screens: a playlist link becomes an embedded player on the big screen ----
+function musicEmbed(u){u=String(u||'').trim();if(!u)return null;if(!/^https:\/\//i.test(u))return {s:'Link',src:null};let m;
+  if(/youtu/i.test(u)&&(m=u.match(/[?&]list=([\w-]+)/)))return {s:'YouTube',src:`https://www.youtube.com/embed/videoseries?list=${m[1]}&autoplay=1&loop=1`,h:250};
+  if((m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|live\/|shorts\/))([\w-]{6,})/i)))return {s:'YouTube',src:`https://www.youtube.com/embed/${m[1]}?autoplay=1&loop=1&playlist=${m[1]}`,h:250};
+  if((m=u.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]+)/i)))return {s:'Spotify',src:`https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator&theme=0`,h:152};
+  if((m=u.match(/^https:\/\/(?:embed\.)?music\.apple\.com\/(.+)$/i)))return {s:'Apple Music',src:'https://embed.music.apple.com/'+m[1],h:175};
+  if((m=u.match(/music\.amazon\.[a-z.]+\/(?:embed\/)?(?:playlists|albums|user-playlists|tracks|stations)\/([A-Za-z0-9]+)/i)))return {s:'Amazon Music',src:'https://music.amazon.com/embed/'+m[1],h:250};
+  return {s:'Link',src:null}}
+const musicHere=()=>view!=='play'&&view!=='cards'&&!((view==='stage'||view==='host')&&(showOpen()||showSeen))&&!(view==='host'&&!isLeader());
+const musDraft={};document.addEventListener('input',e=>{if(e.target&&e.target.id&&e.target.id.indexOf('hmus_')===0)musDraft[e.target.id]=e.target.value});
 const HOLD={arrive:['POWERGEN 2027 · PGU201 · Room 250A','Risk-Driven Reliability for Power Generation','Welcome. Find a seat at one of the four crew tables and keep your phone, tablet or laptop at hand.','We start in'],
  break:['Break','Stretch, refill, compare notes.','Next: Round 3 · Operate. Your Operator takes the lead.','Back in'],
  wrap:['Thank you','Understanding risk is essential to delivery protection.','Get your summary by email from your screen. Questions: saul.soto@visualk.com','Time left']};
@@ -1550,8 +1562,9 @@ function renderStage(){
   const net=+$('mwv').textContent;$('mwv').classList.toggle('short',net<DEMAND);
   if(S.hold&&HOLD[S.hold]){
     if(window.Cine)window.Cine.hide();o.classList.remove('hide');
-    if(lastKey!=='hold'+S.hold){lastKey='hold'+S.hold;const h=HOLD[S.hold];o.className='ovl cine';
-      o.innerHTML=`<div class="hold"><img src="logo.png" alt="VisualK" class="fu"><div class="kick fu" ${d(200)}>${h[0]}</div><div class="q fu" ${d(400)}>${h[1]}</div><p class="fu" ${d(700)}>${h[2]}</p><div class="hc fu" ${d(1000)}><span>${h[3]}</span><b id="holdc">–:––</b></div></div>`;sfx.whoosh()}
+    const mu=(S.mus||{})[S.hold],me=musicEmbed(mu),mh=musicHere(),hk='hold'+S.hold+'|'+(mu||'')+'|'+mh;
+    if(lastKey!==hk){lastKey=hk;const h=HOLD[S.hold];o.className='ovl cine';if(me&&me.src)try{Amb.set({})}catch(x){}
+      o.innerHTML=`<div class="hold"><img src="logo.png" alt="VisualK" class="fu"><div class="kick fu" ${d(200)}>${h[0]}</div><div class="q fu" ${d(400)}>${h[1]}</div><p class="fu" ${d(700)}>${h[2]}</p><div class="hc fu" ${d(1000)}><span>${h[3]}</span><b id="holdc">–:––</b></div>${me&&me.src?(mh?`<div class="mus fu" ${d(1300)}><iframe src="${esc(me.src)}" title="Music" allow="autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture" style="height:${me.h}px"></iframe><small>♪ ${me.s}${me.s==='YouTube'?'':' · press play in the player'}</small></div>`:`<p class="sm fu" ${d(1300)} style="margin-top:18px">♪ Music plays on the presentation window</p>`):''}</div>`;sfx.whoosh()}
     segTick();return;
   }
   if(ph==='intro'){
@@ -1924,6 +1937,9 @@ function renderHost(){
   <div class="hsec"><h3>Run of show · ${AG.reduce((a,x,j)=>a+agMin(j),0)} min</h3><p class="sm" id="agnow" style="margin:2px 0 8px">${S.segT==null?'The clock starts with your first Next or Go.':''}</p>
   <div class="agl">${(()=>{let t=S.t0||new Date().setHours(13,0,0,0);return AG.map((x,i)=>{const st=t;t+=agMin(i)*60000;const lg=(S.segLog||{})[i],cur=S.segT!=null&&i===S.seg;return `<div class="agr${cur?' cur':lg?' done':''}"><span class="agt">${clk(st)}</span><b>${x[0]}</b><span class="agm"><button data-h="agm" data-i="${i}" data-d="-1" aria-label="One minute less">−</button>${agMin(i)}′<button data-h="agm" data-i="${i}" data-d="1" aria-label="One minute more">+</button></span><span class="aga">${cur?'now':lg?mmss(lg):''}</span><button class="btn ${cur?'p':''}" data-h="seg" data-v="${i}">Go</button></div>`}).join('')})()}</div>
   <div class="row" style="margin-top:8px"><span class="sm">Timer on the big screen</span><button class="btn ${S.tshow!==false?'p':'g'}" data-h="tshow">${S.tshow!==false?'On':'Off'}</button><button class="btn g" data-h="clock0">Restart the clock here</button></div></div>
+  <div class="hsec"><h3>Music · arrival and break</h3><p class="sm">Paste a playlist link from YouTube, Spotify, Apple Music or Amazon Music. The player appears on the big screen during that session.</p>
+  ${[['arrive','Arrival and seating'],['break','Break']].map(([k,l])=>{const v=(S.mus||{})[k]||'',e=musicEmbed(v);return `<p class="sm" style="margin:10px 0 4px;color:var(--ink)">${l}</p><input id="hmus_${k}" placeholder="https://…" value="${esc(musDraft['hmus_'+k]!=null?musDraft['hmus_'+k]:v)}">${e?`<p class="sm ${e.src?'good':'bad'}" style="margin:4px 0 0">${e.src?e.s+' link saved. '+(e.s==='YouTube'?'It starts by itself if that window has been clicked once.':'Press play in the player on the big screen. Sign in to '+e.s+' in that browser for full tracks.'):'This is not a music link I can show as a player.'} <a href="${esc(v)}" target="_blank" rel="noopener" style="color:inherit">Open ↗</a></p>`:''}`}).join('')}
+  <div class="row" style="margin-top:10px"><button class="btn" data-h="music">Save music links</button></div></div>
   <!--DK--><div class="dkh"><button class="btn ng" data-h="reset" title="Erases all players, answers, messages and scores, and restarts at the opening">New game</button><span class="sm">${showOpen()?'<span class="good">Presentation window is open.</span>':'Drag the presentation window to the projector and press Full screen.'}</span><a class="btn p" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc((S.joinUrl||DEFAULT_JOIN).split('#')[0])}#show" target="_blank" rel="noopener">Open presentation window ↗</a></div>
   <div class="hsec dkp"><h3>Presentation · opening</h3>${ph!=='intro'?'<div class="row"><button class="btn" data-h="toopen">Go to opening</button></div>':S.hold?'<p class="sm" style="margin:0">The opening starts when you leave the welcome screen.</p>':''}
   ${ph==='intro'&&!S.hold?`<div class="vt"><button class="btn g" data-h="scene" data-v="${S.scene-1}" aria-label="Previous scene" ${S.scene?'':'disabled'}>⏮</button><button class="btn p" data-h="pz">${S.pz?'▶ Resume':'❚❚ Pause'}</button><button class="btn g" data-h="scene" data-v="${S.scene+1}" aria-label="Next scene" ${S.scene<SCENES.length-1?'':'disabled'}>⏭</button><b id="vtt">0:00</b><span class="sm" style="margin-left:auto">Auto-advance</span><button class="btn ${S.play?'p':'g'}" data-h="play">${S.play?'On':'Off'}</button></div>
@@ -1952,8 +1968,10 @@ function renderHost(){
   <p class="sm" style="margin-top:10px">Version ${BUILD}</p><p class="sm" style="margin-top:10px">Views: add #stage (projector), #play (phones), #host (your phone as remote) to the link.</p></div>`;
   const di=HH.indexOf('<!--DK-->'),dj=HH.indexOf('<!--/DK-->'),dk=view==='host'&&innerWidth>=900&&di>=0&&dj>di;let D=$('deck');
   if(dk){if(!D){D=document.createElement('div');D.id='deck';document.body.appendChild(D)}const ds=D.scrollTop;D.innerHTML=HH.slice(di+9,dj);D.classList.remove('hide');D.scrollTop=ds;HH=HH.slice(0,di)+HH.slice(dj+10);layoutMon()}else if(D)D.classList.add('hide');
+  const fa=document.activeElement&&document.activeElement.id||'';
   H.innerHTML=HH;
   H.scrollTop=sc;
+  if(fa.indexOf('hmus_')===0&&$(fa)){const e=$(fa);e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}
 }
 function hostClick(e){
   const b=e.target.closest('[data-h]');
@@ -1986,6 +2004,7 @@ function hostClick(e){
     if(h==='week')cmd({c:'week'});
     if(h==='crews')cmd({c:'crews',v:+b.dataset.v});
     if(h==='join')cmd({c:'join',v:$('hjoin').value.trim()});
+    if(h==='music'){const a=$('hmus_arrive').value,bb=$('hmus_break').value;delete musDraft.hmus_arrive;delete musDraft.hmus_break;cmd({c:'music',a,b:bb})}
     if(h==='reset'){if(b.dataset.sure){cmd({c:'reset'});$('host').scrollTop=0}else{b.dataset.sure=1;b.textContent='Tap again to erase everything';return}}
     if(h==='auto1')cmd({c:'auto',a:hc.a,r:hc.r});
     if(h==='autoall'){const ph=PH[S.phase][0];active().forEach(a=>(LEAD[ph]||[]).forEach(r=>{if(!Object.values(S.players).some(q=>q.c===a.id&&q.r===r))cmd({c:'auto',a:a.id,r})}))}

@@ -367,6 +367,22 @@ b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color
 .wchk{position:absolute;right:-6px;bottom:-6px;width:44px;height:44px}.wchk circle{fill:var(--grn)}.wchk path{fill:none;stroke:#0d1a12;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:draw .5s .5s forwards}
 .wrole{font:700 22px Lora,serif;color:var(--ink);margin:4px 0}
 .shake{animation:shk .4s;border-color:var(--red)!important}
+#peek{position:fixed;left:6px;bottom:0;z-index:48;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;transform:translateY(115%);transition:transform .55s cubic-bezier(.3,1.6,.5,1)}
+#peek.nudge,#peek.thanks{left:auto;right:6px;align-items:flex-end}
+#peek.on{transform:translateY(38%)}#peek.nudge.on,#peek.thanks.on{transform:translateY(8%)}
+.pkb{background:#F5F3EF;color:#141414;border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:14px;font-weight:600;max-width:210px;box-shadow:0 6px 20px rgba(0,0,0,.5);margin:0 0 4px 46px;opacity:0;transform:scale(.6);transform-origin:0 100%;transition:all .3s .45s}
+#peek.nudge .pkb,#peek.thanks .pkb{border-radius:16px 16px 4px 16px;margin:0 46px 4px 0;transform-origin:100% 100%}
+#peek.on .pkb{opacity:1;transform:none}.pkb b{display:block;font-size:11px;color:#A11116}
+.pkf{position:relative;width:118px;height:136px}.pkf svg{width:100%;height:100%;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+#peek.wait.on .pkf{animation:pkpeek 3.2s .5s ease-in-out}@keyframes pkpeek{0%,100%{transform:rotate(0)}15%{transform:rotate(9deg) translateY(-10px)}30%{transform:rotate(9deg) translateY(-10px)}45%{transform:rotate(-6deg)}60%{transform:rotate(7deg) translateY(-6px)}80%{transform:rotate(0)}}
+#peek.nudge.on .pkf{animation:pkjump .55s .45s 5}@keyframes pkjump{0%,100%{transform:translateY(0) rotate(0)}40%{transform:translateY(-26px) rotate(-8deg)}70%{transform:translateY(0) rotate(5deg)}}
+#peek.thanks.on .pkf{animation:pkbow 1.3s .5s 3}@keyframes pkbow{0%,100%{transform:rotate(0)}45%{transform:rotate(-24deg) translateY(8px)}}
+.pkf i{position:absolute;font-style:normal;font-size:26px;right:-2px;top:6px;opacity:0}#peek.wait .pkf i{right:auto;left:78px;top:38px;font-size:22px}
+#peek.on .pkf i{animation:pkfx 1.5s .7s infinite}#peek.on .pkf i:nth-child(3){left:-4px;right:auto;animation-delay:1s}#peek.on .pkf i:nth-child(4){left:40px;right:auto;top:-18px;animation-delay:1.3s}
+@keyframes pkfx{0%{opacity:0;transform:translateY(8px) scale(.6) rotate(-10deg)}30%{opacity:1}60%{transform:translateY(-12px) scale(1.15) rotate(14deg)}100%{opacity:0;transform:translateY(-26px) scale(1)}}
+.gbtn{display:inline-block;margin-top:8px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.35);color:var(--ink);border-radius:20px;padding:7px 14px;font-size:13px;font-weight:600;min-height:36px}.gbtn:active{transform:scale(.94)}
+.gbtn.sm{float:right;margin:0 0 4px 8px;padding:3px 10px;min-height:28px;font-size:12px}.msg.gst{background:none;border:1px dashed #3A3A3E;color:var(--mu);font-size:13px;text-align:center}
+@media (prefers-reduced-motion:reduce){#peek .pkf,#peek .pkf i{animation:none!important}}
 #ptoast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--grn);color:#0d1a12;font-weight:600;padding:10px 18px;border-radius:24px;z-index:50;opacity:0;pointer-events:none;font-size:14px;white-space:nowrap}
 #ptoast.on{animation:ptoast 1.8s forwards}
 @keyframes ptoast{0%{opacity:0;transform:translate(-50%,40px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
@@ -525,7 +541,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b50';
+const BUILD='b51';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -711,7 +727,7 @@ function applyInput(aid,role,key,val,who){
   if(key==='msg'){
     const txt=String(val&&val.t||'').replace(/\s+/g,' ').trim().slice(0,140),n=+(val&&val.n)||0,id=String(who||role);
     w.mseen=w.mseen||{};if(!txt||!n||n<=(w.mseen[id]||0))return false;
-    w.mseen[id]=n;w.chat=(w.chat||[]).concat({w:String(who||'').slice(0,24),r:role,t:txt,n,f:String(val.f||'').slice(0,16),to:String(val.to||'').slice(0,16)}).slice(-40);return true}
+    w.mseen[id]=n;w.chat=(w.chat||[]).concat({w:String(who||'').slice(0,24),r:role,t:txt,n,f:String(val.f||'').slice(0,16),to:String(val.to||'').slice(0,16),g:['nudge','thanks'].includes(val.g)?val.g:''}).slice(-40);return true}
   const old=w[key];
   if(JSON.stringify(old)===JSON.stringify(val))return false;
   if(key==='hud'){if(old&&old.t===val.t&&old.n===val.n)return false}
@@ -1508,8 +1524,40 @@ function statusBanner(aid,r,ph,w,st){
   else if(st.s==='done'){h='Submitted ✓';sub=pending.length?`Waiting for ${pending.map(k=>whoIs(aid,k)).join(' and ')}.`:'Your crew finished this round. Wait for the facilitator.'}
   else if(st.s==='wait'){h=`Waiting for ${st.on.map(k=>whoIs(aid,k)).join(' and ')}`;sub=`They need to ${st.T.why} first. Then it is your turn.`}
   else{h='Your turn';const dep=Object.keys(T).filter(k=>k!==r&&(T[k].needs||[]).includes(r)&&!isDone(w,ph,k));sub=`${st.T.t} · ${st.n[0]} of ${st.n[1]}`+(dep.length?`<br><b>${dep.map(k=>whoIs(aid,k)).join(' and ')} depend${dep.length>1?'':'s'} on you.</b>`:'')}
-  return `<div class="sban ${cls}"><i></i><div><b>${h}</b><span>${sub}</span></div></div>`;
+  let nb='';const tg=(st.s==='wait'?st.on:st.s==='done'?pending:[]).map(k=>holders(aid,k).filter(([id])=>id!==PID)[0]).filter(Boolean)[0];
+  if(tg&&S.players[PID])nb=`<button class="gbtn" data-g="nudge" data-to="${esc(tg[0])}">👀 Pop up on ${esc(tg[1].n||ROLES[tg[1].r].n)}’s screen</button>`;
+  return `<div class="sban ${cls}"><i></i><div><b>${h}</b><span>${sub}</span>${nb}</div></div>`;
 }
+// ---- crew gestures on the phone: a character peeks in from a bottom corner ----
+const PKL={wait:['No rush… 👀','Still here!','Take your time. Not too much.','I brought coffee ☕','Tick, tock…','Is it my turn yet?'],nudge:['Hey! We are waiting 👋','Knock, knock…','Need a hand over there?','The city is getting cold ❄️'],thanks:['Thank you! 🙌','You rock!','Got it, thanks!','Much appreciated 🙏']};
+let pkBusy=false,pkQ=[],pkSeen=null,pkLast=0,pkAuto=Date.now(),pkN=0;
+function peek(role,name,kind){
+  if(view!=='play')return;if(pkBusy){if(kind!=='wait'&&pkQ.length<4)pkQ.push([role,name,kind]);return}
+  pkBusy=true;let e=$('peek');if(!e){e=document.createElement('div');e.id='peek';document.body.appendChild(e)}
+  const L=PKL[kind],cc=(AS[me.crew]||{}).cc||'#C8322C';
+  e.className=kind;e.innerHTML=`<div class="pkb"><b>${esc(name)}</b>${L[(pkN++)%L.length]}</div><div class="pkf"><svg viewBox="-20 -16 40 46">${person(0,0,ROLES[role]&&role!=='ad'?role:'te',cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg>${kind==='thanks'?'<i>🙌</i><i>✨</i><i>💛</i>':kind==='nudge'?'<i>👋</i>':'<i>⌚</i>'}</div>`;
+  void e.offsetWidth;e.classList.add('on');if(kind!=='wait'){try{navigator.vibrate&&navigator.vibrate(kind==='nudge'?[40,60,40]:[20,40,20,40,60])}catch(x){}}
+  setTimeout(()=>{e.classList.remove('on');setTimeout(()=>{pkBusy=false;const n=pkQ.shift();if(n)peek(n[0],n[1],n[2])},500)},kind==='wait'?3800:4400);
+}
+function sendGesture(g,to){
+  if(!to||!S.players[to])return;if(Date.now()-pkLast<6000){ptoast('Give them a few seconds');return}pkLast=Date.now();
+  inp.msg={t:g==='thanks'?'🙌':'👀',n:Date.now(),f:PID,to,g};seq++;sendPresence();
+  const q=S.players[to];ptoast(g==='thanks'?'Thanks sent to '+(q.n||ROLES[q.r].n):'Your character popped up on '+(q.n||ROLES[q.r].n)+'’s screen');
+}
+function gestureTick(w,ph,role){
+  const mine=(w.chat||[]).filter(m=>m.g&&m.to===PID),key=m=>m.f+':'+m.n;
+  if(pkSeen===null){pkSeen=new Set();try{JSON.parse(sessionStorage.getItem('rrpk')||'[]').forEach(k=>pkSeen.add(k))}catch(e){}if(!pkSeen.size)mine.forEach(m=>pkSeen.add(key(m)))}
+  let nw=false;mine.forEach(m=>{if(!pkSeen.has(key(m))){pkSeen.add(key(m));nw=true;peek(m.r,m.w||ROLES[m.r].n,m.g)}});
+  if(nw){try{sessionStorage.setItem('rrpk',JSON.stringify([...pkSeen].slice(-60)))}catch(e){}}
+}
+function waitersOnMe(){
+  if(view!=='play'||!me.in||!me.crew||!synced())return null;const ph=PH[S.phase][0],T=TASKS[ph];if(!T||S.learn||S.intro)return null;
+  const asg=S.players[PID],role=asg&&asg.c===me.crew?asg.r:me.role,w=S.work[me.crew]||{};if(!T[role]||roleStatus(me.crew,role,ph,w).s!=='turn')return null;
+  let dep=Object.keys(T).filter(k=>k!==role&&(T[k].needs||[]).includes(role)&&!isDone(w,ph,k));
+  if(!dep.length&&(CORE[ph]||[]).includes(role))dep=RK.filter(k=>k!==role);
+  const h=dep.map(k=>holders(me.crew,k).filter(([id])=>id!==PID)[0]).filter(Boolean);return h.length?h:null;
+}
+setInterval(()=>{const h=waitersOnMe();if(!h){pkAuto=Date.now();return}if(Date.now()-pkAuto<16000)return;pkAuto=Date.now();const x=h[Math.floor(Math.random()*h.length)][1];peek(x.r,x.n||ROLES[x.r].n,'wait')},1000);
 function crewPanel(part,wIn,ph,myRole){
   if(!synced())return '';
   const aid=me.crew,w=wIn||S.work[aid]||{};
@@ -1517,7 +1565,7 @@ function crewPanel(part,wIn,ph,myRole){
   const seats=RK.map(k=>{const who=mates.filter(([,q])=>q.r===k);const mine=who.some(([id])=>id===PID);return `<div class="crs ${mine?'me':''}"><svg viewBox="-20 -16 40 46">${person(0,0,k,AS[aid].cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg><div><b>${who.length?who.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')+(q.aw?' · away':'')).join(', '):'Open seat'}</b><span>${ROLES[k].n}</span></div>${TASKS[ph]?chip(aid,k,ph,w,mine):''}</div>`}).join('');
   const ads=mates.filter(([,q])=>q.r==='ad');
   const nameOf=id=>{const q=S.players[id];return q?(q.n||ROLES[q.r].n):'teammate'};
-  const chat=(w.chat||[]).filter(m=>!m.to||m.to===PID||m.f===PID).map(m=>`<div class="msg ${m.f===PID?'mine':''}"><b>${esc(m.w||ROLES[m.r].n)} · ${ROLES[m.r]?ROLES[m.r].s:''}${m.to?' → '+esc(m.to===PID?'you':nameOf(m.to))+' (private)':''}</b>${esc(m.t)}</div>`).join('')||'<p class="note" style="margin:0">No messages yet.</p>';
+  const chat=(w.chat||[]).filter(m=>!m.to||m.to===PID||m.f===PID).map(m=>m.g?`<div class="msg gst">${m.f===PID?'You '+(m.g==='thanks'?'thanked ':'popped up on the screen of ')+esc(nameOf(m.to)):esc(m.w||ROLES[m.r].n)+(m.g==='thanks'?' says thanks 🙌':' is waiting for you 👀')}</div>`:`<div class="msg ${m.f===PID?'mine':''}">${m.f!==PID&&S.players[m.f]?`<button class="gbtn sm" data-g="thanks" data-to="${esc(m.f)}">🙌 Thanks</button>`:''}<b>${esc(m.w||ROLES[m.r].n)} · ${ROLES[m.r]?ROLES[m.r].s:''}${m.to?' → '+esc(m.to===PID?'you':nameOf(m.to))+' (private)':''}</b>${esc(m.t)}</div>`).join('')||'<p class="note" style="margin:0">No messages yet.</p>';
   const others=mates.filter(([id])=>id!==PID);
   const crewCard=`<div class="card"><h3>Your crew · ${esc(AS[aid].tag)}${TASKS[ph]&&crewComplete(aid,ph,w)?' <span class="stc" style="background:#5E9E78;color:#0d1a12">Round complete ✓</span>':''}</h3>${seats}${ads.length?`<p class="note">Advisors: ${ads.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')).join(', ')}</p>`:''}<p class="note" style="margin-bottom:2px">Stages completed by your crew</p>${stageDots(aid,ph)}${(()=>{const cur=PH[S.phase][0],pd=pendingDetail(aid,closedN(cur));if(!pd)return '';const mine=STAGES.slice(0,closedN(cur)).filter(x=>!crewComplete(aid,x,w)&&CORE[x].includes(myRole)&&x!==ph);return `<div class="cpend"><b>Still pending from earlier rounds</b>${pd}${mine.map(x=>`<button class="btn p" style="width:100%;margin-top:8px" data-ph="${x}">Complete ${SNAME[x]} now</button>`).join('')}</div>`})()}</div>`;
   if(part===1)return crewCard;
@@ -1585,7 +1633,7 @@ function renderPlay(){
   if(!live)tabs=`<div class="tabs">${PH.map(p=>`<button data-ph="${p[0]}" class="${p[0]===ph?'on':''}">${p[1]}</button>`).join('')}</div><p class="note">Not connected to the big screen: follow the facilitator and pick the round here. Show your result to the facilitator.</p>`;
   const rc=RC[ph];
   const wN=myW(role);let stN=roleStatus(me.crew,role,ph,wN);if(stN.s==='done'&&wN.done[ph][role]!==1)stN={s:'turn',n:stN.n,T:stN.T,can:true};
-  const wsN=workspace(me.crew,role,ph,wN);
+  const wsN=workspace(me.crew,role,ph,wN);gestureTick(S.work[me.crew]||{},ph,role);
   const late=live&&localPh&&localPh!==PH[S.phase][0]?`<div class="card" style="border:2px solid var(--amb)"><b style="color:var(--ink)">You are completing an earlier round: ${PH.find(p=>p[0]===ph)[1]}</b><p class="note" style="margin:4px 0 8px">The facilitator is on “${PH[S.phase][1]}”.</p><button class="btn" data-ph="">Back to the current round</button></div>`:'';
   const subN=!stN.T?'':stN.s==='done'?`<div class="card subm ok"><div><b>Submitted ✓</b><span>Your crew can see your answers.</span></div><button class="btn g" data-a="done" data-k="${ph}" data-v="0">Edit my answers</button></div>`:`<div class="card subm"><div><b>${stN.n[0]} of ${stN.n[1]} done</b><span>${stN.s==='wait'?'Waiting for your crewmate first.':stN.can?'Ready? Submit so your crew knows you finished.':'Finish your part to submit.'}</span></div><button class="btn p" data-a="done" data-k="${ph}" data-v="1" ${stN.can&&stN.s!=='wait'?'':'disabled'}>Submit</button></div>`;
   P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}`+late+(S.learn&&LR[ph]?`<div class="plrn"><small>What you just learned</small><b>${LR[ph].h}</b><ul>${LR[ph].p.map(x=>`<li>${x}</li>`).join('')}</ul><p><em>Back at your plant:</em> ${LR[ph].d}</p></div>`:'')+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+(showSummary(PH[S.phase][0])&&!localPh?summaryCard():'')+crewPanel(1,wN,ph,role)+`${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wsN)+subN+crewPanel(2,wN,ph)+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
@@ -1732,6 +1780,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.role){if(!me.crew||t.disabled)return;me.role=t.dataset.role;me.name=(($('nm')||{}).value||me.name).trim();inp={};seq++;sendPresence();renderPlay();scrollTo(0,0);return}
   if(t.id==='switch'){me.role='';me.in=false;pick.role='';sendPresence();renderPlay();scrollTo(0,0);return}
   if(t.dataset.ph!==undefined){localPh=t.dataset.ph||null;renderPlay();scrollTo(0,0);return}
+  if(t.dataset.g){sendGesture(t.dataset.g,t.dataset.to);return}
   if(t.id==='chatsend'){sendChat();return}
   if(t.id==='sumSend'){sendSummary();return}
   if(t.id==='sumAgain'){sumState='';try{sessionStorage.removeItem('rrsum')}catch(e){}renderPlay();return}

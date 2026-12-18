@@ -457,7 +457,7 @@ const SC=[
  // I · the cold
  ()=>{base();amb({wind:.6,city:.04});chapter('I','The cold');setCam({x:120,y:330,w:1150});lights(0);power(false);setHud({clock:'5:42 AM',temp:'−8°F',dem:[0,430],out:[0,750]});
    root.querySelectorAll('.bars').forEach(b=>b.style.height='11cqh');
-   caption('Monday, January 18, 2027 · Salt Lake Valley','−8°F. The coldest morning in nine years.','A polar front settles over the Wasatch Front. Half a million homes are about to wake up.',2200);
+   caption((window.__evLabel?window.__evLabel():'Monday, January 18, 2027')+' · Salt Lake Valley','−8°F. The coldest morning in nine years.','A polar front settles over the Wasatch Front. Half a million homes are about to wake up.',2200);
    camTo({x:40,y:300,w:1300},9000);later(4200,()=>{lights(.25,4000);sfx('whoosh')})},
  ()=>{base();amb({wind:.35,city:.5});setCam({x:40,y:300,w:1300});lights(.25);setHud({clock:'5:58 AM',temp:'−9°F',dem:[430,742,7000],out:[0,750]});
    lights(.95,6000);later(400,()=>sfx('whoosh'));

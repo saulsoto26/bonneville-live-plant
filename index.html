@@ -130,6 +130,7 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 .botg{display:grid;gap:6px}.botg>div{display:flex;align-items:center;gap:5px}.botg b{width:58px;font-size:13px;color:var(--cc)}
 .botg button{flex:1;min-height:34px;border-radius:8px;background:var(--c3);color:var(--mu);font-size:12.5px;font-weight:600;border:1.5px dashed var(--line)}.botg button.on{background:#6E93B3;color:#0d1a24;border:1.5px solid #6E93B3}.botg button.hu{background:var(--cc);color:#111;border:1.5px solid var(--cc);opacity:.85}
 .seat.bot{box-shadow:inset 0 0 0 1.5px #6E93B3}.seat i{font-style:normal;font-size:9px;font-weight:700;background:#6E93B3;color:#0d1a24;border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
+.evr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px;align-items:center}.evr input{padding:7px 8px;font-size:14px;min-width:0}.evr .btn{min-height:38px}
 .agl{display:grid;gap:3px}.agr{display:grid;grid-template-columns:62px minmax(0,1fr) auto 42px auto;gap:6px;align-items:center;padding:3px 6px;border-radius:8px;font-size:13px}
 .agr b{font-weight:500;color:var(--ink);line-height:1.2;overflow-wrap:anywhere}.agr.done b{color:var(--mu)}.agr.cur{background:rgba(200,50,44,.18);box-shadow:inset 3px 0 0 var(--red)}
 .agt{color:var(--mu);font-variant-numeric:tabular-nums}.aga{color:var(--mu);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}.agr.cur .aga{color:#FF7A72;font-weight:600}
@@ -641,7 +642,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b68';
+const BUILD='b69';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -745,7 +746,7 @@ const LVN={L:'Low',M:'Medium',H:'High'};
 const refRpn=a=>r1(cScore(a.ref.c)*a.ref.p);
 const araDone=w=>w.ara&&w.ara.p&&CAT.every(([k])=>w.ara.c&&w.ara.c[k]);
 const crewRpn=w=>araDone(w)?r1(cScore(w.ara.c)*w.ara.p):null;
-const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fun:true,cameo:null,mus:{arrive:'',break:''},bots:{},play:false,pz:false,sT:null,sP:0,sK:-1,hold:'',seg:1,segT:null,segLog:{},ag:null,t0:null,tshow:true,joinUrl:''});
+const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fun:true,cameo:null,evd:'2027-01-18',evt:'13:00',mus:{arrive:'',break:''},bots:{},play:false,pz:false,sT:null,sP:0,sK:-1,hold:'',seg:1,segT:null,segLog:{},ag:null,t0:null,tshow:true,joinUrl:''});
 let S=blank();
 const active=()=>ASSETS.slice(0,S.nCrews);
 
@@ -891,7 +892,7 @@ if(!PID){PID=Math.random().toString(36).slice(2,10);try{localStorage.setItem('rr
 let fbOn=false,iLead=false,leadRec=null;const BORN=Date.now();
 const canLead=()=>view==='stage'||view==='host',myId=()=>PID+':'+view;
 function isLeader(){return fbOn?(canLead()&&iLead):(view==='stage'||(view==='host'&&!stageSeen))}
-const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','learn','qr','fun','cameo','mus','play','pz','sT','sP','sK','hold','seg','segT','segLog','ag','t0','tshow','timer'];
+const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','learn','qr','fun','cameo','evd','evt','mus','play','pz','sT','sP','sK','hold','seg','segT','segLog','ag','t0','tshow','timer'];
 let leaderSeen=false,lastNav=0,navV=0;
 function sendNav(){if(room&&isLeader()){const n={};NAV.forEach(k=>n[k]=S[k]);room.emit('st',n).catch(()=>{})}}
 function commit(){ // leader changed state
@@ -1007,6 +1008,12 @@ function segTrack(start){const g=segOf();
 const segEl=()=>S.segT==null?0:((S.segLog||{})[S.seg]||0)+Date.now()-S.segT;
 const mmss=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const clk=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+// the event date and start time set on the console
+const evStart=()=>{const a=String(S.evd||'2027-01-18').split('-').map(Number),b=String(S.evt||'13:00').split(':').map(Number);const t=new Date(a[0],a[1]-1,a[2],b[0],b[1],0,0).getTime();return isNaN(t)?new Date(2027,0,18,13,0).getTime():t};
+const evLabel=()=>new Date(evStart()).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const evToday=()=>new Date(evStart()).toDateString()===new Date().toDateString();
+const evIn=()=>{const d=evStart()-Date.now(),a=Math.abs(d),days=Math.floor(a/864e5),h=Math.floor(a%864e5/36e5),m=Math.floor(a%36e5/6e4),tx=days>1?days+' days':days===1?'1 day '+h+' h':h?h+' h '+m+' min':m+' min';return d>0?'starts in '+tx:a<180*6e4?'under way':'was '+tx+' ago'};
+window.__evLabel=evLabel;
 function advance(d){
   const ph=PH[S.phase][0];
   if(S.hold){S.hold='';return}
@@ -1048,9 +1055,10 @@ function runCmd(c){
   else if(c.c==='fun'){S.fun=!(S.fun!==false)}
   else if(c.c==='cameo'){S.cameo={n:Date.now(),k:Math.floor(Math.random()*CAM.length),d:Math.random()<.5?1:-1}}
   else if(c.c==='qr'){S.qr=c.v==null?((S.qr|0)+1)%3:Math.max(0,Math.min(2,c.v|0))}
+  else if(c.c==='evset'){if(/^\d{4}-\d{2}-\d{2}$/.test(c.d||''))S.evd=c.d;if(/^\d{2}:\d{2}$/.test(c.t||''))S.evt=c.t}
   else if(c.c==='music'){S.mus={arrive:String(c.a||'').trim().slice(0,400),break:String(c.b||'').trim().slice(0,400)}}
   else if(c.c==='join'){S.joinUrl=String(c.v||'').slice(0,300)}
-  else if(c.c==='reset'){const j=S.joinUrl,n=S.nCrews,ag0=S.ag,ts0=S.tshow,mu0=S.mus;S=blank();S.joinUrl=j;S.nCrews=n;S.ag=ag0;S.tshow=ts0;if(mu0)S.mus=mu0;seen={};try{localReset()}catch(e){}S.ep=Math.random().toString(36).slice(2,8);if(fbOn){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);fetch(FB+'players.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'screens.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'cmd.json',{method:'DELETE'}).catch(()=>{})}}
+  else if(c.c==='reset'){const j=S.joinUrl,n=S.nCrews,ag0=S.ag,ts0=S.tshow,mu0=S.mus,ed0=S.evd,et0=S.evt;S=blank();if(ed0)S.evd=ed0;if(et0)S.evt=et0;S.joinUrl=j;S.nCrews=n;S.ag=ag0;S.tshow=ts0;if(mu0)S.mus=mu0;seen={};try{localReset()}catch(e){}S.ep=Math.random().toString(36).slice(2,8);if(fbOn){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);fetch(FB+'players.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'screens.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'cmd.json',{method:'DELETE'}).catch(()=>{})}}
   else if(c.c==='rand'){const list=c.a==='all'?active().filter(a=>!allDone(a.id)).map(a=>a.id):[c.a];if(!list.length||!list.every(x=>AS[x]))return;list.forEach(x=>{randFill(x);const w=S.work[x]||(S.work[x]={}),open=RK.filter(k=>!holders(x,k).length);w.ap=w.ap||{};(open.length?open:RK).forEach(k=>w.ap[k]=1)})}
   else if(c.c==='auto'){const ph=PH[S.phase][0];(c.r==='all'?RK:[c.r]).forEach(r=>(c.a==='all'?active().map(a=>a.id):[c.a]).forEach(a=>autoplay(a,r,ph)))}
   else if(c.c==='input'){applyInput(c.a,c.r,c.k,c.v,'Facilitator')}
@@ -1302,20 +1310,20 @@ function musicEmbed(u){u=String(u||'').trim();if(!u)return null;if(!/^https:\/\/
   if((m=u.match(/music\.amazon\.[a-z.]+\/(?:embed\/)?(?:playlists|albums|user-playlists|tracks|stations)\/([A-Za-z0-9]+)/i)))return {s:'Amazon Music',src:'https://music.amazon.com/embed/'+m[1],h:250};
   return {s:'Link',src:null}}
 const musicHere=()=>view!=='play'&&view!=='cards'&&!((view==='stage'||view==='host')&&(showOpen()||showSeen))&&!(view==='host'&&!isLeader());
-const musDraft={};document.addEventListener('input',e=>{if(e.target&&e.target.id&&e.target.id.indexOf('hmus_')===0)musDraft[e.target.id]=e.target.value});
-const HOLD={arrive:['POWERGEN 2027 · PGU201 · Room 250A','Risk-Driven Reliability for Power Generation','Welcome. Find a seat at one of the four crew tables and keep your phone, tablet or laptop at hand.','We start in'],
+const musDraft={};document.addEventListener('input',e=>{if(e.target&&e.target.id&&/^(hmus_|hev[dt]$)/.test(e.target.id))musDraft[e.target.id]=e.target.value});
+const HOLD={arrive:[()=>'POWERGEN 2027 · PGU201 · Room 250A · '+new Date(evStart()).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),'Risk-Driven Reliability for Power Generation','Welcome. Find a seat at one of the four crew tables and keep your phone, tablet or laptop at hand.','We start in'],
  break:['Break','Stretch, refill, compare notes.','Next: Round 3 · Operate. Your Operator takes the lead.','Back in'],
  wrap:['Thank you','Understanding risk is essential to delivery protection.','Get your summary by email from your screen. Questions: saul.soto@visualk.com','Time left']};
 function segTick(){
   const big=view==='stage'||view==='host'||view==='show',i=S.seg|0,el=segEl(),pl=agMin(i)*60000,on=S.segT!=null,k=on?el/pl:0;
   if(big&&window.Cine&&window.Cine.setPaused)window.Cine.setPaused(!!S.pz&&PH[S.phase][0]==='intro'&&!S.hold);
   const vt=$('vtt');if(vt){const tot=SD.reduce((a,x)=>a+x,0)*1000,cur=Math.min(sdur(S.scene),scEl()),at=SD.slice(0,S.scene).reduce((a,x)=>a+x,0)*1000+cur;vt.textContent=mmss(at)+' / '+mmss(tot);const vf=$('vfill');if(vf)vf.style.width=(cur/sdur(S.scene)*100)+'%'}
-  const hc=$('holdc');if(hc){hc.textContent=on?(el>pl?'now':mmss(pl-el)):mmss(pl)}
+  const hc=$('holdc');if(hc){const tg=evStart()+agMin(0)*60000-Date.now(),lg=t=>{const x=Math.round(t/1000),h=Math.floor(x/3600);return h?h+':'+String(Math.floor(x%3600/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0'):mmss(t)};hc.textContent=S.hold==='arrive'&&evToday()&&tg>0?lg(tg):on?(el>pl?'now':mmss(pl-el)):mmss(pl)}
   let e=$('segt');if(big){if(!e){e=document.createElement('div');e.id='segt';(($('mon'))||document.body).appendChild(e)}
     const show=on&&S.tshow!==false&&!(S.qr===2);e.className=(show?'':'hide ')+(k>1?'over':k>=.8?'warn':'');
     if(show)e.innerHTML=`<b>${esc(AG[i][0])}</b><span>${mmss(el)} / ${agMin(i)}:00</span><i><u style="width:${Math.min(100,k*100)}%"></u></i><em>${clk(Date.now())}</em>`}
   const ps=$('pseg');if(ps)ps.textContent=!on?'':el>pl?' · time is up':' · '+mmss(pl-el)+' left';
-  const an=$('agnow');if(an&&on){const rest=AG.slice(i+1).reduce((a,x,j)=>a+agMin(i+1+j),0)*60000,end=Date.now()+Math.max(0,pl-el)+rest,plan=S.t0+AG.reduce((a,x,j)=>a+agMin(j),0)*60000,df=Math.round((end-plan)/60000);
+  const an=$('agnow');if(an&&on){const rest=AG.slice(i+1).reduce((a,x,j)=>a+agMin(i+1+j),0)*60000,end=Date.now()+Math.max(0,pl-el)+rest,plan=(evToday()?evStart():S.t0)+AG.reduce((a,x,j)=>a+agMin(j),0)*60000,df=Math.round((end-plan)/60000);
     an.innerHTML=`Now <b>${clk(Date.now())}</b> · this session <b>${mmss(el)}</b> of ${agMin(i)}:00 · projected end <b>${clk(end)}</b> ${df>0?`<span class="bad">(${df} min over)</span>`:df<0?`<span class="good">(${-df} min spare)</span>`:'(on time)'}`}
 }
 setInterval(()=>{try{segTick()}catch(e){}},1000);
@@ -1566,9 +1574,9 @@ function renderStage(){
   const net=+$('mwv').textContent;$('mwv').classList.toggle('short',net<DEMAND);
   if(S.hold&&HOLD[S.hold]){
     if(window.Cine)window.Cine.hide();o.classList.remove('hide');
-    const mu=(S.mus||{})[S.hold],me=musicEmbed(mu),mh=musicHere(),hk='hold'+S.hold+'|'+(mu||'')+'|'+mh;
+    const mu=(S.mus||{})[S.hold],me=musicEmbed(mu),mh=musicHere(),hk='hold'+S.hold+'|'+(mu||'')+'|'+mh+'|'+S.evd;
     if(lastKey!==hk){lastKey=hk;const h=HOLD[S.hold];o.className='ovl cine';if(me&&me.src)try{Amb.set({})}catch(x){}
-      o.innerHTML=`<div class="hold"><img src="logo.png" alt="VisualK" class="fu"><div class="kick fu" ${d(200)}>${h[0]}</div><div class="q fu" ${d(400)}>${h[1]}</div><p class="fu" ${d(700)}>${h[2]}</p><div class="hc fu" ${d(1000)}><span>${h[3]}</span><b id="holdc">–:––</b></div>${me&&me.src?(mh?`<div class="mus fu" ${d(1300)}><iframe src="${esc(me.src)}" title="Music" allow="autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture" style="height:${me.h}px"></iframe><small>♪ ${me.s}${me.s==='YouTube'?'':' · press play in the player'}</small></div>`:`<p class="sm fu" ${d(1300)} style="margin-top:18px">♪ Music plays on the presentation window</p>`):''}</div>`;sfx.whoosh()}
+      o.innerHTML=`<div class="hold"><img src="logo.png" alt="VisualK" class="fu"><div class="kick fu" ${d(200)}>${typeof h[0]==='function'?h[0]():h[0]}</div><div class="q fu" ${d(400)}>${h[1]}</div><p class="fu" ${d(700)}>${h[2]}</p><div class="hc fu" ${d(1000)}><span>${h[3]}</span><b id="holdc">–:––</b></div>${me&&me.src?(mh?`<div class="mus fu" ${d(1300)}><iframe src="${esc(me.src)}" title="Music" allow="autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture" style="height:${me.h}px"></iframe><small>♪ ${me.s}${me.s==='YouTube'?'':' · press play in the player'}</small></div>`:`<p class="sm fu" ${d(1300)} style="margin-top:18px">♪ Music plays on the presentation window</p>`):''}</div>`;sfx.whoosh()}
     segTick();return;
   }
   if(ph==='intro'){
@@ -1938,8 +1946,10 @@ function renderHost(){
   <p class="sm">${isLeader()?'This screen runs the game.':'Remote control: the big screen runs the game.'} ${np} players registered.</p>
 
   ${fbOn&&canLead()&&!iLead&&leaderSeen?`<div class="hsec" style="border:1px solid var(--line)"><p class="sm" style="margin:0 0 8px">Another screen is running the game. Your controls here work through it, and this screen takes over by itself if that one stops answering.</p><button class="btn" data-h="takelead">Run the game from this screen</button></div>`:''}
-  <div class="hsec"><h3>Run of show · ${AG.reduce((a,x,j)=>a+agMin(j),0)} min</h3><p class="sm" id="agnow" style="margin:2px 0 8px">${S.segT==null?'The clock starts with your first Next or Go.':''}</p>
-  <div class="agl">${(()=>{let t=S.t0||new Date().setHours(13,0,0,0);return AG.map((x,i)=>{const st=t;t+=agMin(i)*60000;const lg=(S.segLog||{})[i],cur=S.segT!=null&&i===S.seg;return `<div class="agr${cur?' cur':lg?' done':''}"><span class="agt">${clk(st)}</span><b>${x[0]}</b><span class="agm"><button data-h="agm" data-i="${i}" data-d="-1" aria-label="One minute less">−</button>${agMin(i)}′<button data-h="agm" data-i="${i}" data-d="1" aria-label="One minute more">+</button></span><span class="aga">${cur?'now':lg?mmss(lg):''}</span><button class="btn ${cur?'p':''}" data-h="seg" data-v="${i}">Go</button></div>`}).join('')})()}</div>
+  <div class="hsec"><h3>Run of show · ${AG.reduce((a,x,j)=>a+agMin(j),0)} min</h3><p class="sm" style="margin:2px 0 6px;color:var(--ink)">${evLabel()} · ${clk(evStart())} · <span class="${evStart()>Date.now()?'good':''}">${evIn()}</span></p>
+  <div class="evr"><input type="date" id="hevd" aria-label="Event date" value="${esc(musDraft.hevd!=null?musDraft.hevd:S.evd||'')}"><input type="time" id="hevt" aria-label="Start time" value="${esc(musDraft.hevt!=null?musDraft.hevt:S.evt||'')}"><button class="btn" data-h="evset">Save</button></div>
+  <p class="sm" id="agnow" style="margin:8px 0 8px">${S.segT==null?'The clock starts with your first Next or Go.':''}</p>
+  <div class="agl">${(()=>{let t=evStart();return AG.map((x,i)=>{const st=t;t+=agMin(i)*60000;const lg=(S.segLog||{})[i],cur=S.segT!=null&&i===S.seg;return `<div class="agr${cur?' cur':lg?' done':''}"><span class="agt">${clk(st)}</span><b>${x[0]}</b><span class="agm"><button data-h="agm" data-i="${i}" data-d="-1" aria-label="One minute less">−</button>${agMin(i)}′<button data-h="agm" data-i="${i}" data-d="1" aria-label="One minute more">+</button></span><span class="aga">${cur?'now':lg?mmss(lg):''}</span><button class="btn ${cur?'p':''}" data-h="seg" data-v="${i}">Go</button></div>`}).join('')})()}</div>
   <div class="row" style="margin-top:8px"><span class="sm">Timer on the big screen</span><button class="btn ${S.tshow!==false?'p':'g'}" data-h="tshow">${S.tshow!==false?'On':'Off'}</button><button class="btn g" data-h="clock0">Restart the clock here</button></div></div>
   <div class="hsec"><h3>Music · arrival and break</h3><p class="sm">Paste a playlist link from YouTube, Spotify, Apple Music or Amazon Music. The player appears on the big screen during that session.</p>
   ${[['arrive','Arrival and seating'],['break','Break']].map(([k,l])=>{const v=(S.mus||{})[k]||'',e=musicEmbed(v);return `<p class="sm" style="margin:10px 0 4px;color:var(--ink)">${l}</p><input id="hmus_${k}" placeholder="https://…" value="${esc(musDraft['hmus_'+k]!=null?musDraft['hmus_'+k]:v)}">${e?`<p class="sm ${e.src?'good':'bad'}" style="margin:4px 0 0">${e.src?e.s+' link saved. '+(e.s==='YouTube'?'It starts by itself if that window has been clicked once.':'Press play in the player on the big screen. Sign in to '+e.s+' in that browser for full tracks.'):'This is not a music link I can show as a player.'} <a href="${esc(v)}" target="_blank" rel="noopener" style="color:inherit">Open ↗</a></p>`:''}`}).join('')}
@@ -1975,7 +1985,7 @@ function renderHost(){
   const fa=document.activeElement&&document.activeElement.id||'';
   H.innerHTML=HH;
   H.scrollTop=sc;
-  if(fa.indexOf('hmus_')===0&&$(fa)){const e=$(fa);e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}
+  if(/^(hmus_|hev[dt]$)/.test(fa)&&$(fa)){const e=$(fa);e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}
 }
 function hostClick(e){
   const b=e.target.closest('[data-h]');
@@ -2008,6 +2018,7 @@ function hostClick(e){
     if(h==='week')cmd({c:'week'});
     if(h==='crews')cmd({c:'crews',v:+b.dataset.v});
     if(h==='join')cmd({c:'join',v:$('hjoin').value.trim()});
+    if(h==='evset'){const d=$('hevd').value,t=$('hevt').value;delete musDraft.hevd;delete musDraft.hevt;cmd({c:'evset',d,t})}
     if(h==='music'){const a=$('hmus_arrive').value,bb=$('hmus_break').value;delete musDraft.hmus_arrive;delete musDraft.hmus_break;cmd({c:'music',a,b:bb})}
     if(h==='reset'){if(b.dataset.sure){cmd({c:'reset'});$('host').scrollTop=0}else{b.dataset.sure=1;b.textContent='Tap again to erase everything';return}}
     if(h==='auto1')cmd({c:'auto',a:hc.a,r:hc.r});

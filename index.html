@@ -115,6 +115,17 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 #speek.nudge.on .spkf{animation:pkjump .55s .5s 5}#speek.thanks.on .spkf{animation:pkbow 1.3s .5s 3}#speek.on .spkf i{animation:pkfx 1.5s .7s infinite}
 .spkb{background:#F5F3EF;color:#141414;border-radius:20px 20px 20px 6px;padding:12px 18px;font:600 24px/1.25 Poppins,sans-serif;max-width:420px;margin-bottom:150px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #speek.thanks .spkb{border-radius:20px 20px 6px 20px}.spkb small{display:block;font-size:13px;color:#6F7073}.spkb b{display:block;font-size:15px;color:#A11116}
+#segt{position:fixed;right:150px;bottom:14px;z-index:37;display:flex;align-items:center;gap:12px;background:rgba(20,20,22,.9);border:1.5px solid #3A3A3E;border-radius:22px;padding:6px 16px;font:500 15px Poppins,sans-serif;color:#D9D9DB;pointer-events:none}
+#segt.hide{display:none}#segt b{color:#F5F3EF;font-weight:600}#segt span{font-variant-numeric:tabular-nums;color:#F5F3EF}#segt em{font-style:normal;color:#A9A9AD}
+#segt i{display:block;width:90px;height:6px;border-radius:3px;background:#3A3A3E;overflow:hidden}#segt u{display:block;height:100%;background:#5E9E78;text-decoration:none}
+#segt.warn{border-color:#D9A23B}#segt.warn u{background:#D9A23B}#segt.over{border-color:#C8322C;box-shadow:0 0 18px rgba(200,50,44,.6)}#segt.over u{background:#C8322C}#segt.over span{color:#FF7A72}
+.hold{text-align:center;max-width:1100px}.hold img{height:clamp(50px,6vw,90px);margin-bottom:26px}.hold .q{font:700 clamp(36px,5vw,76px)/1.08 Lora,serif;color:#F5F3EF;margin:10px 0 18px}.hold p{font-size:clamp(17px,1.8vw,26px);color:#D9D9DB;margin:0 auto;max-width:860px}
+.hc{margin-top:34px;display:inline-flex;align-items:baseline;gap:18px;background:rgba(36,36,38,.9);border:2px solid #C8322C;border-radius:18px;padding:12px 30px}.hc span{font-size:20px;color:#A9A9AD}.hc b{font:700 clamp(48px,6vw,92px)/1 Lora,serif;color:#F5F3EF;font-variant-numeric:tabular-nums}
+.agl{display:grid;gap:3px}.agr{display:grid;grid-template-columns:62px minmax(0,1fr) auto 42px auto;gap:6px;align-items:center;padding:3px 6px;border-radius:8px;font-size:13px}
+.agr b{font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.agr.done b{color:var(--mu)}.agr.cur{background:rgba(200,50,44,.18);box-shadow:inset 3px 0 0 var(--red)}
+.agt{color:var(--mu);font-variant-numeric:tabular-nums}.aga{color:var(--mu);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}.agr.cur .aga{color:#FF7A72;font-weight:600}
+.agm{display:flex;align-items:center;gap:4px;color:var(--ink);font-variant-numeric:tabular-nums}.agm button{width:24px;height:24px;border-radius:50%;background:var(--c3);color:var(--ink);font-size:15px;line-height:1}
+.agr .btn{min-height:30px;padding:3px 12px;font-size:12.5px}
 #jqr{position:fixed;z-index:40;pointer-events:none}#jqr.hide{display:none}
 #jqr.cor{right:16px;bottom:96px}#jqr.cor .jq{flex-direction:column;gap:8px;padding:10px;text-align:center}#jqr.cor .jq b{font-size:17px}#jqr.big{inset:0;background:rgba(5,7,13,.88);display:grid;place-items:center}
 .jq{display:flex;gap:16px;align-items:center;background:#141414;border:2px solid #C8322C;border-radius:16px;padding:12px 16px 12px 12px;box-shadow:0 0 34px rgba(200,50,44,.5);animation:fu .5s both}
@@ -588,7 +599,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b54';
+const BUILD='b55';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -675,7 +686,7 @@ const LVN={L:'Low',M:'Medium',H:'High'};
 const refRpn=a=>r1(cScore(a.ref.c)*a.ref.p);
 const araDone=w=>w.ara&&w.ara.p&&CAT.every(([k])=>w.ara.c&&w.ara.c[k]);
 const crewRpn=w=>araDone(w)?r1(cScore(w.ara.c)*w.ara.p):null;
-const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fun:true,cameo:null,joinUrl:''});
+const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fun:true,cameo:null,hold:'',seg:1,segT:null,segLog:{},ag:null,t0:null,tshow:true,joinUrl:''});
 let S=blank();
 const active=()=>ASSETS.slice(0,S.nCrews);
 
@@ -793,7 +804,7 @@ if(!PID){PID=Math.random().toString(36).slice(2,10);try{localStorage.setItem('rr
 let fbOn=false,iLead=false,leadRec=null;const BORN=Date.now();
 const canLead=()=>view==='stage'||view==='host',myId=()=>PID+':'+view;
 function isLeader(){return fbOn?(canLead()&&iLead):(view==='stage'||(view==='host'&&!stageSeen))}
-const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','learn','qr','fun','cameo','timer'];
+const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','learn','qr','fun','cameo','hold','seg','segT','segLog','ag','t0','tshow','timer'];
 let leaderSeen=false,lastNav=0,navV=0;
 function sendNav(){if(room&&isLeader()){const n={};NAV.forEach(k=>n[k]=S[k]);room.emit('st',n).catch(()=>{})}}
 function commit(){ // leader changed state
@@ -845,14 +856,37 @@ function autoplay(aid,role,ph){
   if(role==='su'&&ph==='schedule'){const c=cap(w),ld={Mech:0,Elec:0,'I&C':0};js.filter(j=>j.type==='BI').forEach(j=>ld[j.craft]+=j.h);const pick=[];js.filter(j=>j.type!=='BI'&&j.ready>=85).forEach(j=>{if(ld[j.craft]+j.h<=c[j.craft]*1.1){ld[j.craft]+=j.h;pick.push(j.id)}});set('sched',pick)}
   if(role==='te'&&ph==='schedule'){const R=results(aid);set('exec',Object.fromEntries(R.reg.map(j=>[j.id,{a:'Degraded'}])))}
 }
+// ---- run of show: 180 minutes ----
+const AG=[['Arrival and seating',10],['Opening story',12],['Who we are',5],['The method',5],['How we play',5],['Crew up',10],['Round 1 · Asset risk',20],['Round 2 · RCM strategy',20],['Break',10],['Round 3 · Operate',15],['Round 4 · Plan',18],['Round 5 · Schedule and execute',20],['Results and KPIs',10],['Crew debriefs and podium',10],['Wrap-up and Q&A',10]];
+const agMin=i=>S.ag&&S.ag[i]!=null?S.ag[i]:AG[i][1];
+function segOf(){const ph=PH[S.phase][0];
+  if(S.hold==='arrive')return 0;if(S.hold==='break')return 8;if(S.hold==='wrap')return 14;
+  if(ph==='intro')return S.scene<13?1:S.scene<16?2:S.scene<17?3:4;
+  const m={lobby:5,ara:6,rcm:7,operate:9,plan:10,schedule:11}[ph];return m!=null?m:(S.deb!=null?13:12)}
+function segGo(i){
+  S.hold='';S.learn=false;S.reveal=false;S.timer=null;S.deb=null;S.intro=false;S.scene=0;
+  if(i<=4){S.phase=0;S.scene=[0,0,13,16,17][i];if(i===0)S.hold='arrive'}
+  else if(i===5)S.phase=1;
+  else if(i===6||i===7){S.phase=i-4;S.intro=true}
+  else if(i===8){S.phase=4;S.intro=true;S.hold='break'}
+  else if(i>=9&&i<=11){S.phase=i-5;S.intro=true}
+  else{S.phase=7;if(i===13)S.deb=0;if(i===14)S.hold='wrap'}
+}
+function segTrack(start){const g=segOf();
+  if(S.segT==null){if(!start)return;S.seg=g;S.segT=Date.now();if(!S.t0)S.t0=Date.now();return}
+  if(g!==S.seg){S.segLog=S.segLog||{};S.segLog[S.seg]=(S.segLog[S.seg]||0)+Date.now()-S.segT;S.seg=g;S.segT=Date.now()}}
+const segEl=()=>S.segT==null?0:((S.segLog||{})[S.seg]||0)+Date.now()-S.segT;
+const mmss=ms=>{const t=Math.max(0,Math.round(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const clk=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 function advance(d){
   const ph=PH[S.phase][0];
+  if(S.hold){S.hold='';return}
   if(ph==='control'&&S.deb!=null){const n=active().length;S.deb=d>0?Math.min(n,S.deb+1):S.deb-1;if(S.deb<0)S.deb=null;return}
   if(d>0){
     if(ph==='intro'&&S.scene<SCENES.length-1){S.scene++;return}
     if(S.intro){S.intro=false;return}
     if(LR[ph]&&!S.learn){S.learn=true;S.timer=null;return}
-    if(S.phase<PH.length-1){S.phase++;S.learn=false;S.reveal=false;S.timer=null;S.intro=PH[S.phase][0]!=='lobby';S.scene=0}
+    if(S.phase<PH.length-1){S.phase++;S.learn=false;S.reveal=false;S.timer=null;S.intro=PH[S.phase][0]!=='lobby';S.scene=0;if(PH[S.phase][0]==='operate')S.hold='break'}
   }else{
     if(ph==='intro'&&S.scene>0){S.scene--;return}
     if(S.learn){S.learn=false;return}
@@ -863,7 +897,7 @@ function advance(d){
 function runCmd(c){
   if(!c||typeof c!=='object')return;
   if(c.c==='adv'){advance(c.d>0?1:-1);closeRounds()}
-  else if(c.c==='phase'){S.phase=Math.max(0,Math.min(PH.length-1,c.v|0));S.reveal=false;S.learn=false;S.intro=false;S.scene=0;closeRounds()}
+  else if(c.c==='phase'){S.phase=Math.max(0,Math.min(PH.length-1,c.v|0));S.reveal=false;S.learn=false;S.hold='';S.intro=false;S.scene=0;closeRounds()}
   else if(c.c==='timer'){S.timer=c.v?Date.now()+c.v*60000:null}
   else if(c.c==='crews'){S.nCrews=Math.max(1,Math.min(4,c.v|0))}
   else if(c.c==='breakin'){S.breakin=!S.breakin}
@@ -873,15 +907,20 @@ function runCmd(c){
   else if(c.c==='seat'){const q=S.players[c.pid];if(!q)return;if(c.r==='x'){dropTraces(c.pid,q);delete S.players[c.pid];if(fbOn){delete fbPlayers[c.pid];fetch(FB+'players/'+c.pid+'.json',{method:'DELETE'}).catch(()=>{})}}else if(ROLES[c.r]&&(c.r==='ad'||taken(q.c,c.r,c.pid)<seatsFor(c.r)))q.r=c.r;else return}
   else if(c.c==='week'){S.weekRun=!S.weekRun}
   else if(c.c==='reveal'){S.reveal=!S.reveal}
+  else if(c.c==='seg'){const i=c.v|0;if(i<0||i>=AG.length)return;segGo(i);closeRounds()}
+  else if(c.c==='agm'){const i=c.i|0;if(i<0||i>=AG.length)return;S.ag=S.ag||AG.map(x=>x[1]);S.ag[i]=Math.max(1,Math.min(90,(S.ag[i]|0)+(c.d>0?1:-1)))}
+  else if(c.c==='tshow'){S.tshow=!(S.tshow!==false)}
+  else if(c.c==='clock0'){S.segLog={};S.segT=Date.now();S.t0=Date.now()-0;S.seg=segOf()}
   else if(c.c==='fun'){S.fun=!(S.fun!==false)}
   else if(c.c==='cameo'){S.cameo={n:Date.now(),k:Math.floor(Math.random()*CAM.length),d:Math.random()<.5?1:-1}}
   else if(c.c==='qr'){S.qr=c.v==null?((S.qr|0)+1)%3:Math.max(0,Math.min(2,c.v|0))}
   else if(c.c==='join'){S.joinUrl=String(c.v||'').slice(0,300)}
-  else if(c.c==='reset'){const j=S.joinUrl,n=S.nCrews;S=blank();S.joinUrl=j;S.nCrews=n;seen={};try{localReset()}catch(e){}S.ep=Math.random().toString(36).slice(2,8);if(fbOn){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);fetch(FB+'players.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'screens.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'cmd.json',{method:'DELETE'}).catch(()=>{})}}
+  else if(c.c==='reset'){const j=S.joinUrl,n=S.nCrews,ag0=S.ag,ts0=S.tshow;S=blank();S.joinUrl=j;S.nCrews=n;S.ag=ag0;S.tshow=ts0;seen={};try{localReset()}catch(e){}S.ep=Math.random().toString(36).slice(2,8);if(fbOn){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);fetch(FB+'players.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'screens.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'cmd.json',{method:'DELETE'}).catch(()=>{})}}
   else if(c.c==='rand'){const list=c.a==='all'?active().filter(a=>!allDone(a.id)).map(a=>a.id):[c.a];if(!list.length||!list.every(x=>AS[x]))return;list.forEach(randFill)}
   else if(c.c==='auto'){const ph=PH[S.phase][0];(c.r==='all'?RK:[c.r]).forEach(r=>(c.a==='all'?active().map(a=>a.id):[c.a]).forEach(a=>autoplay(a,r,ph)))}
   else if(c.c==='input'){applyInput(c.a,c.r,c.k,c.v,'Facilitator')}
   else return;
+  if(c.c!=='reset'&&c.c!=='clock0')segTrack(['adv','phase','seg','deb'].includes(c.c));
   commit();
 }
 function onPeersChange(ch){
@@ -1118,6 +1157,20 @@ const SCENES_OLD=[
 ];
 /* ======================= ROUND CONCEPT CARDS ======================= */
 const roleChips=ks=>`<div class="who">${ks.map(k=>`<div><svg viewBox="-20 -16 40 44">${person(0,0,k,'#3E4C57',false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg>${ROLES[k].n}</div>`).join('')}</div>`;
+const HOLD={arrive:['POWERGEN 2027 · PGU201 · Room 250A','Risk-Driven Reliability for Power Generation','Welcome. Find a seat at one of the four crew tables and keep your phone, tablet or laptop at hand.','We start in'],
+ break:['Break','Stretch, refill, compare notes.','Next: Round 3 · Operate. Your Operator takes the lead.','Back in'],
+ wrap:['Thank you','Understanding risk is essential to delivery protection.','Get your summary by email from your screen. Questions: saul.soto@visualk.com','Time left']};
+function segTick(){
+  const big=view==='stage'||view==='host'||view==='show',i=S.seg|0,el=segEl(),pl=agMin(i)*60000,on=S.segT!=null,k=on?el/pl:0;
+  const hc=$('holdc');if(hc){hc.textContent=on?(el>pl?'now':mmss(pl-el)):mmss(pl)}
+  let e=$('segt');if(big){if(!e){e=document.createElement('div');e.id='segt';(($('mon'))||document.body).appendChild(e)}
+    const show=on&&S.tshow!==false&&!(S.qr===2);e.className=(show?'':'hide ')+(k>1?'over':k>=.8?'warn':'');
+    if(show)e.innerHTML=`<b>${esc(AG[i][0])}</b><span>${mmss(el)} / ${agMin(i)}:00</span><i><u style="width:${Math.min(100,k*100)}%"></u></i><em>${clk(Date.now())}</em>`}
+  const ps=$('pseg');if(ps)ps.textContent=!on?'':el>pl?' · time is up':' · '+mmss(pl-el)+' left';
+  const an=$('agnow');if(an&&on){const rest=AG.slice(i+1).reduce((a,x,j)=>a+agMin(i+1+j),0)*60000,end=Date.now()+Math.max(0,pl-el)+rest,plan=S.t0+AG.reduce((a,x,j)=>a+agMin(j),0)*60000,df=Math.round((end-plan)/60000);
+    an.innerHTML=`Now <b>${clk(Date.now())}</b> · this session <b>${mmss(el)}</b> of ${agMin(i)}:00 · projected end <b>${clk(end)}</b> ${df>0?`<span class="bad">(${df} min over)</span>`:df<0?`<span class="good">(${-df} min spare)</span>`:'(on time)'}`}
+}
+setInterval(()=>{try{segTick()}catch(e){}},1000);
 const LR={
  ara:{h:'Risk is a number, not an opinion.',p:['Criticality is consequence × probability, scored with evidence from the field.','One scale for every asset lets you compare a gas turbine with a feed pump.','The highest-risk assets get the strategy effort first.'],d:'Rank your top 10 assets with one shared risk matrix.'},
  rcm:{h:'Maintain the function, not the equipment.',p:['Each failure mode gets its own strategy: condition-based, time-based, failure-finding, run to failure or redesign.','If it gives a warning you can measure, monitor it instead of overhauling on a calendar.','Run to failure is a valid decision when the consequence is low.'],d:'Take one critical asset and ask which failure mode each PM task addresses.'},
@@ -1243,7 +1296,7 @@ function animateCounts(root){
 let spotIdx=0,spotT=0,spKey='',spPrev={},spJust={};
 function renderSpot(){
   const el=$('spot');const ph=PH[S.phase][0];
-  if(!S.spot||ph==='intro'||ph==='lobby'||S.intro||S.learn||(ph==='control'&&S.deb!=null)){el.classList.add('hide');return}
+  if(!S.spot||ph==='intro'||ph==='lobby'||S.intro||S.learn||S.hold||(ph==='control'&&S.deb!=null)){el.classList.add('hide');return}
   let aid=S.spot;
   if(aid==='auto'){if(Date.now()-spotT>15000){spotT=Date.now();spotIdx=(spotIdx+1)%active().length}aid=active()[spotIdx%active().length].id}
   const a=AS[aid];if(!a){el.classList.add('hide');return}
@@ -1360,6 +1413,12 @@ function renderStage(){
   const tm=$('tmr');
   if(S.timer&&ph!=='intro'){const left=Math.max(0,Math.round((S.timer-Date.now())/1000));tm.classList.remove('hide');tm.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');tm.classList.toggle('lo',left<=60)}else tm.classList.add('hide');
   const net=+$('mwv').textContent;$('mwv').classList.toggle('short',net<DEMAND);
+  if(S.hold&&HOLD[S.hold]){
+    if(window.Cine)window.Cine.hide();o.classList.remove('hide');
+    if(lastKey!=='hold'+S.hold){lastKey='hold'+S.hold;const h=HOLD[S.hold];o.className='ovl cine';
+      o.innerHTML=`<div class="hold"><img src="logo.png" alt="VisualK" class="fu"><div class="kick fu" ${d(200)}>${h[0]}</div><div class="q fu" ${d(400)}>${h[1]}</div><p class="fu" ${d(700)}>${h[2]}</p><div class="hc fu" ${d(1000)}><span>${h[3]}</span><b id="holdc">–:––</b></div></div>`;sfx.whoosh()}
+    segTick();return;
+  }
   if(ph==='intro'){
     o.classList.remove('hide');
 
@@ -1688,7 +1747,7 @@ function renderPlay(){
   const wsN=workspace(me.crew,role,ph,wN);gestureTick(S.work[me.crew]||{},ph,role);
   const late=live&&localPh&&localPh!==PH[S.phase][0]?`<div class="card" style="border:2px solid var(--amb)"><b style="color:var(--ink)">You are completing an earlier round: ${PH.find(p=>p[0]===ph)[1]}</b><p class="note" style="margin:4px 0 8px">The facilitator is on “${PH[S.phase][1]}”.</p><button class="btn" data-ph="">Back to the current round</button></div>`:'';
   const subN=!stN.T?'':stN.s==='done'?`<div class="card subm ok"><div><b>Submitted ✓</b><span>Your crew can see your answers.</span></div><button class="btn g" data-a="done" data-k="${ph}" data-v="0">Edit my answers</button></div>`:`<div class="card subm"><div><b>${stN.n[0]} of ${stN.n[1]} done</b><span>${stN.s==='wait'?'Waiting for your crewmate first.':stN.can?'Ready? Submit so your crew knows you finished.':'Finish your part to submit.'}</span></div><button class="btn p" data-a="done" data-k="${ph}" data-v="1" ${stN.can&&stN.s!=='wait'?'':'disabled'}>Submit</button></div>`;
-  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}`+late+(S.learn&&LR[ph]?`<div class="plrn"><small>What you just learned</small><b>${LR[ph].h}</b><ul>${LR[ph].p.map(x=>`<li>${x}</li>`).join('')}</ul><p><em>Back at your plant:</em> ${LR[ph].d}</p></div>`:'')+'<div class="pgrid"><div class="pl">'+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+(showSummary(PH[S.phase][0])&&!localPh?summaryCard():'')+crewPanel(1,wN,ph,role)+`${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+'</div><div class="pr">'+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wsN)+subN+'</div><div class="pb">'+crewPanel(2,wN,ph)+'</div></div>'+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
+  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}<span id="pseg"></span></span>${tabs}`+late+(S.learn&&LR[ph]?`<div class="plrn"><small>What you just learned</small><b>${LR[ph].h}</b><ul>${LR[ph].p.map(x=>`<li>${x}</li>`).join('')}</ul><p><em>Back at your plant:</em> ${LR[ph].d}</p></div>`:'')+'<div class="pgrid"><div class="pl">'+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+(showSummary(PH[S.phase][0])&&!localPh?summaryCard():'')+crewPanel(1,wN,ph,role)+`${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+'</div><div class="pr">'+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wsN)+subN+'</div><div class="pb">'+crewPanel(2,wN,ph)+'</div></div>'+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
 }
 
 /* ======================= HOST ======================= */
@@ -1704,6 +1763,9 @@ function renderHost(){
   <p class="sm">${isLeader()?'This screen runs the game.':'Remote control: the big screen runs the game.'} ${np} players registered.</p>
 
   ${fbOn&&canLead()&&!iLead&&leaderSeen?`<div class="hsec" style="border:1px solid var(--line)"><p class="sm" style="margin:0 0 8px">Another screen is running the game. Your controls here work through it, and this screen takes over by itself if that one stops answering.</p><button class="btn" data-h="takelead">Run the game from this screen</button></div>`:''}
+  <div class="hsec"><h3>Run of show · ${AG.reduce((a,x,j)=>a+agMin(j),0)} min</h3><p class="sm" id="agnow" style="margin:2px 0 8px">${S.segT==null?'The clock starts with your first Next or Go.':''}</p>
+  <div class="agl">${(()=>{let t=S.t0||new Date().setHours(13,0,0,0);return AG.map((x,i)=>{const st=t;t+=agMin(i)*60000;const lg=(S.segLog||{})[i],cur=S.segT!=null&&i===S.seg;return `<div class="agr${cur?' cur':lg?' done':''}"><span class="agt">${clk(st)}</span><b>${x[0]}</b><span class="agm"><button data-h="agm" data-i="${i}" data-d="-1" aria-label="One minute less">−</button>${agMin(i)}′<button data-h="agm" data-i="${i}" data-d="1" aria-label="One minute more">+</button></span><span class="aga">${cur?'now':lg?mmss(lg):''}</span><button class="btn ${cur?'p':''}" data-h="seg" data-v="${i}">Go</button></div>`}).join('')})()}</div>
+  <div class="row" style="margin-top:8px"><span class="sm">Timer on the big screen</span><button class="btn ${S.tshow!==false?'p':'g'}" data-h="tshow">${S.tshow!==false?'On':'Off'}</button><button class="btn g" data-h="clock0">Restart the clock here</button></div></div>
   <div class="hsec"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">New game</h3><span class="sm">Erases all players, answers, messages and scores, and restarts at the opening.</span></div><button class="btn p" data-h="reset">New game</button></div></div>
   <div class="hsec"><h3>Presentation</h3><p class="sm" style="margin-top:0">Opens the cinematic opening in its own window. Drag it to the projector, press Full screen, and advance from here or with your clicker.</p><div class="row"><a class="btn p" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc((S.joinUrl||DEFAULT_JOIN).split('#')[0])}#show" target="_blank" rel="noopener">Open presentation window ↗</a>${ph!=='intro'?'<button class="btn" data-h="toopen">Go to opening</button>':''}</div>${showOpen()?'<p class="sm good" style="margin-top:6px">Presentation window is open.</p>':''}</div>
   <div class="hsec"><h3>${ph==='intro'?`Opening · scene ${S.scene+1} of ${SCENES.length}`:(ph==='lobby'?'Crew up · seats':`Round ${S.phase-1}: ${PH[S.phase][1]}${S.intro?' · concept card':S.learn?' · what you learned':''}`)}</h3><div class="row"><button class="btn g" data-h="prev">◀ Back</button><button class="btn p" data-h="next">${ph==='intro'?'Next scene ▶':S.intro?'Start round ▶':'Next round ▶'}</button><button class="btn" data-h="reveal">${S.reveal?'Hide answers':'Reveal answers'}</button></div>
@@ -1743,6 +1805,10 @@ function hostClick(e){
     if(h==='reveal')cmd({c:'reveal'});
     if(h==='qr')cmd({c:'qr',v:+b.dataset.v});
     if(h==='fun')cmd({c:'fun'});
+    if(h==='seg')cmd({c:'seg',v:+b.dataset.v});
+    if(h==='agm')cmd({c:'agm',i:+b.dataset.i,d:+b.dataset.d});
+    if(h==='tshow')cmd({c:'tshow'});
+    if(h==='clock0')cmd({c:'clock0'});
     if(h==='cameo')cmd({c:'cameo'});
     if(h==='breakin')cmd({c:'breakin'});
     if(h==='week')cmd({c:'week'});

@@ -144,6 +144,7 @@ function build(){
 .bfacts span{color:#E2574F;font:600 14px Poppins}.bfacts b{color:#F5F3EF;font:500 17px Poppins}
 .vk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:4cqw;align-items:center;width:100%;max-width:1250px;text-align:left}
 .vkn{display:flex;align-items:center;gap:18px;margin-top:18px}.vkn b{font:700 clamp(70px,10cqw,150px)/1 Lora,serif;color:#F5F3EF}.vkn>span{font-size:clamp(16px,1.6cqw,22px);color:#D9D9DB;line-height:1.3}
+.vko{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:16px}.vko span{font:600 13px Poppins;color:#E2574F;margin-right:4px}.vko b{font:500 14px Poppins;color:#F5F3EF;background:rgba(20,20,22,.8);border:1px solid #3A3A3E;border-radius:16px;padding:4px 11px}
 .vkc{background:rgba(20,20,22,.86);border:1px solid #3A3A3E;border-left:5px solid #C8322C;border-radius:12px;padding:16px 20px;margin-bottom:12px}
 .vkc span{font:600 13px Poppins;color:#E2574F}.vkc b{display:block;font:700 clamp(20px,2.1cqw,30px) Lora,serif;color:#F5F3EF;margin:2px 0 4px}.vkc p{margin:0;color:#D9D9DB;font-size:15px}
 .vkf{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:6px}
@@ -387,7 +388,8 @@ const SC=[
    <img src="logo.png" alt="VisualK" class="fu" style="animation-delay:.3s;height:clamp(54px,7cqw,96px);margin:12px 0 4px;display:block">
    <div class="h1 fu" style="animation-delay:.7s;font-size:clamp(30px,3.6cqw,52px)">Specialized in power generation.</div>
    <div class="vkn fu" style="animation-delay:1.2s"><b><span data-vk="48">0</span>+</b><span>power generation plants<br>supported by our team</span></div>
-   <p class="fu" style="animation-delay:3.9s;color:#A9A9AD;font-size:16px;margin:14px 0 0">Reliability and asset management consulting · visualk.com</p></div>
+   <div class="vko fu" style="animation-delay:3.4s"><span>Offices</span>${['Atlanta','Puerto Rico','Guatemala','El Salvador','Panama'].map(x=>`<b>${x}</b>`).join('')}</div>
+   <p class="fu" style="animation-delay:3.9s;color:#A9A9AD;font-size:16px;margin:12px 0 0">Reliability and asset management consulting · visualk.com</p></div>
    <div class="vkr"><div class="vkc fu" style="animation-delay:1.8s"><span>Enterprise asset management</span><b>PowerGen Edition for Octave Attune EAM</b><p>An EAM edition built around generation assets, from the asset structure to the work process.</p></div>
    <div class="vkc fu" style="animation-delay:2.3s"><span>MRO control</span><b>Verusen</b><p>Materials and spare-parts intelligence, so the part is on the shelf when the work is ready.</p></div>
    <div class="vkf">${fleet.map((x,i)=>`<div class="fu" style="animation-delay:${2.8+i*.13}s"><svg viewBox="0 0 34 34">${ic[x[0]]}</svg>${x[1]}</div>`).join('')}</div></div></div>`;

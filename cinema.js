@@ -398,7 +398,7 @@ const SC=[
    ovr.innerHTML=`<div class="bio"><div class="bph fu"><span>SS</span><img src="saul.jpg" alt="" onerror="this.remove()"></div>
    <div><div class="kick fu" style="animation-delay:.2s">Your facilitator</div><div class="h1 fu" style="animation-delay:.4s">Saul Soto</div>
    <div class="lead fu" style="animation-delay:.8s;margin:8px 0 0">Senior Consultant · VisualK</div>
-   <div class="bfacts">${[['Focus','Reliability, asset management and EAM / CMMS consulting'],['Power generation','Combined cycle, diesel and renewable plants'],['Systems','Octave Attune EAM · Infor EAM · Maximo · SAP PM'],['Based in','Puerto Rico · works in English and Spanish']].map((x,i)=>`<div class="fu" style="animation-delay:${1.3+i*.4}s"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>
+   <div class="bfacts">${[['Focus','Reliability, asset management and EAM / CMMS consulting'],['Power generation','Combined cycle, diesel and renewable plants'],['Systems','Octave EAM · APM · ArcGIS · eMaint · Infor · AVEVA PI · Oracle · IBM Cognos · AI'],['Based in','Puerto Rico · works in English and Spanish']].map((x,i)=>`<div class="fu" style="animation-delay:${1.3+i*.4}s"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>
    <p class="fu" style="animation-delay:3.2s;color:#D9D9DB;font-size:17px;margin:18px 0 0">PGU201 · Risk-Driven Reliability for Power Generation: From Asset Risk to Schedule</p>
    <p class="fu" style="animation-delay:3.5s;color:#A9A9AD;font-size:16px;margin:6px 0 0">saul.soto@visualk.com</p></div></div>`;
    later(300,()=>sfx('whoosh'));later(600,()=>sfx('chime'))},

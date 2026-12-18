@@ -99,6 +99,13 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 .ovl.cine{background:radial-gradient(ellipse at 50% 40%,rgba(20,20,22,.78),rgba(11,11,12,.96) 75%)}
 .scn{width:100%;max-width:1200px;text-align:center}
 .scn.l{text-align:left}
+.lrn{width:100%;max-width:1150px;text-align:left}.lrn .q{font:700 clamp(34px,4.6vw,68px)/1.08 Lora,serif;color:#F5F3EF;margin:10px 0 22px}
+.lrp{display:grid;gap:12px}.lrp div{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:rgba(36,36,38,.9);border:1px solid #3A3A3E;border-left:5px solid #C8322C;border-radius:12px;padding:14px 20px}
+.lrp i{font:700 34px Lora,serif;font-style:normal;color:#E2574F}.lrp span{font-size:clamp(17px,1.7vw,24px);color:#F5F3EF;line-height:1.3}
+.lrd{margin-top:16px;background:#3E6B4F;border-radius:12px;padding:14px 20px;font-size:clamp(16px,1.6vw,22px);color:#fff}.lrd b{display:block;font:600 14px Poppins;opacity:.85;margin-bottom:2px}
+.lrn .feeds{margin-top:14px;font-size:16px;color:var(--mu)}.lrn .feeds b{color:var(--ink)}
+.plrn{background:#12301f;border:2px solid #3E9B67;border-radius:14px;padding:14px 16px;margin:10px 0}.plrn small{font:600 12px Poppins;color:#7fd0a0}.plrn b{display:block;font:700 20px/1.2 Lora,serif;margin:2px 0 8px}
+.plrn ul{margin:0;padding-left:18px;font-size:14px;line-height:1.4;color:#D9D9DB}.plrn p{margin:8px 0 0;font-size:14px;color:#F5F3EF}.plrn em{font-style:normal;font-weight:600;color:#7fd0a0}
 .fu{opacity:0;animation:fu .9s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes fu{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 .kick{font:600 15px Poppins;color:var(--red);letter-spacing:.02em}
@@ -510,7 +517,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b48';
+const BUILD='b49';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -597,7 +604,7 @@ const LVN={L:'Low',M:'Medium',H:'High'};
 const refRpn=a=>r1(cScore(a.ref.c)*a.ref.p);
 const araDone=w=>w.ara&&w.ara.p&&CAT.every(([k])=>w.ara.c&&w.ara.c[k]);
 const crewRpn=w=>araDone(w)?r1(cScore(w.ara.c)*w.ara.p):null;
-const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,joinUrl:''});
+const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,joinUrl:''});
 let S=blank();
 const active=()=>ASSETS.slice(0,S.nCrews);
 
@@ -715,7 +722,7 @@ if(!PID){PID=Math.random().toString(36).slice(2,10);try{localStorage.setItem('rr
 let fbOn=false,iLead=false,leadRec=null;const BORN=Date.now();
 const canLead=()=>view==='stage'||view==='host',myId=()=>PID+':'+view;
 function isLeader(){return fbOn?(canLead()&&iLead):(view==='stage'||(view==='host'&&!stageSeen))}
-const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','timer'];
+const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','learn','timer'];
 let leaderSeen=false,lastNav=0,navV=0;
 function sendNav(){if(room&&isLeader()){const n={};NAV.forEach(k=>n[k]=S[k]);room.emit('st',n).catch(()=>{})}}
 function commit(){ // leader changed state
@@ -773,9 +780,11 @@ function advance(d){
   if(d>0){
     if(ph==='intro'&&S.scene<SCENES.length-1){S.scene++;return}
     if(S.intro){S.intro=false;return}
-    if(S.phase<PH.length-1){S.phase++;S.reveal=false;S.timer=null;S.intro=PH[S.phase][0]!=='lobby';S.scene=0}
+    if(LR[ph]&&!S.learn){S.learn=true;S.timer=null;return}
+    if(S.phase<PH.length-1){S.phase++;S.learn=false;S.reveal=false;S.timer=null;S.intro=PH[S.phase][0]!=='lobby';S.scene=0}
   }else{
     if(ph==='intro'&&S.scene>0){S.scene--;return}
+    if(S.learn){S.learn=false;return}
     if(!S.intro&&ph!=='intro'&&ph!=='lobby'){S.intro=true;return}
     if(S.phase>0){S.phase--;S.intro=false;if(PH[S.phase][0]==='intro')S.scene=SCENES.length-1}
   }
@@ -783,7 +792,7 @@ function advance(d){
 function runCmd(c){
   if(!c||typeof c!=='object')return;
   if(c.c==='adv'){advance(c.d>0?1:-1);closeRounds()}
-  else if(c.c==='phase'){S.phase=Math.max(0,Math.min(PH.length-1,c.v|0));S.reveal=false;S.intro=false;S.scene=0;closeRounds()}
+  else if(c.c==='phase'){S.phase=Math.max(0,Math.min(PH.length-1,c.v|0));S.reveal=false;S.learn=false;S.intro=false;S.scene=0;closeRounds()}
   else if(c.c==='timer'){S.timer=c.v?Date.now()+c.v*60000:null}
   else if(c.c==='crews'){S.nCrews=Math.max(1,Math.min(4,c.v|0))}
   else if(c.c==='breakin'){S.breakin=!S.breakin}
@@ -1035,6 +1044,13 @@ const SCENES_OLD=[
 ];
 /* ======================= ROUND CONCEPT CARDS ======================= */
 const roleChips=ks=>`<div class="who">${ks.map(k=>`<div><svg viewBox="-20 -16 40 44">${person(0,0,k,'#3E4C57',false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg>${ROLES[k].n}</div>`).join('')}</div>`;
+const LR={
+ ara:{h:'Risk is a number, not an opinion.',p:['Criticality is consequence × probability, scored with evidence from the field.','One scale for every asset lets you compare a gas turbine with a feed pump.','The highest-risk assets get the strategy effort first.'],d:'Rank your top 10 assets with one shared risk matrix.'},
+ rcm:{h:'Maintain the function, not the equipment.',p:['Each failure mode gets its own strategy: condition-based, time-based, failure-finding, run to failure or redesign.','If it gives a warning you can measure, monitor it instead of overhauling on a calendar.','Run to failure is a valid decision when the consequence is low.'],d:'Take one critical asset and ask which failure mode each PM task addresses.'},
+ operate:{h:'The operator opens the P-F window.',p:['Early detection is what turns an emergency into planned work.','A good work request names the asset, the symptom and the right priority.','Priority follows risk, not who shouts loudest.'],d:'Check how many of last month’s work requests were raised before the failure.'},
+ plan:{h:'Unready work does not belong on the schedule.',p:['A job is ready when scope, parts, tools, permits, operating window and walk-down are confirmed.','Aim for 85% readiness: find the one blocker and clear it.','Planning protects wrench time. The crew works instead of searching.'],d:'Pick five backlog jobs and score their readiness.'},
+ schedule:{h:'Schedule by risk, with the crew you actually have.',p:['Load the week to real capacity by craft, slightly above 100%.','The highest-risk jobs that are ready go first.','A break-in displaces the lowest-risk job, not the whole week.'],d:'Measure schedule compliance every week and ask why each miss happened.'}
+};
 const RC={
  ara:{n:1,q:'Which asset can hurt us most?',lead:['re','te'],feeds:'RPN and criticality → <b>the Reliability Engineer’s RCM</b>',
   viz:()=>`<h4>Quantified risk exposure</h4><div class="frm"><span>Consequence</span><b>×</b><span>Probability</span><b>=</b><span style="background:var(--red);color:#fff">RPN</span></div>
@@ -1153,7 +1169,7 @@ function animateCounts(root){
 let spotIdx=0,spotT=0,spKey='',spPrev={},spJust={};
 function renderSpot(){
   const el=$('spot');const ph=PH[S.phase][0];
-  if(!S.spot||ph==='intro'||ph==='lobby'||S.intro||(ph==='control'&&S.deb!=null)){el.classList.add('hide');return}
+  if(!S.spot||ph==='intro'||ph==='lobby'||S.intro||S.learn||(ph==='control'&&S.deb!=null)){el.classList.add('hide');return}
   let aid=S.spot;
   if(aid==='auto'){if(Date.now()-spotT>15000){spotT=Date.now();spotIdx=(spotIdx+1)%active().length}aid=active()[spotIdx%active().length].id}
   const a=AS[aid];if(!a){el.classList.add('hide');return}
@@ -1281,6 +1297,15 @@ function renderStage(){
     o.classList.remove('hide');
     if(lastKey!=='rc'+ph){lastKey='rc'+ph;const c=RC[ph];o.className='ovl cine';
       o.innerHTML=`<div class="rc"><div><div class="kick fu">Round ${c.n} · ${PH[S.phase][1]}</div><div class="q fu" ${d(250)}>${c.q}</div><div class="fu" ${d(600)}>${roleChips(c.lead)}</div><div class="feeds fu" ${d(900)}>Your output feeds ${c.feeds}</div></div><div class="viz fu" ${d(500)}>${c.viz()}</div></div><div class="hint">press → to start the round</div>`;sfx.whoosh()}
+    return;
+  }
+  if(S.learn&&LR[ph]){
+    o.classList.remove('hide');
+    if(lastKey!=='lr'+ph){lastKey='lr'+ph;const c=LR[ph];o.className='ovl cine';
+      o.innerHTML=`<div class="lrn"><div class="kick fu">Round ${RC[ph].n} · ${PH[S.phase][1]} · What you just learned</div><div class="q fu" ${d(250)}>${c.h}</div>
+      <div class="lrp">${c.p.map((x,i)=>`<div class="fu" ${d(700+i*450)}><i>${i+1}</i><span>${x}</span></div>`).join('')}</div>
+      <div class="lrd fu" ${d(2300)}><b>Back at your plant</b>${c.d}</div>
+      <div class="feeds fu" ${d(2800)}>${S.phase<PH.length-2?'Your output now feeds '+RC[ph].feeds:'Now see what your week delivered.'}</div></div><div class="hint">press → for the next round</div>`;sfx.chime()}
     return;
   }
   if(ph==='lobby'){if(!lastKey.startsWith('lobby')){o.innerHTML='';lastKey='lobby'}o.className='ovl';
@@ -1554,7 +1579,7 @@ function renderPlay(){
   const wsN=workspace(me.crew,role,ph,wN);
   const late=live&&localPh&&localPh!==PH[S.phase][0]?`<div class="card" style="border:2px solid var(--amb)"><b style="color:var(--ink)">You are completing an earlier round: ${PH.find(p=>p[0]===ph)[1]}</b><p class="note" style="margin:4px 0 8px">The facilitator is on “${PH[S.phase][1]}”.</p><button class="btn" data-ph="">Back to the current round</button></div>`:'';
   const subN=!stN.T?'':stN.s==='done'?`<div class="card subm ok"><div><b>Submitted ✓</b><span>Your crew can see your answers.</span></div><button class="btn g" data-a="done" data-k="${ph}" data-v="0">Edit my answers</button></div>`:`<div class="card subm"><div><b>${stN.n[0]} of ${stN.n[1]} done</b><span>${stN.s==='wait'?'Waiting for your crewmate first.':stN.can?'Ready? Submit so your crew knows you finished.':'Finish your part to submit.'}</span></div><button class="btn p" data-a="done" data-k="${ph}" data-v="1" ${stN.can&&stN.s!=='wait'?'':'disabled'}>Submit</button></div>`;
-  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}`+late+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+(showSummary(PH[S.phase][0])&&!localPh?summaryCard():'')+crewPanel(1,wN,ph,role)+`${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wsN)+subN+crewPanel(2,wN,ph)+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
+  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}`+late+(S.learn&&LR[ph]?`<div class="plrn"><small>What you just learned</small><b>${LR[ph].h}</b><ul>${LR[ph].p.map(x=>`<li>${x}</li>`).join('')}</ul><p><em>Back at your plant:</em> ${LR[ph].d}</p></div>`:'')+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+(showSummary(PH[S.phase][0])&&!localPh?summaryCard():'')+crewPanel(1,wN,ph,role)+`${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wsN)+subN+crewPanel(2,wN,ph)+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
 }
 
 /* ======================= HOST ======================= */
@@ -1572,7 +1597,7 @@ function renderHost(){
   ${fbOn&&canLead()&&!iLead&&leaderSeen?`<div class="hsec" style="border:1px solid var(--line)"><p class="sm" style="margin:0 0 8px">Another screen is running the game. Your controls here work through it, and this screen takes over by itself if that one stops answering.</p><button class="btn" data-h="takelead">Run the game from this screen</button></div>`:''}
   <div class="hsec"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">New game</h3><span class="sm">Erases all players, answers, messages and scores, and restarts at the opening.</span></div><button class="btn p" data-h="reset">New game</button></div></div>
   <div class="hsec"><h3>Presentation</h3><p class="sm" style="margin-top:0">Opens the cinematic opening in its own window. Drag it to the projector, press Full screen, and advance from here or with your clicker.</p><div class="row"><a class="btn p" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc((S.joinUrl||DEFAULT_JOIN).split('#')[0])}#show" target="_blank" rel="noopener">Open presentation window ↗</a>${ph!=='intro'?'<button class="btn" data-h="toopen">Go to opening</button>':''}</div>${showOpen()?'<p class="sm good" style="margin-top:6px">Presentation window is open.</p>':''}</div>
-  <div class="hsec"><h3>${ph==='intro'?`Opening · scene ${S.scene+1} of ${SCENES.length}`:(ph==='lobby'?'Crew up · seats':`Round ${S.phase-1}: ${PH[S.phase][1]}${S.intro?' · concept card':''}`)}</h3><div class="row"><button class="btn g" data-h="prev">◀ Back</button><button class="btn p" data-h="next">${ph==='intro'?'Next scene ▶':S.intro?'Start round ▶':'Next round ▶'}</button><button class="btn" data-h="reveal">${S.reveal?'Hide answers':'Reveal answers'}</button></div>
+  <div class="hsec"><h3>${ph==='intro'?`Opening · scene ${S.scene+1} of ${SCENES.length}`:(ph==='lobby'?'Crew up · seats':`Round ${S.phase-1}: ${PH[S.phase][1]}${S.intro?' · concept card':S.learn?' · what you learned':''}`)}</h3><div class="row"><button class="btn g" data-h="prev">◀ Back</button><button class="btn p" data-h="next">${ph==='intro'?'Next scene ▶':S.intro?'Start round ▶':'Next round ▶'}</button><button class="btn" data-h="reveal">${S.reveal?'Hide answers':'Reveal answers'}</button></div>
   <p class="sm" style="margin-top:6px">Clicker or arrow keys also advance. Space = next.</p>
   <div class="row" style="margin-top:8px"><span class="sm">Round timer</span>${[3,5,8,10].map(n=>`<button class="btn" data-h="timer" data-v="${n}">${n} min</button>`).join('')}<button class="btn g" data-h="timer" data-v="0">Stop</button></div>
   <div class="row" style="margin-top:8px">${ph==='schedule'||ph==='control'?`<button class="btn ${S.breakin?'p':''}" data-h="breakin">${S.breakin?'Break-in active':'Trigger break-in'}</button><button class="btn ${S.weekRun?'p':''}" data-h="week">${S.weekRun?'Week executed ✓':'Run the week'}</button>`:''}</div></div>
@@ -1669,10 +1694,10 @@ document.addEventListener('click',e=>{
   if(e.target.id==='fbtn'){hostOpen=!hostOpen;renderHost();return}
   const spb=e.target.closest('[data-spot]');if(spb&&view!=='play'){cmd({c:'spot',v:spb.dataset.spot});return}
   if(e.target.id==='fsbtn'){try{document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}return}
-  if(view==='show'&&isSynced()&&e.target.closest('#ovl')&&S.intro){cmd({c:'adv',d:1});return}
+  if(view==='show'&&isSynced()&&e.target.closest('#ovl')&&(S.intro||S.learn)){cmd({c:'adv',d:1});return}
   if(view==='show'&&e.target.closest('#cine')){if(isSynced())cmd({c:'adv',d:1});else{localScene=Math.min(SCENES.length-1,localScene+1);renderShow()}return}
   if((view==='stage'||view==='host')&&e.target.closest('#cine')){cmd({c:'adv',d:1});return}
-  if(view==='stage'&&e.target.closest('#ovl')&&(PH[S.phase][0]==='intro'||S.intro)){cmd({c:'adv',d:1});return}
+  if(view==='stage'&&e.target.closest('#ovl')&&(PH[S.phase][0]==='intro'||S.intro||S.learn)){cmd({c:'adv',d:1});return}
   if(view!=='play')return;
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='wname'){const v=(($('nm')||{}).value||'').trim();if(!v){const n=$('nm');if(n){n.classList.remove('shake');void n.offsetWidth;n.classList.add('shake');n.focus()}return}me.name=v.slice(0,24);me.nameOk=true;if(document.activeElement)document.activeElement.blur();ptoast('Name confirmed');sendPresence();renderPlay();scrollTo(0,0);return}

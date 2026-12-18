@@ -136,6 +136,12 @@ function build(){
 .pb{height:var(--h);background:linear-gradient(180deg,var(--cc),rgba(0,0,0,.2));border-radius:12px 12px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#111}
 .pb em{font:700 22px Poppins;font-style:normal}.pb strong{font:700 54px Lora,serif}
 #cine .h1{font-size:clamp(40px,5.4cqw,76px)}#cine .lead{font-size:clamp(18px,1.7cqw,24px)}
+.bio{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5cqw;align-items:center;width:100%;max-width:1150px;text-align:left}
+.bph{position:relative;width:clamp(180px,24cqw,330px);aspect-ratio:1;border-radius:50%;background:#242426;border:5px solid #C8322C;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 70px rgba(200,50,44,.35)}
+.bph span{font:700 clamp(60px,9cqw,120px) Lora,serif;color:#F5F3EF}.bph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bfacts{display:grid;gap:8px;margin-top:20px}
+.bfacts div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;background:rgba(20,20,22,.8);border:1px solid #3A3A3E;border-radius:10px;padding:10px 14px}
+.bfacts span{color:#E2574F;font:600 14px Poppins}.bfacts b{color:#F5F3EF;font:500 17px Poppins}
 @media (prefers-reduced-motion:reduce){#cine *{animation:none!important;transition:none!important}}
 </style>
 <svg id="cw" viewBox="0 280 1300 731" preserveAspectRatio="xMidYMid slice"></svg><canvas id="snow"></canvas><div class="vig"></div><div class="dim" id="cdim"></div>
@@ -366,6 +372,24 @@ const SC=[
    <div class="ba">${rows.map((r,i)=>`<div class="fu" style="animation-delay:${.9+i*.5}s"><span>${r[0]}</span><div class="bb"><i class="b0" style="width:${r[3]}%"></i><em>${r[1]}</em></div><div class="bb"><i class="b1" data-w="${r[4]}"></i><em>${r[2]}</em></div></div>`).join('')}</div>
    <p class="sm fu" style="animation-delay:3.4s;color:#A9A9AD">Top bar: last winter. Bottom bar: Bonneville’s 2028 targets. Simulated plant data for this workshop.</p></div>`;
    rows.forEach((r,i)=>later(1500+i*500,()=>{const x=ovr.querySelectorAll('.b1')[i];x.style.width=x.dataset.w+'%';sfx('tick')}))},
+ // who is guiding the room: VisualK
+ ()=>{base();amb({plant:.3,city:.25});lights(.95);svg.querySelector('#dawn').setAttribute('opacity',.85);setCam({x:1990,y:240,w:1600});camTo({x:2040,y:260,w:1520},12000);setHud(null);$h('cdim').classList.add('on');
+   ovr.innerHTML=`<div style="width:100%;max-width:1200px;text-align:center"><div class="kick fu">Your guides today</div>
+   <img src="logo.png" alt="VisualK" class="fu" style="animation-delay:.3s;height:clamp(60px,9cqw,120px);margin:14px 0 6px">
+   <div class="lead fu" style="animation-delay:.8s;margin-top:6px">Reliability and asset management consulting. We help plants know their risk, choose the right maintenance and get the work done on time.</div>
+   <div class="disc">${[['Risk & reliability','Asset Risk Analysis, RCM and maintenance strategy','ISO 55001 · ISO 31000 · SAE JA1011'],['Planning & scheduling','Work readiness, capacity-based schedules and KPIs','Doc Palmer · SMRP · EN 15341'],['EAM & APM systems','Design, implementation and data that people use','HxGN EAM · Infor EAM · Maximo · SAP PM']].map((x,i)=>`<div class="fu" style="animation-delay:${1.4+i*.5}s"><span class="n">${i+1}</span><b>${x[0]}</b><div style="color:#F5F3EF;font-size:16px">${x[1]}</div><i>${x[2]}</i></div>`).join('')}</div>
+   <div class="chain fu" style="animation-delay:3.2s">${['Oil & Gas','Manufacturing','Utilities & Energy','Pharmaceutical','Government'].map(x=>`<span style="animation:none">${x}</span>`).join('')}</div>
+   <p class="fu" style="animation-delay:3.6s;color:#A9A9AD;font-size:16px;margin-top:16px">visualk.com</p></div>`;
+   later(300,()=>sfx('whoosh'));later(1500,()=>sfx('tick'))},
+ // the facilitator
+ ()=>{base();amb({plant:.3,city:.25});lights(.95);svg.querySelector('#dawn').setAttribute('opacity',.85);setCam({x:2040,y:260,w:1520});camTo({x:2000,y:300,w:1480},12000);setHud(null);$h('cdim').classList.add('on');
+   ovr.innerHTML=`<div class="bio"><div class="bph fu"><span>SS</span><img src="saul.jpg" alt="" onerror="this.remove()"></div>
+   <div><div class="kick fu" style="animation-delay:.2s">Your facilitator</div><div class="h1 fu" style="animation-delay:.4s">Saul Soto</div>
+   <div class="lead fu" style="animation-delay:.8s;margin:8px 0 0">Senior Consultant · VisualK</div>
+   <div class="bfacts">${[['Focus','Reliability, asset management and EAM / CMMS consulting'],['Systems','HxGN EAM · Infor EAM · Maximo · SAP PM'],['Industries','Oil & Gas · Manufacturing · Utilities & Energy · Pharmaceutical · Government'],['Based in','Puerto Rico · works in English and Spanish']].map((x,i)=>`<div class="fu" style="animation-delay:${1.3+i*.4}s"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>
+   <p class="fu" style="animation-delay:3.2s;color:#D9D9DB;font-size:17px;margin:18px 0 0">PGU201 · Risk-Driven Reliability for Power Generation: From Asset Risk to Schedule</p>
+   <p class="fu" style="animation-delay:3.5s;color:#A9A9AD;font-size:16px;margin:6px 0 0">saul.soto@visualk.com</p></div></div>`;
+   later(300,()=>sfx('whoosh'));later(600,()=>sfx('chime'))},
  // VII · your mission
  ()=>{base();amb({plant:.45,hum:.3,city:.2});chapter('VII','Your week');lights(.95);setCam({x:1950,y:200,w:1700});camTo({x:2000,y:300,w:1480},6000);svg.querySelector('#dawn').setAttribute('opacity',1);setHud({clock:'7:30 AM',temp:'−7°F',dem:[0,742],out:[0,750]});
    rings(true);later(2600,()=>{caption('Your mission','4 critical assets. 4 crews. 1 winter week.','Understanding risk is essential to delivery protection. Keep Bonneville above <b style="color:#F5F3EF">742 MW</b>.',0);sfx('fanfare')})}

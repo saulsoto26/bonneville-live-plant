@@ -145,9 +145,14 @@ function build(){
 .vk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:4cqw;align-items:center;width:100%;max-width:1250px;text-align:left}
 .vkn{display:flex;align-items:center;gap:18px;margin-top:18px}.vkn b{font:700 clamp(70px,10cqw,150px)/1 Lora,serif;color:#F5F3EF}.vkn>span{font-size:clamp(16px,1.6cqw,22px);color:#D9D9DB;line-height:1.3}
 .vko{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:16px}.vko span{font:600 13px Poppins;color:#E2574F;margin-right:4px}.vko b{font:500 14px Poppins;color:#F5F3EF;background:rgba(20,20,22,.8);border:1px solid #3A3A3E;border-radius:16px;padding:4px 11px}
-.vkp{margin-top:12px}.vkp>span{font:600 13px Poppins;color:#E2574F}.vkp>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
-.vkp i{display:grid;place-items:center;height:clamp(54px,6cqw,80px);background:#fff;border-radius:10px;padding:8px 12px;font:700 18px Poppins;font-style:normal;color:#141414}.vkp i{position:relative;overflow:hidden}.vkp img{position:absolute;inset:7px 12px;width:calc(100% - 24px);height:calc(100% - 14px);object-fit:contain}
-.vkc{background:rgba(20,20,22,.86);border:1px solid #3A3A3E;border-left:5px solid #C8322C;border-radius:12px;padding:16px 20px;margin-bottom:12px}
+.vks{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center;background:rgba(20,20,22,.9);border:2px solid #C8322C;border-radius:14px;padding:14px 16px 14px 20px;margin-bottom:12px;box-shadow:0 0 40px rgba(200,50,44,.25)}
+.vks span{font:600 13px Poppins;color:#E2574F}.vks b{display:block;font:700 clamp(18px,1.9cqw,26px) Lora,serif;color:#F5F3EF;margin-top:2px}
+.vks i{position:relative;display:block;width:clamp(150px,17cqw,230px);height:clamp(84px,9.5cqw,128px);background:#fff;border-radius:10px;overflow:hidden;font:700 24px Poppins;font-style:normal;color:#141414;text-align:center;line-height:clamp(84px,9.5cqw,128px)}
+.vks img{position:absolute;inset:8px 12px;width:calc(100% - 24px);height:calc(100% - 16px);object-fit:contain}
+.vkp{margin-top:10px;display:flex;align-items:center;gap:10px;opacity:.8}.vkp>span{font:500 12px Poppins;color:#A9A9AD;white-space:nowrap}.vkp>div{display:flex;gap:6px}
+.vkp i{position:relative;display:block;width:clamp(70px,7cqw,96px);height:clamp(26px,2.6cqw,34px);background:#fff;border-radius:6px;overflow:hidden;font:600 12px Poppins;font-style:normal;color:#141414;text-align:center;line-height:clamp(26px,2.6cqw,34px)}
+.vkp img{position:absolute;inset:4px 8px;width:calc(100% - 16px);height:calc(100% - 8px);object-fit:contain}
+.vkc{background:rgba(20,20,22,.86);border:1px solid #3A3A3E;border-left:5px solid #C8322C;border-radius:12px;padding:12px 18px;margin-bottom:10px}
 .vkc span{font:600 13px Poppins;color:#E2574F}.vkc b{display:block;font:700 clamp(20px,2.1cqw,30px) Lora,serif;color:#F5F3EF;margin:2px 0 4px}.vkc p{margin:0;color:#D9D9DB;font-size:15px}
 .vkf{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:6px}
 .vkf div{background:rgba(20,20,22,.8);border:1px solid #3A3A3E;border-radius:10px;padding:10px 4px 8px;text-align:center;font-size:12px;color:#F5F3EF;line-height:1.2}
@@ -393,10 +398,11 @@ const SC=[
    <div class="vko fu" style="animation-delay:3.4s"><span>Offices</span>${['Atlanta','Puerto Rico','Guatemala','El Salvador','Panama'].map(x=>`<b>${x}</b>`).join('')}</div>
    <div class="vko fu" style="animation-delay:3.65s;margin-top:8px"><span>Regions</span>${['USA','Caribbean','LATAM'].map(x=>`<b>${x}</b>`).join('')}</div>
    <p class="fu" style="animation-delay:3.9s;color:#A9A9AD;font-size:16px;margin:12px 0 0">Reliability and asset management consulting · visualk.com</p></div>
-   <div class="vkr"><div class="vkc fu" style="animation-delay:1.8s"><span>Enterprise asset management</span><b>PowerGen Edition for Octave Attune EAM</b><p>An EAM edition built around generation assets, from the asset structure to the work process.</p></div>
+   <div class="vkr"><div class="vks fu" style="animation-delay:1.5s"><div><span>Event sponsor</span><b>Our Reliability Day events are sponsored by Octave</b></div><i><img src="logos/octave.png" alt="Octave" onerror="this.replaceWith(document.createTextNode('Octave'))"></i></div>
+   <div class="vkc fu" style="animation-delay:1.8s"><span>Enterprise asset management</span><b>PowerGen Edition for Octave Attune EAM</b><p>An EAM edition built around generation assets, from the asset structure to the work process.</p></div>
    <div class="vkc fu" style="animation-delay:2.3s"><span>MRO control</span><b>Verusen</b><p>Materials and spare-parts intelligence, so the part is on the shelf when the work is ready.</p></div>
    <div class="vkf">${fleet.map((x,i)=>`<div class="fu" style="animation-delay:${2.8+i*.13}s"><svg viewBox="0 0 34 34">${ic[x[0]]}</svg>${x[1]}</div>`).join('')}</div>
-   <div class="vkp fu" style="animation-delay:3.8s"><span>Technology we work with</span><div>${[['octave','Octave'],['emaint','eMaint'],['verusen','Verusen'],['infor','Infor']].map(x=>`<i><img src="logos/${x[0]}.png" alt="${x[1]}" onerror="this.replaceWith(document.createTextNode('${x[1]}'))"></i>`).join('')}</div></div></div></div>`;
+   <div class="vkp fu" style="animation-delay:3.8s"><span>Also in our practice</span><div>${[['emaint','eMaint'],['verusen','Verusen'],['infor','Infor']].map(x=>`<i><img src="logos/${x[0]}.png" alt="${x[1]}" onerror="this.replaceWith(document.createTextNode('${x[1]}'))"></i>`).join('')}</div></div></div></div>`;
    later(1500,()=>{const e=ovr.querySelector('[data-vk]');if(e)count(e,0,48,1600,v=>v)});
    later(300,()=>sfx('whoosh'));later(1500,()=>sfx('tick'))},
  // the facilitator

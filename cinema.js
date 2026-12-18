@@ -389,6 +389,7 @@ const SC=[
    <div class="h1 fu" style="animation-delay:.7s;font-size:clamp(30px,3.6cqw,52px)">Specialized in power generation.</div>
    <div class="vkn fu" style="animation-delay:1.2s"><b><span data-vk="48">0</span>+</b><span>power generation plants<br>supported by our team</span></div>
    <div class="vko fu" style="animation-delay:3.4s"><span>Offices</span>${['Atlanta','Puerto Rico','Guatemala','El Salvador','Panama'].map(x=>`<b>${x}</b>`).join('')}</div>
+   <div class="vko fu" style="animation-delay:3.65s;margin-top:8px"><span>Regions</span>${['USA','Caribbean','LATAM'].map(x=>`<b>${x}</b>`).join('')}</div>
    <p class="fu" style="animation-delay:3.9s;color:#A9A9AD;font-size:16px;margin:12px 0 0">Reliability and asset management consulting · visualk.com</p></div>
    <div class="vkr"><div class="vkc fu" style="animation-delay:1.8s"><span>Enterprise asset management</span><b>PowerGen Edition for Octave Attune EAM</b><p>An EAM edition built around generation assets, from the asset structure to the work process.</p></div>
    <div class="vkc fu" style="animation-delay:2.3s"><span>MRO control</span><b>Verusen</b><p>Materials and spare-parts intelligence, so the part is on the shelf when the work is ready.</p></div>

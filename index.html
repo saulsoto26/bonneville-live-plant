@@ -117,6 +117,7 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 #speek.nudge.on .spkf{animation:pkjump .55s .5s 5}#speek.thanks.on .spkf{animation:pkbow 1.3s .5s 3}#speek.on .spkf i{animation:pkfx 1.5s .7s infinite}
 .spkb{background:#F5F3EF;color:#141414;border-radius:20px 20px 20px 6px;padding:12px 18px;font:600 24px/1.25 Poppins,sans-serif;max-width:420px;margin-bottom:150px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #speek.thanks .spkb{border-radius:20px 20px 6px 20px}.spkb small{display:block;font-size:13px;color:#6F7073}.spkb b{display:block;font-size:15px;color:#A11116}
+#sndb{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:70;background:#C8322C;color:#fff;font:600 15px Poppins,sans-serif;padding:9px 20px;border-radius:24px;box-shadow:0 6px 24px rgba(0,0,0,.6);animation:sndp 1.2s infinite;pointer-events:none}#sndb.hide{display:none}@keyframes sndp{50%{opacity:.6}}
 #segt{position:fixed;right:150px;bottom:14px;z-index:37;display:flex;align-items:center;gap:12px;background:rgba(20,20,22,.9);border:1.5px solid #3A3A3E;border-radius:22px;padding:6px 16px;font:500 15px Poppins,sans-serif;color:#D9D9DB;pointer-events:none}
 #segt.hide{display:none}#segt b{color:#F5F3EF;font-weight:600}#segt span{font-variant-numeric:tabular-nums;color:#F5F3EF}#segt em{font-style:normal;color:#A9A9AD}
 #segt i{display:block;width:90px;height:6px;border-radius:3px;background:#3A3A3E;overflow:hidden}#segt u{display:block;height:100%;background:#5E9E78;text-decoration:none}
@@ -642,7 +643,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b70';
+const BUILD='b71';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -746,7 +747,7 @@ const LVN={L:'Low',M:'Medium',H:'High'};
 const refRpn=a=>r1(cScore(a.ref.c)*a.ref.p);
 const araDone=w=>w.ara&&w.ara.p&&CAT.every(([k])=>w.ara.c&&w.ara.c[k]);
 const crewRpn=w=>araDone(w)?r1(cScore(w.ara.c)*w.ara.p):null;
-const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fun:true,cameo:null,evd:'2027-01-18',evt:'13:00',mus:{arrive:'',break:''},bots:{},play:false,pz:false,sT:null,sP:0,sK:-1,hold:'',seg:1,segT:null,segLog:{},ag:null,t0:null,tshow:true,joinUrl:''});
+const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fun:true,cameo:null,sndT:0,evd:'2027-01-18',evt:'13:00',mus:{arrive:'',break:''},bots:{},play:false,pz:false,sT:null,sP:0,sK:-1,hold:'',seg:1,segT:null,segLog:{},ag:null,t0:null,tshow:true,joinUrl:''});
 let S=blank();
 const active=()=>ASSETS.slice(0,S.nCrews);
 
@@ -892,7 +893,7 @@ if(!PID){PID=Math.random().toString(36).slice(2,10);try{localStorage.setItem('rr
 let fbOn=false,iLead=false,leadRec=null;const BORN=Date.now();
 const canLead=()=>view==='stage'||view==='host',myId=()=>PID+':'+view;
 function isLeader(){return fbOn?(canLead()&&iLead):(view==='stage'||(view==='host'&&!stageSeen))}
-const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','learn','qr','fun','cameo','evd','evt','mus','play','pz','sT','sP','sK','hold','seg','segT','segLog','ag','t0','tshow','timer'];
+const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','learn','qr','fun','cameo','sndT','evd','evt','mus','play','pz','sT','sP','sK','hold','seg','segT','segLog','ag','t0','tshow','timer'];
 let leaderSeen=false,lastNav=0,navV=0;
 function sendNav(){if(room&&isLeader()){const n={};NAV.forEach(k=>n[k]=S[k]);room.emit('st',n).catch(()=>{})}}
 function commit(){ // leader changed state
@@ -1055,6 +1056,7 @@ function runCmd(c){
   else if(c.c==='fun'){S.fun=!(S.fun!==false)}
   else if(c.c==='cameo'){S.cameo={n:Date.now(),k:Math.floor(Math.random()*CAM.length),d:Math.random()<.5?1:-1}}
   else if(c.c==='qr'){S.qr=c.v==null?((S.qr|0)+1)%3:Math.max(0,Math.min(2,c.v|0))}
+  else if(c.c==='sndtest'){S.sndT=Date.now()}
   else if(c.c==='evset'){if(/^\d{4}-\d{2}-\d{2}$/.test(c.d||''))S.evd=c.d;if(/^\d{2}:\d{2}$/.test(c.t||''))S.evt=c.t}
   else if(c.c==='music'){S.mus={arrive:String(c.a||'').trim().slice(0,400),break:String(c.b||'').trim().slice(0,400)}}
   else if(c.c==='join'){S.joinUrl=String(c.v||'').slice(0,300)}
@@ -1356,6 +1358,25 @@ let SND=true;try{SND=localStorage.getItem('rrsnd')!=='0'}catch(e){}
 let actx=null;
 const wake=()=>{if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume().catch(()=>{});Amb.apply()};addEventListener('pointerdown',wake);addEventListener('keydown',wake);
 let showSeen=false;
+// why this screen is or is not making sound, in plain words
+function sndState(){
+  if(view==='play'||view==='cards')return {on:false,why:'Phones stay silent.'};
+  if(!SND)return {on:false,why:'Sound is switched off on this screen.'};
+  if((view==='stage'||view==='host')&&(showOpen()||showSeen))return {on:false,why:'Muted here on purpose: the presentation window plays the sound.'};
+  if(view==='host'&&!isLeader())return {on:false,why:'Muted here on purpose: this console is a remote control. The screen that runs the game plays the sound.'};
+  if(!actx||actx.state!=='running')return {on:false,lock:true,why:'The browser is holding the sound until you click or tap this window once.'};
+  return {on:true,why:'Sound plays on this screen.'};
+}
+let sndSeen=null;
+function sndTick(){
+  const big=view==='stage'||view==='host'||view==='show';if(!big)return;
+  const st=sndState();let e=$('sndb');if(!e){e=document.createElement('div');e.id='sndb';e.textContent='🔇 Click or tap once to turn the sound on';document.body.appendChild(e)}
+  e.className=st.lock?'':'hide';
+  const sl=$('sndl');if(sl){sl.textContent=st.why;sl.className='sm '+(st.on?'good':st.lock?'bad':'')}
+  if(sndSeen===null)sndSeen=S.sndT||0;
+  if((S.sndT||0)!==sndSeen){sndSeen=S.sndT;if(Date.now()-S.sndT<15000&&st.on){sfx.chime();setTimeout(()=>sfx.fanfare&&sfx.fanfare(),500)}}
+}
+setInterval(()=>{try{sndTick()}catch(e){}},700);
 function audible(){return SND&&view!=='play'&&view!=='cards'&&!((view==='stage'||view==='host')&&(showOpen()||showSeen))&&!(view==='host'&&!isLeader())}
 function sweep(type,f0,f1,dur,vol=.1,lp=2000){if(!actx||!audible())return;try{const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain(),f=actx.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+dur*.15);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(f).connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+.1)}catch(e){}}
 function chords(seq,type='triangle',vol=.07){if(!actx||!audible())return;try{let t=actx.currentTime+.02;seq.forEach(([notes,dur])=>{notes.forEach(fr=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.04);g.gain.setValueAtTime(vol,t+dur*.6);g.gain.exponentialRampToValueAtTime(.001,t+dur*1.25);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur*1.3)});t+=dur})}catch(e){}}
@@ -1951,6 +1972,7 @@ function renderHost(){
   <p class="sm" id="agnow" style="margin:8px 0 8px">${S.segT==null?'The clock starts with your first Next or Go.':''}</p>
   <div class="agl">${(()=>{let t=evStart();return AG.map((x,i)=>{const st=t;t+=agMin(i)*60000;const lg=(S.segLog||{})[i],cur=S.segT!=null&&i===S.seg;return `<div class="agr${cur?' cur':lg?' done':''}"><span class="agt">${clk(st)}</span><b>${x[0]}</b><span class="agm"><button data-h="agm" data-i="${i}" data-d="-1" aria-label="One minute less">−</button>${agMin(i)}′<button data-h="agm" data-i="${i}" data-d="1" aria-label="One minute more">+</button></span><span class="aga">${cur?'now':lg?mmss(lg):''}</span><button class="btn ${cur?'p':''}" data-h="seg" data-v="${i}">Go</button></div>`}).join('')})()}</div>
   <div class="row" style="margin-top:8px"><span class="sm">Timer on the big screen</span><button class="btn ${S.tshow!==false?'p':'g'}" data-h="tshow">${S.tshow!==false?'On':'Off'}</button><button class="btn g" data-h="clock0">Restart the clock here</button></div></div>
+  <div class="hsec"><h3>Sound effects</h3><p id="sndl" class="sm" style="margin:0 0 8px">${sndState().why}</p><div class="row"><button class="btn ${SND?'p':'g'}" data-h="sound">${SND?'Sound on':'Sound off'}</button><button class="btn" data-h="sndtest">Play a test sound</button></div><p class="sm" style="margin-top:8px">The test plays on whichever screen has the sound. On an iPhone or iPad, the side switch must not be on silent.</p></div>
   <div class="hsec"><h3>Music · arrival and break</h3><p class="sm">Paste a playlist link from YouTube, Spotify, Apple Music or Amazon Music. The player appears on the big screen during that session.</p>
   ${[['arrive','Arrival and seating'],['break','Break']].map(([k,l])=>{const v=(S.mus||{})[k]||'',e=musicEmbed(v);return `<p class="sm" style="margin:10px 0 4px;color:var(--ink)">${l}</p><input id="hmus_${k}" placeholder="https://…" value="${esc(musDraft['hmus_'+k]!=null?musDraft['hmus_'+k]:v)}">${e?`<p class="sm ${e.src?'good':'bad'}" style="margin:4px 0 0">${e.src?e.s+' link saved. '+(e.s==='YouTube'?'It starts by itself if that window has been clicked once.':'Press play in the player on the big screen. Sign in to '+e.s+' in that browser for full tracks.'):'This is not a music link I can show as a player.'} <a href="${esc(v)}" target="_blank" rel="noopener" style="color:inherit">Open ↗</a></p>`:''}`}).join('')}
   <div class="row" style="margin-top:10px"><button class="btn" data-h="music">Save music links</button></div></div>
@@ -2018,6 +2040,7 @@ function hostClick(e){
     if(h==='week')cmd({c:'week'});
     if(h==='crews')cmd({c:'crews',v:+b.dataset.v});
     if(h==='join')cmd({c:'join',v:$('hjoin').value.trim()});
+    if(h==='sndtest'){wake();cmd({c:'sndtest'})}
     if(h==='evset'){const d=$('hevd').value,t=$('hevt').value;delete musDraft.hevd;delete musDraft.hevt;cmd({c:'evset',d,t})}
     if(h==='music'){const a=$('hmus_arrive').value,bb=$('hmus_break').value;delete musDraft.hmus_arrive;delete musDraft.hmus_break;cmd({c:'music',a,b:bb})}
     if(h==='reset'){if(b.dataset.sure){cmd({c:'reset'});$('host').scrollTop=0}else{b.dataset.sure=1;b.textContent='Tap again to erase everything';return}}

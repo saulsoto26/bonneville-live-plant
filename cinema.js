@@ -95,6 +95,34 @@ function build(){
 #cine .scan{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 2px,transparent 2px 5px);transition:opacity .3s}
 #cine.rewind .scan{opacity:1;animation:scn .3s steps(3) infinite}
 @keyframes scn{50%{transform:translateY(3px)}}
+.ann{position:absolute;left:5cqw;top:22cqh;display:flex;gap:.5cqw;flex-wrap:wrap}.ann span{font:600 1.05cqw Poppins,sans-serif;letter-spacing:.08em;padding:.5cqw .9cqw;border:1px solid #3A3A3E;background:rgba(20,20,22,.88);color:#8A8A8D;border-radius:.3cqw}
+.ann span:first-child{background:none;border-color:transparent;color:#F5F3EF}.ann .am{color:#141414;background:#E3B23C;border-color:#E3B23C;animation:cbl .5s infinite}.ann .rd{color:#fff;background:#C8322C;border-color:#C8322C;box-shadow:0 0 2cqw #C8322C;animation:cbl .25s infinite}
+.blk{position:absolute;inset:0;background:#000;z-index:5}
+.slam{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}.slam b{display:block;font:700 12cqw/1 Lora,serif;color:#fff;letter-spacing:.04em;text-shadow:0 0 5cqw #C8322C,0 .35cqw 0 #7d0d11;animation:slam .5s cubic-bezier(.2,1.4,.4,1) both}
+.slam span{display:block;font:600 1.7cqw Poppins,sans-serif;letter-spacing:.45em;color:#FFB4AE;margin-top:1.2cqw;animation:fu .6s .55s both}
+@keyframes slam{from{transform:scale(3.2);opacity:0;filter:blur(14px)}to{transform:none;opacity:1;filter:none}}
+.imp{position:absolute;top:13cqh;left:5cqw;right:5cqw;display:flex;gap:4cqw}.imp div{animation:slam .45s cubic-bezier(.2,1.3,.4,1) both}.imp small{display:block;font:600 1.15cqw Poppins,sans-serif;color:#E2574F}
+.imp b{display:block;font:700 clamp(40px,5.6cqw,96px)/1.05 Lora,serif;color:#F5F3EF;text-shadow:0 0 3cqw rgba(200,50,44,.55)}.imp span{font:400 1.15cqw Poppins,sans-serif;color:#A9A9AD}
+.tt{position:absolute;inset:0;overflow:hidden;background:radial-gradient(circle,rgba(8,14,30,.25) 0,rgba(4,6,14,.82) 75%)}
+.ttr{position:absolute;left:50%;top:50%;width:240cqw;height:240cqw;margin:-120cqw;background:repeating-conic-gradient(from 0deg,rgba(150,200,255,0) 0 4deg,rgba(160,210,255,.26) 4deg 5deg,rgba(255,255,255,0) 5deg 11deg,rgba(255,120,110,.2) 11deg 12deg);-webkit-mask:radial-gradient(circle,transparent 7%,#000 38%);mask:radial-gradient(circle,transparent 7%,#000 38%);animation:ttspin 1.5s linear infinite reverse}
+@keyframes ttspin{to{transform:rotate(360deg)}}
+.ttg i{position:absolute;left:50%;top:50%;width:26cqw;height:26cqw;margin:-13cqw;border:.22cqw solid rgba(170,215,255,.75);border-radius:50%;box-shadow:0 0 3cqw rgba(120,190,255,.6),inset 0 0 3cqw rgba(120,190,255,.35);opacity:0;animation:ttring 1.2s linear infinite}
+@keyframes ttring{from{transform:scale(5);opacity:0}25%{opacity:.9}to{transform:scale(.08);opacity:0}}
+.ttv span{position:absolute;left:0;white-space:nowrap;font:700 2.6cqw Poppins,sans-serif;letter-spacing:.12em;color:rgba(255,255,255,.85);text-shadow:-.3cqw 0 #ff4d4d,.3cqw 0 #4dd8ff;opacity:0;animation:ttword .9s linear both}
+@keyframes ttword{from{transform:translateX(-40cqw) skewX(-20deg);opacity:0;filter:blur(0)}15%{opacity:.95}to{transform:translateX(120cqw) skewX(-20deg);opacity:0;filter:blur(5px)}}
+.ttc{position:absolute;left:50%;top:50%;width:46cqw;height:46cqw;margin:-23cqw;opacity:.16}.ttc .hh{animation:ttspin 1.2s linear infinite reverse}.ttc .mh{animation:ttspin .25s linear infinite reverse}
+.ttd{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:700 15cqw/1 Lora,serif;color:#fff;letter-spacing:.04em;text-shadow:-.5cqw 0 #ff3b3b,.5cqw 0 #3bd8ff,0 0 6cqw rgba(140,200,255,.9)}
+.ttd.f{animation:ttflip .09s ease-out}@keyframes ttflip{from{transform:translateY(-62%) scaleY(.6) skewX(-10deg);filter:blur(3px);opacity:.6}to{transform:translateY(-50%);filter:none;opacity:1}}
+.ttl{position:absolute;top:13cqh;left:5cqw;font:700 clamp(22px,2.2cqw,38px) Poppins,sans-serif;color:#F5F3EF;letter-spacing:.3em;animation:cbl .5s infinite}
+.wht{position:absolute;inset:0;background:#fff;z-index:3;animation:wht 1s ease-out forwards;pointer-events:none}@keyframes wht{from{opacity:1}to{opacity:0}}
+.arr{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(circle,rgba(10,16,28,.35),rgba(5,8,14,.9));animation:arrout .5s 2.2s forwards}
+@keyframes arrout{to{opacity:0}}
+.arr small{font:600 1.5cqw Poppins,sans-serif;letter-spacing:.7em;color:#E2574F;animation:fu .7s .3s both}
+.arr b{position:relative;display:block;font:700 11cqw/1.05 Lora,serif;color:#fff;text-shadow:0 0 5cqw rgba(140,200,255,.6);animation:arrin 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes arrin{from{letter-spacing:.5em;opacity:0;filter:blur(10px);transform:scale(1.15)}to{letter-spacing:.06em;opacity:1;filter:none;transform:none}}
+.arr i{position:absolute;top:30%;bottom:30%;left:-30%;width:22%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:arrsw 1.3s .7s ease-in-out forwards;mix-blend-mode:screen}
+@keyframes arrsw{to{left:120%}}
+.arr span{font:400 1.7cqw Poppins,sans-serif;color:#D9D9DB;margin-top:1.4cqw;animation:fu .7s 1.1s both}
 .rwl{position:absolute;top:18cqh;left:5cqw;font:700 clamp(30px,3cqw,48px) Poppins;color:#F5F3EF;letter-spacing:.06em;animation:cbl .5s infinite}
 .grain{position:absolute;inset:-50%;z-index:6;pointer-events:none;opacity:.07;background-image:url(grain.png);animation:grn .8s steps(4) infinite}
 @keyframes grn{25%{transform:translate(3%,-2%)}50%{transform:translate(-2%,3%)}75%{transform:translate(2%,2%)}}
@@ -452,13 +480,23 @@ const SC=[
  // III · the night it broke
  ()=>{base();amb({plant:.5,wind:.2,tension:.4});later(300,()=>sfx('riser'));chapter('III','The night it broke');lights(.95);setCam({x:2150,y:380,w:820});setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});
    caption('Last winter · February 3','3:17 AM. GT-2.','',600);
-   later(2600,()=>{root.classList.add('flash');const r=svg.querySelector('#gt2rot');r.classList.add('off','alarm');sfx('alarm');sfx('powerdown');amb({plant:.1,wind:.45,tension:.6,heart:1});shake();sparks(2420,600);svg.querySelector('#pl2').style.display='none';caption('Last winter · February 3','3:17 AM. GT-2 trips.','',0)});
-   later(3000,()=>setHud({out:[750,500,2400],red:1,dem:[0,738]}));
-   later(3400,()=>{svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'))});
-   later(5200,()=>camTo({x:150,y:280,w:1500},3200));
-   later(7200,()=>{lights(.5,3000);caption('Last winter · February 3','The cooperative buys power at $210 per MWh.','',0);
-     ovr.innerHTML=`<div style="position:absolute;top:14cqh;left:5cqw;font:600 15px Poppins;color:#E2574F">Replacement power bought<div id="money" style="font:700 clamp(48px,6cqw,92px) Lora,serif;color:#F5F3EF">$0</div><div style="color:#A9A9AD;font-weight:400">250 MW short · $52,500 every hour · 31 hours</div></div>`;
-     count(root.querySelector('#money'),0,1627500,9000,v=>'$'+v.toLocaleString())})},
+   const ann=(c,t)=>{const e=root.querySelector('#an1');if(e){e.className=c;e.textContent=t}};
+   ovr.innerHTML=`<div class="ann fu"><span>GT-2 CONTROL</span><span id="an1">EXH SPREAD</span><span>VIBRATION</span><span>LUBE OIL</span><span>FLAME</span></div>`;
+   camTo({x:2260,y:450,w:600},2600);
+   later(900,()=>{ann('am','EXH SPREAD HIGH');sfx('tick')});
+   later(1900,()=>{ann('rd','EXH SPREAD HI-HI');amb({plant:.5,wind:.2,tension:.7,heart:1});sfx('tick')});
+   later(2800,()=>{const k=document.createElement('div');k.className='blk';ovr.appendChild(k);later(150,()=>k.remove())});
+   later(2950,()=>{root.classList.add('flash');const r=svg.querySelector('#gt2rot');r.classList.add('off','alarm');sfx('alarm');sfx('powerdown');sfx('boom');amb({plant:.1,wind:.45,tension:.6,heart:1});shake();sparks(2420,600);svg.querySelector('#pl2').style.display='none';
+     root.querySelectorAll('.ann span').forEach((e,i)=>{if(i){e.className='rd'}});ann('rd','TURBINE TRIP');
+     caption('','','',0);ovr.insertAdjacentHTML('beforeend',`<div class="slam"><b>GT-2 TRIPPED</b><span>250 MW GONE IN SECONDS</span></div>`)});
+   later(3350,()=>{shake();sparks(2380,570)});later(3800,()=>{sparks(2460,620)});
+   later(3300,()=>setHud({out:[750,500,2400],red:1,dem:[0,738]}));
+   later(3700,()=>{svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'))});
+   later(6000,()=>{ovr.innerHTML='';camTo({x:150,y:280,w:1500},3200)});
+   later(8000,()=>{lights(.5,3000);sfx('low');caption('Last winter · February 3','The cooperative buys power at $210 per MWh.','',0);
+     ovr.innerHTML=`<div class="imp"><div style="animation-delay:.1s"><small>Capacity lost</small><b>250 MW</b><span>one third of the plant</span></div><div style="animation-delay:1.1s"><small>Time to restore</small><b>31 hours</b><span>in the coldest week of the year</span></div><div style="animation-delay:2.1s"><small>Replacement power bought</small><b id="money">$0</b><span>$52,500 every hour</span></div></div>`;
+     [100,1100,2100].forEach(t=>later(t,()=>sfx('boom')));
+     later(2200,()=>count(root.querySelector('#money'),0,1627500,7000,v=>'$'+v.toLocaleString()))})},
  ()=>{base();lights(.95);root.classList.add('flash');setCam({x:2150,y:300,w:1000});setHud(null);svg.querySelector('#pl2').style.display='none';rotors(true);svg.querySelector('#gt2rot').classList.add('off');
    amb({wind:.3,tension:.4,heart:1});
    caption('The investigation','The warning was there for three weeks.','Exhaust temperature spread on GT-2 had been climbing since January 13. The data was in the historian. Nobody owned the risk.',800);
@@ -489,16 +527,29 @@ const SC=[
    later(1400,()=>ovr.querySelectorAll('.jr i').forEach((x,i)=>later(i*450,()=>{x.style.width=x.dataset.w+'%';sfx('tick')})));
    later(4200,()=>{root.querySelector('#capb').style.width='100%';count(root.querySelector('#capt'),0,105,1800,v=>v+'% · scheduled slightly above capacity')});
    later(5600,()=>caption('3 · Planning & Scheduling','Is the work ready, and done on time?','Package to ≥85% readiness, find the key blocker, rank by risk, load the week by capacity.',0))},
- // VI · rewind
- ()=>{base();amb({tension:.3});sfx('rewind');chapter('VI','Rewind');lights(.95);setCam({x:150,y:280,w:1500});root.classList.add('rewind');setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});
-   ovr.innerHTML=`<div class="rwl">◀◀ REWIND · BACK TO JANUARY 13</div>`;
-   const days=['Feb 3','Feb 1','Jan 29','Jan 26','Jan 23','Jan 20','Jan 17','Jan 15','Jan 13'];days.forEach((d,i)=>later(i*180,()=>{$h('h-clock').textContent=d}));
-   camTo({x:2150,y:300,w:1100},2200);sfx('whoosh');
-   later(2400,()=>{root.classList.remove('rewind');ovr.innerHTML='';amb({plant:.45,hum:.2});caption('Same plant. Same failure. Different decisions.','This time, the crew sees it coming.','',0)});
+ // VI · rewind: travel back three weeks
+ ()=>{base();amb({tension:.5,wind:.35,heart:1});chapter('VI','Rewind');
+   lights(.5);root.classList.add('flash');setCam({x:150,y:280,w:1500});svg.querySelector('#gt2rot').classList.add('off');svg.querySelector('#pl2').style.display='none';svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'));
+   setHud({clock:'Feb 4',temp:'−6°F',dem:[0,738],out:[0,500],red:1});
+   caption('31 hours. $1,627,500. One cracked liner.','What if we could go back?','',300);
+   const T1=3000,TT=4400,T2=T1+TT,T3=T2+2700,T4=T3+1100;
+   later(T1,()=>{caption('','','',0);root.classList.remove('flash');root.classList.add('rewind');sfx('warp');sfx('riser');
+     const W=['$1,627,500','31 HOURS','250 MW SHORT','3:17 AM · TRIP','ALARM','EXHAUST SPREAD ↑','CRACKED LINER','NOBODY OWNED THE RISK'];
+     ovr.innerHTML=`<div class="tt"><div class="ttr"></div><div class="ttg">${[0,1,2,3,4,5].map(i=>`<i style="animation-delay:${i*.2}s"></i>`).join('')}</div>
+       <div class="ttv">${W.map((w,i)=>`<span style="top:${[16,74,30,84,22,66,40,78][i]}%;animation-delay:${.25+i*.45}s">${w}</span>`).join('')}</div>
+       <svg class="ttc" viewBox="-50 -50 100 100"><circle r="46" fill="none" stroke="#fff" stroke-width="2.5"/>${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<line x1="0" y1="-40" x2="0" y2="-45" stroke="#fff" stroke-width="2" transform="rotate(${i*30})"/>`).join('')}<line class="hh" x1="0" y1="0" x2="0" y2="-24" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line class="mh" x1="0" y1="0" x2="0" y2="-36" stroke="#FF6A5F" stroke-width="2.5" stroke-linecap="round"/></svg>
+       <div class="ttd" id="ttd">FEB 3</div><div class="ttl">◀◀ REWIND</div></div>`;
+     camTo({x:2150,y:300,w:1100},TT-300);
+     const D=['FEB 3','FEB 2','FEB 1','JAN 31','JAN 30','JAN 29','JAN 28','JAN 27','JAN 26','JAN 25','JAN 24','JAN 23','JAN 22','JAN 21','JAN 20','JAN 19','JAN 18','JAN 17','JAN 16','JAN 15','JAN 14','JAN 13'];
+     D.forEach((d,i)=>{const k=i/(D.length-1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;later(300+(TT-700)*e,()=>{const el=root.querySelector('#ttd');if(!el)return;el.textContent=d;el.classList.remove('f');void el.offsetWidth;el.classList.add('f');$h('h-clock').textContent=d[0]+d.slice(1,3).toLowerCase()+d.slice(3);if(i%3===0)sfx('tick')})})});
+   later(T2,()=>{sfx('boom');shake();root.classList.remove('rewind');svg.querySelector('#gt2rot').classList.remove('off','alarm');svg.querySelector('#pl2').style.display='';svg.querySelectorAll('#lines .pw').forEach(p=>p.classList.remove('off'));lights(.95);
+     setHud({clock:'Jan 13',temp:'−6°F',dem:[0,738],out:[0,750]});amb({plant:.45,hum:.2,city:.3});
+     ovr.innerHTML=`<div class="wht"></div><div class="arr"><small>THREE WEEKS EARLIER</small><b>JANUARY 13</b><i></i><span>The warning has just appeared.</span></div>`;later(500,()=>sfx('warm'))});
+   later(T3,()=>{ovr.innerHTML='';caption('Same plant. Same failure. Different decisions.','This time, the crew sees it coming.','',0)});
    const steps=[['op','January 13','Operator','Exhaust spread rising on GT-2. Work request raised, P2.'],['re','January 14','Reliability Engineer','High-risk asset, known failure mode: condition-based task triggered.'],['pl','January 20','Planner','Liner kit, borescope, permits: package 90% ready.'],['su','January 25','Supervisor','Scheduled for the low-demand window: January 26, 1–7 AM.'],['te','January 26','Technician','Cracked liner replaced. As-found data back to the engineer.']];
-   later(3600,()=>{ovr.innerHTML=`<div class="tl">${steps.map(x=>`<div class="st" id="st-${x[0]}">${role(x[0])}<div><b>${x[1]} · ${x[2]}</b><span>${x[3]}</span></div></div>`).join('<i class="ar">→</i>')}</div>`;
+   later(T4,()=>{ovr.innerHTML=`<div class="tl">${steps.map(x=>`<div class="st" id="st-${x[0]}">${role(x[0])}<div><b>${x[1]} · ${x[2]}</b><span>${x[3]}</span></div></div>`).join('<i class="ar">→</i>')}</div>`;
      steps.forEach((x,i)=>later(600+i*2000,()=>{root.querySelector('#st-'+x[0]).classList.add('on');sfx('tick')}))});
-   later(3600+600+5*2000+800,()=>{setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});camTo({x:150,y:280,w:1500},3000);caption('February 3 · 3:17 AM','Nothing happens.','GT-2 keeps running. The city stays warm. <b style="color:#F5F3EF">That is what delivery protection looks like.</b>',1200);later(1800,()=>{sfx('warm');amb({city:.55,plant:.3,hum:.2})})})},
+   later(T4+600+5*2000+800,()=>{setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});camTo({x:150,y:280,w:1500},3000);caption('February 3 · 3:17 AM','Nothing happens.','GT-2 keeps running. The city stays warm. <b style="color:#F5F3EF">That is what delivery protection looks like.</b>',1200);later(1800,()=>{sfx('warm');amb({city:.55,plant:.3,hum:.2})})})},
  // benefits
  ()=>{base();lights(.95);svg.querySelector('#dawn').setAttribute('opacity',.7);amb({city:.4,plant:.3});setCam({x:1990,y:240,w:1600});setHud(null);$h('cdim').classList.add('on');
    const rows=[['Forced outage rate (EFOR)','6.8%','2.9%',68,29],['Reactive work','62%','30%',62,30],['Schedule compliance','41%','88%',41,88],['Replacement power bought','$9.4M','$1.8M',94,18]];

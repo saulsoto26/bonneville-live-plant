@@ -604,7 +604,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b58';
+const BUILD='b59';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -864,7 +864,7 @@ function autoplay(aid,role,ph){
   if(role==='te'&&ph==='schedule'){const R=results(aid);set('exec',Object.fromEntries(R.reg.map(j=>[j.id,{a:'Degraded'}])))}
 }
 // ---- opening as a video: scene lengths (seconds), pause, auto-advance ----
-const SD=[30,35,35,40,35,45,40,40,45,45,45,40,40,90,45,75,120,60,75,45];
+const SD=[30,35,35,40,35,45,40,40,45,45,45,45,40,90,45,75,120,60,75,45];
 const sdur=i=>(SD[i]||40)*1000,scEl=()=>S.sT==null?0:S.pz?S.sP:Date.now()-S.sT;
 function scTrack(){if(PH[S.phase][0]==='intro'&&!S.hold){if(S.sK!==S.scene||S.sT==null){S.sK=S.scene;S.sT=Date.now();S.sP=0;S.pz=false}}else{S.sK=-1;S.sT=null;S.pz=false}}
 setInterval(()=>{try{if(isLeader()&&S.play&&!S.pz&&PH[S.phase][0]==='intro'&&!S.hold&&S.sT!=null&&scEl()>=sdur(S.scene)){if(S.scene<SCENES.length-1)cmd({c:'adv',d:1});else cmd({c:'play'})}}catch(e){}},500);
@@ -1248,6 +1248,8 @@ function tone(notes,type='sine',vol=.12){
 }
 const sfx=window.__sfx={chime:()=>tone([[660,.18],[880,.18],[1320,.35]]),whoosh:()=>tone([[70,.6]],'sine',.25),alarm:()=>tone([[440,.25],[330,.25],[440,.25],[330,.25]],'square',.06),fanfare:()=>tone([[523,.2],[659,.2],[784,.2],[1047,.6]],'triangle',.14),tick:()=>tone([[1200,.05]],'square',.03),low:()=>tone([[180,.25],[140,.3]],'sawtooth',.06),
   join:()=>tone([[784,.09],[1175,.1],[1568,.28]],'sine',.13),
+  boom:()=>{sweep('sine',120,26,1.7,.5,420);sweep('sawtooth',80,30,1.1,.16,260)},
+  warp:()=>{for(let i=0;i<9;i++)setTimeout(()=>sweep('sawtooth',1900-i*150,170,.44,.055,5000),i*460);sweep('sine',1500,110,4.3,.05,6000)},
   riser:()=>{sweep('sawtooth',70,520,2.4,.1,1400);sweep('sine',200,1800,2.4,.05,6000)},
   powerdown:()=>{sweep('sawtooth',260,28,2.8,.16,900);sweep('sine',1900,60,2.2,.05,6000)},
   rewind:()=>{sweep('sawtooth',160,1900,1,.08,5000);setTimeout(()=>sweep('sawtooth',200,2400,.9,.07,5000),700)},

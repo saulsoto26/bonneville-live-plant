@@ -142,6 +142,13 @@ function build(){
 .bfacts{display:grid;gap:8px;margin-top:20px}
 .bfacts div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;background:rgba(20,20,22,.8);border:1px solid #3A3A3E;border-radius:10px;padding:10px 14px}
 .bfacts span{color:#E2574F;font:600 14px Poppins}.bfacts b{color:#F5F3EF;font:500 17px Poppins}
+.vk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:4cqw;align-items:center;width:100%;max-width:1250px;text-align:left}
+.vkn{display:flex;align-items:center;gap:18px;margin-top:18px}.vkn b{font:700 clamp(70px,10cqw,150px)/1 Lora,serif;color:#F5F3EF}.vkn>span{font-size:clamp(16px,1.6cqw,22px);color:#D9D9DB;line-height:1.3}
+.vkc{background:rgba(20,20,22,.86);border:1px solid #3A3A3E;border-left:5px solid #C8322C;border-radius:12px;padding:16px 20px;margin-bottom:12px}
+.vkc span{font:600 13px Poppins;color:#E2574F}.vkc b{display:block;font:700 clamp(20px,2.1cqw,30px) Lora,serif;color:#F5F3EF;margin:2px 0 4px}.vkc p{margin:0;color:#D9D9DB;font-size:15px}
+.vkf{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:6px}
+.vkf div{background:rgba(20,20,22,.8);border:1px solid #3A3A3E;border-radius:10px;padding:10px 4px 8px;text-align:center;font-size:12px;color:#F5F3EF;line-height:1.2}
+.vkf svg{display:block;width:34px;height:34px;margin:0 auto 6px;fill:none;stroke:#E2574F;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){#cine *{animation:none!important;transition:none!important}}
 </style>
 <svg id="cw" viewBox="0 280 1300 731" preserveAspectRatio="xMidYMid slice"></svg><canvas id="snow"></canvas><div class="vig"></div><div class="dim" id="cdim"></div>
@@ -374,19 +381,24 @@ const SC=[
    rows.forEach((r,i)=>later(1500+i*500,()=>{const x=ovr.querySelectorAll('.b1')[i];x.style.width=x.dataset.w+'%';sfx('tick')}))},
  // who is guiding the room: VisualK
  ()=>{base();amb({plant:.3,city:.25});lights(.95);svg.querySelector('#dawn').setAttribute('opacity',.85);setCam({x:1990,y:240,w:1600});camTo({x:2040,y:260,w:1520},12000);setHud(null);$h('cdim').classList.add('on');
-   ovr.innerHTML=`<div style="width:100%;max-width:1200px;text-align:center"><div class="kick fu">Your guides today</div>
-   <img src="logo.png" alt="VisualK" class="fu" style="animation-delay:.3s;height:clamp(60px,9cqw,120px);margin:14px 0 6px">
-   <div class="lead fu" style="animation-delay:.8s;margin-top:6px">Reliability and asset management consulting. We help plants know their risk, choose the right maintenance and get the work done on time.</div>
-   <div class="disc">${[['Risk & reliability','Asset Risk Analysis, RCM and maintenance strategy','ISO 55001 · ISO 31000 · SAE JA1011'],['Planning & scheduling','Work readiness, capacity-based schedules and KPIs','Doc Palmer · SMRP · EN 15341'],['EAM & APM systems','Design, implementation and data that people use','HxGN EAM · Infor EAM · Maximo · SAP PM']].map((x,i)=>`<div class="fu" style="animation-delay:${1.4+i*.5}s"><span class="n">${i+1}</span><b>${x[0]}</b><div style="color:#F5F3EF;font-size:16px">${x[1]}</div><i>${x[2]}</i></div>`).join('')}</div>
-   <div class="chain fu" style="animation-delay:3.2s">${['Oil & Gas','Manufacturing','Utilities & Energy','Pharmaceutical','Government'].map(x=>`<span style="animation:none">${x}</span>`).join('')}</div>
-   <p class="fu" style="animation-delay:3.6s;color:#A9A9AD;font-size:16px;margin-top:16px">visualk.com</p></div>`;
+   const ic={cc:'<path d="M4 30V14l10-4v20M14 30V8h8v22M22 30V16l8 3v11M2 30h30"/><path d="M17 8V3M19 8V4"/>',st:'<circle cx="17" cy="18" r="10"/><path d="M17 8v20M7 18h20M10 11l14 14M24 11L10 25"/>',gt:'<path d="M3 12h7l14-4v20l-14-4H3z"/><path d="M24 14h7v8h-7"/>',di:'<rect x="5" y="10" width="24" height="16" rx="2"/><path d="M10 10V5h6v5M20 26v4M12 26v4M9 16h16M9 20h16"/>',so:'<circle cx="17" cy="17" r="6"/><path d="M17 3v5M17 26v5M3 17h5M26 17h5M7 7l4 4M23 23l4 4M27 7l-4 4M11 23l-4 4"/>',hy:'<path d="M3 12c4-4 6 4 10 0s6 4 10 0 6 4 8 2M3 20c4-4 6 4 10 0s6 4 10 0 6 4 8 2M3 28c4-4 6 4 10 0s6 4 10 0 6 4 8 2"/>',wi:'<path d="M17 17v15M17 17L8 4M17 17l14-3M17 17L9 27"/><circle cx="17" cy="17" r="2.5"/>'};
+   const fleet=[['cc','Combined cycle'],['st','Steam'],['gt','Gas turbine'],['di','Diesel'],['so','Solar'],['hy','Hydro'],['wi','Wind']];
+   ovr.innerHTML=`<div class="vk"><div class="vkl"><div class="kick fu">Your guides today</div>
+   <img src="logo.png" alt="VisualK" class="fu" style="animation-delay:.3s;height:clamp(54px,7cqw,96px);margin:12px 0 4px;display:block">
+   <div class="h1 fu" style="animation-delay:.7s;font-size:clamp(30px,3.6cqw,52px)">Specialized in power generation.</div>
+   <div class="vkn fu" style="animation-delay:1.2s"><b><span data-vk="48">0</span>+</b><span>power generation plants<br>supported by our team</span></div>
+   <p class="fu" style="animation-delay:3.9s;color:#A9A9AD;font-size:16px;margin:14px 0 0">Reliability and asset management consulting · visualk.com</p></div>
+   <div class="vkr"><div class="vkc fu" style="animation-delay:1.8s"><span>Enterprise asset management</span><b>PowerGen Edition for Octave Attune EAM</b><p>An EAM edition built around generation assets, from the asset structure to the work process.</p></div>
+   <div class="vkc fu" style="animation-delay:2.3s"><span>MRO control</span><b>Verusen</b><p>Materials and spare-parts intelligence, so the part is on the shelf when the work is ready.</p></div>
+   <div class="vkf">${fleet.map((x,i)=>`<div class="fu" style="animation-delay:${2.8+i*.13}s"><svg viewBox="0 0 34 34">${ic[x[0]]}</svg>${x[1]}</div>`).join('')}</div></div></div>`;
+   later(1500,()=>{const e=ovr.querySelector('[data-vk]');if(e)count(e,0,48,1600,v=>v)});
    later(300,()=>sfx('whoosh'));later(1500,()=>sfx('tick'))},
  // the facilitator
  ()=>{base();amb({plant:.3,city:.25});lights(.95);svg.querySelector('#dawn').setAttribute('opacity',.85);setCam({x:2040,y:260,w:1520});camTo({x:2000,y:300,w:1480},12000);setHud(null);$h('cdim').classList.add('on');
    ovr.innerHTML=`<div class="bio"><div class="bph fu"><span>SS</span><img src="saul.jpg" alt="" onerror="this.remove()"></div>
    <div><div class="kick fu" style="animation-delay:.2s">Your facilitator</div><div class="h1 fu" style="animation-delay:.4s">Saul Soto</div>
    <div class="lead fu" style="animation-delay:.8s;margin:8px 0 0">Senior Consultant · VisualK</div>
-   <div class="bfacts">${[['Focus','Reliability, asset management and EAM / CMMS consulting'],['Systems','HxGN EAM · Infor EAM · Maximo · SAP PM'],['Industries','Oil & Gas · Manufacturing · Utilities & Energy · Pharmaceutical · Government'],['Based in','Puerto Rico · works in English and Spanish']].map((x,i)=>`<div class="fu" style="animation-delay:${1.3+i*.4}s"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>
+   <div class="bfacts">${[['Focus','Reliability, asset management and EAM / CMMS consulting'],['Power generation','Combined cycle, diesel and renewable plants'],['Systems','Octave Attune EAM · Infor EAM · Maximo · SAP PM'],['Based in','Puerto Rico · works in English and Spanish']].map((x,i)=>`<div class="fu" style="animation-delay:${1.3+i*.4}s"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div>
    <p class="fu" style="animation-delay:3.2s;color:#D9D9DB;font-size:17px;margin:18px 0 0">PGU201 · Risk-Driven Reliability for Power Generation: From Asset Risk to Schedule</p>
    <p class="fu" style="animation-delay:3.5s;color:#A9A9AD;font-size:16px;margin:6px 0 0">saul.soto@visualk.com</p></div></div>`;
    later(300,()=>sfx('whoosh'));later(600,()=>sfx('chime'))},

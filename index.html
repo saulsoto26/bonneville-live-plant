@@ -123,7 +123,7 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 #segt.warn{border-color:#D9A23B}#segt.warn u{background:#D9A23B}#segt.over{border-color:#C8322C;box-shadow:0 0 18px rgba(200,50,44,.6)}#segt.over u{background:#C8322C}#segt.over span{color:#FF7A72}
 .hold{text-align:center;max-width:1100px}.hold img{height:clamp(50px,6vw,90px);margin-bottom:26px}.hold .q{font:700 clamp(36px,5vw,76px)/1.08 Lora,serif;color:#F5F3EF;margin:10px 0 18px}.hold p{font-size:clamp(17px,1.8vw,26px);color:#D9D9DB;margin:0 auto;max-width:860px}
 .hc{margin-top:34px;display:inline-flex;align-items:baseline;gap:18px;background:rgba(36,36,38,.9);border:2px solid #C8322C;border-radius:18px;padding:12px 30px}.hc span{font-size:20px;color:#A9A9AD}.hc b{font:700 clamp(48px,6vw,92px)/1 Lora,serif;color:#F5F3EF;font-variant-numeric:tabular-nums}
-.vt{display:flex;align-items:center;gap:8px;margin-top:12px}.vt #vtt{font-variant-numeric:tabular-nums;color:var(--ink);margin-left:6px}.vt .btn{min-height:36px;white-space:nowrap;padding-left:12px;padding-right:12px}.vt #vtt,.vt .sm{white-space:nowrap}
+.vt{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}.vt #vtt{font-variant-numeric:tabular-nums;color:var(--ink);margin-left:6px}.vt .btn{min-height:36px;white-space:nowrap;padding-left:12px;padding-right:12px}.vt #vtt,.vt .sm{white-space:nowrap}
 .vbar{display:flex;gap:2px;margin-top:8px;height:16px}.vbar button{position:relative;min-width:0;padding:0;border-radius:3px;background:var(--c3);overflow:hidden}.vbar button.dn{background:#8a3a36}.vbar button.cu{box-shadow:0 0 0 1.5px var(--red)}.vbar button:hover{filter:brightness(1.4)}
 .vbar u{position:absolute;left:0;top:0;bottom:0;background:var(--red);width:0}.vlab{display:flex;gap:2px;margin-top:4px;font-size:11px;color:var(--mu)}.vlab span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-top:2px solid var(--line);padding-top:2px}
 .botg{display:grid;gap:6px}.botg>div{display:flex;align-items:center;gap:5px}.botg b{width:58px;font-size:13px;color:var(--cc)}
@@ -342,6 +342,8 @@ b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color
 #mon{position:fixed;top:0;left:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:#141414;z-index:1}
 #mon #stage{height:900px;width:1600px}
 #monl{position:fixed;z-index:31;font-size:12px;font-weight:600;color:#fff;background:var(--red);padding:2px 10px;border-radius:10px}
+#deck{position:fixed;bottom:0;z-index:29;overflow:auto;padding:4px 12px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px;align-content:start;background:#151517}
+#deck.hide{display:none}#deck{align-items:start}#deck .hsec{margin-top:0;order:3}#deck .hsec h3{font-size:16px}#deck>.hsec:nth-child(3){order:1}#deck>.hsec:nth-child(2){order:2}#deck>.hsec:nth-child(1){order:9}
 #host h2{font-size:22px;display:flex;justify-content:space-between;align-items:center}
 .hsec{background:var(--c2);border-radius:10px;padding:12px;margin-top:12px}
 .hsec h3{font-size:15px;margin-bottom:8px}
@@ -630,7 +632,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b64';
+const BUILD='b65';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1911,14 +1913,14 @@ function renderHost(){
   const ph=PH[S.phase][0];
   const np=Object.keys(S.players).length;
   const sc=H.scrollTop;
-  H.innerHTML=`<h2>Facilitator ${view==='host'?'':'<button class="x" id="hx" aria-label="Close">×</button>'}</h2>
+  let HH=`<h2>Facilitator ${view==='host'?'':'<button class="x" id="hx" aria-label="Close">×</button>'}</h2>
   <p class="sm">${isLeader()?'This screen runs the game.':'Remote control: the big screen runs the game.'} ${np} players registered.</p>
 
   ${fbOn&&canLead()&&!iLead&&leaderSeen?`<div class="hsec" style="border:1px solid var(--line)"><p class="sm" style="margin:0 0 8px">Another screen is running the game. Your controls here work through it, and this screen takes over by itself if that one stops answering.</p><button class="btn" data-h="takelead">Run the game from this screen</button></div>`:''}
   <div class="hsec"><h3>Run of show · ${AG.reduce((a,x,j)=>a+agMin(j),0)} min</h3><p class="sm" id="agnow" style="margin:2px 0 8px">${S.segT==null?'The clock starts with your first Next or Go.':''}</p>
   <div class="agl">${(()=>{let t=S.t0||new Date().setHours(13,0,0,0);return AG.map((x,i)=>{const st=t;t+=agMin(i)*60000;const lg=(S.segLog||{})[i],cur=S.segT!=null&&i===S.seg;return `<div class="agr${cur?' cur':lg?' done':''}"><span class="agt">${clk(st)}</span><b>${x[0]}</b><span class="agm"><button data-h="agm" data-i="${i}" data-d="-1" aria-label="One minute less">−</button>${agMin(i)}′<button data-h="agm" data-i="${i}" data-d="1" aria-label="One minute more">+</button></span><span class="aga">${cur?'now':lg?mmss(lg):''}</span><button class="btn ${cur?'p':''}" data-h="seg" data-v="${i}">Go</button></div>`}).join('')})()}</div>
   <div class="row" style="margin-top:8px"><span class="sm">Timer on the big screen</span><button class="btn ${S.tshow!==false?'p':'g'}" data-h="tshow">${S.tshow!==false?'On':'Off'}</button><button class="btn g" data-h="clock0">Restart the clock here</button></div></div>
-  <div class="hsec"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">New game</h3><span class="sm">Erases all players, answers, messages and scores, and restarts at the opening.</span></div><button class="btn p" data-h="reset">New game</button></div></div>
+  <!--DK--><div class="hsec"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">New game</h3><span class="sm">Erases all players, answers, messages and scores, and restarts at the opening.</span></div><button class="btn p" data-h="reset">New game</button></div></div>
   <div class="hsec"><h3>Presentation</h3><p class="sm" style="margin-top:0">Opens the cinematic opening in its own window. Drag it to the projector, press Full screen, and advance from here or with your clicker.</p><div class="row"><a class="btn p" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc((S.joinUrl||DEFAULT_JOIN).split('#')[0])}#show" target="_blank" rel="noopener">Open presentation window ↗</a>${ph!=='intro'?'<button class="btn" data-h="toopen">Go to opening</button>':''}</div>${showOpen()?'<p class="sm good" style="margin-top:6px">Presentation window is open.</p>':''}
   ${ph==='intro'&&!S.hold?`<div class="vt"><button class="btn g" data-h="scene" data-v="${S.scene-1}" aria-label="Previous scene" ${S.scene?'':'disabled'}>⏮</button><button class="btn p" data-h="pz">${S.pz?'▶ Resume':'❚❚ Pause'}</button><button class="btn g" data-h="scene" data-v="${S.scene+1}" aria-label="Next scene" ${S.scene<SCENES.length-1?'':'disabled'}>⏭</button><b id="vtt">0:00</b><span class="sm" style="margin-left:auto">Auto-advance</span><button class="btn ${S.play?'p':'g'}" data-h="play">${S.play?'On':'Off'}</button></div>
   <div class="vbar">${SD.map((x,i)=>`<button data-h="scene" data-v="${i}" style="flex:${x}" class="${i<S.scene?'dn':i===S.scene?'cu':''}" title="Scene ${i+1}" aria-label="Go to scene ${i+1}">${i===S.scene?'<u id="vfill"></u>':''}</button>`).join('')}</div>
@@ -1930,7 +1932,7 @@ function renderHost(){
   <div class="row" style="margin-top:8px"><span class="sm">Round timer</span>${[3,5,8,10].map(n=>`<button class="btn" data-h="timer" data-v="${n}">${n} min</button>`).join('')}<button class="btn g" data-h="timer" data-v="0">Stop</button></div>
   <div class="row" style="margin-top:8px">${ph==='schedule'||ph==='control'?`<button class="btn ${S.breakin?'p':''}" data-h="breakin">${S.breakin?'Break-in active':'Trigger break-in'}</button><button class="btn ${S.weekRun?'p':''}" data-h="week">${S.weekRun?'Week executed ✓':'Run the week'}</button>`:''}</div></div>
   <div class="hsec"><h3>Project a crew</h3><p class="sm" style="margin-top:0">Shows that crew’s five characters working live on the big screen.</p><div class="row">${active().map(a=>`<button class="btn ${S.spot===a.id?'p':''}" data-h="spot" data-v="${a.id}">${a.id}</button>`).join('')}<button class="btn ${S.spot==='auto'?'p':''}" data-h="spot" data-v="auto">Rotate</button><button class="btn g" data-h="spot" data-v="">Plant view</button></div></div>
-  ${ph==='control'?`<div class="hsec"><h3>Crew debriefs</h3><p class="sm" style="margin-top:0">A cinematic replay of each crew, from last place to the winner, then the podium. Advance with Next or your clicker.</p><div class="row">${S.deb==null?'<button class="btn p" data-h="deb" data-v="0">Play crew debriefs ▶</button>':`<span class="sm">${S.deb>=active().length?'Podium':'Crew '+(S.deb+1)+' of '+active().length}</span><button class="btn g" data-h="deb" data-v="">Exit debriefs</button>`}</div></div>`:''}
+  ${ph==='control'?`<div class="hsec"><h3>Crew debriefs</h3><p class="sm" style="margin-top:0">A cinematic replay of each crew, from last place to the winner, then the podium. Advance with Next or your clicker.</p><div class="row">${S.deb==null?'<button class="btn p" data-h="deb" data-v="0">Play crew debriefs ▶</button>':`<span class="sm">${S.deb>=active().length?'Podium':'Crew '+(S.deb+1)+' of '+active().length}</span><button class="btn g" data-h="deb" data-v="">Exit debriefs</button>`}</div></div>`:''}<!--/DK-->
   <div class="hsec"><h3>Let the machine play open seats</h3><p class="sm">Tap an open seat to hand it to the machine. It answers step by step in every round, like a person would, and steps aside if someone takes the seat.</p>
   <div class="botg">${active().map(a=>`<div style="--cc:${a.cc}"><b>Crew ${a.id}</b>${RK.map(k=>{const h=holders(a.id,k),bt=S.bots&&S.bots[a.id+':'+k];return `<button data-h="bot" data-a="${a.id}" data-r="${k}" class="${h.length?'hu':bt?'on':''}" ${h.length?'disabled':''} title="${h.length?esc(h[0][1].n||'Player'):bt?'Machine plays this seat. Tap to release.':'Open seat. Tap to let the machine play.'}">${ROLES[k].s}${h.length?' ✓':bt?' ⚙':''}</button>`}).join('')}</div>`).join('')}</div>
   <div class="row" style="margin-top:8px"><button class="btn p" data-h="botall" data-v="1">Machine takes all open seats</button><button class="btn g" data-h="botall" data-v="0">Release all</button></div><p class="sm" style="margin-top:6px">✓ a person has the seat · ⚙ the machine plays it</p></div>
@@ -1944,6 +1946,9 @@ function renderHost(){
   <div class="hsec"><h3>Setup</h3><div class="row" style="margin-bottom:8px"><button class="btn ${SND?'p':''}" data-h="sound">Sound ${SND?'on':'off'}</button></div><div class="row"><span class="sm">Crews</span>${[1,2,3,4].map(n=>`<button class="btn ${S.nCrews===n?'p':''}" data-h="crews" data-v="${n}">${n}</button>`).join('')}</div>
   <p class="sm" style="margin-top:10px">Join link in the QR code</p><input id="hjoin" value="${esc(S.joinUrl||DEFAULT_JOIN)}"><div class="row" style="margin-top:8px"><button class="btn" data-h="join">Save link</button></div>
   <p class="sm" style="margin-top:10px">Version ${BUILD}</p><p class="sm" style="margin-top:10px">Views: add #stage (projector), #play (phones), #host (your phone as remote) to the link.</p></div>`;
+  const di=HH.indexOf('<!--DK-->'),dj=HH.indexOf('<!--/DK-->'),dk=view==='host'&&innerWidth>=900&&di>=0&&dj>di;let D=$('deck');
+  if(dk){if(!D){D=document.createElement('div');D.id='deck';document.body.appendChild(D)}const ds=D.scrollTop;D.innerHTML=HH.slice(di+9,dj);D.classList.remove('hide');D.scrollTop=ds;HH=HH.slice(0,di)+HH.slice(dj+10);layoutMon()}else if(D)D.classList.add('hide');
+  H.innerHTML=HH;
   H.scrollTop=sc;
 }
 function hostClick(e){
@@ -2018,10 +2023,11 @@ function layoutMon(){
   let m=$('mon');
   if(!m){m=document.createElement('div');m.id='mon';document.body.appendChild(m);['stage','spot','toasts','confetti','jqr','cameo','speek'].forEach(i=>m.appendChild($(i)));const c=$('cine');if(c)m.appendChild(c);
     m.insertAdjacentHTML('afterend','<div id="monl">On screen now</div>')}
-  const wide=innerWidth>=900,mw=wide?innerWidth-460:innerWidth,k=mw/1600,H=$('host'),l=$('monl');
-  m.style.transform=`scale(${k})`;
+  const wide=innerWidth>=900,mw=wide?innerWidth-460:innerWidth,k=wide?Math.min(mw/1600,Math.max(.2,innerHeight*.56/900)):mw/1600,H=$('host'),l=$('monl'),ox=wide?Math.max(0,(mw-1600*k)/2):0;
+  m.style.transform=`scale(${k})`;m.style.left=ox+'px';
+  const D=$('deck');if(D)D.style.cssText=`left:0;width:${mw}px;top:${900*k+34}px`;
   H.style.cssText=wide?`left:${mw}px;width:460px;top:0`:`left:0;width:100vw;top:${900*k}px`;
-  l.style.cssText=`top:${wide?900*k+8:900*k-24}px;left:10px`;
+  l.style.cssText=`top:${wide?900*k+8:900*k-24}px;left:${ox+10}px`;
 }
 addEventListener('resize',()=>{if(view==='host')layoutMon()});
 let jqKey='';
@@ -2091,7 +2097,7 @@ function render(){
   renderHost();
 }
 document.addEventListener('click',e=>{
-  if(e.target.closest('#host')){if(e.target.id==='hx'){hostOpen=false;renderHost();return}hostClick(e);return}
+  if(e.target.closest('#host')||e.target.closest('#deck')){if(e.target.id==='hx'){hostOpen=false;renderHost();return}hostClick(e);return}
   if(e.target.id==='fbtn'){hostOpen=!hostOpen;renderHost();return}
   const spb=e.target.closest('[data-spot]');if(spb&&view!=='play'){cmd({c:'spot',v:spb.dataset.spot});return}
   if(e.target.id==='fsbtn'){try{document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}return}

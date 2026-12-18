@@ -307,7 +307,14 @@ b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color
 
 <!-- ============ PLAYER ============ -->
 <style>
-#play{max-width:560px;margin:0 auto;padding:16px 16px 60px}
+#play{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(60px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
+@media(max-width:350px){#play{zoom:.88}}
+@media(min-width:700px){#play{max-width:780px;zoom:1.12}}
+@media(min-width:960px){#play{max-width:1240px;zoom:1.05}#play .wz{max-width:780px;margin:0 auto}
+ .pgrid{display:grid;grid-template-columns:minmax(340px,5fr) 7fr;gap:0 22px;align-items:start}.pgrid .pl{grid-column:1;grid-row:1}.pgrid .pb{grid-column:1;grid-row:2}.pgrid .pr{grid-column:2;grid-row:1/span 2}
+ #play .chatlog{max-height:300px}}
+@media(min-width:1500px){#play{zoom:1.2}}
+@media(min-width:700px){.wgrid.one{grid-template-columns:1fr 1fr}}
 .ph{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .ph img{height:24px}
 .ph .who{margin-left:auto;text-align:right;font-size:12px;color:var(--mu)}
@@ -541,7 +548,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b51';
+const BUILD='b52';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1636,7 +1643,7 @@ function renderPlay(){
   const wsN=workspace(me.crew,role,ph,wN);gestureTick(S.work[me.crew]||{},ph,role);
   const late=live&&localPh&&localPh!==PH[S.phase][0]?`<div class="card" style="border:2px solid var(--amb)"><b style="color:var(--ink)">You are completing an earlier round: ${PH.find(p=>p[0]===ph)[1]}</b><p class="note" style="margin:4px 0 8px">The facilitator is on “${PH[S.phase][1]}”.</p><button class="btn" data-ph="">Back to the current round</button></div>`:'';
   const subN=!stN.T?'':stN.s==='done'?`<div class="card subm ok"><div><b>Submitted ✓</b><span>Your crew can see your answers.</span></div><button class="btn g" data-a="done" data-k="${ph}" data-v="0">Edit my answers</button></div>`:`<div class="card subm"><div><b>${stN.n[0]} of ${stN.n[1]} done</b><span>${stN.s==='wait'?'Waiting for your crewmate first.':stN.can?'Ready? Submit so your crew knows you finished.':'Finish your part to submit.'}</span></div><button class="btn p" data-a="done" data-k="${ph}" data-v="1" ${stN.can&&stN.s!=='wait'?'':'disabled'}>Submit</button></div>`;
-  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}`+late+(S.learn&&LR[ph]?`<div class="plrn"><small>What you just learned</small><b>${LR[ph].h}</b><ul>${LR[ph].p.map(x=>`<li>${x}</li>`).join('')}</ul><p><em>Back at your plant:</em> ${LR[ph].d}</p></div>`:'')+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+(showSummary(PH[S.phase][0])&&!localPh?summaryCard():'')+crewPanel(1,wN,ph,role)+`${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wsN)+subN+crewPanel(2,wN,ph)+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
+  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}</span>${tabs}`+late+(S.learn&&LR[ph]?`<div class="plrn"><small>What you just learned</small><b>${LR[ph].h}</b><ul>${LR[ph].p.map(x=>`<li>${x}</li>`).join('')}</ul><p><em>Back at your plant:</em> ${LR[ph].d}</p></div>`:'')+'<div class="pgrid"><div class="pl">'+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+(showSummary(PH[S.phase][0])&&!localPh?summaryCard():'')+crewPanel(1,wN,ph,role)+`${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+'</div><div class="pr">'+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wsN)+subN+'</div><div class="pb">'+crewPanel(2,wN,ph)+'</div></div>'+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
 }
 
 /* ======================= HOST ======================= */

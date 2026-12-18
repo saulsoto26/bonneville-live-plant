@@ -131,7 +131,7 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 .botg button{flex:1;min-height:34px;border-radius:8px;background:var(--c3);color:var(--mu);font-size:12.5px;font-weight:600;border:1.5px dashed var(--line)}.botg button.on{background:#6E93B3;color:#0d1a24;border:1.5px solid #6E93B3}.botg button.hu{background:var(--cc);color:#111;border:1.5px solid var(--cc);opacity:.85}
 .seat.bot{box-shadow:inset 0 0 0 1.5px #6E93B3}.seat i{font-style:normal;font-size:9px;font-weight:700;background:#6E93B3;color:#0d1a24;border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
 .agl{display:grid;gap:3px}.agr{display:grid;grid-template-columns:62px minmax(0,1fr) auto 42px auto;gap:6px;align-items:center;padding:3px 6px;border-radius:8px;font-size:13px}
-.agr b{font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.agr.done b{color:var(--mu)}.agr.cur{background:rgba(200,50,44,.18);box-shadow:inset 3px 0 0 var(--red)}
+.agr b{font-weight:500;color:var(--ink);line-height:1.2;overflow-wrap:anywhere}.agr.done b{color:var(--mu)}.agr.cur{background:rgba(200,50,44,.18);box-shadow:inset 3px 0 0 var(--red)}
 .agt{color:var(--mu);font-variant-numeric:tabular-nums}.aga{color:var(--mu);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}.agr.cur .aga{color:#FF7A72;font-weight:600}
 .agm{display:flex;align-items:center;gap:4px;color:var(--ink);font-variant-numeric:tabular-nums}.agm button{width:24px;height:24px;border-radius:50%;background:var(--c3);color:var(--ink);font-size:15px;line-height:1}
 .agr .btn{min-height:30px;padding:3px 12px;font-size:12.5px}
@@ -345,10 +345,14 @@ b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color
 #monl{position:fixed;z-index:31;font-size:12px;font-weight:600;color:#fff;background:var(--red);padding:2px 10px;border-radius:10px}
 #deck{position:fixed;bottom:0;z-index:29;overflow:auto;padding:0 12px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px;align-content:start;background:#151517}
 #deck.hide{display:none}#deck{align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#deck .hsec{margin-top:0}#deck .hsec h3{font-size:16px}
-.dkh{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding-left:128px;min-height:40px}.dkh .sm{margin-left:auto;text-align:right}.dkh .btn{min-height:34px;padding:5px 14px;white-space:nowrap}
+.dkh{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding-left:128px;min-height:42px}.dkh .sm{flex:1 1 0;min-width:0;text-align:right;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.dkh .btn{flex:none;min-height:34px;padding:5px 14px;white-space:nowrap}
+#deck.one{grid-template-columns:minmax(0,1fr)}#deck.one .dkn,#deck.one .dkp,#deck.one .dkj,#deck.one .dkd{grid-column:1;grid-row:auto}#deck.one .dkh .sm{display:none}#deck.one .dkh{justify-content:space-between}
 .btn.ng{background:#3E6B4F;color:#fff;font-weight:600}.btn.ng[data-sure]{background:var(--red)}
 #deck .dkn{grid-column:1;grid-row:2/span 3}#deck .dkp{grid-column:2;grid-row:2}#deck .dkj{grid-column:2;grid-row:3}#deck .dkd{grid-column:2;grid-row:4}
-#host .dkh{padding-left:0;flex-wrap:wrap;margin-top:12px}#host .dkh .sm{margin-left:0;text-align:left;flex-basis:100%;order:3}
+#host .dkh{padding-left:0;flex-wrap:wrap;margin-top:12px}#host .dkh .sm{text-align:left;flex-basis:100%;order:3;white-space:normal}
+#host .btn,#deck .btn{max-width:100%;overflow-wrap:anywhere}#host .row,#deck .row{flex-wrap:wrap}#host,#deck{font-size:14px}
+@media(max-width:1300px){#deck .btn,#host .btn{padding-left:12px;padding-right:12px;font-size:13.5px}.agr{grid-template-columns:54px minmax(0,1fr) auto 36px auto;font-size:12.5px}}
+@media(max-width:899px){#host{padding:12px calc(12px + env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) calc(12px + env(safe-area-inset-left,0px))}#host .btn{min-height:42px}#host input,#host select{font-size:16px}}
 #host h2{font-size:22px;display:flex;justify-content:space-between;align-items:center}
 .hsec{background:var(--c2);border-radius:10px;padding:12px;margin-top:12px}
 .hsec h3{font-size:15px;margin-bottom:8px}
@@ -637,7 +641,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b67';
+const BUILD='b68';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1967,7 +1971,7 @@ function renderHost(){
   <p class="sm" style="margin-top:10px">Join link in the QR code</p><input id="hjoin" value="${esc(S.joinUrl||DEFAULT_JOIN)}"><div class="row" style="margin-top:8px"><button class="btn" data-h="join">Save link</button></div>
   <p class="sm" style="margin-top:10px">Version ${BUILD}</p><p class="sm" style="margin-top:10px">Views: add #stage (projector), #play (phones), #host (your phone as remote) to the link.</p></div>`;
   const di=HH.indexOf('<!--DK-->'),dj=HH.indexOf('<!--/DK-->'),dk=view==='host'&&innerWidth>=900&&di>=0&&dj>di;let D=$('deck');
-  if(dk){if(!D){D=document.createElement('div');D.id='deck';document.body.appendChild(D)}const ds=D.scrollTop;D.innerHTML=HH.slice(di+9,dj);D.classList.remove('hide');D.scrollTop=ds;HH=HH.slice(0,di)+HH.slice(dj+10);layoutMon()}else if(D)D.classList.add('hide');
+  if(dk){if(!D){D=document.createElement('div');D.id='deck';document.body.appendChild(D)}const ds=D.scrollTop;D.innerHTML=HH.slice(di+9,dj);D.classList.remove('hide');D.scrollTop=ds;HH=HH.slice(0,di)+HH.slice(dj+10);layoutMon()}else{if(D)D.classList.add('hide');const ri=HH.indexOf('<div class="hsec"><h3>Run of show');if(di>=0&&dj>di&&ri>=0&&ri<di){const seg=HH.slice(di,dj+10);HH=HH.slice(0,ri)+seg+HH.slice(ri,di)+HH.slice(dj+10)}}
   const fa=document.activeElement&&document.activeElement.id||'';
   H.innerHTML=HH;
   H.scrollTop=sc;
@@ -2046,10 +2050,10 @@ function layoutMon(){
   let m=$('mon');
   if(!m){m=document.createElement('div');m.id='mon';document.body.appendChild(m);['stage','spot','toasts','confetti','jqr','cameo','speek'].forEach(i=>m.appendChild($(i)));const c=$('cine');if(c)m.appendChild(c);
     m.insertAdjacentHTML('afterend','<div id="monl">On screen now</div>')}
-  const wide=innerWidth>=900,mw=wide?innerWidth-460:innerWidth,k=wide?Math.min(mw/1600,Math.max(.2,innerHeight*.56/900)):mw/1600,H=$('host'),l=$('monl'),ox=wide?Math.max(0,(mw-1600*k)/2):0;
+  const wide=innerWidth>=900,sw=Math.round(Math.min(460,Math.max(330,innerWidth*.3))),mw=wide?innerWidth-sw:innerWidth,k=wide?Math.min(mw/1600,Math.max(.2,innerHeight*(innerHeight<760?.48:.56)/900)):mw/1600,H=$('host'),l=$('monl'),ox=wide?Math.max(0,(mw-1600*k)/2):0;
   m.style.transform=`scale(${k})`;m.style.left=ox+'px';
-  const D=$('deck');if(D)D.style.cssText=`left:0;width:${mw}px;top:${900*k+2}px`;
-  H.style.cssText=wide?`left:${mw}px;width:460px;top:0`:`left:0;width:100vw;top:${900*k}px`;
+  const D=$('deck');if(D){D.style.cssText=`left:0;width:${mw}px;top:${900*k+2}px`;D.classList.toggle('one',mw<760)}
+  H.style.cssText=wide?`left:${mw}px;width:${sw}px;top:0`:`left:0;width:100vw;top:${900*k}px`;
   l.style.cssText=`top:${wide?900*k+11:900*k-24}px;left:${wide?12:ox+10}px`;
 }
 addEventListener('resize',()=>{if(view==='host')layoutMon()});

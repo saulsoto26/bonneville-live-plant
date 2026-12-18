@@ -126,6 +126,9 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 .vt{display:flex;align-items:center;gap:8px;margin-top:12px}.vt #vtt{font-variant-numeric:tabular-nums;color:var(--ink);margin-left:6px}.vt .btn{min-height:36px;white-space:nowrap;padding-left:12px;padding-right:12px}.vt #vtt,.vt .sm{white-space:nowrap}
 .vbar{display:flex;gap:2px;margin-top:8px;height:16px}.vbar button{position:relative;min-width:0;padding:0;border-radius:3px;background:var(--c3);overflow:hidden}.vbar button.dn{background:#8a3a36}.vbar button.cu{box-shadow:0 0 0 1.5px var(--red)}.vbar button:hover{filter:brightness(1.4)}
 .vbar u{position:absolute;left:0;top:0;bottom:0;background:var(--red);width:0}.vlab{display:flex;gap:2px;margin-top:4px;font-size:11px;color:var(--mu)}.vlab span{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;border-top:2px solid var(--line);padding-top:2px}
+.botg{display:grid;gap:6px}.botg>div{display:flex;align-items:center;gap:5px}.botg b{width:58px;font-size:13px;color:var(--cc)}
+.botg button{flex:1;min-height:34px;border-radius:8px;background:var(--c3);color:var(--mu);font-size:12.5px;font-weight:600;border:1.5px dashed var(--line)}.botg button.on{background:#6E93B3;color:#0d1a24;border:1.5px solid #6E93B3}.botg button.hu{background:var(--cc);color:#111;border:1.5px solid var(--cc);opacity:.85}
+.seat.bot{box-shadow:inset 0 0 0 1.5px #6E93B3}.seat i{font-style:normal;font-size:9px;font-weight:700;background:#6E93B3;color:#0d1a24;border-radius:6px;padding:0 5px;margin-left:4px;vertical-align:1px}
 .agl{display:grid;gap:3px}.agr{display:grid;grid-template-columns:62px minmax(0,1fr) auto 42px auto;gap:6px;align-items:center;padding:3px 6px;border-radius:8px;font-size:13px}
 .agr b{font-weight:500;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.agr.done b{color:var(--mu)}.agr.cur{background:rgba(200,50,44,.18);box-shadow:inset 3px 0 0 var(--red)}
 .agt{color:var(--mu);font-variant-numeric:tabular-nums}.aga{color:var(--mu);font-size:12px;text-align:right;font-variant-numeric:tabular-nums}.agr.cur .aga{color:#FF7A72;font-weight:600}
@@ -558,7 +561,7 @@ function crewProgress(aid,ph){ // headline + what is still pending, for the big 
   const w=S.work[aid]||{},n=nDone(aid),pill=n===5?`<span class="cpl ok">Completed ✓${w.auto?' · auto':''}</span>`:`<span class="cpl ${n?'mid':''}">${n} of 5 stages</span>`;
   let line='';
   if(n<5){
-    if(TASKS[ph]&&!crewComplete(aid,ph,w)){const miss=CORE[ph].filter(r=>!isDone(w,ph,r)).map(r=>{const h=holders(aid,r).map(([,q])=>q.n||'No name');return ROLES[r].s+' '+(h.length?esc(h.join(', ')):'(open seat)')});line=`<b>Waiting for:</b> ${miss.join(' · ')}`}
+    if(TASKS[ph]&&!crewComplete(aid,ph,w)){const miss=CORE[ph].filter(r=>!isDone(w,ph,r)).map(r=>{const h=holders(aid,r).map(([,q])=>q.n||'No name');return ROLES[r].s+' '+(h.length?esc(h.join(', ')):isBot(aid,r)?'(auto-play)':'(open seat)')});line=`<b>Waiting for:</b> ${miss.join(' · ')}`}
     else{const pd=pendingDetail(aid,closedN(ph));line=pd?`<b>Pending</b>${pd}`:''}
   }
   return {pill,line:line?`<div class="cpend">${line}</div>`:''};
@@ -604,7 +607,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b60';
+const BUILD='b61';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -691,7 +694,7 @@ const LVN={L:'Low',M:'Medium',H:'High'};
 const refRpn=a=>r1(cScore(a.ref.c)*a.ref.p);
 const araDone=w=>w.ara&&w.ara.p&&CAT.every(([k])=>w.ara.c&&w.ara.c[k]);
 const crewRpn=w=>araDone(w)?r1(cScore(w.ara.c)*w.ara.p):null;
-const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fun:true,cameo:null,play:false,pz:false,sT:null,sP:0,sK:-1,hold:'',seg:1,segT:null,segLog:{},ag:null,t0:null,tshow:true,joinUrl:''});
+const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fun:true,cameo:null,bots:{},play:false,pz:false,sT:null,sP:0,sK:-1,hold:'',seg:1,segT:null,segLog:{},ag:null,t0:null,tshow:true,joinUrl:''});
 let S=blank();
 const active=()=>ASSETS.slice(0,S.nCrews);
 
@@ -782,7 +785,7 @@ function describe(aid,role,key,val,old){
 function applyInput(aid,role,key,val,who){
   if(!AS[aid]||!ALLOW[role]||!ALLOW[role].includes(key))return false;
   const w=S.work[aid]||(S.work[aid]={});
-  if(who!=='Facilitator'&&w.ap&&w.ap[role])delete w.ap[role];
+  if(who!=='Facilitator'&&who!=='Auto-play'&&w.ap&&w.ap[role])delete w.ap[role];
   if(key==='done'){
     const ph=String(val&&val.ph||''),v=!!(val&&val.v);if(!TASKS[ph]||!TASKS[ph][role])return false;
     w.done=w.done||{};w.done[ph]=w.done[ph]||{};if((w.done[ph][role]===1)===v&&(v||!w.done[ph][role]))return false;
@@ -845,10 +848,8 @@ addEventListener('storage',e=>{
   if(e.key==='rrcmd'&&isLeader()){try{takeCmd(JSON.parse(e.newValue))}catch(x){}}
   if(e.key==='rrstate'&&!isLeader()){try{const d=JSON.parse(e.newValue);if(d&&d.v>=S.v){S=Object.assign(blank(),d);render()}}catch(x){}}
 });
-function autoplay(aid,role,ph){
-  const a=AS[aid],w=S.work[aid]||(S.work[aid]={});const set=(k,v)=>applyInput(aid,role,k,v,'Facilitator');
-  if(TASKS[ph]&&TASKS[ph][role]){w.ap=w.ap||{};w.ap[role]=1}
-  setTimeout(()=>{if(TASKS[ph]&&TASKS[ph][role]&&applyInput(aid,role,'done',{ph,v:1},'Facilitator'))commit()},0);
+function refAnswers(aid,role,ph){
+  const a=AS[aid],w=S.work[aid]||(S.work[aid]={}),out=[];const set=(k,v)=>out.push([k,v]);
   if(role==='re'&&ph==='ara')set('ara',{p:a.ref.p,c:Object.assign({},a.ref.c)});
   if(role==='re'&&ph==='rcm')set('rcm',Object.fromEntries(a.fms.map(f=>[f.id,f.best])));
   if(role==='te'&&ph==='ara')set('ev',[0,1,2,3]);
@@ -862,7 +863,40 @@ function autoplay(aid,role,ph){
   if(role==='su'&&ph==='plan')set('cap',Object.assign({},CAPDEF));
   if(role==='su'&&ph==='schedule'){const c=cap(w),ld={Mech:0,Elec:0,'I&C':0};js.filter(j=>j.type==='BI').forEach(j=>ld[j.craft]+=j.h);const pick=[];js.filter(j=>j.type!=='BI'&&j.ready>=85).forEach(j=>{if(ld[j.craft]+j.h<=c[j.craft]*1.1){ld[j.craft]+=j.h;pick.push(j.id)}});set('sched',pick)}
   if(role==='te'&&ph==='schedule'){const R=results(aid);set('exec',Object.fromEntries(R.reg.map(j=>[j.id,{a:'Degraded'}])))}
+  return out;
 }
+function autoplay(aid,role,ph){
+  const w=S.work[aid]||(S.work[aid]={});
+  if(TASKS[ph]&&TASKS[ph][role]){w.ap=w.ap||{};w.ap[role]=1}
+  setTimeout(()=>{if(TASKS[ph]&&TASKS[ph][role]&&applyInput(aid,role,'done',{ph,v:1},'Facilitator'))commit()},0);
+  refAnswers(aid,role,ph).forEach(([k,v])=>applyInput(aid,role,k,v,'Facilitator'));
+}
+// ---- machine players: a seat given to the machine answers step by step, like a person would ----
+const isBot=(aid,r)=>!!(S.bots&&S.bots[aid+':'+r])&&!holders(aid,r).length;
+function grow(key,v){
+  if(Array.isArray(v))return v.map((_,i)=>v.slice(0,i+1));
+  if(v&&typeof v==='object'){const paths=[];(function walk(o,pre){Object.entries(o).forEach(([k,x])=>{if(x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length)walk(x,pre.concat(k));else paths.push([pre.concat(k),x])})})(v,[]);
+    let out=[];const acc=key==='ara'?{c:{}}:{};paths.forEach(([pp,x])=>{let o=acc;pp.slice(0,-1).forEach(k=>o=o[k]=o[k]||{});o[pp[pp.length-1]]=x;out.push(JSON.parse(JSON.stringify(acc)))});
+    if(out.length>7){const n=out.length;out=[0,1,2,3,4,5,6].map(i=>out[Math.round((i+1)*n/7)-1])}
+    return out.length?out:[v]}
+  return [v];
+}
+const botQ={};let botTick=0;
+setInterval(()=>{try{
+  if(!isLeader()||!S.bots)return;const ph=PH[S.phase][0],T=TASKS[ph];if(!T||S.intro||S.learn||S.hold)return;
+  const now=Date.now(),keys=Object.keys(S.bots).filter(k=>S.bots[k]);if(!keys.length)return;
+  for(let n=0;n<keys.length;n++){const key=keys[(botTick+n)%keys.length],[aid,role]=key.split(':');
+    if(!AS[aid]||!active().some(a=>a.id===aid)||!T[role]||holders(aid,role).length)continue;
+    const w=S.work[aid]||(S.work[aid]={});if(roleStatus(aid,role,ph,w).s!=='turn')continue;
+    const qk=key+':'+ph+':'+S.ep;let q=botQ[qk];
+    if(!q){const st=[];refAnswers(aid,role,ph).forEach(([k,v])=>grow(k,v).forEach(x=>st.push([k,x])));q=botQ[qk]={st,i:0,next:now+2500+Math.random()*3500};continue}
+    if(now<q.next)continue;
+    w.ap=w.ap||{};w.ap[role]=1;
+    if(q.i<q.st.length){const [k,v]=q.st[q.i++];applyInput(aid,role,k,v,'Auto-play');q.next=now+1600+Math.random()*3000}
+    else{applyInput(aid,role,'done',{ph,v:1},'Auto-play');delete botQ[qk]}
+    w.ap=w.ap||{};w.ap[role]=1;botTick=(botTick+n+1)%keys.length;closeRounds();commit();return}
+}catch(e){console.error(e)}},1100);
+
 // ---- opening as a video: scene lengths (seconds), pause, auto-advance ----
 const SD=[30,35,35,40,35,45,40,40,45,45,45,45,40,90,45,75,120,60,75,45];
 const sdur=i=>(SD[i]||40)*1000,scEl=()=>S.sT==null?0:S.pz?S.sP:Date.now()-S.sT;
@@ -919,6 +953,8 @@ function runCmd(c){
   else if(c.c==='seat'){const q=S.players[c.pid];if(!q)return;if(c.r==='x'){dropTraces(c.pid,q);delete S.players[c.pid];if(fbOn){delete fbPlayers[c.pid];fetch(FB+'players/'+c.pid+'.json',{method:'DELETE'}).catch(()=>{})}}else if(ROLES[c.r]&&(c.r==='ad'||taken(q.c,c.r,c.pid)<seatsFor(c.r)))q.r=c.r;else return}
   else if(c.c==='week'){S.weekRun=!S.weekRun}
   else if(c.c==='reveal'){S.reveal=!S.reveal}
+  else if(c.c==='bot'){const k=String(c.a)+':'+String(c.r);if(!AS[c.a]||!RK.includes(c.r))return;S.bots=S.bots||{};if(S.bots[k])delete S.bots[k];else S.bots[k]=1}
+  else if(c.c==='botall'){S.bots={};if(c.v)active().forEach(a=>RK.forEach(r=>{if(!holders(a.id,r).length)S.bots[a.id+':'+r]=1}))}
   else if(c.c==='pz'){if(S.sT==null)return;if(!S.pz){S.sP=scEl();S.pz=true}else{S.sT=Date.now()-S.sP;S.pz=false}}
   else if(c.c==='play'){S.play=!S.play;if(S.play&&S.pz){S.sT=Date.now()-S.sP;S.pz=false}}
   else if(c.c==='scene'){S.phase=0;S.hold='';S.intro=false;S.learn=false;S.scene=Math.max(0,Math.min(SCENES.length-1,c.v|0))}
@@ -1133,7 +1169,7 @@ function plantSVG(){
     // crew people
     const lead=LEAD[ph]||[];const [cx,cy]=p.cl;
     const last={};S.feed.forEach(f=>{if(f.c===a.id&&!last[f.r]&&now-f.t<12000)last[f.r]=f});
-    RK.forEach((role,i)=>{const n=Object.values(S.players).filter(q=>q.c===a.id&&q.r===role).length;const au=(S.work[a.id]||{}).ap&&S.work[a.id].ap[role];s+=`<g opacity="${n||au||!Object.keys(S.players).length?1:.45}">${person(cx+i*32,cy,role,a.cc,lead.includes(role)&&ph!=='lobby'&&ph!=='control',n)}${au?`<g class="aub" transform="translate(${cx+i*32},${cy-24})"><rect x="-13" y="-7" width="26" height="12" rx="6" fill="#6E93B3" stroke="#0d1a24" stroke-width="1"/><text y="2.5" text-anchor="middle" font-size="7.500" font-weight="700" fill="#0d1a24" font-family="Poppins">AUTO</text></g>`:''}</g>`});
+    RK.forEach((role,i)=>{const n=Object.values(S.players).filter(q=>q.c===a.id&&q.r===role).length;const au=((S.work[a.id]||{}).ap&&S.work[a.id].ap[role])||isBot(a.id,role);s+=`<g opacity="${n||au||!Object.keys(S.players).length?1:.45}">${person(cx+i*32,cy,role,a.cc,lead.includes(role)&&ph!=='lobby'&&ph!=='control',n)}${au?`<g class="aub" transform="translate(${cx+i*32},${cy-24})"><rect x="-13" y="-7" width="26" height="12" rx="6" fill="#6E93B3" stroke="#0d1a24" stroke-width="1"/><text y="2.5" text-anchor="middle" font-size="7.500" font-weight="700" fill="#0d1a24" font-family="Poppins">AUTO</text></g>`:''}</g>`});
     const bub=Object.values(last).sort((x,y)=>y.t-x.t)[0];
     if(bub){const full=ROLES[bub.r].s+': '+bub.d,tx=full.length>34?full.slice(0,33)+'…':full;const bw=Math.max(120,tx.length*6.1+16);const bx=Math.min(cx-10,990-bw),by=cy-34;
       s+=`<g><rect x="${bx}" y="${by-14}" width="${bw}" height="22" rx="8" fill="#F5F3EF"/><path d="M${cx+RK.indexOf(bub.r)*32-5} ${by+8} l5 7 l5 -7z" fill="#F5F3EF"/><text x="${bx+8}" y="${by+1}" font-size="10.5" fill="#141414" font-family="Poppins" font-weight="500">${esc(tx)}</text></g>`}
@@ -1406,7 +1442,7 @@ function renderStage(){
   $('crews').innerHTML=cSum+active().map(a=>{
     const w=S.work[a.id]||{},r=results(a.id),pl=Object.values(S.players).filter(q=>q.c===a.id);
     const nad=pl.filter(q=>q.r==='ad').length;
-    const roles=RK.map(k=>{const n=pl.filter(q=>q.r===k).length,dn=isDone(w,ph,k),au=w.ap&&w.ap[k];return `<span class="${n?'in':''}${dn?' dn':''}${au?' au':''}"${au?' title="Auto-play"':''}>${dn?'✓ ':''}${ROLES[k].s}${n>1?' '+n:''}${au?' <i>AUTO</i>':''}</span>`}).join('')+(nad?`<span>+${nad} advisor${nad>1?'s':''}</span>`:'');
+    const roles=RK.map(k=>{const n=pl.filter(q=>q.r===k).length,dn=isDone(w,ph,k),au=(w.ap&&w.ap[k])||isBot(a.id,k);return `<span class="${n||au?'in':''}${dn?' dn':''}${au?' au':''}"${au?' title="Auto-play"':''}>${dn?'✓ ':''}${ROLES[k].s}${n>1?' '+n:''}${au?' <i>AUTO</i>':''}</span>`}).join('')+(nad?`<span>+${nad} advisor${nad>1?'s':''}</span>`:'');
     let m='';
     if(ph==='lobby')m=`${pl.length} on crew<br><span class="sm">${esc(a.name)}</span>`;
     else if(ph==='ara'){const rp=r.rp;m=rp==null?`<span class="sm">Evidence shared: ${(w.ev||[]).length}/4 · scoring…</span>`:`<span class="big">${rp}</span> <span class="lvl ${lvl(rp)}">${LVN[lvl(rp)]}</span><br><span class="sm">C ${r1(cScore(w.ara.c))} × P ${w.ara.p}${S.reveal?` · reference ${r.ref}`:''}</span>`}
@@ -1471,7 +1507,7 @@ function renderStage(){
       qrMade='';
     }
     const sb=o.querySelector('#seatboard');
-    if(sb)sb.innerHTML=`<div class="seats">${active().map(a=>`<div style="--cc:${a.cc}"><h3>Crew ${a.id} · ${esc(a.tag)}</h3>${RK.map(k=>{const who=Object.values(S.players).filter(q=>q.c===a.id&&q.r===k),nw=Object.entries(S.players).some(([id,q])=>q.c===a.id&&q.r===k&&Date.now()-(joinT[id]||0)<2500);return `<div class="seat ${who.length?'in':''}${nw?' new':''}"><span>${ROLES[k].s}</span>${who.length?esc(who.map(q=>q.n||'✓').join(', ')):'open'}</div>`}).join('')}<div class="sm">${Object.values(S.players).filter(q=>q.c===a.id&&q.r==='ad').length} advisors</div></div>`).join('')}</div>`;
+    if(sb)sb.innerHTML=`<div class="seats">${active().map(a=>`<div style="--cc:${a.cc}"><h3>Crew ${a.id} · ${esc(a.tag)}</h3>${RK.map(k=>{const who=Object.values(S.players).filter(q=>q.c===a.id&&q.r===k),nw=Object.entries(S.players).some(([id,q])=>q.c===a.id&&q.r===k&&Date.now()-(joinT[id]||0)<2500);const bt=!who.length&&S.bots&&S.bots[a.id+':'+k];return `<div class="seat ${who.length||bt?'in':''}${nw?' new':''}${bt?' bot':''}"><span>${ROLES[k].s}</span>${who.length?esc(who.map(q=>q.n||'✓').join(', ')):bt?'<i>AUTO-PLAY</i>':'open'}</div>`}).join('')}<div class="sm">${Object.values(S.players).filter(q=>q.c===a.id&&q.r==='ad').length} advisors</div></div>`).join('')}</div>`;
     if(qrMade!==url&&window.QRCode){const q=$('qr');q.innerHTML='';try{new QRCode(q,{text:url,width:520,height:520,colorDark:'#141414',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});qrMade=url}catch(e){}}
   }else if(ph==='control'&&S.weekRun){
     o.classList.remove('hide');o.dataset.url='';o.className='ovl';
@@ -1690,7 +1726,7 @@ function crewPanel(part,wIn,ph,myRole){
   if(!synced())return '';
   const aid=me.crew,w=wIn||S.work[aid]||{};
   const mates=Object.entries(S.players).filter(([,q])=>q.c===aid);
-  const seats=RK.map(k=>{const who=mates.filter(([,q])=>q.r===k);const mine=who.some(([id])=>id===PID);return `<div class="crs ${mine?'me':''}"><svg viewBox="-20 -16 40 46">${person(0,0,k,AS[aid].cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg><div><b>${who.length?who.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')+(q.aw?' · away':'')).join(', '):(w.ap&&w.ap[k]?'Auto-play':'Open seat')}</b><span>${ROLES[k].n}${who.length&&w.ap&&w.ap[k]?' · auto-play':''}</span></div>${TASKS[ph]?chip(aid,k,ph,w,mine):''}</div>`}).join('');
+  const seats=RK.map(k=>{const who=mates.filter(([,q])=>q.r===k);const mine=who.some(([id])=>id===PID);return `<div class="crs ${mine?'me':''}"><svg viewBox="-20 -16 40 46">${person(0,0,k,AS[aid].cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg><div><b>${who.length?who.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')+(q.aw?' · away':'')).join(', '):((w.ap&&w.ap[k])||isBot(aid,k)?'Auto-play':'Open seat')}</b><span>${ROLES[k].n}${who.length&&w.ap&&w.ap[k]?' · auto-play':''}</span></div>${TASKS[ph]?chip(aid,k,ph,w,mine):''}</div>`}).join('');
   const ads=mates.filter(([,q])=>q.r==='ad');
   const nameOf=id=>{const q=S.players[id];return q?(q.n||ROLES[q.r].n):'teammate'};
   const chat=(w.chat||[]).filter(m=>!m.to||m.to===PID||m.f===PID).map(m=>m.g?`<div class="msg gst">${m.f===PID?'You '+(m.g==='thanks'?'thanked ':'popped up on the screen of ')+esc(nameOf(m.to)):esc(m.w||ROLES[m.r].n)+(m.g==='thanks'?' says thanks 🙌':' is waiting for you 👀')}</div>`:`<div class="msg ${m.f===PID?'mine':''}">${m.f!==PID&&S.players[m.f]?`<button class="gbtn sm" data-g="thanks" data-to="${esc(m.f)}">🙌 Thanks</button>`:''}<b>${esc(m.w||ROLES[m.r].n)} · ${ROLES[m.r]?ROLES[m.r].s:''}${m.to?' → '+esc(m.to===PID?'you':nameOf(m.to))+' (private)':''}</b>${esc(m.t)}</div>`).join('')||'<p class="note" style="margin:0">No messages yet.</p>';
@@ -1799,6 +1835,9 @@ function renderHost(){
   <div class="row" style="margin-top:8px">${ph==='schedule'||ph==='control'?`<button class="btn ${S.breakin?'p':''}" data-h="breakin">${S.breakin?'Break-in active':'Trigger break-in'}</button><button class="btn ${S.weekRun?'p':''}" data-h="week">${S.weekRun?'Week executed ✓':'Run the week'}</button>`:''}</div></div>
   <div class="hsec"><h3>Project a crew</h3><p class="sm" style="margin-top:0">Shows that crew’s five characters working live on the big screen.</p><div class="row">${active().map(a=>`<button class="btn ${S.spot===a.id?'p':''}" data-h="spot" data-v="${a.id}">${a.id}</button>`).join('')}<button class="btn ${S.spot==='auto'?'p':''}" data-h="spot" data-v="auto">Rotate</button><button class="btn g" data-h="spot" data-v="">Plant view</button></div></div>
   ${ph==='control'?`<div class="hsec"><h3>Crew debriefs</h3><p class="sm" style="margin-top:0">A cinematic replay of each crew, from last place to the winner, then the podium. Advance with Next or your clicker.</p><div class="row">${S.deb==null?'<button class="btn p" data-h="deb" data-v="0">Play crew debriefs ▶</button>':`<span class="sm">${S.deb>=active().length?'Podium':'Crew '+(S.deb+1)+' of '+active().length}</span><button class="btn g" data-h="deb" data-v="">Exit debriefs</button>`}</div></div>`:''}
+  <div class="hsec"><h3>Let the machine play open seats</h3><p class="sm">Tap an open seat to hand it to the machine. It answers step by step in every round, like a person would, and steps aside if someone takes the seat.</p>
+  <div class="botg">${active().map(a=>`<div style="--cc:${a.cc}"><b>Crew ${a.id}</b>${RK.map(k=>{const h=holders(a.id,k),bt=S.bots&&S.bots[a.id+':'+k];return `<button data-h="bot" data-a="${a.id}" data-r="${k}" class="${h.length?'hu':bt?'on':''}" ${h.length?'disabled':''} title="${h.length?esc(h[0][1].n||'Player'):bt?'Machine plays this seat. Tap to release.':'Open seat. Tap to let the machine play.'}">${ROLES[k].s}${h.length?' ✓':bt?' ⚙':''}</button>`}).join('')}</div>`).join('')}</div>
+  <div class="row" style="margin-top:8px"><button class="btn p" data-h="botall" data-v="1">Machine takes all open seats</button><button class="btn g" data-h="botall" data-v="0">Release all</button></div><p class="sm" style="margin-top:6px">✓ a person has the seat · ⚙ the machine plays it</p></div>
   <div class="hsec"><h3>Fill in for missing players</h3><p class="sm">${TASKS[ph]?`Plays the reference answer for this round (${PH[S.phase][1]}) for every character with no player.`:'<b style="color:var(--amb)">Available once a round is running.</b> There is nothing to answer during '+PH[S.phase][1]+'. Start Round 1 and press it again.'}</p><div class="row"><button class="btn" data-h="autoall" ${TASKS[ph]?'':'disabled'}>Auto-play all empty roles</button></div>
   <p class="sm" style="margin-top:12px">Crews that are not complete: finish every stage with random values and selections. Answers already given are kept.</p><div class="row">${active().some(a=>!allDone(a.id))?`<button class="btn p" data-h="rand" data-v="all">Random-complete all pending crews</button>${active().filter(a=>!allDone(a.id)).map(a=>`<button class="btn" data-h="rand" data-v="${a.id}">${a.id}</button>`).join('')}`:'<span class="sm good">All crews are complete.</span>'}</div></div>
   <div class="hsec"><h3>Play as a character</h3><div class="row"><select id="hca">${active().map(a=>`<option value="${a.id}" ${hc.a===a.id?'selected':''}>Crew ${a.id} · ${esc(a.tag)}</option>`).join('')}</select><select id="hcr">${RK.map(k=>`<option value="${k}" ${hc.r===k?'selected':''}>${ROLES[k].n}</option>`).join('')}</select></div><div class="row" style="margin-top:8px"><button class="btn" data-h="auto1" ${TASKS[ph]?'':'disabled title="Available once a round is running"'}>Auto-play this character</button></div>
@@ -1829,6 +1868,8 @@ function hostClick(e){
     if(h==='qr')cmd({c:'qr',v:+b.dataset.v});
     if(h==='fun')cmd({c:'fun'});
     if(h==='seg')cmd({c:'seg',v:+b.dataset.v});
+    if(h==='bot')cmd({c:'bot',a:b.dataset.a,r:b.dataset.r});
+    if(h==='botall')cmd({c:'botall',v:+b.dataset.v});
     if(h==='pz')cmd({c:'pz'});
     if(h==='play')cmd({c:'play'});
     if(h==='scene')cmd({c:'scene',v:+b.dataset.v});

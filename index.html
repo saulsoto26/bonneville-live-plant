@@ -141,6 +141,13 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 .jq small{display:block;font:600 13px Poppins;color:#E2574F}.jq b{display:block;font:700 22px/1.15 Lora,serif;color:#F5F3EF;max-width:170px}.jq span,.jq em{display:none}
 #jqr.big .jq{gap:44px;padding:34px 48px 34px 34px;border-width:3px}#jqr.big #jqc{padding:18px;border-radius:16px}#jqr.big #jqc img,#jqr.big #jqc canvas{width:min(54vh,460px);height:min(54vh,460px)}
 #jqr.big small{font-size:22px}#jqr.big b{font-size:clamp(38px,4.4vw,68px);max-width:520px;margin:6px 0 14px}#jqr.big span{display:block;font-size:22px;color:#D9D9DB;max-width:480px}#jqr.big em{display:block;font-style:normal;font-size:15px;color:#8A8A8D;margin-top:18px;word-break:break-all;max-width:480px}
+.apm{border:1.5px solid #6E93B3}.apmh{display:flex;align-items:center;gap:12px;margin-bottom:10px}.apmh i{position:relative;flex:none;width:84px;height:40px;background:#fff;border-radius:8px;overflow:hidden;font:700 13px Poppins;font-style:normal;color:#141414;text-align:center;line-height:40px}
+.apmh img{position:absolute;inset:4px 8px;width:calc(100% - 16px);height:calc(100% - 8px);object-fit:contain}.apmh b{display:block;font:700 17px Lora,serif;color:var(--ink)}.apmh span{font-size:11.5px;color:var(--mu)}
+.apr{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink);padding:4px 0}.apr u{flex:none;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+.adv{border-left:4px solid var(--mu);background:var(--c3);border-radius:8px;padding:9px 11px;margin-top:8px}.adv.r{border-color:#C8322C}.adv.m{border-color:#D9A23B}.adv.l{border-color:#5E9E78}.adv.noz{border-color:var(--line)}
+.adv b{display:block;font-size:14px;color:var(--ink);line-height:1.3}.adv p{margin:5px 0 0;font-size:13px;color:var(--body)}.adv em{font-style:normal;font-weight:600;color:var(--mu)}
+.sev{display:inline-block;font-size:11px;font-weight:700;border-radius:8px;padding:1px 8px;margin-bottom:4px;background:var(--mu);color:#111}.adv.r .sev{background:#C8322C;color:#fff}.adv.m .sev{background:#D9A23B}.adv.l .sev{background:#5E9E78}
+.spe small{font:500 11px Poppins;color:var(--mu);margin-left:6px}
 .bkb{margin:10px 0 8px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--amb);background:rgba(217,162,59,.1);display:flex;flex-direction:column;gap:6px}.bkb.ok{border-color:var(--grn);background:rgba(94,158,120,.12)}.bkb.req{border-color:var(--red);background:rgba(200,50,44,.14)}
 .bkb b{font-size:14px;color:var(--ink)}.bkb span{font-size:12.5px;color:var(--mu)}.bkb em{font-style:normal;font-weight:600;color:#FF7A72}
 .bkb button{text-align:left;background:var(--c3);color:var(--ink);border-radius:10px;padding:9px 12px;font-size:13.5px;line-height:1.3;min-height:40px}.bkb button.on{background:var(--red);color:#fff;font-weight:600}.bkb button.go{background:var(--red);color:#fff;font-weight:600;text-align:center}
@@ -531,8 +538,9 @@ const ROLES={
  ad:{n:'Crew Advisor',s:'AD',hat:'#A9A9AD',m:'You coach your crew: watch every decision live and push your advice to the big screen. The characters make the call.'}
 };
 const TASKS={
- ara:{te:{t:'Share the 4 evidence cards with your Reliability Engineer',n:w=>[(w.ev||[]).length,4]},
-      re:{t:'Score the probability and the 4 consequences',n:w=>[(w.ara&&w.ara.p?1:0)+CAT.filter(([k])=>w.ara&&w.ara.c&&w.ara.c[k]).length,5],needs:['te'],blocked:w=>!(w.ev||[]).length,why:'share the field evidence'}},
+ ara:{te:{t:'Share your field evidence with your Reliability Engineer',n:(w,aid)=>[evIdx(AS[aid],'te').filter(i=>(w.ev||[]).includes(i)).length,evIdx(AS[aid],'te').length]},
+      op:{t:'Share the control-room readings with your Reliability Engineer',n:(w,aid)=>[evIdx(AS[aid],'op').filter(i=>(w.oev||[]).includes(i)).length,evIdx(AS[aid],'op').length]},
+      re:{t:'Score the probability and the 4 consequences',n:w=>[(w.ara&&w.ara.p?1:0)+CAT.filter(([k])=>w.ara&&w.ara.c&&w.ara.c[k]).length,5],needs:['te','op'],blocked:(w,aid)=>!(w.ev||[]).length&&!(w.oev||[]).length&&!(AS[aid]&&(evFree(AS[aid],'te')||evFree(AS[aid],'op'))),why:'share their evidence'}},
  rcm:{te:{t:'Share what the field shows for the 3 failure modes',n:w=>[(w.det||[]).length,3]},
       re:{t:'Choose a strategy for the 3 failure modes',n:w=>[Object.keys(w.rcm||{}).length,3],needs:['te'],blocked:w=>!(w.det||[]).length,why:'share the field insight'}},
  operate:{op:{t:'Raise the 3 work requests with a priority',n:w=>[Object.values(w.wr||{}).filter(x=>x&&x.p).length,3]},
@@ -552,10 +560,18 @@ function roleStatus(aid,r,ph,w){ // one of: turn · wait · done · coach · ope
   if(!T)return {s:'coach'};
   const n=T.n(w,aid),can=n[0]>=(T.min||n[1]);
   if(isDone(w,ph,r))return {s:'done',n,T};
-  if(T.blocked&&T.blocked(w))return {s:'wait',on:T.needs,n,T,can};
+  if(T.blocked&&T.blocked(w,aid)){const on=(T.needs||[]).filter(k=>holders(aid,k).length||(S.bots&&S.bots[aid+':'+k]));return {s:'wait',on:on.length?on:T.needs,n,T,can}}
   return {s:'turn',n,T,can};
 }
 // a stage is complete when the character who owns its deliverable is done; supporting characters do not block it
+// Round 1 evidence comes from three sources: field (Technician), control room (Operator) and the APM panel (Reliability Engineer)
+const EVO=(a,i)=>(a.evo||['te','re','te','op','op','op'])[i];
+const evIdx=(a,r)=>a.ev.map((e,i)=>i).filter(i=>EVO(a,i)===r);
+const evFree=(a,r)=>!holders(a.id,r).length&&!(S.bots&&S.bots[a.id+':'+r]); // nobody in that seat: the evidence is released automatically
+const evOn=(w,a,i)=>EVO(a,i)==='re'||(EVO(a,i)==='op'?(w.oev||[]):(w.ev||[])).includes(i)||evFree(a,EVO(a,i));
+const evCount=(w,a)=>[evIdx(a,'te').concat(evIdx(a,'op')).filter(i=>evOn(w,a,i)).length,evIdx(a,'te').length+evIdx(a,'op').length];
+const flagOf=(w,id)=>(w.fre||[]).includes(id)?'re':(w.fop||[]).includes(id)?'op':null,flagN=w=>new Set((w.fre||[]).concat(w.fop||[])).size;
+const SEV={P1:['High','r'],P2:['Medium','m'],P3:['Low','l']};
 const CORE={ara:['re'],rcm:['re'],operate:['op'],plan:['pl'],schedule:['su']};
 const crewComplete=(aid,ph,w)=>!!CORE[ph]&&CORE[ph].every(r=>isDone(w,ph,r));
 const closedN=ph=>ph==='control'?5:Math.max(0,STAGES.indexOf(ph));
@@ -582,7 +598,7 @@ function closeRounds(){ // when the facilitator moves on, finished answers count
 }
 function randFill(aid){ // facilitator: finish whatever a crew left unanswered, at random; answers already given are kept
   const a=AS[aid],w=S.work[aid]||(S.work[aid]={}),rnd=n=>Math.floor(Math.random()*n),pick=x=>x[rnd(x.length)],chance=p=>Math.random()<p;
-  w.ev=[0,1,2,3];
+  w.ev=evIdx(a,'te');w.oev=evIdx(a,'op');
   w.ara=w.ara||{};w.ara.c=w.ara.c||{};if(!w.ara.p)w.ara.p=1+rnd(5);CAT.forEach(([k])=>{if(!w.ara.c[k])w.ara.c[k]=1+rnd(5)});
   w.det=a.fms.map(f=>f.id);w.rcm=w.rcm||{};a.fms.forEach(f=>{if(!w.rcm[f.id])w.rcm[f.id]=pick(Object.keys(STRAT))});
   w.conf=a.an.map(n=>n.id);w.wr=w.wr||{};a.an.forEach(n=>{const x=w.wr[n.id]=w.wr[n.id]||{};if(!x.p)x.p=pick(['P1','P2','P2','P3','P3','NONE']);if(!x.fm)x.fm=pick(a.fms.map(f=>f.id).concat('other'))});
@@ -606,7 +622,7 @@ const seatsFor=r=>r==='ad'?99:r==='te'?Math.max(2,S.seats||1):(S.seats||1);
 const taken=(c,r,except)=>Object.entries(S.players).filter(([id,q])=>q.c===c&&q.r===r&&id!==except&&!q.aw).length;
 const crewOpen=c=>RK.reduce((n,r)=>n+Math.max(0,seatsFor(r)-taken(c,r)),0);
 const RK=['re','te','op','pl','su'];
-const LEAD={intro:[],lobby:RK,ara:['re','te'],rcm:['re','te'],operate:['op','te'],plan:['pl','op','te','su'],schedule:['su','te'],control:RK};
+const LEAD={intro:[],lobby:RK,ara:['re','te','op'],rcm:['re','te'],operate:['op','te'],plan:['pl','op','te','su'],schedule:['su','te'],control:RK};
 const STRAT={CBM:'Condition-based',TB:'Time-based PM',FF:'Failure-finding test',RTF:'Run to failure',RD:'Redesign'};
 const SH={CBM:3,TB:8,FF:4};
 const PRI={P1:'P1 Emergency',P2:'P2 This week',P3:'P3 Routine',NONE:'No WR · monitor'};
@@ -614,7 +630,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b63';
+const BUILD='b64';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -624,7 +640,11 @@ const ASSETS=[
  ev:[['Age vs design life','In service 14 years of a 25-year design life: 56% of life consumed.'],
      ['Failure history (CMMS, 5 years)','8 forced outages in 5 years: 1.6 failures per year.'],
      ['Field note','Exhaust-spread alarms twice last quarter. The last hot-gas-path inspection was deferred 9 months.'],
-     ['Last trip impact','Trip in March: 250 MW lost for 31 h, a NOx exceedance report to the regulator, $410k repair.']],
+     ['Last trip impact','Trip in March: 250 MW lost for 31 h, a NOx exceedance report to the regulator, $410k repair.'],
+     ['Alarm panel · last 30 days','14 alarms on GT-1: 9 exhaust-spread high, 3 compressor discharge pressure low, 2 gas-detector pre-alarms.'],
+     ['Operating context','Base-loaded around the clock this winter. No spare gas turbine: every MW lost is bought at $210 per MWh.']],
+ apm:['Exhaust temperature spread 46°F · limit 40°F','Corrected output −2.4% against baseline · limit −2%'],
+ act:{a1:'Borescope the combustion liners at the next 4-hour window.',a2:'Plan an offline compressor wash.',a3:'Verify with a portable gas detector now and leak-check the fuel-gas flanges.'},
  ref:{p:4,c:{ops:5,env:3,saf:4,cost:5}},
  fms:[{id:'f1',name:'Combustion liner cracking',tech:'Exhaust temperature spread climbs 2–6 weeks before a liner lets go. We can borescope in a 4 h window.',best:'CBM',ok:['TB'],craft:'Mech',CBM:'Exhaust-spread trend + borescope',TB:'Fixed-interval combustion inspection'},
       {id:'f2',name:'Compressor fouling (output loss)',tech:'Output drops 1–2% a month, very predictable. An offline water wash restores it.',best:'TB',ok:['CBM'],craft:'Mech',TB:'Offline compressor wash every 4 months',CBM:'Corrected-output trend with wash trigger'},
@@ -639,7 +659,11 @@ const ASSETS=[
  ev:[['Age vs design life','18 years of a 20-year design life: 90% of life consumed.'],
      ['Failure history (CMMS, 5 years)','4 failures in 5 years: 0.8 failures per year.'],
      ['Field note','Standby pump BFP-1B is out for rebuild until next month. 1A has no backup.'],
-     ['Last trip impact','Last trip: HRSG-1 ran back to 50% for 9 h (−60 MW). $85k repair. No safety or environmental impact.']],
+     ['Last trip impact','Last trip: HRSG-1 ran back to 50% for 9 h (−60 MW). $85k repair. No safety or environmental impact.'],
+     ['Alarm panel · last 30 days','11 alarms on BFP-1A: 6 bearing vibration high, 4 lube-oil temperature high, 1 seal-leak detection.'],
+     ['Operating context','Runs continuously to feed HRSG-1. If it trips, HRSG-1 runs back to 50%.']],
+ apm:['Outboard bearing vibration 0.32 in/s · alert 0.30 in/s','Lube-oil temperature 165°F · alarm 170°F'],
+ act:{a1:'Take a vibration spectrum and check the thrust-bearing clearance.',a2:'Track the leak rate daily and plan a seal change at the next opportunity.',a3:'Clean the lube-oil cooler now: there is no standby pump.'},
  ref:{p:5,c:{ops:4,env:1,saf:2,cost:3}},
  fms:[{id:'f1',name:'Thrust bearing wear',tech:'Vibration rises 4–8 weeks before the bearing fails. We already run a monthly vibration route.',best:'CBM',ok:['TB'],craft:'Mech',CBM:'Vibration route + oil analysis',TB:'Replace bearings every 3 years'},
       {id:'f2',name:'Mechanical seal leakage',tech:'Leak rate climbs gradually; operators see it on rounds well before it matters.',best:'CBM',ok:['TB'],craft:'Mech',CBM:'Seal leak-rate check on operator rounds',TB:'Replace seal every 2 years'},
@@ -654,7 +678,11 @@ const ASSETS=[
  ev:[['Age vs design life','14 years of a 30-year design life: 47% of life consumed.'],
      ['Failure history (CMMS, 5 years)','3 tube leaks in 5 years: 0.6 failures per year.'],
      ['Field note','Unit cycles daily. Leaks cluster at HP evaporator bends: flow-accelerated corrosion.'],
-     ['Last trip impact','2023 tube leak: GT-1 and HRSG-1 offline 4 days (−370 MW). High-energy steam near walkways.']],
+     ['Last trip impact','2023 tube leak: GT-1 and HRSG-1 offline 4 days (−370 MW). High-energy steam near walkways.'],
+     ['Alarm panel · last 30 days','9 alarms on HRSG-1: 5 drum-level deviation, 4 makeup-flow high.'],
+     ['Operating context','Two-shift cycling: one start and one stop every day. Each cycle stresses the HP evaporator.']],
+ apm:['Makeup-water flow +35% against baseline · limit +15%','Drum-level deviation LT-A / LT-B 3 in · limit 2 in'],
+ act:{a1:'Walk down for leaks and UT-inspect the HP evaporator bends at the next shutdown.',a2:'Calibrate both drum-level transmitters before they cause a false trip.',a3:'Barricade the area and repair the insulation.'},
  ref:{p:3,c:{ops:5,env:2,saf:4,cost:4}},
  fms:[{id:'f1',name:'HP evaporator tube leak (FAC)',tech:'Makeup-water flow creeps up days before a leak is visible. UT at the bends shows thinning years ahead.',best:'CBM',ok:['RD'],craft:'Mech',CBM:'UT thickness survey + makeup-rate alarm'},
       {id:'f2',name:'Drum-level transmitter drift → trip',tech:'Transmitters drift slowly. Comparing all three shows it weeks ahead.',best:'CBM',ok:['TB'],craft:'I&C',CBM:'2-of-3 transmitter deviation alarm',TB:'Calibrate level transmitters quarterly'},
@@ -669,7 +697,12 @@ const ASSETS=[
  ev:[['Age vs design life','22 years of a 40-year design life: 55% of life consumed.'],
      ['Failure history (CMMS, 10 years)','1 failure in 10 years: 0.1 failures per year.'],
      ['Field note','No spare. Replacement lead time 12–14 months. Oil sampled once a year.'],
-     ['Fleet event','A sister unit’s GSU failed: fire, 18,000 gal oil release, 11 months at half output.']],
+     ['Fleet event','A sister unit’s GSU failed: fire, 18,000 gal oil release, 11 months at half output.'],
+     ['Alarm panel · last 30 days','3 alarms on GSU-2: 2 cooling-fan failure, 1 gas-in-oil monitor alert.'],
+     ['Operating context','Everything GT-2 generates leaves the plant through this one transformer. There is no bypass.']],
+ evo:['te','re','te','re','op','op'],
+ apm:['Acetylene 4 ppm · limit 1 ppm','X2 bushing connection 38°C above ambient · limit 25°C'],
+ act:{a1:'Resample within 48 hours and plan an internal inspection: acetylene means arcing.',a2:'Clean and re-torque the X2 connection at the next outage; re-scan every week.',a3:'Repair fan #3 before summer loading.'},
  ref:{p:3,c:{ops:5,env:4,saf:5,cost:5}},
  fms:[{id:'f1',name:'Winding insulation breakdown',tech:'Dissolved-gas analysis shows fault gases months before failure, if we sample often enough.',best:'CBM',ok:[],craft:'Elec',CBM:'Online DGA monitor + quarterly oil sample'},
       {id:'f2',name:'Bushing failure',tech:'Hot connections and power-factor drift show up in thermography and offline tests.',best:'CBM',ok:['TB'],craft:'Elec',CBM:'Quarterly IR thermography + bushing PF test',TB:'Replace bushings every 15 years'},
@@ -735,7 +768,7 @@ const BK={
   ['copy','Copy the job plan from an identical asset in the CMMS','solve','Job plan cloned from the sister unit and adjusted. Ready this week.'],
   ['go','Send the crew anyway and let them figure it out','trap','It looks ready on paper. On the day, the crew stops: no defined scope, wrong tools.']]}};
 function bkOf(j,w){const a=j.blk&&BK[j.blk[0]]&&w.bk&&w.bk[j.id];return a?BK[j.blk[0]].o.find(o=>o[0]===a)||null:null}
-function bkLift(j,w){const o=bkOf(j,w);if(!o||o[2]==='wait')return false;if(o[2]==='help')return !!(w.bkc&&w.bkc[j.id])||!holders(j.aid,BK[j.blk[0]].who).length;return true}
+function bkLift(j,w){const o=bkOf(j,w);if(!o||o[2]==='wait')return false;if(o[2]==='help')return !!((w.bkct&&w.bkct[j.id])||(w.bkco&&w.bkco[j.id]))||!holders(j.aid,BK[j.blk[0]].who).length;return true}
 const jCrit=j=>j.p==='P1'||j.p==='P2'||j.score>=60;
 function itemOn(j,w,k){
   if(j.type==='BI') return true;
@@ -793,13 +826,14 @@ function results(aid){
 }
 
 /* ======================= INPUT APPLY (leader) ======================= */
-const ALLOW={ad:['hud','msg'],re:['ara','rcm','hud','msg','done'],te:['ev','det','conf','walk','bkc','exec','hud','msg','done'],op:['wr','win','bkc','hud','msg','done'],pl:['plan','bk','hud','msg','done'],su:['cap','sched','hud','msg','done']};
+const ALLOW={ad:['hud','msg'],re:['ara','rcm','fre','hud','msg','done'],te:['ev','det','conf','walk','bkct','exec','hud','msg','done'],op:['wr','win','bkco','oev','fop','hud','msg','done'],pl:['plan','bk','hud','msg','done'],su:['cap','sched','hud','msg','done']};
 function describe(aid,role,key,val,old){
   const a=AS[aid];
   try{
   if(key==='ara'){const p=val.p?'P'+val.p:'P?';const c=val.c?r1(cScore(val.c)):'?';const ok=araDone({ara:val});return ok?`scored ${p} × C ${c} → RPN ${r1(cScore(val.c)*val.p)}`:`is scoring ${p} · C ${c}`}
   if(key==='rcm'){const f=a.fms.find(f=>val[f.id]&&(!old||old[f.id]!==val[f.id]));return f?`${f.name}: ${STRAT[val[f.id]]}`:null}
-  if(key==='ev'){const n=(val||[]).find(i=>!(old||[]).includes(i));return n!=null?`shared “${a.ev[n][0]}”`:null}
+  if(key==='ev'||key==='oev'){const n=(val||[]).find(i=>!(old||[]).includes(i));return n!=null?`shared “${a.ev[n][0]}”${key==='oev'?' from the control room':''}`:null}
+  if(key==='fre'||key==='fop'){const id=(val||[]).find(k=>!(old||[]).includes(k));const x=a.an.find(x=>x.id===id);return x?`raised a work request from ${key==='fre'?'an Octave APM advisory':'the alarm panel'}: ${x.text}`:null}
   if(key==='det'){const n=(val||[]).find(i=>!(old||[]).includes(i));const f=a.fms.find(f=>f.id===n);return f?`shared field insight: ${f.name}`:null}
   if(key==='conf'){const n=(val||[]).find(i=>!(old||[]).includes(i));const x=a.an.find(x=>x.id===n);return x?`confirmed in the field: ${x.text}`:null}
   if(key==='wr'){const id=Object.keys(val).find(k=>!old||JSON.stringify(old[k])!==JSON.stringify(val[k]));if(!id)return null;const x=a.an.find(x=>x.id===id),v=val[id];return v.p==='NONE'?`will monitor: ${x.text}`:`raised WR ${v.p||''}: ${x.text}`}
@@ -807,7 +841,7 @@ function describe(aid,role,key,val,old){
   if(key==='win'){const id=Object.keys(val).find(k=>val[k]&&!(old&&old[k]));const j=id&&jobs(aid,S.work[aid]).find(j=>j.id===id);return j?`granted ops window: ${j.text}`:null}
   if(key==='walk'){const id=Object.keys(val).find(k=>val[k]&&!(old&&old[k]));const j=id&&jobs(aid,S.work[aid]).find(j=>j.id===id);return j?`job-walked & estimated: ${j.text}`:null}
   if(key==='bk'){const id=Object.keys(val).find(k=>!old||old[k]!==val[k]);const j=id&&jobs(aid,S.work[aid]).find(j=>j.id===id);return j&&j.bka?`${j.wo} blocker (${j.blk[0]}): ${j.bka[1].split(/[,:]| and /)[0].toLowerCase()}`:null}
-  if(key==='bkc'){const id=Object.keys(val).find(k=>val[k]&&!(old&&old[k]));const j=id&&jobs(aid,S.work[aid]).find(j=>j.id===id);return j?`helped the Planner clear the blocker on ${j.wo}`:null}
+  if(key==='bkct'||key==='bkco'){const id=Object.keys(val).find(k=>val[k]&&!(old&&old[k]));const j=id&&jobs(aid,S.work[aid]).find(j=>j.id===id);return j?`helped the Planner clear the blocker on ${j.wo}`:null}
   if(key==='cap'){return `set weekly capacity: Mech ${val.Mech}h · Elec ${val.Elec}h · I&C ${val['I&C']}h`}
   if(key==='sched'){const R=results(aid);return `scheduled ${R.reg.length} jobs · Mech load ${R.loadPct.Mech}%`}
   if(key==='exec'){const id=Object.keys(val).find(k=>!old||JSON.stringify(old[k])!==JSON.stringify(val[k]));if(!id)return null;const R=results(aid);const j=R.js.find(j=>j.id===id);const e=R.ex[id];if(!j||!e)return null;return e.st==='done'?`completed “${j.text}”${val[id].a?' · as-found: '+val[id].a:''}`:`blocked on “${j.text}”: ${e.why}`}
@@ -885,13 +919,15 @@ function refAnswers(aid,role,ph,human){
   const a=AS[aid],w=S.work[aid]||(S.work[aid]={}),out=[];const set=(k,v)=>out.push([k,v]);
   if(role==='re'&&ph==='ara')set('ara',{p:a.ref.p,c:Object.assign({},a.ref.c)});
   if(role==='re'&&ph==='rcm')set('rcm',Object.fromEntries(a.fms.map(f=>[f.id,f.best])));
-  if(role==='te'&&ph==='ara')set('ev',[0,1,2,3]);
+  if(role==='te'&&ph==='ara')set('ev',evIdx(a,'te'));
+  if(role==='op'&&ph==='ara')set('oev',evIdx(a,'op'));
+  if(role==='re'&&ph==='ara'&&human)set('fre',a.an.filter(n=>n.p!=='P3').map(n=>n.id));
   if(role==='te'&&ph==='rcm')set('det',a.fms.map(f=>f.id));
   if(role==='te'&&ph==='operate')set('conf',a.an.map(x=>x.id));
   if(role==='op'&&ph==='operate')set('wr',Object.fromEntries(a.an.map(x=>[x.id,{p:x.p,fm:x.fm}])));
   const js=jobs(aid,w);
   const bkj=js.filter(j=>j.blk&&BK[j.blk[0]]);
-  if(ph==='plan'&&(role==='te'||role==='op')){const m=bkj.filter(j=>BK[j.blk[0]].who===role);if(m.length)set('bkc',Object.fromEntries(m.map(j=>[j.id,true])))}
+  if(ph==='plan'&&(role==='te'||role==='op')){const m=bkj.filter(j=>BK[j.blk[0]].who===role);if(m.length)set(role==='te'?'bkct':'bkco',Object.fromEntries(m.map(j=>[j.id,true])))}
   if(role==='pl'&&ph==='plan'&&bkj.length)set('bk',Object.fromEntries(bkj.map(j=>[j.id,(human&&!jCrit(j)?{parts:'req',window:'wait',scope:'rfi'}:{parts:'swap',window:'night',scope:'walk'})[j.blk[0]]])));
   if(role==='te'&&ph==='plan')set('walk',Object.fromEntries(js.filter(j=>j.type!=='BI'&&!(j.blk&&j.blk[0]==='walk')).map(j=>[j.id,true])));
   if(role==='op'&&ph==='plan')set('win',Object.fromEntries(js.filter(j=>j.type!=='BI'&&!(j.blk&&j.blk[0]==='window')).map(j=>[j.id,true])));
@@ -1262,14 +1298,14 @@ function segTick(){
 }
 setInterval(()=>{try{segTick()}catch(e){}},1000);
 const LR={
- ara:{h:'Risk is a number, not an opinion.',p:['Criticality is consequence × probability, scored with evidence from the field.','One scale for every asset lets you compare a gas turbine with a feed pump.','The highest-risk assets get the strategy effort first.'],d:'Rank your top 10 assets with one shared risk matrix.'},
+ ara:{h:'Risk is a number, not an opinion.',p:['Criticality is consequence × probability, scored with evidence from the field, the control room and the APM.','One scale for every asset lets you compare a gas turbine with a feed pump.','The highest-risk assets get the strategy effort first.'],d:'Rank your top 10 assets with one shared risk matrix.'},
  rcm:{h:'Maintain the function, not the equipment.',p:['Each failure mode gets its own strategy: condition-based, time-based, failure-finding, run to failure or redesign.','If it gives a warning you can measure, monitor it instead of overhauling on a calendar.','Run to failure is a valid decision when the consequence is low.'],d:'Take one critical asset and ask which failure mode each PM task addresses.'},
  operate:{h:'The operator opens the P-F window.',p:['Early detection is what turns an emergency into planned work.','A good work request names the asset, the symptom and the right priority.','Priority follows risk, not who shouts loudest.'],d:'Check how many of last month’s work requests were raised before the failure.'},
  plan:{h:'Unready work does not belong on the schedule.',p:['A job is ready when scope, parts, tools, permits, operating window and walk-down are confirmed.','Aim for 85% readiness: find the key blocker and act on it. On a high-risk asset open a second path: an interchangeable part, a short window, an expedite.','Planning protects wrench time. The crew works instead of searching.'],d:'Pick five backlog jobs and score their readiness.'},
  schedule:{h:'Schedule by risk, with the crew you actually have.',p:['Load the week to real capacity by craft, slightly above 100%.','The highest-risk jobs that are ready go first.','A break-in displaces the lowest-risk job, not the whole week.'],d:'Measure schedule compliance every week and ask why each miss happened.'}
 };
 const RC={
- ara:{n:1,q:'Which asset can hurt us most?',lead:['re','te'],feeds:'RPN and criticality → <b>the Reliability Engineer’s RCM</b>',
+ ara:{n:1,q:'Which asset can hurt us most?',lead:['re','te','op'],feeds:'RPN and criticality → <b>the Reliability Engineer’s RCM</b>',
   viz:()=>`<h4>Quantified risk exposure</h4><div class="frm"><span>Consequence</span><b>×</b><span>Probability</span><b>=</b><span style="background:var(--red);color:#fff">RPN</span></div>
   <div class="mx">${[5,4,3,2,1].map(p=>[1,2,3,4,5].map(c=>{const r=p*c,L=lvl(r);return `<i style="background:${L==='H'?'#C8322C':L==='M'?'#D9A23B':'#5E9E78'};${L==='H'?'color:#fff':''}">${r}</i>`}).join('')).join('')}</div>
   <p class="sm" style="margin:12px 0 0">Consequence weights: Operation .50 · Safety/regulatory .35 · Environmental .15 · Maintenance cost .10<br>RPN 1–6 Low · 7–14 Medium · 15–25 High</p>`},
@@ -1345,7 +1381,8 @@ function confetti(n=90){
 }
 function achievements(aid){
   const a=AS[aid],w=S.work[aid]||{},out=[],rp=crewRpn(w);
-  if((w.ev||[]).length===4)out.push(['ev','Field truth shared','All evidence reached the RE']);
+  if(evCount(w,AS[aid]||AS.A)[0]===evCount(w,AS[aid]||AS.A)[1])out.push(['ev','Field truth shared','All evidence reached the RE']);
+  if(flagN(w))out.push(['flag','Early warning','A work request was raised straight from the risk analysis']);
   if(rp!=null&&Math.abs(rp-refRpn(a))<=1)out.push(['rpn','Risk nailed','RPN within 1 point of the expert']);
   const rc=w.rcm||{};
   a.fms.forEach(f=>{if(f.best==='FF'&&rc[f.id]==='FF')out.push(['ff'+f.id,'Hidden failure caught','Failure-finding test on '+f.name]);if(f.best==='RTF'&&rc[f.id]==='RTF')out.push(['rtf','Smart run-to-failure','Not every failure deserves a PM'])});
@@ -1407,7 +1444,7 @@ function renderSpot(){
   let board='';
   if(ph==='ara'){
     const ev=w.ev||[],rp=crewRpn(w),c=w.ara&&w.ara.c||{},p0=w.ara&&w.ara.p,cs=r1(cScore(c));
-    board=`<div class="spb two"><div><h4>Field evidence from the Technician · ${ev.length} of 4 shared</h4>${a.ev.map((e,i)=>ev.includes(i)?`<div class="spe on${J('ev'+i,true)}">${chk}<div><b>${esc(e[0])}</b>${esc(e[1])}</div></div>`:`<div class="spe"><div><b>${esc(e[0])}</b>Not shared yet</div></div>`).join('')}</div>
+    board=`<div class="spb two"><div><h4>Evidence for the risk score · ${evCount(w,a)[0]} of ${evCount(w,a)[1]} shared</h4>${a.ev.map((e,i)=>evOn(w,a,i)?`<div class="spe on${J('ev'+i,true)}">${chk}<div><b>${esc(e[0])} <small>${{te:'Technician · field',op:'Operator · control room',re:'Octave APM'}[EVO(a,i)]}</small></b>${esc(e[1])}</div></div>`:`<div class="spe"><div><b>${esc(e[0])} <small>${{te:'Technician',op:'Operator'}[EVO(a,i)]}</small></b>Not shared yet</div></div>`).join('')}${flagN(w)?`<div class="spe on"><div><b>${flagN(w)} work request${flagN(w)>1?'s':''} raised from the analysis</b>They will be waiting in Round 3.</div></div>`:''}</div>
     <div><h4>Risk score by the Reliability Engineer</h4><div class="spf"><div class="spn${J('p',p0)}"><span>Probability</span><b>${p0||'?'}</b></div><u>×</u><div class="spn${J('c',cs)}"><span>Consequence</span><b>${cs||'?'}</b></div><u>=</u><div class="spn rpn ${rp!=null?lvl(rp):''}${J('rpn',rp)}"><span>RPN</span><b>${rp??'?'}</b><em>${rp!=null?LVN[lvl(rp)]+' risk':'scoring'}</em></div></div>
     ${CAT.map(([k,l])=>`<div class="spr"><span>${l} <small>×${W[k]}</small></span>${dots(c[k]||0,'c'+k)}<b>${c[k]||'–'}</b></div>`).join('')}
     ${S.reveal?`<p class="spx">Expert reference: P ${a.ref.p} × C ${r1(cScore(a.ref.c))} = RPN ${refRpn(a)}</p>`:''}</div></div>`;
@@ -1481,7 +1518,7 @@ function renderStage(){
     const roles=RK.map(k=>{const n=pl.filter(q=>q.r===k).length,dn=isDone(w,ph,k),au=(w.ap&&w.ap[k])||isBot(a.id,k);return `<span class="${n||au?'in':''}${dn?' dn':''}${au?' au':''}"${au?' title="Auto-play"':''}>${dn?'✓ ':''}${ROLES[k].s}${n>1?' '+n:''}${au?' <i>AUTO</i>':''}</span>`}).join('')+(nad?`<span>+${nad} advisor${nad>1?'s':''}</span>`:'');
     let m='';
     if(ph==='lobby')m=`${pl.length} on crew<br><span class="sm">${esc(a.name)}</span>`;
-    else if(ph==='ara'){const rp=r.rp;m=rp==null?`<span class="sm">Evidence shared: ${(w.ev||[]).length}/4 · scoring…</span>`:`<span class="big">${rp}</span> <span class="lvl ${lvl(rp)}">${LVN[lvl(rp)]}</span><br><span class="sm">C ${r1(cScore(w.ara.c))} × P ${w.ara.p}${S.reveal?` · reference ${r.ref}`:''}</span>`}
+    else if(ph==='ara'){const rp=r.rp;m=rp==null?`<span class="sm">Evidence shared: ${evCount(w,a)[0]}/${evCount(w,a)[1]} · scoring…</span>`:`<span class="big">${rp}</span> <span class="lvl ${lvl(rp)}">${LVN[lvl(rp)]}</span><br><span class="sm">C ${r1(cScore(w.ara.c))} × P ${w.ara.p}${S.reveal?` · reference ${r.ref}`:''}</span>`}
     else if(ph==='rcm')m=a.fms.map(f=>{const s=(w.rcm||{})[f.id];return `<div class="sm">${esc(f.name)}: <b style="color:var(--ink)">${s?STRAT[s]:'…'}</b>${S.reveal?` <span class="${s===f.best?'good':'bad'}">(${STRAT[f.best]})</span>`:''}</div>`}).join('');
     else if(ph==='operate')m=a.an.map(n=>{const x=(w.wr||{})[n.id];return `<div class="sm">${x?`<b style="color:var(--ink)">${x.p==='NONE'?'Monitor':x.p}</b>`:'…'} ${esc(n.text.slice(0,34))}…${S.reveal?` <span class="${x&&x.p===n.p?'good':'bad'}">(${n.p})</span>`:''}</div>`}).join('');
     else if(ph==='plan'){const bank=r.js.filter(j=>j.type!=='BI');m=`Work bank ${bank.length} · ready ≥85%: ${bank.filter(j=>j.ok).length}<div class="bar"><i style="width:${r.avgReady}%"></i></div><span class="sm">Avg readiness ${Math.round(r.avgReady)}%</span>`}
@@ -1569,14 +1606,22 @@ function workspace(aid,role,ph,w,inp){
   if(ph==='ara'){
     const rp=crewRpn(w);
     const res=`<div class="res"><div><span class="sm">Consequence ${r1(cScore(w.ara&&w.ara.c))} × Probability ${w.ara&&w.ara.p||'?'}</span><br>${rp!=null?`<span class="lvl ${lvl(rp)}">${LVN[lvl(rp)]} risk</span>`:'<span class="sm">Complete all scores</span>'}</div><b>${rp??'—'}</b></div>`;
+    const mineF=(role==='re'?w.fre:w.fop)||[],flBtn=n=>{const by=flagOf(w,n.id),me=mineF.includes(n.id);return by&&!me?`<button class="on" aria-disabled="true">Work request raised ✓ by your ${ROLES[by].n}</button>`:`<button data-a="flag" data-v="${n.id}" class="${me?'on':''}">${me?'Work request raised ✓':'Raise work request'}</button>`};
+    const evCard=(i,from)=>evOn(w,a,i)?`<div class="ev"><b>${esc(a.ev[i][0])}</b>${esc(a.ev[i][1])}</div>`:`<div class="ev lock">Locked: ask your ${from} to share “${esc(a.ev[i][0])}”</div>`;
     if(role==='re'){
-      const ev=w.ev||[];
-      h+=`<div class="card"><h3>Evidence from your Technician</h3>${a.ev.map((e,i)=>ev.includes(i)?`<div class="ev"><b>${esc(e[0])}</b>${esc(e[1])}</div>`:`<div class="ev lock">Locked: ask your Technician to share “${esc(e[0])}”</div>`).join('')}</div>`;
+      h+=`<div class="card apm"><div class="apmh"><i><img src="logos/octave.png" alt="Octave" onerror="this.replaceWith(document.createTextNode('Octave'))"></i><div><b>Octave APM · ${esc(a.tag)}</b><span>Simulated workshop data</span></div></div>
+        ${evIdx(a,'re').map(i=>`<div class="ev"><b>${esc(a.ev[i][0])}</b>${esc(a.ev[i][1])}</div>`).join('')}
+        <p class="note" style="margin:12px 0 4px">Readings outside limits</p>${a.apm.map(x=>`<div class="apr"><u></u>${esc(x)}</div>`).join('')}
+        <p class="note" style="margin:12px 0 4px">Advisories · ${a.an.length} open</p>${a.an.map(n=>`<div class="adv ${SEV[n.p][1]}"><div><span class="sev">${SEV[n.p][0]} risk</span><b>${esc(n.text)}</b></div><p><em>Suggested action:</em> ${esc(a.act[n.id])}</p><div class="opts">${flBtn(n)}</div></div>`).join('')}</div>`;
+      h+=`<div class="card"><h3>From the field · your Technician</h3>${evIdx(a,'te').map(i=>evCard(i,'Technician')).join('')}</div>`;
+      h+=`<div class="card"><h3>From the control room · your Operator</h3>${evIdx(a,'op').map(i=>evCard(i,'Operator')).join('')}</div>`;
       h+=`<div class="card"><h3>Probability (1–5)</h3><p class="note">% life consumed: &lt;20=1 · 20–40=2 · 40–60=3 · 60–80=4 · &gt;80=5<br>Failures/yr: &lt;0.2=1 · 0.2–0.5=2 · 0.5–1=3 · 1–2=4 · &gt;2=5<br>Conservative rule: use the higher of the two.</p><div class="opts">${[1,2,3,4,5].map(n=>`<button data-a="p" data-v="${n}" class="${w.ara&&w.ara.p===n?'on':''}">${n}</button>`).join('')}</div></div>`;
       h+=`<div class="card"><h3>Consequence (severity 1–5)</h3>${CAT.map(([k,l])=>`<div class="crow"><span>${l} <span class="sm">×${W[k]}</span></span></div><div class="opts">${[1,2,3,4,5].map(n=>`<button data-a="c" data-k="${k}" data-v="${n}" class="${w.ara&&w.ara.c&&w.ara.c[k]===n?'on':''}">${n}</button>`).join('')}</div>`).join('')}${res}</div>`;
       return h;
     }
-    if(role==='te'){const ev=w.ev||[];return `<div class="card"><h3>Your field evidence</h3><p class="note">Only you can see these. Your RE cannot score the risk without them: share each one.</p>${a.ev.map((e,i)=>`<div class="ev"><b>${esc(e[0])}</b>${esc(e[1])}<div class="opts"><button data-a="ev" data-v="${i}" class="${ev.includes(i)?'on':''}">${ev.includes(i)?'Shared with RE ✓':'Share with RE'}</button></div></div>`).join('')}</div><div class="card"><h3>Live crew score</h3>${res}</div>`+hud()}
+    if(role==='te'){const ev=w.ev||[];return `<div class="card"><h3>Your field evidence</h3><p class="note">Only you can see these. Your RE cannot score the risk without them: share each one.</p>${evIdx(a,'te').map(i=>`<div class="ev"><b>${esc(a.ev[i][0])}</b>${esc(a.ev[i][1])}<div class="opts"><button data-a="ev" data-v="${i}" class="${ev.includes(i)?'on':''}">${ev.includes(i)?'Shared with RE ✓':'Share with RE'}</button></div></div>`).join('')}</div><div class="card"><h3>Live crew score</h3>${res}</div>`+hud()}
+    if(role==='op'){const ev=w.oev||[];return `<div class="card"><h3>Control room · monitoring and alarm panel</h3><p class="note">Only you can see the panel. Your RE needs the operating picture to score the consequence: share each reading.</p>${evIdx(a,'op').map(i=>`<div class="ev"><b>${esc(a.ev[i][0])}</b>${esc(a.ev[i][1])}<div class="opts"><button data-a="oev" data-v="${i}" class="${ev.includes(i)?'on':''}">${ev.includes(i)?'Shared with RE ✓':'Share with RE'}</button></div></div>`).join('')}</div>
+      <div class="card"><h3>Active alarms you can act on</h3><p class="note">If one of these should not wait for the analysis, raise the work request now. It will be waiting for you in Round 3.</p>${a.an.map(n=>`<div class="adv ${SEV[n.p][1]} noz"><div><b>${esc(n.text)}</b></div><div class="opts">${flBtn(n)}</div></div>`).join('')}</div><div class="card"><h3>Live crew score</h3>${res}</div>`+hud()}
     return `<div class="card"><h3>Live crew score</h3>${res}</div>`+hud();
   }
   if(ph==='rcm'){
@@ -1587,7 +1632,7 @@ function workspace(aid,role,ph,w,inp){
   }
   if(ph==='operate'){
     const wr=w.wr||{},cf=w.conf||[];
-    if(role==='op')return `<div class="card"><h3>Your rounds found 3 abnormal conditions</h3><p class="note">For each one: raise a work request with a priority, and link it to a failure mode from your RCM.</p></div>`+a.an.map(n=>{const x=wr[n.id]||{};return `<div class="card"><h3 style="font-size:15px">${esc(n.text)}</h3>${cf.includes(n.id)?'<span class="tag r">Confirmed by Technician</span>':''}<div class="opts">${Object.keys(PRI).map(k=>`<button data-a="wrp" data-k="${n.id}" data-v="${k}" class="${x.p===k?'on':''}">${PRI[k]}</button>`).join('')}</div><p class="note">Failure mode</p><div class="opts">${a.fms.map(f=>`<button data-a="wrf" data-k="${n.id}" data-v="${f.id}" class="${x.fm===f.id?'on':''}">${esc(f.name)}</button>`).join('')}<button data-a="wrf" data-k="${n.id}" data-v="other" class="${x.fm==='other'?'on':''}">New / not in RCM</button></div></div>`}).join('');
+    if(role==='op')return `<div class="card"><h3>Your rounds found 3 abnormal conditions</h3><p class="note">For each one: raise a work request with a priority, and link it to a failure mode from your RCM.</p></div>`+a.an.map(n=>{const x=wr[n.id]||{};return `<div class="card"><h3 style="font-size:15px">${esc(n.text)}</h3>${cf.includes(n.id)?'<span class="tag r">Confirmed by Technician</span>':''}${flagOf(w,n.id)?`<span class="tag" style="background:#6E93B3;color:#0d1a24">Raised in Round 1 from ${flagOf(w,n.id)==='re'?'an Octave APM advisory':'the alarm panel'}</span>`:''}<div class="opts">${Object.keys(PRI).map(k=>`<button data-a="wrp" data-k="${n.id}" data-v="${k}" class="${x.p===k?'on':''}">${PRI[k]}</button>`).join('')}</div><p class="note">Failure mode</p><div class="opts">${a.fms.map(f=>`<button data-a="wrf" data-k="${n.id}" data-v="${f.id}" class="${x.fm===f.id?'on':''}">${esc(f.name)}</button>`).join('')}<button data-a="wrf" data-k="${n.id}" data-v="other" class="${x.fm==='other'?'on':''}">New / not in RCM</button></div></div>`}).join('');
     if(role==='te')return `<div class="card"><h3>Field checks</h3><p class="note">Go look. Confirm what the Operator reported.</p>${a.an.map(n=>`<div class="ev"><b>${esc(n.text)}</b><div class="opts"><button data-a="conf" data-v="${n.id}" class="${cf.includes(n.id)?'on':''}">${cf.includes(n.id)?'Confirmed ✓':'Confirm in field'}</button></div></div>`).join('')}</div>`+hud();
     return `<div class="card"><h3>Work requests</h3>${a.an.map(n=>`<div class="crow"><span>${esc(n.text)}</span><b style="color:var(--ink)">${wr[n.id]?(wr[n.id].p==='NONE'?'Monitor':wr[n.id].p||'…'):'…'}</b></div>`).join('')}</div>`+hud();
   }
@@ -1600,7 +1645,7 @@ function workspace(aid,role,ph,w,inp){
       if(role==='su'){const c=cap(w);return `<div class="card"><h3>Weekly capacity by specialty</h3><p class="note">Hours your crew really has this week after meetings, training and absences.</p>${CRAFTS.map(k=>`<div class="crow"><span>${k}</span><div class="stepper"><button data-a="cap" data-k="${k}" data-v="-4">−</button><b>${c[k]}h</b><button data-a="cap" data-k="${k}" data-v="4">+</button></div></div>`).join('')}</div>`+hud()}
       if(role==='re'||role==='ad')return `<div class="card"><h3>Work bank by risk</h3>${js.filter(j=>j.type!=='BI').map(j=>`<div class="job">${jhead(j)}${rbar(j)}</div>`).join('')}</div>`+hud();
       const hname=k=>{const h=holders(aid,k)[0];return h?(h[1].n||ROLES[k].n)+' ('+ROLES[k].n+')':ROLES[k].n};
-      const bkUI=j=>{if(!j.blk||!BK[j.blk[0]])return '';const B=BK[j.blk[0]],o=j.bka,conf=w.bkc&&w.bkc[j.id];
+      const bkUI=j=>{if(!j.blk||!BK[j.blk[0]])return '';const B=BK[j.blk[0]],o=j.bka,conf=(w.bkct&&w.bkct[j.id])||(w.bkco&&w.bkco[j.id]);
         if(role==='pl')return `<div class="bkb ${j.lift?'ok':''}"><b>${j.lift?'✓ Blocker cleared':'⛔ Key blocker'} · ${esc(j.blk[1])}</b><span>${jCrit(j)?'<em>High risk:</em> every day this waits is exposure. ':''}What do you do about it?</span>${B.o.map(x=>`<button data-a="bk" data-k="${j.id}" data-v="${x[0]}" class="${o&&o[0]===x[0]?'on':''}">${x[1]}</button>`).join('')}${o?`<p class="${j.lift?(o[2]==='trap'?'warn':'good'):o[2]==='help'?'warn':'bad'}">${o[2]==='help'&&!j.lift?'Request sent. Waiting for '+esc(hname(B.who))+' to confirm.':o[3]}</p>`:''}</div>`;
         if(role===B.who&&o&&o[2]==='help')return `<div class="bkb ${conf?'ok':'req'}"><b>${conf?'✓ You helped clear this blocker':'Your Planner needs you'}</b><span>${esc(j.blk[1])}</span>${conf?'':`<button data-a="bkc" data-k="${j.id}" class="go">${B.ask}</button>`}</div>`;
         return ''};
@@ -1631,7 +1676,8 @@ function wsAction(d,aid,role,w){
   const a=d.a,k=d.k,v=d.v;const cl=x=>JSON.parse(JSON.stringify(x||null));
   if(a==='p'){const x=cl(w.ara)||{c:{}};x.p=+v;return ['ara',x]}
   if(a==='c'){const x=cl(w.ara)||{c:{}};x.c=x.c||{};x.c[k]=+v;return ['ara',x]}
-  if(a==='ev'){const x=cl(w.ev)||[];const i=+v;return ['ev',x.includes(i)?x.filter(y=>y!==i):x.concat(i)]}
+  if(a==='ev'||a==='oev'){const x=cl(w[a])||[];const i=+v;return [a,x.includes(i)?x.filter(y=>y!==i):x.concat(i)]}
+  if(a==='flag'){const k2=role==='re'?'fre':'fop',x=cl(w[k2])||[];return [k2,x.includes(v)?x.filter(y=>y!==v):x.concat(v)]}
   if(a==='det'||a==='conf'){const x=cl(w[a])||[];return [a,x.includes(v)?x.filter(y=>y!==v):x.concat(v)]}
   if(a==='rcm'){const x=cl(w.rcm)||{};x[k]=v;return ['rcm',x]}
   if(a==='wrp'||a==='wrf'){const x=cl(w.wr)||{};x[k]=Object.assign({},x[k]||{});x[k][a==='wrp'?'p':'fm']=v;return ['wr',x]}
@@ -1641,7 +1687,7 @@ function wsAction(d,aid,role,w){
     if(role==='te'){const x=cl(w.walk)||{};x[k]=!x[k];return ['walk',x]}
   }
   if(a==='bk'){const x=cl(w.bk)||{};if(x[k]===v)delete x[k];else x[k]=v;return ['bk',x]}
-  if(a==='bkc'){const x=cl(w.bkc)||{};x[k]=true;return ['bkc',x]}
+  if(a==='bkc'){const k2=role==='te'?'bkct':'bkco',x=cl(w[k2])||{};x[k]=true;return [k2,x]}
   if(a==='cap'){const x=cap(w);x[k]=Math.max(0,Math.min(120,x[k]+(+v)));return ['cap',x]}
   if(a==='sch'){const x=cl(w.sched)||[];return ['sched',x.includes(v)?x.filter(y=>y!==v):x.concat(v)]}
   if(a==='ex'){const x=cl(w.exec)||{};x[v]={a:null};return ['exec',x]}
@@ -1676,7 +1722,8 @@ const offB=()=>fbOn&&wasOff?'<div class="card" style="border:1px solid var(--amb
 function crewSummary(aid){
   const a=AS[aid],w=S.work[aid]||{},out=[];
   const row=(l,v)=>`<div class="crow" style="margin-top:6px"><span>${l}</span><b style="color:var(--ink);text-align:right">${v}</b></div>`;
-  if((w.ev||[]).length)out.push(row('Evidence shared',(w.ev||[]).length+' of 4'));
+  if((w.ev||[]).length||(w.oev||[]).length)out.push(row('Evidence shared',evCount(w,AS[aid])[0]+' of '+evCount(w,AS[aid])[1]));
+  if(flagN(w))out.push(row('Work requests raised from the analysis',flagN(w)));
   if(w.ara&&(w.ara.p||w.ara.c)){const rp=crewRpn(w);out.push(row('Probability',w.ara.p||'…'));CAT.forEach(([k,l])=>{if(w.ara.c&&w.ara.c[k])out.push(row(l,w.ara.c[k]))});out.push(row('Risk priority number',rp!=null?`${rp} · ${LVN[lvl(rp)]}`:'in progress'))}
   a.fms.forEach(f=>{if(w.rcm&&w.rcm[f.id])out.push(row(esc(f.name),STRAT[w.rcm[f.id]]))});
   a.an.forEach(n=>{const x=w.wr&&w.wr[n.id];if(x&&x.p)out.push(row(esc(n.text),x.p==='NONE'?'Monitor':x.p))});

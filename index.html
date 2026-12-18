@@ -99,6 +99,13 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 .ovl.cine{background:radial-gradient(ellipse at 50% 40%,rgba(20,20,22,.78),rgba(11,11,12,.96) 75%)}
 .scn{width:100%;max-width:1200px;text-align:center}
 .scn.l{text-align:left}
+#jqr{position:fixed;z-index:40;pointer-events:none}#jqr.hide{display:none}
+#jqr.cor{right:16px;bottom:96px}#jqr.cor .jq{flex-direction:column;gap:8px;padding:10px;text-align:center}#jqr.cor .jq b{font-size:17px}#jqr.big{inset:0;background:rgba(5,7,13,.88);display:grid;place-items:center}
+.jq{display:flex;gap:16px;align-items:center;background:#141414;border:2px solid #C8322C;border-radius:16px;padding:12px 16px 12px 12px;box-shadow:0 0 34px rgba(200,50,44,.5);animation:fu .5s both}
+.jq #jqc{background:#fff;padding:8px;border-radius:10px;line-height:0}.jq #jqc img,.jq #jqc canvas{width:150px;height:150px;display:block}
+.jq small{display:block;font:600 13px Poppins;color:#E2574F}.jq b{display:block;font:700 22px/1.15 Lora,serif;color:#F5F3EF;max-width:170px}.jq span,.jq em{display:none}
+#jqr.big .jq{gap:44px;padding:34px 48px 34px 34px;border-width:3px}#jqr.big #jqc{padding:18px;border-radius:16px}#jqr.big #jqc img,#jqr.big #jqc canvas{width:min(54vh,460px);height:min(54vh,460px)}
+#jqr.big small{font-size:22px}#jqr.big b{font-size:clamp(38px,4.4vw,68px);max-width:520px;margin:6px 0 14px}#jqr.big span{display:block;font-size:22px;color:#D9D9DB;max-width:480px}#jqr.big em{display:block;font-style:normal;font-size:15px;color:#8A8A8D;margin-top:18px;word-break:break-all;max-width:480px}
 .lrn{width:100%;max-width:1150px;text-align:left}.lrn .q{font:700 clamp(34px,4.6vw,68px)/1.08 Lora,serif;color:#F5F3EF;margin:10px 0 22px}
 .lrp{display:grid;gap:12px}.lrp div{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:rgba(36,36,38,.9);border:1px solid #3A3A3E;border-left:5px solid #C8322C;border-radius:12px;padding:14px 20px}
 .lrp i{font:700 34px Lora,serif;font-style:normal;color:#E2574F}.lrp span{font-size:clamp(17px,1.7vw,24px);color:#F5F3EF;line-height:1.3}
@@ -417,7 +424,8 @@ b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color
 </style>
 <div id="cards" class="hide"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="qrcode.min.js"></script>
+<script>window.QRCode||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>')</script>
 <script src="cinema.js"></script>
 <script>
 {
@@ -517,7 +525,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b49';
+const BUILD='b50';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -604,7 +612,7 @@ const LVN={L:'Low',M:'Medium',H:'High'};
 const refRpn=a=>r1(cScore(a.ref.c)*a.ref.p);
 const araDone=w=>w.ara&&w.ara.p&&CAT.every(([k])=>w.ara.c&&w.ara.c[k]);
 const crewRpn=w=>araDone(w)?r1(cScore(w.ara.c)*w.ara.p):null;
-const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,joinUrl:''});
+const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,joinUrl:''});
 let S=blank();
 const active=()=>ASSETS.slice(0,S.nCrews);
 
@@ -722,7 +730,7 @@ if(!PID){PID=Math.random().toString(36).slice(2,10);try{localStorage.setItem('rr
 let fbOn=false,iLead=false,leadRec=null;const BORN=Date.now();
 const canLead=()=>view==='stage'||view==='host',myId=()=>PID+':'+view;
 function isLeader(){return fbOn?(canLead()&&iLead):(view==='stage'||(view==='host'&&!stageSeen))}
-const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','learn','timer'];
+const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','learn','qr','timer'];
 let leaderSeen=false,lastNav=0,navV=0;
 function sendNav(){if(room&&isLeader()){const n={};NAV.forEach(k=>n[k]=S[k]);room.emit('st',n).catch(()=>{})}}
 function commit(){ // leader changed state
@@ -802,6 +810,7 @@ function runCmd(c){
   else if(c.c==='seat'){const q=S.players[c.pid];if(!q)return;if(c.r==='x'){dropTraces(c.pid,q);delete S.players[c.pid];if(fbOn){delete fbPlayers[c.pid];fetch(FB+'players/'+c.pid+'.json',{method:'DELETE'}).catch(()=>{})}}else if(ROLES[c.r]&&(c.r==='ad'||taken(q.c,c.r,c.pid)<seatsFor(c.r)))q.r=c.r;else return}
   else if(c.c==='week'){S.weekRun=!S.weekRun}
   else if(c.c==='reveal'){S.reveal=!S.reveal}
+  else if(c.c==='qr'){S.qr=c.v==null?((S.qr|0)+1)%3:Math.max(0,Math.min(2,c.v|0))}
   else if(c.c==='join'){S.joinUrl=String(c.v||'').slice(0,300)}
   else if(c.c==='reset'){const j=S.joinUrl,n=S.nCrews;S=blank();S.joinUrl=j;S.nCrews=n;seen={};try{localReset()}catch(e){}S.ep=Math.random().toString(36).slice(2,8);if(fbOn){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);fetch(FB+'players.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'screens.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'cmd.json',{method:'DELETE'}).catch(()=>{})}}
   else if(c.c==='rand'){const list=c.a==='all'?active().filter(a=>!allDone(a.id)).map(a=>a.id):[c.a];if(!list.length||!list.every(x=>AS[x]))return;list.forEach(randFill)}
@@ -1598,6 +1607,7 @@ function renderHost(){
   <div class="hsec"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">New game</h3><span class="sm">Erases all players, answers, messages and scores, and restarts at the opening.</span></div><button class="btn p" data-h="reset">New game</button></div></div>
   <div class="hsec"><h3>Presentation</h3><p class="sm" style="margin-top:0">Opens the cinematic opening in its own window. Drag it to the projector, press Full screen, and advance from here or with your clicker.</p><div class="row"><a class="btn p" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc((S.joinUrl||DEFAULT_JOIN).split('#')[0])}#show" target="_blank" rel="noopener">Open presentation window ↗</a>${ph!=='intro'?'<button class="btn" data-h="toopen">Go to opening</button>':''}</div>${showOpen()?'<p class="sm good" style="margin-top:6px">Presentation window is open.</p>':''}</div>
   <div class="hsec"><h3>${ph==='intro'?`Opening · scene ${S.scene+1} of ${SCENES.length}`:(ph==='lobby'?'Crew up · seats':`Round ${S.phase-1}: ${PH[S.phase][1]}${S.intro?' · concept card':S.learn?' · what you learned':''}`)}</h3><div class="row"><button class="btn g" data-h="prev">◀ Back</button><button class="btn p" data-h="next">${ph==='intro'?'Next scene ▶':S.intro?'Start round ▶':'Next round ▶'}</button><button class="btn" data-h="reveal">${S.reveal?'Hide answers':'Reveal answers'}</button></div>
+  <div class="row" style="margin-top:8px"><span class="sm">Join QR for late arrivals</span>${[['Off',0],['Corner',1],['Full screen',2]].map(x=>`<button class="btn ${(S.qr|0)===x[1]?'p':'g'}" data-h="qr" data-v="${x[1]}">${x[0]}</button>`).join('')}</div>
   <p class="sm" style="margin-top:6px">Clicker or arrow keys also advance. Space = next.</p>
   <div class="row" style="margin-top:8px"><span class="sm">Round timer</span>${[3,5,8,10].map(n=>`<button class="btn" data-h="timer" data-v="${n}">${n} min</button>`).join('')}<button class="btn g" data-h="timer" data-v="0">Stop</button></div>
   <div class="row" style="margin-top:8px">${ph==='schedule'||ph==='control'?`<button class="btn ${S.breakin?'p':''}" data-h="breakin">${S.breakin?'Break-in active':'Trigger break-in'}</button><button class="btn ${S.weekRun?'p':''}" data-h="week">${S.weekRun?'Week executed ✓':'Run the week'}</button>`:''}</div></div>
@@ -1630,6 +1640,7 @@ function hostClick(e){
     if(h==='seat')cmd({c:'seat',pid:b.dataset.pid,r:b.dataset.r});
     if(h==='sound'){SND=!SND;try{localStorage.setItem('rrsnd',SND?'1':'0')}catch(e){}}
     if(h==='reveal')cmd({c:'reveal'});
+    if(h==='qr')cmd({c:'qr',v:+b.dataset.v});
     if(h==='breakin')cmd({c:'breakin'});
     if(h==='week')cmd({c:'week'});
     if(h==='crews')cmd({c:'crews',v:+b.dataset.v});
@@ -1673,7 +1684,7 @@ function isSynced(){let t=0;try{t=+localStorage.getItem('rrstage')||0}catch(e){}
 let linkedLocal=false;
 function layoutMon(){
   let m=$('mon');
-  if(!m){m=document.createElement('div');m.id='mon';document.body.appendChild(m);['stage','spot','toasts','confetti'].forEach(i=>m.appendChild($(i)));const c=$('cine');if(c)m.appendChild(c);
+  if(!m){m=document.createElement('div');m.id='mon';document.body.appendChild(m);['stage','spot','toasts','confetti','jqr'].forEach(i=>m.appendChild($(i)));const c=$('cine');if(c)m.appendChild(c);
     m.insertAdjacentHTML('afterend','<div id="monl">On screen now</div>')}
   const wide=innerWidth>=900,mw=wide?innerWidth-460:innerWidth,k=mw/1600,H=$('host'),l=$('monl');
   m.style.transform=`scale(${k})`;
@@ -1681,7 +1692,17 @@ function layoutMon(){
   l.style.cssText=`top:${wide?900*k+8:900*k-24}px;left:10px`;
 }
 addEventListener('resize',()=>{if(view==='host')layoutMon()});
+let jqKey='';
+function renderJQ(){
+  let e=$('jqr');if(!e){e=document.createElement('div');e.id='jqr';document.body.appendChild(e)}
+  const on=(view==='stage'||view==='host'||view==='show')&&PH[S.phase][0]!=='lobby'?(S.qr|0):0,url=S.joinUrl||DEFAULT_JOIN,k=on+url;
+  e.className=on===2?'big':on===1?'cor':'hide';
+  if(!on||k===jqKey)return;jqKey=k;
+  e.innerHTML=`<div class="jq"><div id="jqc"></div><div><small>Just arrived?</small><b>Scan to join a crew</b><span>Pick any open seat, or join as a Crew Advisor.</span><em>${esc(url)}</em></div></div>`;
+  if(window.QRCode){try{new QRCode($('jqc'),{text:url,width:520,height:520,colorDark:'#141414',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(x){}}
+}
 function render(){
+  renderJQ();
   if(view==='show'){renderShow();return}
   if(view==='cards'){renderCards();return}
   if(view==='play'){renderPlay();return}
@@ -1722,7 +1743,8 @@ addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='sumEmail'||e.
   if(view==='show'){const f=['ArrowRight','PageDown',' '].includes(e.key)?1:['ArrowLeft','PageUp'].includes(e.key)?-1:0;if(!f)return;e.preventDefault();if(isSynced())cmd({c:'adv',d:f});else{localScene=Math.max(0,Math.min(SCENES.length-1,localScene+f));renderShow()}return}
   if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();cmd({c:'adv',d:1})}
   if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();cmd({c:'adv',d:-1})}
-  if(e.key==='f'){hostOpen=!hostOpen;renderHost()}});
+  if(e.key==='f'){hostOpen=!hostOpen;renderHost()}
+  if(e.key==='q'&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))cmd({c:'qr'})});
 addEventListener('hashchange',()=>{if(view==='host'||VIEW()==='host'){location.reload();return}view=VIEW();if(window.Cine)window.Cine.hide();lastShow='';['stage','play','host','cards'].forEach(i=>$(i).classList.add('hide'));$('fbtn').classList.add('hide');if(room)room.presence(view==='play'?{view:'play'}:{view}).catch(()=>{});if(view==='play')sendPresence();render()});
 // restore state locally (leader, or presentation window in the same browser)
 if(isLeader()||view==='show'){try{const x=JSON.parse(localStorage.getItem('rrstate')||'null');if(x&&x.work)S=Object.assign(blank(),x)}catch(e){}}

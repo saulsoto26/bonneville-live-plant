@@ -150,6 +150,8 @@ function build(){
 @font-face{font-family:Barlow;font-weight:500;font-style:normal;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2')}
 @font-face{font-family:Barlow;font-weight:600;font-style:normal;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Barlow;font-weight:500;font-style:italic;font-display:swap;src:url(fonts/barlow-latin-500-italic.woff2) format('woff2')}
+#cine.paused *,#cine.paused *::before,#cine.paused *::after{animation-play-state:paused!important}
+#cine.paused::after{content:"❚❚  Paused";position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:60;background:rgba(20,20,22,.9);border:1.5px solid #C8322C;color:#F5F3EF;font:600 14px Poppins,sans-serif;padding:5px 16px;border-radius:20px}
 .neo{position:absolute;inset:0;overflow:hidden;pointer-events:none;text-align:left;color:#eef3f7;background:radial-gradient(140% 90% at 50% 118%,#163450 0%,#0a1722 62%);font-family:Barlow,'Segoe UI',sans-serif;animation:neoin .8s ease both}
 @keyframes neoin{from{opacity:0}to{opacity:1}}
 .neoi{position:absolute;left:50%;top:50%;width:1920px;height:1080px;margin:-540px 0 0 -960px;transform-origin:50% 50%}
@@ -372,8 +374,12 @@ let flakes=[],snowOn=true;
 function sizeSnow(){snowC.width=innerWidth;snowC.height=innerHeight;flakes=Array.from({length:Math.round(innerWidth/6)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.2+.5,v:Math.random()*.8+.4}))}
 function snowLoop(){const g=snowC.getContext('2d');g.clearRect(0,0,snowC.width,snowC.height);if(snowOn){g.fillStyle='rgba(235,240,250,.8)';const wind=Math.sin(performance.now()/4000)*.6+.5;flakes.forEach(f=>{f.y+=f.v*1.4;f.x+=wind*f.v;if(f.y>snowC.height){f.y=-5;f.x=Math.random()*snowC.width}if(f.x>snowC.width)f.x=0;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()})}raf=requestAnimationFrame(snowLoop)}
 /* ---------------- helpers ---------------- */
-const later=(ms,fn)=>{timers.push(setTimeout(fn,ms))};
-function clearAll(){timers.forEach(clearTimeout);timers=[];cancelAnimationFrame(peopleRaf);}
+let cPaused=false,pend=[];
+const later=(ms,fn)=>{const o={fn,at:performance.now()+ms,id:0,done:false};o.id=setTimeout(()=>{o.done=true;fn()},ms);pend.push(o);timers.push(o.id)};
+function clearAll(){timers.forEach(clearTimeout);timers=[];pend=[];cancelAnimationFrame(peopleRaf);if(cPaused){cPaused=false;if(root)root.classList.remove('paused');try{svg.unpauseAnimations()}catch(e){}}}
+function setPaused(v){v=!!v;if(!built||v===cPaused)return;cPaused=v;root.classList.toggle('paused',v);const now=performance.now();
+  if(v){pend=pend.filter(o=>!o.done);pend.forEach(o=>{clearTimeout(o.id);o.rem=Math.max(0,o.at-now)});try{svg.pauseAnimations()}catch(e){}}
+  else{pend.forEach(o=>{o.at=now+o.rem;o.id=setTimeout(()=>{o.done=true;o.fn()},o.rem);timers.push(o.id)});try{svg.unpauseAnimations()}catch(e){}}}
 function lights(frac,stagger=0){const n=Math.round(wins.length*frac);wins.forEach((w,i)=>{const on=i<n;if(stagger&&on!==w.classList.contains('lit'))later(stagger*Math.random(),()=>w.classList.toggle('lit',on));else w.classList.toggle('lit',on)});svg.querySelector('#cityglow').setAttribute('opacity',frac*.9)}
 function count(el,from,to,dur,fmt){const t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/dur),q=1-(1-k)**3;el.textContent=fmt(Math.round(from+(to-from)*q));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
 const $h=id=>root.querySelector('#'+id);
@@ -604,7 +610,8 @@ window.Cine={n:SC.length,
   _reset(){clearAll();base()},
   get _r(){return {root,ovr,setCam,camTo,lights,hud:setHud,chapter,caption,title,shake,sparks,tripAsset,glow,dawn:v=>svg.querySelector('#dawn').setAttribute('opacity',v),dim:v=>$h('cdim').classList.toggle('on',v)}},
   show(i){if(!built){build();snowLoop()}root.classList.remove('hide');clearAll();i=Math.max(0,Math.min(SC.length-1,i));root.querySelector('#chint').textContent=`${i+1} / ${SC.length} · press → or click to continue`;try{SC[i]()}catch(e){console.error(e)}},
-  hide(){if(!built)return;clearAll();root.classList.add('hide')}
+  hide(){if(!built)return;clearAll();root.classList.add('hide')},
+  setPaused
 };
 })();
 /* ---------------- crew debrief + podium ---------------- */

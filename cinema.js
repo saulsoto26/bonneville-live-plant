@@ -485,11 +485,11 @@ const SC=[
    later(5600,()=>caption('3 · Planning & Scheduling','Is the work ready, and done on time?','Package to ≥85% readiness, find the key blocker, rank by risk, load the week by capacity.',0))},
  // VI · rewind
  ()=>{base();amb({tension:.3});sfx('rewind');chapter('VI','Rewind');lights(.95);setCam({x:150,y:280,w:1500});root.classList.add('rewind');setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});
-   ovr.innerHTML=`<div class="rwl">◀◀ REWIND · 21 DAYS</div>`;
+   ovr.innerHTML=`<div class="rwl">◀◀ REWIND · BACK TO JANUARY 13</div>`;
    const days=['Feb 3','Feb 1','Jan 29','Jan 26','Jan 23','Jan 20','Jan 17','Jan 15','Jan 13'];days.forEach((d,i)=>later(i*180,()=>{$h('h-clock').textContent=d}));
    camTo({x:2150,y:300,w:1100},2200);sfx('whoosh');
    later(2400,()=>{root.classList.remove('rewind');ovr.innerHTML='';amb({plant:.45,hum:.2});caption('Same plant. Same failure. Different decisions.','This time, the crew sees it coming.','',0)});
-   const steps=[['op','Day −21','Operator','Exhaust spread rising on GT-2. Work request raised, P2.'],['re','Day −20','Reliability Engineer','High-risk asset, known failure mode: condition-based task triggered.'],['pl','Day −14','Planner','Liner kit, borescope, permits: package 90% ready.'],['su','Day −9','Supervisor','Scheduled in Sunday’s low-demand window, 1–7 AM.'],['te','Day −8','Technician','Cracked liner replaced. As-found data back to the engineer.']];
+   const steps=[['op','January 13','Operator','Exhaust spread rising on GT-2. Work request raised, P2.'],['re','January 14','Reliability Engineer','High-risk asset, known failure mode: condition-based task triggered.'],['pl','January 20','Planner','Liner kit, borescope, permits: package 90% ready.'],['su','January 25','Supervisor','Scheduled for the low-demand window: January 26, 1–7 AM.'],['te','January 26','Technician','Cracked liner replaced. As-found data back to the engineer.']];
    later(3600,()=>{ovr.innerHTML=`<div class="tl">${steps.map(x=>`<div class="st" id="st-${x[0]}">${role(x[0])}<div><b>${x[1]} · ${x[2]}</b><span>${x[3]}</span></div></div>`).join('<i class="ar">→</i>')}</div>`;
      steps.forEach((x,i)=>later(600+i*2000,()=>{root.querySelector('#st-'+x[0]).classList.add('on');sfx('tick')}))});
    later(3600+600+5*2000+800,()=>{setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});camTo({x:150,y:280,w:1500},3000);caption('February 3 · 3:17 AM','Nothing happens.','GT-2 keeps running. The city stays warm. <b style="color:#F5F3EF">That is what delivery protection looks like.</b>',1200);later(1800,()=>{sfx('warm');amb({city:.55,plant:.3,hum:.2})})})},

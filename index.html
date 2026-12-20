@@ -187,6 +187,9 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 .ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.ask button{display:inline-flex;align-items:center;background:none;border:1.500px dashed var(--line);color:var(--mu);border-radius:999px;padding:7px 12px;font-size:12.5px}.ask button.on{border-style:solid;border-color:var(--amb);color:var(--amb)}
 .hvc{display:inline-flex;align-items:center;gap:5px;background:var(--c3);border-radius:999px;padding:4px 10px 4px 5px;font-size:12px;color:var(--mu);animation:popin .35s}.hvc i{width:14px;height:14px;border-radius:50%}.hvc b{color:var(--ink)}.bkb button .hvc{margin-left:6px;background:#0003}
 .helpc{border:2px solid var(--amb);animation:helpc 1.600s ease-in-out 3}@keyframes helpc{50%{box-shadow:0 0 0 6px #D9A23B33}}.helph{display:flex;align-items:center;gap:10px;margin-bottom:6px}.helph svg{width:42px;height:48px;flex:none}.helph small{display:block;font:700 11px Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--amb)}.helph b{color:var(--ink);font-size:14px}.helpc p{margin:4px 0 8px;color:var(--ink);font-size:14px}
+#plantfx{position:absolute;pointer-events:none;overflow:visible}.pfl{opacity:0;animation:pfl 3.600s .2s both}@keyframes pfl{12%{opacity:.85}80%{opacity:.85}100%{opacity:0}}
+.pfr{fill:none;stroke-width:4;opacity:0;transform-box:fill-box;transform-origin:center}.pfr.a{animation:pfr 1s .1s ease-out}.pfr.b{animation:pfr 1.100s 2.900s ease-out}.pfr.b2{animation:pfr 1.100s 3.300s ease-out}@keyframes pfr{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.pfb>g{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pfb 2.200s 2.900s cubic-bezier(.2,1.8,.4,1) both}@keyframes pfb{0%{transform:scale(0)}18%{transform:scale(1)}85%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
 #pev{position:fixed;left:28px;bottom:28px;width:min(470px,36vw);z-index:38;pointer-events:none;background:#1A1A1Af2;border:1px solid #ffffff22;border-left:6px solid var(--cc,#C8322C);border-radius:16px;padding:14px 18px 16px;color:#F5F3EF;box-shadow:0 18px 50px -12px #000;transform:translateY(140%);opacity:0;transition:transform .55s cubic-bezier(.2,1.3,.4,1),opacity .3s}#pev.on{transform:none;opacity:1}
 .pevh{display:flex;align-items:center;gap:8px;margin-bottom:10px}.pevh i{width:10px;height:10px;border-radius:50%;background:var(--cc)}.pevh small{font:700 12px Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#A9A9AD}.pevh b{margin-left:auto;font-size:13px;font-weight:500;color:#D9D9DB}
 .pevs{display:flex;align-items:flex-start}.pevp{flex:none;width:112px;text-align:center}.pevp span{position:relative;display:inline-flex;width:60px;height:60px;border-radius:16px;background:#242426;border:1px solid #ffffff1f;align-items:center;justify-content:center}.pevp .ic{width:30px;height:30px;margin:0;color:#D9D9DB}.pevp em{display:block;font-style:normal;font-size:12px;line-height:1.2;color:#A9A9AD;margin-top:6px}
@@ -734,7 +737,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b77';
+const BUILD='b78';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1042,6 +1045,17 @@ function stageEvent(aid,role,key,val,old){const a=AS[aid],w=S.work[aid];let e=nu
     if(id){const j=J(id),x=R.ex[id];if(j&&x)e=x.st==='done'?['p:te','wrench','Maintenance shop','factory',a.tag,'Technician starts '+j.wo]:['p:te!','wrench','Maintenance shop','factory',a.tag,j.wo+' stopped on site · '+(x.why||'not ready')]}
     else{const id2=Object.keys(val||{}).find(k=>{const j=J(k);return j&&R.ex[k]&&exClosed(j,R.ex[k],val[k])&&!(old&&exClosed(j,R.ex[k],old[k]))}),j=id2&&J(id2);if(j)e=R.ex[id2].st==='done'?['t:check','factory',a.tag,'doc','CMMS',j.wo+' closed: failure, cause, action and hours on record']:['t:doc','factory',a.tag,'doc','Planner’s desk',j.wo+' sent back to planning with the reason']}}
   if(e)w.evl=(w.evl||[]).concat({n:Date.now(),r:role,e}).slice(-8)}
+const evLoc=(label,aid)=>{const b=BLD[EVB[label]];if(b)return [b.x+70,b.y+22];const p=POS[aid]||POS.A;return label==='The crew'?[p.cl[0]+70,p.cl[1]+10]:[p.x+p.w/2,p.y+p.h/2]};
+function plantFx(a,e,bad,mv){
+  const pl=$('plant');if(!pl)return;const r=pl.getBoundingClientRect(),wr=pl.parentElement.getBoundingClientRect();if(r.width<200)return;
+  let o=$('plantfx');if(!o){pl.insertAdjacentHTML('afterend','<svg id="plantfx" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet"></svg>');o=$('plantfx')}
+  o.style.left=(r.left-wr.left)+'px';o.style.top=(r.top-wr.top)+'px';o.style.width=r.width+'px';o.style.height=r.height+'px';
+  const A=evLoc(e[2],a.id),B=evLoc(e[4],a.id),cc=a.cc,same=A[0]===B[0]&&A[1]===B[1],col=bad?'#FF3B30':cc;
+  const mover=mv.startsWith('p:')?`<g transform="scale(1.250) translate(0,-8)">${person(0,0,mv.slice(2),cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</g>`:`<circle r="16" fill="${cc}" stroke="#111" stroke-width="2"/><path d="${ICP[mv.slice(2)]||''}" transform="translate(-10.800,-10.800) scale(.9)" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  o.innerHTML=(same?'':`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${cc}" stroke-width="3" stroke-dasharray="9 9" class="pfl"/>`)+`<circle cx="${A[0]}" cy="${A[1]}" r="30" class="pfr a" stroke="${cc}"/><circle cx="${B[0]}" cy="${B[1]}" r="34" class="pfr b" stroke="${col}"/><circle cx="${B[0]}" cy="${B[1]}" r="34" class="pfr b2" stroke="${col}"/><g class="pfb" transform="translate(${B[0]+58},${B[1]-26})"><g><circle r="13" fill="${bad?'#FF3B30':'#C8322C'}" stroke="#111" stroke-width="2"/><text y="5" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Poppins">${bad?'!':'1'}</text></g></g>`+(same?'':`<g id="pfm">${mover}</g>`);
+  const g=o.querySelector('#pfm'),T=p=>`translate(${p[0]}px,${p[1]}px)`;
+  if(g&&g.animate)g.animate([{transform:T(A)+' scale(.3)',opacity:0},{transform:T(A)+' scale(1)',opacity:1,offset:.12},{transform:T(B)+' scale(1)',opacity:1,offset:.9},{transform:T(B)+' scale(.5)',opacity:0}],{duration:2700,delay:350,fill:'both',easing:'cubic-bezier(.45,0,.3,1)'});
+  clearTimeout(plantFx.t);plantFx.t=setTimeout(()=>{o.innerHTML=''},5300)}
 function stageEvents(){
   const big=view==='stage'||view==='host'||view==='show';if(!big||view==='host')return;const ph=PH[S.phase][0];
   const all=[];active().forEach(a=>((S.work[a.id]||{}).evl||[]).forEach(m=>all.push([a,m])));
@@ -1055,6 +1069,7 @@ function stageEvents(){
   stageEvents.busy=true;el.className=bad?'bad':'';el.style.setProperty('--cc',a.cc);
   el.innerHTML=`<div class="pevh"><i></i><small>Crew ${a.id} · ${esc(a.tag)}</small><b>${who&&who.n?esc(who.n)+' · ':''}${ROLES[m.r].n}</b></div><div class="pevs"><div class="pevp"><span>${ic(e[1])}</span><em>${esc(e[2])}</em></div><div class="pevt"><div class="pevm ${mv.startsWith('p:')?'walk':''}">${mover}</div></div><div class="pevp to"><span>${ic(e[3])}<u>${bad?'!':'1'}</u></span><em>${esc(e[4])}</em></div></div><p>${esc(e[5])}</p>`;
   void el.offsetWidth;el.classList.add('on');try{sfx.tick()}catch(x){}
+  try{if(S.spot==null)plantFx(a,e,bad,mv)}catch(x){}
   setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{stageEvents.busy=false},500)},5200)}
 setInterval(()=>{try{stageEvents()}catch(e){}},700);
 function applyInput(aid,role,key,val,who){
@@ -1167,6 +1182,11 @@ const botQ={};let botTick=0;
 setInterval(()=>{try{
   if(!isLeader()||!S.bots)return;const ph=PH[S.phase][0],T=TASKS[ph];if(!T||S.intro||S.learn||S.hold)return;
   const now=Date.now(),keys=Object.keys(S.bots).filter(k=>S.bots[k]);if(!keys.length)return;
+  for(const key of keys){const [aid,role]=key.split(':');if(!AS[aid]||!HVR.includes(role)||holders(aid,role).length)continue;const w=S.work[aid]||{},a=AS[aid];
+    for(const [k,from] of [['askr','re'],['askp','pl']]){const q=w[k]&&w[k].q;if(!q||role===from||now-w[k].n<3500+(role.charCodeAt(0)%4)*1500||(w['hv'+role]&&w['hv'+role].q===q))continue;let v=null;
+      if(q==='p')v=a.ref.p;else if(q.startsWith('c:'))v=a.ref.c[q.slice(2)];
+      else if(q.startsWith('bk:')){const j=jobs(aid,w).find(x=>x.id===q.slice(3)),B=j&&j.blk&&BK[j.blk[0]];if(B){const pref=jCrit(j)?['solve','help','exp']:['solve','help','wait'];for(const e of pref){const o=B.o.find(x=>x[2]===e);if(o){v=o[0];break}}}}
+      if(v!=null&&applyInput(aid,role,'hv'+role,{q,v:String(v)},'Auto-play')){commit();return}}}
   for(let n=0;n<keys.length;n++){const key=keys[(botTick+n)%keys.length],[aid,role]=key.split(':');
     if(!AS[aid]||!active().some(a=>a.id===aid)||!T[role]||holders(aid,role).length)continue;
     const w=S.work[aid]||(S.work[aid]={});if(roleStatus(aid,role,ph,w).s!=='turn')continue;
@@ -1395,6 +1415,8 @@ async function connect(){
 }
 
 /* ======================= PLANT SVG ======================= */
+const BLD={CR:{x:660,y:463,i:'gauge',n:'Control room',s:'Operations'},MS:{x:815,y:463,i:'wrench',n:'Maintenance',s:''},SR:{x:660,y:530,i:'box',n:'Storeroom',s:''},OF:{x:815,y:530,i:'doc',n:'Planning office',s:'Planner · Reliability'}};
+const EVB={'Control room':'CR','Maintenance department':'MS','Maintenance shop':'MS','Supervisor':'MS','Storeroom':'SR','Planner’s desk':'OF','CMMS':'OF','Engineering':'OF','Outage plan':'OF','Reliability office':'OF'};
 const POS={A:{x:95,y:150,w:170,h:66,cl:[80,262]},B:{x:548,y:420,w:46,h:46,cl:[500,520]},C:{x:305,y:120,w:140,h:120,cl:[300,262]},D:{x:110,y:490,w:70,h:56,cl:[210,535]}};
 function person(x,y,role,cc,bob,cnt){
   const h=ROLES[role].hat;
@@ -1449,6 +1471,10 @@ function plantSVG(){
   // switchyard
   s+=`<g stroke="#6f7073" stroke-width="2" fill="none"><path d="M930 140 L945 40 L960 140 M935 105 L955 105 M940 70 L950 70 M925 45 L965 45"/></g><text x="945" y="158" text-anchor="middle" font-size="11" fill="#A9A9AD" font-family="Poppins">Grid</text>`;
   const base=s;s='';
+  // support buildings: where the crews' decisions land
+  {const wrN=active().reduce((t,a)=>{const w=S.work[a.id]||{};return t+Math.max(Object.values(w.wr||{}).filter(x=>x&&x.p&&x.p!=='NONE').length,flagN(w))},0),rqN=active().reduce((t,a)=>t+Object.values((S.work[a.id]||{}).bk||{}).filter(v=>['req','exp','store','swap'].includes(v)).length,0),clN=active().reduce((t,a)=>t+Object.keys((S.work[a.id]||{}).exec||{}).length,0),pkN=active().reduce((t,a)=>t+Object.keys((S.work[a.id]||{}).plan||{}).length,0);
+   Object.entries(BLD).forEach(([k,b])=>{const sub=k==='MS'?wrN+' work request'+(wrN===1?'':'s')+(clN?' · '+clN+' started':''):k==='SR'?rqN+' material request'+(rqN===1?'':'s'):k==='OF'?(pkN?pkN+' package'+(pkN===1?'':'s')+' in progress':b.s):b.s,hot=(k==='MS'&&wrN)||(k==='SR'&&rqN);
+    s+=`<g><path d="M${b.x-5} ${b.y} L${b.x+70} ${b.y-13} L${b.x+145} ${b.y}Z" fill="#2E2E31" stroke="#4a4a4e"/><rect x="${b.x}" y="${b.y}" width="140" height="44" rx="3" fill="#242426" stroke="${hot?'#8A8A8D':'#4a4a4e'}"/><path d="${ICP[b.i]}" transform="translate(${b.x+9},${b.y+10})" fill="none" stroke="#A9A9AD" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round"/><text x="${b.x+41}" y="${b.y+20}" font-size="10.500" font-weight="600" fill="#D9D9DB" font-family="Poppins">${b.n}</text><text x="${b.x+41}" y="${b.y+34}" font-size="8.500" fill="${hot?'#D9A23B':'#8A8A8D'}" font-family="Poppins">${sub}</text></g>`})}
   // playable assets: status + crew
   active().forEach(a=>{
     const p=POS[a.id],w=S.work[a.id]||{},rp=crewRpn(w),r=R[a.id];
@@ -1801,7 +1827,7 @@ function renderStage(){
   $('mwv').textContent=Math.max(0,750-lost);
   const ph=PH[S.phase][0];
   const cDone=active().filter(a=>allDone(a.id)),cPend=active().filter(a=>!allDone(a.id));
-  const cSum=ph==='intro'||ph==='lobby'?'':`<div class="csum"><b>${cDone.length} of ${active().length} crews completed</b>${cDone.length?`<span class="ok">Done: ${cDone.map(a=>a.id).join(', ')}</span>`:''}${cPend.length?`<span>Pending: ${cPend.map(a=>a.id+' ('+nDone(a.id)+'/${STAGES.length})').join(' · ')}</span>`:''}</div>`;
+  const cSum=ph==='intro'||ph==='lobby'?'':`<div class="csum"><b>${cDone.length} of ${active().length} crews completed</b>${cDone.length?`<span class="ok">Done: ${cDone.map(a=>a.id).join(', ')}</span>`:''}${cPend.length?`<span>Pending: ${cPend.map(a=>a.id+' ('+nDone(a.id)+'/'+STAGES.length+')').join(' · ')}</span>`:''}</div>`;
   $('crews').innerHTML=cSum+active().map(a=>{
     const w=S.work[a.id]||{},r=results(a.id),pl=Object.values(S.players).filter(q=>q.c===a.id);
     const nad=pl.filter(q=>q.r==='ad').length;

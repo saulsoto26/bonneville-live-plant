@@ -183,6 +183,22 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 .bkb b{font-size:14px;color:var(--ink)}.bkb span{font-size:12.5px;color:var(--mu)}.bkb em{font-style:normal;font-weight:600;color:#FF7A72}
 .bkb button{text-align:left;background:var(--c3);color:var(--ink);border-radius:10px;padding:9px 12px;font-size:13.5px;line-height:1.3;min-height:40px}.bkb button.on{background:var(--red);color:#fff;font-weight:600}.bkb button.go{background:var(--red);color:#fff;font-weight:600;text-align:center}
 .bkb p{margin:2px 0 0;font-size:13px;line-height:1.35}.bkb p.warn{color:var(--amb)}
+.waitc h3{margin-bottom:6px}.waitd{display:flex;gap:6px;margin:4px 0 10px}.waitd i{width:9px;height:9px;border-radius:50%;background:var(--amb);animation:waitd 1.200s infinite}.waitd i:nth-child(2){animation-delay:.2s}.waitd i:nth-child(3){animation-delay:.4s}@keyframes waitd{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
+.ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}.ask button{display:inline-flex;align-items:center;background:none;border:1.500px dashed var(--line);color:var(--mu);border-radius:999px;padding:7px 12px;font-size:12.5px}.ask button.on{border-style:solid;border-color:var(--amb);color:var(--amb)}
+.hvc{display:inline-flex;align-items:center;gap:5px;background:var(--c3);border-radius:999px;padding:4px 10px 4px 5px;font-size:12px;color:var(--mu);animation:popin .35s}.hvc i{width:14px;height:14px;border-radius:50%}.hvc b{color:var(--ink)}.bkb button .hvc{margin-left:6px;background:#0003}
+.helpc{border:2px solid var(--amb);animation:helpc 1.600s ease-in-out 3}@keyframes helpc{50%{box-shadow:0 0 0 6px #D9A23B33}}.helph{display:flex;align-items:center;gap:10px;margin-bottom:6px}.helph svg{width:42px;height:48px;flex:none}.helph small{display:block;font:700 11px Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--amb)}.helph b{color:var(--ink);font-size:14px}.helpc p{margin:4px 0 8px;color:var(--ink);font-size:14px}
+#pev{position:fixed;left:28px;bottom:28px;width:min(470px,36vw);z-index:38;pointer-events:none;background:#1A1A1Af2;border:1px solid #ffffff22;border-left:6px solid var(--cc,#C8322C);border-radius:16px;padding:14px 18px 16px;color:#F5F3EF;box-shadow:0 18px 50px -12px #000;transform:translateY(140%);opacity:0;transition:transform .55s cubic-bezier(.2,1.3,.4,1),opacity .3s}#pev.on{transform:none;opacity:1}
+.pevh{display:flex;align-items:center;gap:8px;margin-bottom:10px}.pevh i{width:10px;height:10px;border-radius:50%;background:var(--cc)}.pevh small{font:700 12px Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#A9A9AD}.pevh b{margin-left:auto;font-size:13px;font-weight:500;color:#D9D9DB}
+.pevs{display:flex;align-items:flex-start}.pevp{flex:none;width:112px;text-align:center}.pevp span{position:relative;display:inline-flex;width:60px;height:60px;border-radius:16px;background:#242426;border:1px solid #ffffff1f;align-items:center;justify-content:center}.pevp .ic{width:30px;height:30px;margin:0;color:#D9D9DB}.pevp em{display:block;font-style:normal;font-size:12px;line-height:1.2;color:#A9A9AD;margin-top:6px}
+.pevp u{position:absolute;right:-8px;top:-8px;min-width:22px;height:22px;border-radius:11px;background:#C8322C;color:#fff;font:700 12px/22px Poppins,sans-serif;text-decoration:none;transform:scale(0)}#pev.on .pevp.to u{animation:pevping .5s 2.700s cubic-bezier(.2,1.8,.4,1) forwards}#pev.on .pevp.to span{animation:pevhit .5s 2.700s}#pev.bad .pevp.to span{border-color:#C8322C}
+.pevt{flex:1;height:60px;position:relative;margin:0 4px}.pevt::before{content:'';position:absolute;left:0;right:0;top:29px;height:3px;border-radius:2px;background:repeating-linear-gradient(90deg,#ffffff38 0 10px,transparent 10px 18px)}
+.pevm{position:absolute;top:8px;left:0;width:44px;height:44px}.pevm i{display:flex;width:44px;height:44px;border-radius:13px;background:var(--cc);color:#fff;align-items:center;justify-content:center}.pevm .ic{width:24px;height:24px;margin:0}.pevm svg:not(.ic){width:46px;height:54px;margin-top:-8px}
+#pev.on .pevm{animation:pevgo 2.500s .35s cubic-bezier(.45,0,.3,1) both}#pev.on .pevm.walk svg{animation:pevbob .32s 8 alternate ease-in-out}
+@keyframes pevgo{0%{left:0;opacity:0;transform:scale(.5)}12%{opacity:1;transform:scale(1)}88%{opacity:1}100%{left:calc(100% - 44px);opacity:.0;transform:scale(.7)}}@keyframes pevbob{to{transform:translateY(-5px) rotate(4deg)}}@keyframes pevping{to{transform:scale(1)}}@keyframes pevhit{40%{transform:scale(1.18)}}
+#pev p{margin:10px 0 0;font:600 17px/1.3 Lora,serif;color:#F5F3EF}#pev.bad p{color:#FF8A82}
+.exd{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.exd button{background:var(--c3);color:var(--mu);border-radius:999px;padding:5px 11px;font-size:12px;animation:popin .3s}.exd button b{color:var(--ink);font-weight:600}
+.exq{margin-top:10px;animation:slu .4s cubic-bezier(.2,.9,.3,1) both}.exq>b{display:block;font:700 17px Lora,serif;color:var(--ink)}.exq>span{display:flex;align-items:center;font-size:12.5px;color:var(--amb);margin-top:3px}.exq>span .ic{width:14px;height:14px}
+.tiles.three{grid-template-columns:repeat(3,minmax(0,1fr))}.tile.sm{min-height:66px;padding:9px 9px}.tile.sm b{font-size:13px}.tile.sm .ic{width:22px;height:22px}
 .wz{margin-top:12px}.wzh{background:var(--c2);border-radius:12px;padding:12px 14px}.wzd{display:flex;gap:5px;align-items:center}.wzd button{flex:1;height:8px;min-width:0;border-radius:5px;background:var(--c3);padding:0;transition:background .3s,transform .3s}.wzd button.ok{background:var(--grn)}.wzd button.cur{background:var(--red);transform:scaleY(1.5)}.wzd button.cur.ok{background:var(--grn);box-shadow:0 0 0 2px var(--red)}
 .wzd .fin{flex:none;width:22px;height:22px;border-radius:50%;font-size:12px;line-height:22px;color:var(--mu)}.wzd .fin.ok{color:#0d1a12}.wzd .fin.cur{transform:scale(1.15);color:#fff}
 .wzt{display:flex;align-items:baseline;gap:8px;margin-top:10px;flex-wrap:wrap}.wzt b{font:700 12px Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}.wzt span{font:700 17px Lora,serif;color:var(--ink)}.wzh p{margin:4px 0 0;font-size:13px;color:var(--mu)}
@@ -557,7 +573,7 @@ body.th-funny input,body.th-funny select{background:rgba(20,8,50,.7)}
 .opts button,.chk button,.hud button{transition:transform .12s,background .2s}.opts button:active,.chk button:active,.hud button:active{transform:scale(.93)}
 .opts button.on,.chk button.on{animation:popin .25s}
 @keyframes shk{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-.sdots{display:flex;gap:4px;margin-top:8px}.sdots span{flex:1;text-align:center;font-size:10.5px;color:var(--mu);line-height:1.2}
+.sdots{display:flex;gap:2px;margin-top:8px}.sdots span{flex:1;min-width:0;text-align:center;font-size:10.5px;color:var(--mu);line-height:1.2}
 .sdots i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;margin:0 auto 3px;background:transparent;border:2px solid #6f7073;font-style:normal;font-size:12px;font-weight:700;color:#A9A9AD}
 .sdots .d i{border-color:#5E9E78;color:#0d1a12}
 .cpl{font:700 11.5px Poppins;padding:3px 9px;border-radius:12px;background:var(--c3);color:var(--mu);white-space:nowrap}.cpl.mid{background:#D9A23B;color:#111}.cpl.ok{background:#5E9E78;color:#0d1a12}
@@ -616,7 +632,7 @@ body.th-funny input,body.th-funny select{background:rgba(20,8,50,.7)}
 /* ======================= GAME DATA ======================= */
 const W={ops:.50,env:.15,saf:.35,cost:.10};
 const CAT=[['ops','Operation / production'],['env','Environmental'],['saf','Safety / regulatory compliance'],['cost','Cost of maintenance']];
-const PH=[['intro','Opening'],['lobby','Crew up'],['ara','Asset risk'],['rcm','RCM strategy'],['operate','Operate'],['plan','Plan'],['schedule','Schedule & execute'],['control','Control & KPIs']];
+const PH=[['intro','Opening'],['lobby','Crew up'],['ara','Asset risk'],['rcm','RCM strategy'],['operate','Operate'],['plan','Plan'],['schedule','Schedule'],['execute','Execute & close out'],['control','Control & KPIs']];
 const ROLES={
  re:{n:'Reliability Engineer',s:'RE',hat:'#F5F3EF',m:'Quantify the asset risk (Consequence × Probability) and choose the maintenance strategy for each failure mode.'},
  te:{n:'Technician',s:'TE',hat:'#E3B23C',m:'You hold the field truth: failure history, what you hear and see. Share it, walk the jobs and execute the work.'},
@@ -628,7 +644,7 @@ const ROLES={
 const TASKS={
  ara:{te:{t:'Share your field evidence with your Reliability Engineer',n:(w,aid)=>[evIdx(AS[aid],'te').filter(i=>(w.ev||[]).includes(i)).length,evIdx(AS[aid],'te').length]},
       op:{t:'Share the control-room readings with your Reliability Engineer',n:(w,aid)=>[evIdx(AS[aid],'op').filter(i=>(w.oev||[]).includes(i)).length,evIdx(AS[aid],'op').length]},
-      re:{t:'Score the probability and the 4 consequences',n:w=>[(w.ara&&w.ara.p?1:0)+CAT.filter(([k])=>w.ara&&w.ara.c&&w.ara.c[k]).length,5],needs:['te','op'],blocked:(w,aid)=>!(w.ev||[]).length&&!(w.oev||[]).length&&!(AS[aid]&&(evFree(AS[aid],'te')||evFree(AS[aid],'op'))),why:'share their evidence'}},
+      re:{t:'Score the probability and the 4 consequences',n:w=>[(w.ara&&w.ara.p?1:0)+CAT.filter(([k])=>w.ara&&w.ara.c&&w.ara.c[k]).length,5],needs:['te','op'],blocked:(w,aid)=>{const a=AS[aid];if(!a)return false;const c=evCount(w,a);return c[0]<c[1]},why:'share their evidence'}},
  rcm:{te:{t:'Share what the field shows for the 3 failure modes',n:w=>[(w.det||[]).length,3]},
       re:{t:'Choose a strategy for the 3 failure modes',n:w=>[Object.keys(w.rcm||{}).length,3],needs:['te'],blocked:w=>!(w.det||[]).length,why:'share the field insight'}},
  operate:{op:{t:'Raise the 3 work requests with a priority',n:w=>[Object.values(w.wr||{}).filter(x=>x&&x.p).length,3]},
@@ -637,8 +653,8 @@ const TASKS={
        pl:{t:'Build the work packages to 85% readiness',min:1,n:(w,aid)=>{const js=jobs(aid,w).filter(j=>j.type!=='BI');return [js.filter(j=>w.plan&&w.plan[j.id]&&Object.values(w.plan[j.id]).some(Boolean)).length,js.length]},needs:['op','te']},
        op:{t:'Grant the operating windows',min:1,n:(w,aid)=>[Object.values(w.win||{}).filter(Boolean).length,jobs(aid,w).filter(j=>j.type!=='BI'&&!(j.blk&&j.blk[0]==='window')).length]},
        te:{t:'Job-walk and estimate the jobs',min:1,n:(w,aid)=>[Object.values(w.walk||{}).filter(Boolean).length,jobs(aid,w).filter(j=>j.type!=='BI').length]}},
- schedule:{su:{t:'Build next week’s schedule',min:1,n:w=>[(w.sched||[]).length,Math.max(1,(w.sched||[]).length)]},
-           te:{t:'Execute the scheduled jobs',n:(w,aid)=>{const R=results(aid);return [R.ranRegs.length,Math.max(1,R.reg.length)]},needs:['su'],blocked:w=>!(w.sched||[]).length,why:'publish the schedule'}}
+ schedule:{su:{t:'Build next week’s schedule',min:1,n:w=>[(w.sched||[]).length,Math.max(1,(w.sched||[]).length)]}},
+ execute:{te:{t:'Execute by priority and close out each work order',min:1,n:(w,aid)=>{const R=results(aid);return [R.closed,Math.max(1,R.reg.length)]},needs:['su'],blocked:w=>!(w.sched||[]).length,why:'publish the schedule'}}
 };
 const isDone=(w,ph,r)=>!!(w.done&&w.done[ph]&&w.done[ph][r]);
 const holders=(aid,r)=>Object.entries(S.players).filter(([,q])=>q.c===aid&&q.r===r&&!q.aw);
@@ -660,16 +676,16 @@ const evOn=(w,a,i)=>EVO(a,i)==='re'||(EVO(a,i)==='op'?(w.oev||[]):(w.ev||[])).in
 const evCount=(w,a)=>[evIdx(a,'te').concat(evIdx(a,'op')).filter(i=>evOn(w,a,i)).length,evIdx(a,'te').length+evIdx(a,'op').length];
 const flagOf=(w,id)=>(w.fre||[]).includes(id)?'re':(w.fop||[]).includes(id)?'op':null,flagN=w=>new Set((w.fre||[]).concat(w.fop||[])).size;
 const SEV={P1:['High','r'],P2:['Medium','m'],P3:['Low','l']};
-const CORE={ara:['re'],rcm:['re'],operate:['op'],plan:['pl'],schedule:['su']};
+const CORE={ara:['re'],rcm:['re'],operate:['op'],plan:['pl'],schedule:['su'],execute:['te']};
 const crewComplete=(aid,ph,w)=>!!CORE[ph]&&CORE[ph].every(r=>isDone(w,ph,r));
 const closedN=ph=>ph==='control'?5:Math.max(0,STAGES.indexOf(ph));
 function pendingDetail(aid,upto=5){const w=S.work[aid]||{};return STAGES.slice(0,upto).filter(ph=>!crewComplete(aid,ph,w)).map(ph=>CORE[ph].filter(r=>!isDone(w,ph,r)).map(r=>{const T=TASKS[ph][r],n=T.n(w,aid),h=holders(aid,r).map(([,q])=>q.n||'No name');return `<div><b>${SNAME[ph]}</b> ${ROLES[r].n}${h.length?' ('+esc(h.join(', '))+')':''}: ${T.blocked&&T.blocked(w)?'waiting for the '+T.needs.map(x=>ROLES[x].n).join(' and ')+' to '+T.why:n[0]+' of '+n[1]+' answered'+(n[0]>=(T.min||n[1])&&n[0]>0?', not submitted':'')}</div>`}).join('')).join('')}
-const STAGES=['ara','rcm','operate','plan','schedule'];
+const STAGES=['ara','rcm','operate','plan','schedule','execute'];
 const allDone=aid=>STAGES.every(ph=>crewComplete(aid,ph,S.work[aid]||{}));
-const SNAME={ara:'Risk',rcm:'RCM',operate:'Operate',plan:'Plan',schedule:'Schedule'};
+const SNAME={ara:'Risk',rcm:'RCM',operate:'Operate',plan:'Plan',schedule:'Schedule',execute:'Execute'};
 const nDone=aid=>STAGES.filter(ph=>crewComplete(aid,ph,S.work[aid]||{})).length;
 function crewProgress(aid,ph){ // headline + what is still pending, for the big screen
-  const w=S.work[aid]||{},n=nDone(aid),pill=n===5?`<span class="cpl ok">Completed ✓${w.auto?' · auto':''}</span>`:`<span class="cpl ${n?'mid':''}">${n} of 5 stages</span>`;
+  const w=S.work[aid]||{},n=nDone(aid),pill=n===STAGES.length?`<span class="cpl ok">Completed ✓${w.auto?' · auto':''}</span>`:`<span class="cpl ${n?'mid':''}">${n} of ${STAGES.length} stages</span>`;
   let line='';
   if(n<5){
     if(TASKS[ph]&&!crewComplete(aid,ph,w)){const miss=CORE[ph].filter(r=>!isDone(w,ph,r)).map(r=>{const h=holders(aid,r).map(([,q])=>q.n||'No name');return ROLES[r].s+' '+(h.length?esc(h.join(', ')):isBot(aid,r)?'(auto-play)':'(open seat)')});line=`<b>Waiting for:</b> ${miss.join(' · ')}`}
@@ -677,7 +693,7 @@ function crewProgress(aid,ph){ // headline + what is still pending, for the big 
   }
   return {pill,line:line?`<div class="cpend">${line}</div>`:''};
 }
-const stageDots=(aid,cur)=>`<div class="sdots">${STAGES.map((ph,i)=>{const d=crewComplete(aid,ph,S.work[aid]||{});return `<span class="${d?'d':''}${ph===cur?' c':''}"><i>${d?'✓':i+1}</i>${{ara:'Risk',rcm:'RCM',operate:'Operate',plan:'Plan',schedule:'Schedule'}[ph]}</span>`}).join('')}</div>`;
+const stageDots=(aid,cur)=>`<div class="sdots">${STAGES.map((ph,i)=>{const d=crewComplete(aid,ph,S.work[aid]||{});return `<span class="${d?'d':''}${ph===cur?' c':''}"><i>${d?'✓':i+1}</i>${{ara:'Risk',rcm:'RCM',operate:'Operate',plan:'Plan',schedule:'Sched.',execute:'Execute'}[ph]}</span>`}).join('')}</div>`;
 const ST={turn:['Working','#C8322C','#fff'],wait:['Waiting','#D9A23B','#111'],done:['Submitted ✓','#5E9E78','#0d1a12'],coach:['Coaching','#3A3A3E','#D9D9DB'],open:['Open seat','transparent','#8A8A8D']};
 const chip=(aid,r,ph,w,me)=>{let st=roleStatus(aid,r,ph,w).s;if(st!=='coach'&&st!=='done'&&!holders(aid,r).length)st='open';const c=ST[st];return `<span class="stc" style="background:${c[1]};color:${c[2]};${st==='open'?'border:1px dashed #6f7073':''}">${me&&st==='turn'?'Your turn':c[0]}</span>`};
 function closeRounds(){ // when the facilitator moves on, finished answers count as submitted
@@ -697,7 +713,7 @@ function randFill(aid){ // facilitator: finish whatever a crew left unanswered, 
     if(w.win[j.id]===undefined&&!(j.blk&&j.blk[0]==='window'))w.win[j.id]=chance(.8);if(w.walk[j.id]===undefined)w.walk[j.id]=chance(.8)});
   js=jobs(aid,w).filter(j=>j.type!=='BI');
   if(!(w.sched||[]).length){w.sched=js.filter(()=>chance(.6)).map(j=>j.id);if(!w.sched.length&&js.length)w.sched=[js[0].id]}
-  w.exec=w.exec||{};w.sched.forEach(id=>{if(!w.exec[id])w.exec[id]={a:pick(['Good','Degraded','Degraded','Failed'])}});
+  w.exec=w.exec||{};{const R0=results(aid);R0.reg.forEach((j,i)=>{if(!w.exec[j.id])w.exec[j.id]=exRef(j,R0.ex[j.id],i+1,pick(['Good','Degraded','Degraded','Failed']))})}
   w.done=w.done||{};STAGES.forEach(ph=>{w.done[ph]=w.done[ph]||{};Object.keys(TASKS[ph]).forEach(r=>{if(!w.done[ph][r])w.done[ph][r]=1})});
   w.auto=1;
   S.feed.unshift({t:Date.now(),c:aid,r:'ad',who:'Facilitator',d:'completed the remaining answers at random'});S.feed=S.feed.slice(0,40);
@@ -710,7 +726,7 @@ const seatsFor=r=>r==='ad'?99:r==='te'?Math.max(2,S.seats||1):(S.seats||1);
 const taken=(c,r,except)=>Object.entries(S.players).filter(([id,q])=>q.c===c&&q.r===r&&id!==except&&!q.aw).length;
 const crewOpen=c=>RK.reduce((n,r)=>n+Math.max(0,seatsFor(r)-taken(c,r)),0);
 const RK=['re','te','op','pl','su'];
-const LEAD={intro:[],lobby:RK,ara:['re','te','op'],rcm:['re','te'],operate:['op','te'],plan:['pl','op','te','su'],schedule:['su','te'],control:RK};
+const LEAD={intro:[],lobby:RK,ara:['re','te','op'],rcm:['re','te'],operate:['op','te'],plan:['pl','op','te','su'],schedule:['su'],execute:['te'],control:RK};
 const STRAT={CBM:'Condition-based',TB:'Time-based PM',FF:'Failure-finding test',RTF:'Run to failure',RD:'Redesign'};
 const SH={CBM:3,TB:8,FF:4};
 const PRI={P1:'P1 Emergency',P2:'P2 This week',P3:'P3 Routine',NONE:'No WR · monitor'};
@@ -718,7 +734,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b76';
+const BUILD='b77';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -809,6 +825,7 @@ const HUD={
  operate:['That looks urgent','Confirm it in the field first','Which failure mode is it?','Agree'],
  plan:['Critical-asset jobs first','What is the key blocker?','85% is ready enough','Agree'],
  schedule:['Load past 100%','Don’t schedule unready work','Protect the critical jobs','Agree'],
+ execute:['Follow the priority order','Log the real hours','Document the cause','Agree'],
  intro:['Ready!'],lobby:['Ready!'],control:['We learned a lot!']
 };
 
@@ -887,7 +904,7 @@ const RAN={
  'plan:op':['Find the window when the unit can be released',`<path d="M14 52h292" class="s m"/>${[0,6,12,18,24].map(h=>`<path d="M${14+292*h/24} 47v10" class="s m"/><text x="${14+292*h/24}" y="72" text-anchor="middle" class="tm">${{0:'12 AM',6:'6 AM',12:'12 PM',18:'6 PM',24:'12 AM'}[h]}</text>`).join('')}<path d="M14 40C60 46 70 44 90 34s60-18 110-16 70 10 106 22" class="s" style="stroke:var(--amb);stroke-width:2.5"/><rect x="26" y="14" width="50" height="38" rx="5" class="fg an-bl2" style="opacity:.5"/><text x="51" y="12" text-anchor="middle" style="fill:var(--grn)">window</text>`],
  'plan:te':['Walk the job down before the day',`<rect x="250" y="16" width="56" height="52" rx="8" class="f3 s"/><circle cx="278" cy="42" r="12" class="s m"/>${[0,1,2,3,4,5].map(i=>`<ellipse cx="${30+i*36}" cy="${i%2?50:34}" rx="8" ry="4.5" class="fi an-step" style="animation-delay:${i*.35}s"/>`).join('')}<text x="20" y="76" class="tm">access · hazards · tools · time</text>`],
  'schedule:su':['Load the week by risk and capacity',`${['M','T','W','T','F'].map((d,i)=>`<rect x="${12+i*44}" y="18" width="40" height="52" rx="5" class="f3 s m"/><text x="${32+i*44}" y="14" text-anchor="middle" class="tm">${d}</text>`).join('')}${[[0,'fr'],[1,'fa'],[2,'fa'],[3,'fg'],[4,'fg']].map((x,i)=>`<rect x="${16+x[0]*44}" y="24" width="32" height="${i<2?40:26}" rx="4" class="${x[1]} an-drop" style="animation-delay:${i*.5}s"/>`).join('')}<rect x="240" y="30" width="68" height="10" rx="5" class="fm" style="opacity:.3"/><rect x="240" y="30" width="68" height="10" rx="5" class="fg an-bar" style="--p:1"/><text x="274" y="56" text-anchor="middle" class="tm">crew capacity</text>`],
- 'schedule:te':['Execute, then report what you found',`<circle cx="60" cy="42" r="15" class="f3 s"/><path d="M60 31l9.500 5.500v11l-9.500 5.500-9.500-5.500v-11z" class="s m"/><g class="an-wr"><path d="M60 42l44-26" class="s" style="stroke-width:7;stroke:var(--mu)"/><circle cx="60" cy="42" r="8" class="s" style="stroke-width:5;stroke:var(--mu)"/></g><path d="M126 42h36m-8-7l8 7-8 7" class="s an-go"/><g class="an-pop" style="animation-delay:1.8s"><rect x="178" y="18" width="122" height="48" rx="8" class="f3 s"/><text x="190" y="38">As found:</text><text x="190" y="54" style="fill:var(--amb)">degraded</text></g>`]
+ 'execute:te':['Execute, then document what you found',`<circle cx="60" cy="42" r="15" class="f3 s"/><path d="M60 31l9.500 5.500v11l-9.500 5.500-9.500-5.500v-11z" class="s m"/><g class="an-wr"><path d="M60 42l44-26" class="s" style="stroke-width:7;stroke:var(--mu)"/><circle cx="60" cy="42" r="8" class="s" style="stroke-width:5;stroke:var(--mu)"/></g><path d="M126 42h36m-8-7l8 7-8 7" class="s an-go"/><g class="an-pop" style="animation-delay:1.8s"><rect x="178" y="18" width="122" height="48" rx="8" class="f3 s"/><text x="190" y="38">As found:</text><text x="190" y="54" style="fill:var(--amb)">degraded</text></g>`]
 };
 function roleAnim(ph,role){const x=RAN[ph+':'+role];return x?`<div class="an ran"><svg viewBox="0 0 320 84" role="img" aria-label="${x[0]}">${x[1]}</svg><span>${x[0]}</span></div>`:''}
 // ---- key blockers: what the Planner does about them ----
@@ -919,6 +936,21 @@ function itemOn(j,w,k){
 }
 function readiness(j,w){return RITEMS.reduce((s,[k,,wt])=>s+(itemOn(j,w,k)?wt:0),0)}
 function cap(w){return Object.assign({},CAPDEF,w.cap||{})}
+// Round 6: the Technician closes out each work order
+const EXO={a:[['Good','Good','check'],['Degraded','Degraded','warn'],['Failed','Failed','xx']],
+ f:[['wear','Wear or fatigue','gear'],['foul','Fouling or contamination','leaf'],['leak','Leak','warn'],['elec','Electrical or instrument fault','bolt'],['set','Out of adjustment','gauge']],
+ c:[['age','Age, normal wear-out','clock'],['ops','Operating conditions','factory'],['lube','Lubrication or contamination','leaf'],['inst','Installation or workmanship','wrench'],['unk','Unknown: needs RCA','test']],
+ x:[['rep','Repaired','wrench'],['repl','Replaced','box'],['adj','Adjusted or calibrated','gauge'],['cln','Cleaned','leaf'],['insp','Inspected, no repair','eye'],['tmp','Temporary fix','warn']],
+ k:[['ok','Restored','check'],['mon','Acceptable, monitor','eye'],['fu','Needs follow-up','warn']],
+ o:[['none','Nothing else','check'],['anom','Another anomaly','warn'],['nc','Nonconformity','shield']],
+ r:[['plan','Not ready: back to the Planner','doc'],['resch','No hours left: reschedule','cal']]};
+const EXL={a:'As found',f:'Failure',c:'Cause',x:'Action taken',h:'Hours worked',k:'Condition after the job',o:'Anything else to report?',r:'Report back',l:'Hours lost on site'};
+const simH=j=>j.h+(j.ready<100?1:0);
+function exQ(j,e,x){x=x||{};if(e&&e.st==='done'){const q=['a'];if(x.a&&x.a!=='Good')q.push('f','c');q.push('x','h','k','o');return q}return e&&e.st==='delay'?['r','l']:['r']}
+const exOpts=(q,j)=>q==='h'?[...new Set([Math.max(1,j.h-1),j.h,j.h+1,j.h+2])].map(n=>[String(n),n+' h','clock']):q==='l'?[['1','1 h','clock'],['2','2 h','clock'],['4','4 h','clock']]:EXO[q];
+const exHas=(x,q)=>x&&x[q]!=null&&x[q]!=='';
+const exClosed=(j,e,x)=>!!x&&exQ(j,e,x).every(q=>exHas(x,q));
+const exRef=(j,e,n,a)=>e.st==='done'?(a==='Good'?{n,a,x:'insp',h:String(simH(j)),k:'ok',o:'none'}:{n,a,f:'wear',c:'age',x:a==='Failed'?'repl':'rep',h:String(simH(j)),k:'mon',o:'none'}):e.st==='delay'?{n,r:'plan',l:'2'}:{n,r:'resch'};
 function results(aid){
   const a=AS[aid],w=S.work[aid]||{},js=jobs(aid,w);
   const sched=js.filter(j=>j.type==='BI'||(w.sched||[]).includes(j.id));
@@ -960,13 +992,20 @@ function results(aid){
   const blkd=bank.filter(j=>j.blk&&BK[j.blk[0]]),sBk=blkd.length?blkd.reduce((t,j)=>{const o=j.bka;if(!o)return t;const c=jCrit(j);return t+(o[2]==='wait'?(c?.3:1):o[2]==='help'?(j.lift?1:.5):o[2]==='solve'?1:o[2]==='exp'?(c?1:.4):0)},0)/blkd.length*5:5;
   const sPl=avgReady/100*10+sBk;
   const main=CRAFTS.reduce((m,k)=>load[k]>load[m]?k:m,'Mech');const sSc=reg.length?pctReady*10+(loadPct[main]>=90&&loadPct[main]<=125?5:0):0;
-  const sEx=comp*20;
+  const xs=w.exec||{};let tools=0,spent=0,est=0,act=0,dqs=0,dqn=0,fol=0,nrdy=0;
+  const closed=reg.filter(j=>exClosed(j,ex[j.id],xs[j.id])).length;
+  reg.forEach(j=>{const x=xs[j.id],e=ex[j.id];if(!x)return;dqn++;const q=exQ(j,e,x),fill=q.filter(k=>exHas(x,k)).length/q.length;
+    if(e.st==='done'){const h=+x.h||simH(j);tools+=j.h;spent+=simH(j);est+=j.h;act+=h;dqs+=fill*(x.h&&+x.h!==simH(j)?.8:1);if((x.o&&x.o!=='none')||x.k==='fu'||x.x==='tmp')fol++}
+    else{if(e.st==='delay'){spent+=2;nrdy++}dqs+=fill*(x.r&&x.r!==(e.st==='delay'?'plan':'resch')?.7:1)}});
+  const wt=spent?tools/spent:0,estAcc=act?Math.min(est,act)/Math.max(est,act):0,dq=dqn?dqs/dqn:0;
+  const seq=reg.filter(j=>xs[j.id]&&xs[j.id].n).sort((x,y)=>xs[x.id].n-xs[y.id].n),ordOk=seq.length&&seq.every((j,i)=>!i||seq[i-1].pi>=j.pi)?1:0;
+  const sEx=comp*14+dq*4+ordOk*2;
   const score=Math.round(sAra+sRcm+sOp+sPl+sSc+sEx);
-  return {js,sched,reg,ex,load,loadPct,cap:c,comp,pctReady,avgReady,fmo,lost,trip,pm,cm,rp,ref,score,ranRegs,shown,parts:{sAra,sRcm,sOp,sPl,sSc,sEx}};
+  return {js,sched,reg,ex,load,loadPct,cap:c,comp,pctReady,avgReady,fmo,lost,trip,pm,cm,rp,ref,score,ranRegs,shown,closed,wt,estAcc,dq,fol,nrdy,ordOk,parts:{sAra,sRcm,sOp,sPl,sSc,sEx}};
 }
 
 /* ======================= INPUT APPLY (leader) ======================= */
-const ALLOW={ad:['hud','msg'],re:['ara','rcm','fre','hud','msg','done'],te:['ev','det','conf','walk','bkct','exec','hud','msg','done'],op:['wr','win','bkco','oev','fop','hud','msg','done'],pl:['plan','bk','hud','msg','done'],su:['cap','sched','hud','msg','done']};
+const ALLOW={ad:['hud','msg'],re:['ara','rcm','fre','askr','hvre','hud','msg','done'],te:['ev','det','conf','walk','bkct','exec','hvte','hud','msg','done'],op:['wr','win','bkco','oev','fop','hvop','hud','msg','done'],pl:['plan','bk','askp','hvpl','hud','msg','done'],su:['cap','sched','hvsu','hud','msg','done']};
 function describe(aid,role,key,val,old){
   const a=AS[aid];
   try{
@@ -989,6 +1028,35 @@ function describe(aid,role,key,val,old){
   }catch(e){}
   return null;
 }
+// every decision leaves a trace in the plant: the big screen plays it
+function stageEvent(aid,role,key,val,old){const a=AS[aid],w=S.work[aid];let e=null;const J=id=>jobs(aid,w).find(j=>j.id===id);
+  if(key==='wr'){const id=Object.keys(val||{}).find(k=>val[k]&&val[k].p&&val[k].p!=='NONE'&&(!old||!old[k]||old[k].p!==val[k].p));if(id)e=['t:'+PRT[val[id].p][0],'gauge','Control room','wrench','Maintenance department','Work request '+val[id].p+' · '+PRT[val[id].p][2]+' received by Maintenance']}
+  else if(key==='fre'||key==='fop'){if((val||[]).length>(old||[]).length)e=['t:clip',key==='fre'?'wave':'gauge',key==='fre'?'Reliability office':'Control room','wrench','Maintenance department','Work request raised from the analysis, received by Maintenance']}
+  else if(key==='ev'||key==='oev'){if((val||[]).length>(old||[]).length)e=['t:doc',key==='ev'?'factory':'gauge',key==='ev'?'The field':'Control room','wave','Reliability office',(key==='ev'?'Field evidence':'Operating data')+' delivered to the Reliability Engineer']}
+  else if(key==='bk'){const id=Object.keys(val||{}).find(k=>!old||old[k]!==val[k]),j=id&&J(id),B=j&&j.blk&&BK[j.blk[0]],o=B&&B.o.find(x=>x[0]===val[id]);
+    if(o){const M={req:['t:doc','box','Storeroom','Material requisition received by the storeroom'],store:['p:pl','box','Storeroom','The Planner walks to the storeroom to check the shelf with the storekeeper'],swap:['p:pl','gear','Spare unit','Looking for an interchangeable part on a spare unit'],exp:['t:truck','box','Storeroom','Expedited purchase: the part is on its way'],night:['t:clock','gauge','Control room','Operations is asked for a short window at low demand'],part:['t:doc','factory',a.tag,'Online part of the job goes ahead now'],wait:['t:cal','cal','Outage plan','Parked for the next planned outage'],force:['t:warn','gauge','Control room','Forced outage requested'],rfi:['t:doc','pen','Engineering','Drawing requested from engineering'],walk:['p:pl','factory',a.tag,'Planner and Technician walk the job down'],copy:['t:doc','doc','CMMS','Job plan copied from the sister unit'],go:['p:te','factory',a.tag,'Crew sent without a defined scope']}[o[0]];
+      if(M)e=[M[0],'doc','Planner’s desk',M[1],M[2],j.wo+' · '+M[3]]}}
+  else if(key==='askr'||key==='askp'){if(val&&val.q)e=['t:help',key==='askr'?'wave':'doc',key==='askr'?'Reliability office':'Planner’s desk','walk','The crew',ROLES[role].n+' asks the crew for a second opinion']}
+  else if(key==='sched'){const id=(val||[]).find(x=>!(old||[]).includes(x)),j=id&&J(id);if(j)e=['t:cal','clip','Supervisor','wrench','Maintenance shop',j.wo+' is on the Technician’s week']}
+  else if(key==='exec'){const R=results(aid),id=Object.keys(val||{}).find(k=>!old||!old[k]);
+    if(id){const j=J(id),x=R.ex[id];if(j&&x)e=x.st==='done'?['p:te','wrench','Maintenance shop','factory',a.tag,'Technician starts '+j.wo]:['p:te!','wrench','Maintenance shop','factory',a.tag,j.wo+' stopped on site · '+(x.why||'not ready')]}
+    else{const id2=Object.keys(val||{}).find(k=>{const j=J(k);return j&&R.ex[k]&&exClosed(j,R.ex[k],val[k])&&!(old&&exClosed(j,R.ex[k],old[k]))}),j=id2&&J(id2);if(j)e=R.ex[id2].st==='done'?['t:check','factory',a.tag,'doc','CMMS',j.wo+' closed: failure, cause, action and hours on record']:['t:doc','factory',a.tag,'doc','Planner’s desk',j.wo+' sent back to planning with the reason']}}
+  if(e)w.evl=(w.evl||[]).concat({n:Date.now(),r:role,e}).slice(-8)}
+function stageEvents(){
+  const big=view==='stage'||view==='host'||view==='show';if(!big||view==='host')return;const ph=PH[S.phase][0];
+  const all=[];active().forEach(a=>((S.work[a.id]||{}).evl||[]).forEach(m=>all.push([a,m])));
+  if(stageEvents.seen===undefined){stageEvents.seen=new Set(all.map(x=>x[0].id+x[1].n));stageEvents.q=[];return}
+  all.forEach(x=>{const k=x[0].id+x[1].n;if(!stageEvents.seen.has(k)){stageEvents.seen.add(k);if(stageEvents.q.length<4)stageEvents.q.push(x)}});
+  if(stageEvents.busy||!stageEvents.q.length)return;
+  if(ph==='intro'||ph==='lobby'||S.intro||S.learn||S.hold||S.deb!=null||S.qr===2){stageEvents.q=[];return}
+  let el=$('pev');if(!el){el=document.createElement('div');el.id='pev';document.body.appendChild(el)}
+  const [a,m]=stageEvents.q.shift(),e=m.e,bad=e[0].endsWith('!'),mv=e[0].replace('!',''),who=S.players&&Object.values(S.players).find(q=>q.c===a.id&&q.r===m.r&&!q.aw);
+  const mover=mv.startsWith('p:')?`<svg viewBox="-20 -16 40 46">${person(0,0,mv.slice(2),a.cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg>`:`<i>${ic(mv.slice(2))}</i>`;
+  stageEvents.busy=true;el.className=bad?'bad':'';el.style.setProperty('--cc',a.cc);
+  el.innerHTML=`<div class="pevh"><i></i><small>Crew ${a.id} · ${esc(a.tag)}</small><b>${who&&who.n?esc(who.n)+' · ':''}${ROLES[m.r].n}</b></div><div class="pevs"><div class="pevp"><span>${ic(e[1])}</span><em>${esc(e[2])}</em></div><div class="pevt"><div class="pevm ${mv.startsWith('p:')?'walk':''}">${mover}</div></div><div class="pevp to"><span>${ic(e[3])}<u>${bad?'!':'1'}</u></span><em>${esc(e[4])}</em></div></div><p>${esc(e[5])}</p>`;
+  void el.offsetWidth;el.classList.add('on');try{sfx.tick()}catch(x){}
+  setTimeout(()=>{el.classList.remove('on');setTimeout(()=>{stageEvents.busy=false},500)},5200)}
+setInterval(()=>{try{stageEvents()}catch(e){}},700);
 function applyInput(aid,role,key,val,who){
   if(!AS[aid]||!ALLOW[role]||!ALLOW[role].includes(key))return false;
   const w=S.work[aid]||(S.work[aid]={});
@@ -1007,6 +1075,7 @@ function applyInput(aid,role,key,val,who){
   if(JSON.stringify(old)===JSON.stringify(val))return false;
   if(key==='hud'){if(old&&old.t===val.t&&old.n===val.n)return false}
   w[key]=val;
+  try{stageEvent(aid,role,key,val,old)}catch(e){}
   const d=describe(aid,role,key,val,old);
   if(d){S.feed.unshift({t:Date.now(),c:aid,r:role,who:String(who||'').slice(0,24),d});S.feed=S.feed.slice(0,40)}
   return true;
@@ -1075,7 +1144,7 @@ function refAnswers(aid,role,ph,human){
   if(role==='pl'&&ph==='plan'){const free=js.filter(j=>j.type!=='BI'&&!j.blk),weak=human&&free.length>2?free[free.length-1].id:null;set('plan',Object.fromEntries(js.filter(j=>j.type!=='BI').map(j=>[j.id,Object.fromEntries(RITEMS.filter(([k,,,who])=>who==='pl'&&!(j.blk&&j.blk[0]===k)&&!(j.id===weak&&k==='parts')).map(([k])=>[k,true]))])))}
   if(role==='su'&&ph==='plan')set('cap',Object.assign({},CAPDEF));
   if(role==='su'&&ph==='schedule'){const c=cap(w),ld={Mech:0,Elec:0,'I&C':0};js.filter(j=>j.type==='BI').forEach(j=>ld[j.craft]+=j.h);const pick=[];js.filter(j=>j.type!=='BI'&&j.ok).sort((x,y)=>y.pi-x.pi||x.rk0-y.rk0).forEach(j=>{if(ld[j.craft]+j.h<=c[j.craft]*1.1){ld[j.craft]+=j.h;pick.push(j.id)}});set('sched',pick)}
-  if(role==='te'&&ph==='schedule'){const R=results(aid);set('exec',Object.fromEntries(R.reg.map(j=>[j.id,{a:'Degraded'}])))}
+  if(role==='te'&&ph==='execute'){const R=results(aid);set('exec',Object.fromEntries(R.reg.slice().sort((x,y)=>y.pi-x.pi).map((j,i)=>[j.id,exRef(j,R.ex[j.id],i+1,'Degraded')])))}
   return out;
 }
 function autoplay(aid,role,ph){
@@ -1116,20 +1185,20 @@ const sdur=i=>(SD[i]||40)*1000,scEl=()=>S.sT==null?0:S.pz?S.sP:Date.now()-S.sT;
 function scTrack(nav){if(PH[S.phase][0]==='intro'&&!S.hold){if(S.sT==null&&!nav)return;if(S.sK!==S.scene||S.sT==null){S.sK=S.scene;S.sT=Date.now();S.sP=0;S.pz=false;S.sN=(S.sN|0)+1}}else{S.sK=-1;S.sT=null;S.pz=false}}
 setInterval(()=>{try{if(isLeader()&&S.play&&!S.pz&&PH[S.phase][0]==='intro'&&!S.hold&&S.sT!=null&&scEl()>=sdur(S.scene)){if(S.scene<SCENES.length-1)cmd({c:'adv',d:1});else cmd({c:'play'})}}catch(e){}},500);
 // ---- run of show: 180 minutes ----
-const AG=[['Arrival and seating',10],['Opening story',12],['Who we are',5],['The method',5],['How we play',5],['Crew up',10],['Round 1 · Asset risk',20],['Round 2 · RCM strategy',20],['Break',10],['Round 3 · Operate',15],['Round 4 · Plan',18],['Round 5 · Schedule and execute',20],['Results and KPIs',10],['Crew debriefs and podium',10],['Wrap-up and Q&A',10]];
+const AG=[['Arrival and seating',10],['Opening story',12],['Who we are',5],['The method',5],['How we play',5],['Crew up',10],['Round 1 · Asset risk',20],['Round 2 · RCM strategy',20],['Break',10],['Round 3 · Operate',15],['Round 4 · Plan',18],['Round 5 · Schedule',10],['Round 6 · Execute and close out',10],['Results and KPIs',10],['Crew debriefs and podium',10],['Wrap-up and Q&A',10]];
 const agMin=i=>S.ag&&S.ag[i]!=null?S.ag[i]:AG[i][1];
 function segOf(){const ph=PH[S.phase][0];
-  if(S.hold==='arrive')return 0;if(S.hold==='break')return 8;if(S.hold==='wrap')return 14;
+  if(S.hold==='arrive')return 0;if(S.hold==='break')return 8;if(S.hold==='wrap')return 15;
   if(ph==='intro')return S.scene<13?1:S.scene<16?2:S.scene<17?3:4;
-  const m={lobby:5,ara:6,rcm:7,operate:9,plan:10,schedule:11}[ph];return m!=null?m:(S.deb!=null?13:12)}
+  const m={lobby:5,ara:6,rcm:7,operate:9,plan:10,schedule:11,execute:12}[ph];return m!=null?m:(S.deb!=null?14:13)}
 function segGo(i){
   S.hold='';S.learn=false;S.reveal=false;S.timer=null;S.deb=null;S.intro=false;S.scene=0;
   if(i<=4){S.phase=0;S.scene=[0,0,13,16,17][i];if(i===0)S.hold='arrive'}
   else if(i===5)S.phase=1;
   else if(i===6||i===7){S.phase=i-4;S.intro=true}
   else if(i===8){S.phase=4;S.intro=true;S.hold='break'}
-  else if(i>=9&&i<=11){S.phase=i-5;S.intro=true}
-  else{S.phase=7;if(i===13)S.deb=0;if(i===14)S.hold='wrap'}
+  else if(i>=9&&i<=12){S.phase=i-5;S.intro=true}
+  else{S.phase=8;if(i===14)S.deb=0;if(i===15)S.hold='wrap'}
 }
 function segTrack(start){const g=segOf();
   if(S.segT==null){if(!start)return;S.seg=g;S.segT=Date.now();if(!S.t0)S.t0=Date.now();return}
@@ -1460,6 +1529,7 @@ function segTick(){
 }
 setInterval(()=>{try{segTick()}catch(e){}},1000);
 const LR={
+ execute:{h:'Close-out data is the fuel for reliability.',p:['Execute in priority order: the index already weighed risk, work type and readiness.','Record failure, cause, action and real hours on every work order.','Work that was not ready burns hours on site. That feedback belongs to planning.'],d:'Read five closed work orders this week. Could a reliability engineer learn anything from them?'},
  ara:{h:'Risk is a number, not an opinion.',p:['Criticality is consequence × probability, scored with evidence from the field, the control room and the APM.','One scale for every asset lets you compare a gas turbine with a feed pump.','The highest-risk assets get the strategy effort first.'],d:'Rank your top 10 assets with one shared risk matrix.'},
  rcm:{h:'Maintain the function, not the equipment.',p:['Each failure mode gets its own strategy: condition-based, time-based, failure-finding, run to failure or redesign.','If it gives a warning you can measure, monitor it instead of overhauling on a calendar.','Run to failure is a valid decision when the consequence is low.'],d:'Take one critical asset and ask which failure mode each PM task addresses.'},
  operate:{h:'The operator opens the P-F window.',p:['Early detection is what turns an emergency into planned work.','A good work request names the asset, the symptom and the right priority.','Priority follows risk, not who shouts loudest.'],d:'Check how many of last month’s work requests were raised before the failure.'},
@@ -1478,9 +1548,11 @@ const RC={
  plan:{n:4,q:'Is the work ready to execute?',lead:['pl','op','te','su'],feeds:'Ready, risk-ranked backlog → <b>the Supervisor’s schedule</b>',
   viz:()=>`<h4>Planning discipline (Doc Palmer)</h4><div class="stg">${[['Capacity','Hours by specialty'],['Work bank','CM · PM · PdM · backlog'],['Package','≥85% readiness, key blocker'],['Prioritize','Risk + work type + readiness']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>
   <div class="tree" style="margin-top:10px">${RITEMS.map(r=>`<div>${r[1]} <span>${r[2]}% · ${ROLES[r[3]].s}</span></div>`).join('')}</div><p class="sm" style="margin:10px 0 0">“The plan does not have to be perfect.”</p>`},
- schedule:{n:5,q:'Which jobs first, and how much can we load?',lead:['su','te'],feeds:'Executed work and as-found data → <b>back to the Reliability Engineer</b>',
+ execute:{n:6,q:'Did the work get done, and what did we learn?',lead:['te'],feeds:'Failure, cause, action and hours → <b>back to the Reliability Engineer and the Planner</b>',
+  viz:()=>`<h4>What a closed work order tells us</h4><div class="tree">${[['Wrench time','hands-on ÷ hours spent'],['Schedule compliance','done ÷ scheduled'],['Estimate accuracy','planned vs actual hours'],['Close-out quality','failure · cause · action'],['Follow-up work','new requests raised']].map(x=>`<div>${x[0]}<span>${x[1]}</span></div>`).join('')}</div>`},
+ schedule:{n:5,q:'Which jobs first, and how much can we load?',lead:['su'],feeds:'The weekly schedule → <b>the Technician</b>',
   viz:()=>`<h4>Capacity-based scheduling</h4>${[['Mech',108],['Elec',96],['I&C',112]].map(x=>`<div class="crow" style="color:var(--ink)"><span>${x[0]}</span><b>${x[1]}%</b></div><div class="bar" style="height:12px"><i style="width:${Math.min(100,x[1])}%"></i></div>`).join('')}<p class="sm" style="margin:12px 0 0">Load slightly above 100%: something always drops. Schedule by risk, never schedule unready work, expect a break-in.</p>`},
- control:{n:6,q:'Did our decisions protect the megawatts?',lead:RK,feeds:'Lessons → <b>the next risk review</b>',
+ control:{n:7,q:'Did our decisions protect the megawatts?',lead:RK,feeds:'Lessons → <b>the next risk review</b>',
   viz:()=>`<h4>The scoreboard (SMRP · EN 15341)</h4><div class="tree">${[['WOs ≥85% ready when scheduled','≥90%'],['Average backlog readiness','≥80%'],['Schedule compliance','≥85%'],['PM : CM ratio','rising'],['MW kept above demand','742 MW']].map(x=>`<div>${x[0]}<span>${x[1]}</span></div>`).join('')}</div>`}
 };
 /* ======================= GAME FEEL ======================= */
@@ -1585,7 +1657,7 @@ function celebrate(a){
   const names=Object.values(S.players).filter(q=>q.c===a.id&&q.r!=='ad').map(q=>q.n).filter(Boolean);
   let e=$('cele');if(!e){e=document.createElement('div');e.id='cele';($('mon')||document.body).appendChild(e)}
   e.style.setProperty('--cc',a.cc);
-  e.innerHTML=`<div><span>Crew ${a.id} · ${esc(a.tag)}</span><h2>All five stages complete</h2><p>Risk → Strategy → Detection → Plan → Schedule & execute</p>${names.length?`<em>${esc(names.join(' · '))}</em>`:''}</div>`;
+  e.innerHTML=`<div><span>Crew ${a.id} · ${esc(a.tag)}</span><h2>All six stages complete</h2><p>Risk → Strategy → Detection → Plan → Schedule → Execute</p>${names.length?`<em>${esc(names.join(' · '))}</em>`:''}</div>`;
   e.classList.remove('on');void e.offsetWidth;e.classList.add('on');sfx.triumph();confetti(200);clearTimeout(celebrate.t);celebrate.t=setTimeout(()=>e.classList.remove('on'),7000);
 }
 function confetti(n=90){
@@ -1675,10 +1747,10 @@ function renderSpot(){
     const js=jobs(aid,w).filter(j=>j.type!=='BI'),R=results(aid),c=cap(w);
     board=`<div class="spb two wide"><div><h4>Work packages · readiness</h4>${js.slice(0,7).map(j=>`<div class="spj"><div><b>${esc(j.text.length>58?j.text.slice(0,57)+'…':j.text)}</b><span>#${j.rk0} · Priority Index ${j.pi.toFixed(1)} · ${j.wt[1]} · ${j.h}h ${j.craft}${j.blk&&!j.lift?` · <i>Key blocker: ${esc(j.blk[1])}</i>`:''}</span></div><div class="spi">${RITEMS.map(([k,l])=>`<i title="${l}" class="${j.blk&&j.blk[0]===k?'blk':itemOn(j,w,k)?'on':''}"></i>`).join('')}</div><div class="bar"><i style="width:${j.ready}%;background:${j.ready>=85?'#5E9E78':'#D9A23B'}"></i></div><b class="${J('r'+j.id,j.ready)}">${j.ready}%</b></div>`).join('')}<p class="sm">Dots: scope · parts · tools · permits · ops window · job walk</p></div>
     <div><h4>Crew readiness</h4><div class="spn rpn ${R.avgReady>=80?'L':'M'}${J('avg',Math.round(R.avgReady))}" style="margin:0 auto 14px"><span>Average</span><b>${Math.round(R.avgReady)}%</b><em>target 85%</em></div><div class="spr"><span>Packages ready (≥85%)</span><b>${js.filter(j=>j.ready>=85).length} of ${js.length}</b></div>${CRAFTS.map(k=>`<div class="spr"><span>${k} capacity</span><b class="${J('cap'+k,c[k])}">${c[k]} h</b></div>`).join('')}</div></div>`;
-  }else if(ph==='schedule'){
+  }else if(ph==='schedule'||ph==='execute'){
     const R=results(aid);
-    board=`<div class="spb two"><div><h4>Weekly load against capacity</h4>${CRAFTS.map(k=>`<div class="spl"><span>${k}</span><div class="bar"><i style="width:${Math.min(100,R.loadPct[k]/1.3)}%;background:${R.loadPct[k]>125?'#C8322C':R.loadPct[k]>=90?'#5E9E78':'#D9A23B'}"></i><u></u></div><b class="${J('ld'+k,R.loadPct[k])}">${R.loadPct[k]}%</b><small>${R.load[k]} of ${R.cap[k]} h</small></div>`).join('')}<p class="sm">The line marks 100% of capacity. Good practice: load slightly above it.</p></div>
-    <div><h4>This week’s schedule · ${R.sched.length} jobs</h4>${R.sched.slice(0,8).map(j=>{const e=R.ex[j.id],sh=j.type==='BI'||R.shown(j.id);return `<div class="spj s"><div><b>${esc(j.text.length>52?j.text.slice(0,51)+'…':j.text)}</b><span>${j.type==='BI'?'Emergency':j.ready+'% ready'} · ${j.h}h ${j.craft}</span></div>${sh?(e.st==='done'?pill(chk+'Done','x'+j.id,'done','ok'):pill(esc(e.why),'x'+j.id,'no','bad')):pill('Scheduled','x'+j.id,'s','')}</div>`}).join('')||'<p class="w">Waiting for the Supervisor to build the schedule.</p>'}</div></div>`;
+    board=`<div class="spb two">${ph==='execute'?`<div><h4>Execution and close-out</h4><div class="spn rpn ${R.wt>=.85?'L':'M'}${J('wt',Math.round(R.wt*100))}" style="margin:0 auto 14px"><span>Wrench time</span><b>${Math.round(R.wt*100)}%</b><em>hands-on ÷ hours spent</em></div><div class="spr"><span>Closed work orders</span><b class="${J('cl',R.closed)}">${R.closed} of ${R.reg.length}</b></div><div class="spr"><span>Stopped on site: not ready</span><b>${R.nrdy}</b></div><div class="spr"><span>Estimate accuracy</span><b>${Math.round(R.estAcc*100)}%</b></div><div class="spr"><span>Close-out quality</span><b>${Math.round(R.dq*100)}%</b></div><div class="spr"><span>Follow-up work identified</span><b>${R.fol}</b></div><div class="spr"><span>Executed in priority order</span><b>${R.ordOk?'Yes':'Not yet'}</b></div></div>`:''}<div ${ph==='execute'?'style="display:none"':''}><h4>Weekly load against capacity</h4>${CRAFTS.map(k=>`<div class="spl"><span>${k}</span><div class="bar"><i style="width:${Math.min(100,R.loadPct[k]/1.3)}%;background:${R.loadPct[k]>125?'#C8322C':R.loadPct[k]>=90?'#5E9E78':'#D9A23B'}"></i><u></u></div><b class="${J('ld'+k,R.loadPct[k])}">${R.loadPct[k]}%</b><small>${R.load[k]} of ${R.cap[k]} h</small></div>`).join('')}<p class="sm">The line marks 100% of capacity. Good practice: load slightly above it.</p></div>
+    <div><h4>This week’s schedule · ${R.sched.length} jobs</h4>${R.sched.slice(0,8).map(j=>{const e=R.ex[j.id],sh=j.type==='BI'||R.shown(j.id);return `<div class="spj s"><div><b>${esc(j.text.length>52?j.text.slice(0,51)+'…':j.text)}</b><span>${j.type==='BI'?'Emergency':j.ready+'% ready'} · ${j.h}h ${j.craft}</span></div>${sh?(e.st==='done'?pill(chk+(exClosed(j,e,(w.exec||{})[j.id])?'Closed':'Done'),'x'+j.id,'done','ok'):pill(esc(e.why),'x'+j.id,'no','bad')):pill('Scheduled','x'+j.id,'s','')}</div>`}).join('')||'<p class="w">Waiting for the Supervisor to build the schedule.</p>'}</div></div>`;
   }else{
     const R=results(aid);
     board=`<div class="spb two"><div><h4>Failure modes</h4>${R.fmo.map(o=>`<div class="spj s"><div><b>${esc(o.f.name)}</b><span>Chose ${o.s?STRAT[o.s]:'nothing'} · expert ${STRAT[o.f.best]}</span></div>${pill(Math.round(o.val*100)+'% covered','f'+o.f.id,o.val,o.val>=.75?'ok':o.val<.5?'bad':'')}</div>`).join('')}</div><div><h4>Crew result</h4><div class="spn rpn L" style="margin:0 auto 14px"><span>Score</span><b>${R.score}</b></div><div class="spr"><span>Schedule compliance</span><b>${Math.round(R.comp*100)}%</b></div><div class="spr"><span>Average readiness</span><b>${Math.round(R.avgReady)}%</b></div><div class="spr"><span>MWh lost</span><b>${R.lost.toLocaleString()}</b></div></div></div>`;
@@ -1711,7 +1783,8 @@ function debPayload(i){
       ['Detection',`${nP}/3 priorities right`,nP>=2],
       ['Planning',`Average readiness ${Math.round(r.avgReady)}%`,r.avgReady>=80],
       ['Scheduling',r.reg.length?`${Math.round(r.pctReady*100)}% ready work · ${main} load ${r.loadPct[main]}%`:'Nothing scheduled',r.reg.length>0&&r.pctReady>=.9],
-      ['Execution',`Schedule compliance ${Math.round(r.comp*100)}%`,r.comp>=.85]],
+      ['Execution',`Schedule compliance ${Math.round(r.comp*100)}% · wrench time ${Math.round(r.wt*100)}%`,r.comp>=.85],
+      ['Close-out',`Data quality ${Math.round(r.dq*100)}% · ${r.fol} follow-up${r.fol===1?'':'s'}${r.ordOk?' · priority order kept':''}`,r.dq>=.8]],
     trip:r.trip,lost:r.lost,cost:r.lost*PRICE,score:r.score,rank:total-i,total};
 }
 let lastDeb='',prevPh=-1;
@@ -1728,7 +1801,7 @@ function renderStage(){
   $('mwv').textContent=Math.max(0,750-lost);
   const ph=PH[S.phase][0];
   const cDone=active().filter(a=>allDone(a.id)),cPend=active().filter(a=>!allDone(a.id));
-  const cSum=ph==='intro'||ph==='lobby'?'':`<div class="csum"><b>${cDone.length} of ${active().length} crews completed</b>${cDone.length?`<span class="ok">Done: ${cDone.map(a=>a.id).join(', ')}</span>`:''}${cPend.length?`<span>Pending: ${cPend.map(a=>a.id+' ('+nDone(a.id)+'/5)').join(' · ')}</span>`:''}</div>`;
+  const cSum=ph==='intro'||ph==='lobby'?'':`<div class="csum"><b>${cDone.length} of ${active().length} crews completed</b>${cDone.length?`<span class="ok">Done: ${cDone.map(a=>a.id).join(', ')}</span>`:''}${cPend.length?`<span>Pending: ${cPend.map(a=>a.id+' ('+nDone(a.id)+'/${STAGES.length})').join(' · ')}</span>`:''}</div>`;
   $('crews').innerHTML=cSum+active().map(a=>{
     const w=S.work[a.id]||{},r=results(a.id),pl=Object.values(S.players).filter(q=>q.c===a.id);
     const nad=pl.filter(q=>q.r==='ad').length;
@@ -1739,6 +1812,7 @@ function renderStage(){
     else if(ph==='rcm')m=a.fms.map(f=>{const s=(w.rcm||{})[f.id];return `<div class="sm">${esc(f.name)}: <b style="color:var(--ink)">${s?STRAT[s]:'…'}</b>${S.reveal?` <span class="${s===f.best?'good':'bad'}">(${STRAT[f.best]})</span>`:''}</div>`}).join('');
     else if(ph==='operate')m=a.an.map(n=>{const x=(w.wr||{})[n.id];return `<div class="sm">${x?`<b style="color:var(--ink)">${x.p==='NONE'?'Monitor':x.p}</b>`:'…'} ${esc(n.text.slice(0,34))}…${S.reveal?` <span class="${x&&x.p===n.p?'good':'bad'}">(${n.p})</span>`:''}</div>`}).join('');
     else if(ph==='plan'){const bank=r.js.filter(j=>j.type!=='BI');m=`Work bank ${bank.length} · ready ≥85%: ${bank.filter(j=>j.ok).length}<div class="bar"><i style="width:${r.avgReady}%"></i></div><span class="sm">Avg readiness ${Math.round(r.avgReady)}%</span>`}
+    else if(ph==='execute'){m=`Closed ${r.closed}/${r.reg.length} · wrench time ${Math.round(r.wt*100)}%<div class="bar"><i style="width:${r.reg.length?r.closed/r.reg.length*100:0}%"></i></div><span class="sm">Compliance ${Math.round(r.comp*100)}% · not ready ${r.nrdy} · follow-ups ${r.fol}</span>`}
     else if(ph==='schedule'){m=CRAFTS.map(k=>`<div class="sm">${k} ${r.load[k]}/${r.cap[k]}h · ${r.loadPct[k]}%</div><div class="bar"><i style="width:${Math.min(100,r.loadPct[k])}%;background:${r.loadPct[k]>125?'#C8322C':r.loadPct[k]>=90?'#5E9E78':'#D9A23B'}"></i></div>`).join('')+`<span class="sm">Executed ${r.ranRegs.length}/${r.reg.length} · compliance ${Math.round(r.comp*100)}%</span>`}
     else m=`<span class="big">${r.score}</span> <span class="sm">points</span>`;
     return `<div class="crew" data-c="${a.id}" style="--cc:${a.cc}"><h3>Crew ${a.id} · ${esc(a.tag)}<small>${crewProgress(a.id,ph).pill}</small></h3><div class="roles">${roles}<span style="margin-left:auto">${r.score} pts</span></div><div class="met">${m}</div>${stageDots(a.id,ph)}${crewProgress(a.id,ph).line}</div>`;
@@ -1809,8 +1883,8 @@ function renderStage(){
     const avail=750-active().reduce((s2,a)=>s2+(results(a.id).trip?(a.id==='B'?60:a.id==='C'?370:250):0),0);
     if(firstShow){sfx.fanfare();setTimeout(()=>confetti(160),rows.length*600+400)}
     o.innerHTML=`<div class="kpis"><h2>The week is done. Here is what your decisions were worth.</h2>${avail<DEMAND?`<div class="short">${PLANT} ended the week at <b>${avail} MW</b>, short of the ${DEMAND} MW demand. The cooperative bought <b>${totL.toLocaleString()} MWh</b> at $${PRICE}/MWh: <b>$${(totL*PRICE).toLocaleString()}</b>.</div>`:`<p style="font-size:18px">${PLANT} held <b style="color:var(--ink)">${avail} MW</b> against ${DEMAND} MW demand. Replacement power still bought: <b style="color:var(--ink)">${totL.toLocaleString()} MWh · $${(totL*PRICE).toLocaleString()}</b>.</p>`}
-    <table class="ktab"><thead><tr><th>Crew</th><th>Score</th><th>RPN (ref)</th><th>Risk covered</th><th>Avg backlog readiness</th><th>Scheduled ≥85% ready</th><th>Schedule compliance</th><th>PM : CM done</th><th>MWh lost</th></tr></thead><tbody>
-    ${rows.map((x,i)=>{const cov=Math.round(x.r.fmo.reduce((s,o)=>s+o.val,0)/3*100);return `<tr class="${i===0?'win':''}" style="animation-delay:${firstShow?(rows.length-1-i)*600+300:0}ms"><td><b style="color:${x.a.cc}">${x.a.id}</b> ${esc(x.a.tag)}</td><td class="n">${x.r.score}</td><td>${x.r.rp??'—'} (${x.r.ref})</td><td class="${cov>=80?'good':cov<50?'bad':''}">${cov}%</td><td class="${x.r.avgReady>=80?'good':''}">${Math.round(x.r.avgReady)}%</td><td class="${x.r.pctReady>=.9?'good':'bad'}">${Math.round(x.r.pctReady*100)}%</td><td class="${x.r.comp>=.85?'good':'bad'}">${Math.round(x.r.comp*100)}%</td><td>${x.r.pm} : ${x.r.cm}</td><td class="${x.r.lost?'bad':'good'}">${x.r.lost.toLocaleString()}</td></tr>`}).join('')}
+    <table class="ktab"><thead><tr><th>Crew</th><th>Score</th><th>RPN (ref)</th><th>Risk covered</th><th>Avg backlog readiness</th><th>Scheduled ≥85% ready</th><th>Schedule compliance</th><th>Wrench time</th><th>Close-out quality</th><th>PM : CM done</th><th>MWh lost</th></tr></thead><tbody>
+    ${rows.map((x,i)=>{const cov=Math.round(x.r.fmo.reduce((s,o)=>s+o.val,0)/3*100);return `<tr class="${i===0?'win':''}" style="animation-delay:${firstShow?(rows.length-1-i)*600+300:0}ms"><td><b style="color:${x.a.cc}">${x.a.id}</b> ${esc(x.a.tag)}</td><td class="n">${x.r.score}</td><td>${x.r.rp??'—'} (${x.r.ref})</td><td class="${cov>=80?'good':cov<50?'bad':''}">${cov}%</td><td class="${x.r.avgReady>=80?'good':''}">${Math.round(x.r.avgReady)}%</td><td class="${x.r.pctReady>=.9?'good':'bad'}">${Math.round(x.r.pctReady*100)}%</td><td class="${x.r.comp>=.85?'good':'bad'}">${Math.round(x.r.comp*100)}%</td><td class="${x.r.wt>=.85?'good':''}">${Math.round(x.r.wt*100)}%</td><td class="${x.r.dq>=.8?'good':''}">${Math.round(x.r.dq*100)}%</td><td>${x.r.pm} : ${x.r.cm}</td><td class="${x.r.lost?'bad':'good'}">${x.r.lost.toLocaleString()}</td></tr>`}).join('')}
     </tbody></table><p class="sm" style="margin-top:12px">Targets: readiness ≥85% when scheduled (≥90% of WOs) · backlog readiness ≥80% · schedule compliance ≥85% · load the schedule slightly above 100%.</p></div>`;
   }else{o.classList.add('hide');lastKey=''}
 }
@@ -1821,7 +1895,7 @@ const ICP={wave:'M2 12h4l2-6 4 12 3-9 2 3h5',cal:'M4 6h16v14H4zM4 10h16M8 3v4M16
  doc:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',box:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',wrench:'M15 4a5 5 0 0 0-4.6 6.9L4 17.3V20h2.7l6.4-6.4A5 5 0 0 0 20 9l-3 3-3-1-1-3 3-3z',lock:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',clock:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 2',walk:'M12 3.500a1.800 1.800 0 1 0 0 3.600a1.800 1.800 0 0 0 0-3.600zM12 9v5M12 14l-3 6M12 14l3 6M8 12l4-2 4 2',
  gear:'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2',bolt:'M13 2L5 14h6l-1 8 8-12h-6z',gauge:'M4 17a8 8 0 1 1 16 0M12 17l4-6M4 17h16',
  check:'M5 12l5 5 9-10',warn:'M12 3l10 18H2zM12 10v5M12 18v.5',xx:'M6 6l12 12M18 6L6 18',send:'M3 11l18-8-7 18-3-7z',factory:'M3 21V10l6 4v-4l6 4V4h6v17z',leaf:'M5 19c0-9 5-14 15-14 0 10-5 15-14 15M5 19l9-9',shield:'M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z',coin:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM14.5 9.500c-.5-1-1.400-1.500-2.500-1.500-1.500 0-2.500.8-2.500 2s1 1.700 2.500 2 2.500.9 2.500 2.200-1 2-2.500 2c-1.200 0-2.100-.5-2.600-1.500M12 6.500V8M12 16.200v1.500',
- link:'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',play:'M7 4l13 8-13 8z',plus:'M12 5v14M5 12h14'};
+ link:'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',play:'M7 4l13 8-13 8z',plus:'M12 5v14M5 12h14',help:'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM9.500 9.500a2.500 2.500 0 1 1 3.700 2.200c-.8.400-1.200 1-1.200 1.800M12 16.500v.5',truck:'M2 7h11v9H2zM13 10h4l3 3v3h-7zM6 17.500a1.500 1.500 0 1 0 0 3a1.500 1.500 0 0 0 0-3zM17 17.500a1.500 1.500 0 1 0 0 3a1.500 1.500 0 0 0 0-3z'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICP[n]||''}"/></svg>`;
 const STI={CBM:['wave','Watch the condition, act on the warning'],TB:['cal','Fixed interval, whatever the condition'],FF:['test','Test a hidden protective function'],RTF:['rtf','Accept the failure, fix it after'],RD:['pen','Change the design or the procedure']};
 const PRT={P1:['siren','P1','Emergency'],P2:['cal','P2','This week'],P3:['clip','P3','Routine'],NONE:['eye','Monitor','No request']};
@@ -1833,6 +1907,23 @@ function riskMx(cs,pp){const u=20,ok=cs>0&&pp>0;let g='';
   if(ok){const cx=(cs-.5)*u,cy=(5-pp+.5)*u;g+=`<circle class="mxp" cx="${cx}" cy="${cy}" r="9" fill="none" stroke="#F5F3EF" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="4.500" fill="#F5F3EF"/>`}
   return `<svg class="rmx" viewBox="-12 0 112 112" role="img" aria-label="Risk matrix">${g}<text x="50" y="110" text-anchor="middle">Consequence →</text><text transform="translate(-4 50) rotate(-90)" text-anchor="middle">Probability →</text></svg>`}
 function spark(e){if(!e||e.clientX==null)return;const d=document.createElement('div');d.className='spk';d.style.left=e.clientX+'px';d.style.top=e.clientY+'px';d.innerHTML=Array.from({length:8},(_,i)=>`<i style="--a:${i*45}deg;background:${['#C8322C','#D9A23B','#5E9E78','#6E93B3'][i%4]}"></i>`).join('');document.body.appendChild(d);setTimeout(()=>d.remove(),650)}
+
+/* ======================= ASK THE CREW ======================= */
+const HVR=['re','te','op','pl','su'];
+const helpVotes=(w,q)=>HVR.filter(r=>w['hv'+r]&&w['hv'+r].q===q).map(r=>[r,String(w['hv'+r].v)]);
+const hvChips=vs=>vs.map(([r,v])=>`<span class="hvc"><i style="background:${ROLES[r].hat}"></i>${ROLES[r].n} <b>${esc(v)}</b></span>`).join('');
+let askSeen=0;
+function helpCard(aid,role,w){
+  if(!HVR.includes(role))return '';const a=AS[aid];let out='';
+  [['askr','re'],['askp','pl']].forEach(([k,from])=>{const q=w[k]&&w[k].q;if(!q||role===from)return;const mine=w['hv'+role]&&w['hv'+role].q===q?String(w['hv'+role].v):null;let body='',ans=false;
+    if(q==='p'||q.startsWith('c:')){const ck=q.slice(2),lab=q==='p'?'Probability of failure':'Consequence · '+(CAT.find(c=>c[0]===ck)||['',''])[1];ans=q==='p'?!!(w.ara&&w.ara.p):!!(w.ara&&w.ara.c&&w.ara.c[ck]);
+      body=`<p>${lab}: what would you score for ${esc(a.tag)}? <span class="sm">1 = ${q==='p'?'rare':'no impact'} · 5 = ${q==='p'?'almost certain':'severe'}</span></p><div class="opts scale">${[1,2,3,4,5].map(n=>`<button data-a="hv" data-k="${q}" data-v="${n}" class="s${n} ${mine===String(n)?'on':''}">${n}</button>`).join('')}</div>`}
+    else if(q.startsWith('bk:')){const j=jobs(aid,w).find(x=>x.id===q.slice(3)),B=j&&j.blk&&BK[j.blk[0]];if(!B)return;ans=!!j.bka;
+      body=`<p><b class="wo">${j.wo}</b>Key blocker: ${esc(j.blk[1])}. ${jCrit(j)?'High risk. ':''}What would you do?</p><div class="bkb">${B.o.map(x=>`<button data-a="hv" data-k="${q}" data-v="${x[0]}" class="${mine===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>`}
+    if(!body||(ans&&mine))return;
+    if(w[k].n>askSeen){askSeen=w[k].n;setTimeout(()=>{ptoast('Your '+ROLES[from].n+' asks for your help');const e=document.querySelector('.helpc');if(e)e.scrollIntoView({block:'center',behavior:'smooth'})},50)}
+    out+=`<div class="card helpc"><div class="helph"><svg viewBox="-20 -16 40 46">${person(0,0,from,a.cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg><div><small>Your ${ROLES[from].n} needs you</small><b>${mine?'Suggestion sent ✓ · you can change it':'Give your opinion'}</b></div></div>${body}</div>`});
+  return out}
 
 /* ======================= ONE STEP AT A TIME ======================= */
 const WZH={};let wz={key:''};
@@ -1876,6 +1967,7 @@ function workspace(aid,role,ph,w,inp){
   // w: crew work (merged); returns html
   const a=AS[aid];let h='';
   const ST=(t,ok,fx,tip,wc)=>`data-st="${esc(t)}" data-ok="${ok===true?1:ok===false?0:ok}"${fx?` data-fx="${esc(fx.join('|'))}"`:''}${tip?` data-tip="${esc(tip)}"`:''}${wc?` data-wc="${wc}"`:''}`;
+  const askUI=q=>{const k2=role==='pl'?'askp':'askr',on=w[k2]&&w[k2].q===q,vs=helpVotes(w,q);return `<div class="ask"><button data-a="ask" data-v="${q}" class="${on?'on':''}">${ic('help')}${on?'Asking your crew… tap to stop':'Not sure? Ask your crew'}</button>${on&&!vs.length?'<span class="sm">Waiting for suggestions</span>':''}${q.startsWith('bk:')?(vs.length?'<span class="sm">'+vs.length+' suggestion'+(vs.length===1?'':'s')+' marked on the options</span>':''):hvChips(vs)}</div>`};
   const hud=()=>`<div class="card" data-ex><h3>Huddle with your crew</h3><p class="note">${LEAD[ph]&&LEAD[ph].includes(role)?'':'This round is led by the '+(LEAD[ph]||[]).map(k=>ROLES[k].n).join(' & ')+'. Coach them:'}</p><div class="hud">${(HUD[ph]||[]).map(t=>`<button data-a="hud" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`;
   if(ph==='lobby'){return `<div class="card"><h3>You are the ${ROLES[role].n}</h3><p>${ROLES[role].m}</p><p class="note">Crew ${aid} owns <b style="color:var(--ink)">${esc(a.tag)} · ${esc(a.name)}</b>. Wait for the facilitator to start round 1.</p></div>`+hud()}
   if(ph==='ara'){
@@ -1891,8 +1983,12 @@ function workspace(aid,role,ph,w,inp){
         </div><div ${ST('Octave APM · open advisories','r',0,'Cannot wait for the analysis? Raise a work request.','apm')}><p class="note" style="margin:12px 0 4px">Advisories · ${a.an.length} open</p>${a.an.map(n=>`<div class="adv ${SEV[n.p][1]}"><div><span class="sev">${SEV[n.p][0]} risk</span><b>${esc(n.text)}</b></div><p><em>Suggested action:</em> ${esc(a.act[n.id])}</p><div class="opts">${flBtn(n)}</div></div>`).join('')}</div></div>`;
       h+=`<div class="card" ${ST('From the field','r',0,'Locked items unlock when your Technician shares them.')}><h3>From the field · your Technician</h3>${evIdx(a,'te').map(i=>evCard(i,'Technician')).join('')}</div>`;
       h+=`<div class="card" ${ST('From the control room','r',0,'Locked items unlock when your Operator shares them.')}><h3>From the control room · your Operator</h3>${evIdx(a,'op').map(i=>evCard(i,'Operator')).join('')}</div>`;
-      h+=`<div class="card" ${ST('Probability',!!ppv,['mx',csv,ppv,'Probability '+ppv+' of 5. That row lights up on the risk matrix.'])}><h3>Probability (1–5)</h3><table class="how"><tr><th>Score</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th>${ic('clock')}Life used</th><td>&lt;20%</td><td>20–40</td><td>40–60</td><td>60–80</td><td>&gt;80%</td></tr><tr><th>${ic('warn')}Failures / yr</th><td>&lt;0.2</td><td>0.2–0.5</td><td>0.5–1</td><td>1–2</td><td>&gt;2</td></tr></table><p class="note" style="margin-top:6px">Use the higher of the two.</p><div class="opts scale">${[1,2,3,4,5].map(n=>`<button data-a="p" data-v="${n}" class="s${n} ${w.ara&&w.ara.p===n?'on':''}">${n}</button>`).join('')}</div><div class="scl"><span>Rare</span><span>Almost certain</span></div></div>`;
-      h+=`<div class="card"><h3>Consequence (severity 1–5)</h3><div class="scl top"><span>No impact</span><span>Severe</span></div>${CAT.map(([k,l])=>`<div ${ST('Consequence · '+l,!!(w.ara&&w.ara.c&&w.ara.c[k]),['mx',csv,ppv,rp!=null?'RPN = consequence '+r1(csv)+' × probability '+ppv+' = '+rp+' · '+LVN[lvl(rp)]+' risk':'Consequence is a weighted score. '+l+' counts ×'+W[k]+'.'],'If it fails: 1 = no impact · 5 = severe')}><div class="crow cat"><span>${ic(CI[k])}${l} <span class="sm">×${W[k]}</span></span></div><div class="opts scale">${[1,2,3,4,5].map(n=>`<button data-a="c" data-k="${k}" data-v="${n}" class="s${n} ${w.ara&&w.ara.c&&w.ara.c[k]===n?'on':''}">${n}</button>`).join('')}</div></div>`).join('')}<div ${ST('Your risk score','r',0,'Risk = consequence × probability.')}>${res}</div></div>`;
+      const evc=evCount(w,a);
+      if(evc[0]<evc[1]){const miss=['te','op'].filter(r=>evIdx(a,r).some(i=>!evOn(w,a,i)));
+        h+=`<div class="card waitc" ${ST('Waiting for the evidence',false,0,'The risk analysis starts when the facts are in.')}><h3>Waiting for your crew</h3><div class="waitd"><i></i><i></i><i></i></div>${miss.map(r=>`<div class="crow cat"><span>${ic(r==='te'?'doc':'gauge')}${whoIs(aid,r)}</span><b style="color:var(--ink)">${evIdx(a,r).filter(i=>evOn(w,a,i)).length} of ${evIdx(a,r).length}</b></div>`).join('')}<p class="note" style="margin-top:8px">You score probability and consequence when your Technician and Operator have shared everything. Nudge them from your crew panel.</p></div>`;
+        return h}
+      h+=`<div class="card" ${ST('Probability',!!ppv,['mx',csv,ppv,'Probability '+ppv+' of 5. That row lights up on the risk matrix.'])}><h3>Probability (1–5)</h3><table class="how"><tr><th>Score</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th>${ic('clock')}Life used</th><td>&lt;20%</td><td>20–40</td><td>40–60</td><td>60–80</td><td>&gt;80%</td></tr><tr><th>${ic('warn')}Failures / yr</th><td>&lt;0.2</td><td>0.2–0.5</td><td>0.5–1</td><td>1–2</td><td>&gt;2</td></tr></table><p class="note" style="margin-top:6px">Use the higher of the two.</p><div class="opts scale">${[1,2,3,4,5].map(n=>`<button data-a="p" data-v="${n}" class="s${n} ${w.ara&&w.ara.p===n?'on':''}">${n}</button>`).join('')}</div><div class="scl"><span>Rare</span><span>Almost certain</span></div>${askUI('p')}</div>`;
+      h+=`<div class="card"><h3>Consequence (severity 1–5)</h3><div class="scl top"><span>No impact</span><span>Severe</span></div>${CAT.map(([k,l])=>`<div ${ST('Consequence · '+l,!!(w.ara&&w.ara.c&&w.ara.c[k]),['mx',csv,ppv,rp!=null?'RPN = consequence '+r1(csv)+' × probability '+ppv+' = '+rp+' · '+LVN[lvl(rp)]+' risk':'Consequence is a weighted score. '+l+' counts ×'+W[k]+'.'],'If it fails: 1 = no impact · 5 = severe')}><div class="crow cat"><span>${ic(CI[k])}${l} <span class="sm">×${W[k]}</span></span></div><div class="opts scale">${[1,2,3,4,5].map(n=>`<button data-a="c" data-k="${k}" data-v="${n}" class="s${n} ${w.ara&&w.ara.c&&w.ara.c[k]===n?'on':''}">${n}</button>`).join('')}</div>${askUI('c:'+k)}</div>`).join('')}<div ${ST('Your risk score','r',0,'Risk = consequence × probability.')}>${res}</div></div>`;
       return h;
     }
     if(role==='te'){const ev=w.ev||[];return `<div class="card"><h3>Your field evidence</h3><p class="note">Only you can see these. Share each one with your RE.</p>${evIdx(a,'te').map(i=>`<div class="ev" ${ST('Field evidence',ev.includes(i),['hand','te','re','doc','Field evidence reached your Reliability Engineer. Risk scoring starts with facts.'],'Only you can see this. Share it.')}>${evAnim(a,i)}<b>${esc(a.ev[i][0])}</b>${esc(a.ev[i][1])}<div class="opts"><button data-a="ev" data-v="${i}" class="${ev.includes(i)?'on':''}">${ev.includes(i)?'Shared with RE ✓':ic('send')+'Share with RE'}</button></div></div>`).join('')}</div><div class="card"><h3>Live crew score</h3>${res}</div>`+hud()}
@@ -1912,7 +2008,7 @@ function workspace(aid,role,ph,w,inp){
     if(role==='te')return `<div class="card"><h3>Field checks</h3><p class="note">Go look. Confirm what the Operator reported.</p>${a.an.map(n=>`<div class="ev" ${ST('Field check',cf.includes(n.id),['hand','te','op','eye','Confirmed in the field. The Operator can prioritize with confidence.'],'Go look. Confirm what the Operator reported.')}><b>${esc(n.text)}</b><div class="opts"><button data-a="conf" data-v="${n.id}" class="${cf.includes(n.id)?'on':''}">${cf.includes(n.id)?'Confirmed ✓':ic('eye')+'Confirm in field'}</button></div></div>`).join('')}</div>`+hud();
     return `<div class="card"><h3>Work requests</h3>${a.an.map(n=>`<div class="crow"><span>${esc(n.text)}</span><b style="color:var(--ink)">${wr[n.id]?(wr[n.id].p==='NONE'?'Monitor':wr[n.id].p||'…'):'…'}</b></div>`).join('')}</div>`+hud();
   }
-  if(ph==='plan'||ph==='schedule'){
+  if(ph==='plan'||ph==='schedule'||ph==='execute'){
     const js=jobs(aid,w);
     const jhead=j=>`<div class="jt"><span>${j.rk?`<b class="rk">#${ph==='plan'?j.rk0:j.rk}</b>`:''}<b class="wo">${j.wo}</b>${esc(j.text)} <span class="tag ${j.type==='BI'||j.p==='P1'?'r':''}">${j.type==='PM'?'PM':j.p}</span></span><small>${ic(CRI[j.craft])}${j.h}h ${j.craft}</small></div>`;
     const rbar=j=>`<div class="mrow"><span>${ic('check')}Ready</span><div class="bar"><i style="width:${j.ready}%;background:${j.ok?'#5E9E78':'#D9A23B'}"></i><u></u></div><b>${j.ready}%</b></div><div class="mrow pi"><span>Index</span><div class="pis" title="risk ${j.pr.toFixed(1)} + ${j.wt[1].toLowerCase()} ${j.pw.toFixed(1)} + readiness ${j.pd.toFixed(1)}"><i class="r" style="width:${j.pr}%">${j.pr.toFixed(0)}</i><i class="w" style="width:${j.pw}%">${j.pw.toFixed(0)}</i>${j.pd>=3?`<i class="d" style="width:${j.pd}%">${j.pd.toFixed(0)}</i>`:''}</div><b class="piv">${j.pi.toFixed(1)}</b></div><span class="sm"><span class="pib">${j.wt[1]}</span>${j.blk?(j.lift?` · <span class="good">Blocker cleared: ${esc(j.bka[1].split(/[,:]| and /)[0])}</span>`:` · <span class="bad">Key blocker: ${esc(j.blk[1])}</span>${j.bka?' · '+(j.bka[2]==='help'?'help requested':'waiting'):''}`):''}${j.type!=='BI'&&j.miss.length&&ph==='schedule'?` · Missing: ${j.miss.join(', ')}`:''}</span>`;
@@ -1923,7 +2019,7 @@ function workspace(aid,role,ph,w,inp){
       if(role==='re'||role==='ad')return `<div class="card"><h3>Work bank by risk</h3>${js.filter(j=>j.type!=='BI').map(j=>`<div class="job">${jhead(j)}${rbar(j)}</div>`).join('')}</div>`+hud();
       const hname=k=>{const h=holders(aid,k)[0];return h?(h[1].n||ROLES[k].n)+' ('+ROLES[k].n+')':ROLES[k].n};
       const bkUI=j=>{if(!j.blk||!BK[j.blk[0]])return '';const B=BK[j.blk[0]],o=j.bka,conf=(w.bkct&&w.bkct[j.id])||(w.bkco&&w.bkco[j.id]);
-        if(role==='pl')return `<div class="bkb ${j.lift?'ok':''}"><b>${j.lift?'✓ Blocker cleared':'⛔ Key blocker'} · ${esc(j.blk[1])}</b><span>${jCrit(j)?'<em>High risk:</em> every day this waits is exposure. ':''}What do you do about it?</span>${B.o.map(x=>`<button data-a="bk" data-k="${j.id}" data-v="${x[0]}" class="${o&&o[0]===x[0]?'on':''}">${x[1]}</button>`).join('')}${o?`<p class="${j.lift?(o[2]==='trap'?'warn':'good'):o[2]==='help'?'warn':'bad'}">${o[2]==='help'&&!j.lift?'Request sent. Waiting for '+esc(hname(B.who))+' to confirm.':o[3]}</p>`:''}</div>`;
+        if(role==='pl')return `<div class="bkb ${j.lift?'ok':''}"><b>${j.lift?'✓ Blocker cleared':'⛔ Key blocker'} · ${esc(j.blk[1])}</b><span>${jCrit(j)?'<em>High risk:</em> every day this waits is exposure. ':''}What do you do about it?</span>${B.o.map(x=>`<button data-a="bk" data-k="${j.id}" data-v="${x[0]}" class="${o&&o[0]===x[0]?'on':''}">${x[1]}${hvChips(helpVotes(w,'bk:'+j.id).filter(v=>v[1]===x[0]).map(v=>[v[0],'✓']))}</button>`).join('')}${askUI('bk:'+j.id)}${o?`<p class="${j.lift?(o[2]==='trap'?'warn':'good'):o[2]==='help'?'warn':'bad'}">${o[2]==='help'&&!j.lift?'Request sent. Waiting for '+esc(hname(B.who))+' to confirm.':o[3]}</p>`:''}</div>`;
         if(role===B.who&&o&&o[2]==='help')return `<div class="bkb ${conf?'ok':'req'}"><b>${conf?'✓ You helped clear this blocker':'Your Planner needs you'}</b><span>${esc(j.blk[1])}</span>${conf?'':`<button data-a="bkc" data-k="${j.id}" class="go">${B.ask}</button>`}</div>`;
         return ''};
       const own=RITEMS.filter(r=>r[3]===role);const piHint=role==='pl'?`<div class="card"><h3>Prepare the highest Priority Index first</h3><p class="note" style="margin:0">Start at #1. Each item you confirm raises its index.</p><div class="pileg"><span class="r">Risk</span><span class="w">Work type</span><span class="d">Readiness</span></div></div>`+piCard():'';
@@ -1931,22 +2027,29 @@ function workspace(aid,role,ph,w,inp){
     }
     // schedule
     const R=results(aid);const sc=w.sched||[];
-    if(role==='su'){
-      const row=j=>`<div class="job ${j.ok?'':'nr'}" ${ST((j.ok?'Ready · ':'Not ready · ')+j.wo,j.type==='BI'||sc.includes(j.id)||!!WZH[j.id],sc.includes(j.id)?['hand','su','te','clip',j.wo+' is on the Technician’s week. Watch the '+j.craft+' load against capacity.']:['stamp','clock','Held',j.wo+' stays in the backlog until it is ready.'],j.ok?'Ready work goes first, by Priority Index.':'Not ready. Assigning it risks a delay.')}>${jhead(j)}${rbar(j)}<div class="opts">${j.type==='BI'?'<button class="on" aria-disabled="true">Emergency: assigned automatically</button>':`<button data-a="sch" data-v="${j.id}" class="${sc.includes(j.id)?'on':''}">${sc.includes(j.id)?'Assigned to Technician ✓':j.ok?ic('send')+'Assign to Technician':'Assign anyway'}</button>${view==='play'&&!sc.includes(j.id)?`<button data-wzh="${j.id}" class="${WZH[j.id]?'on hold':''}">${ic('clock')}Hold</button>`:''}`}${nxt&&nxt.id===j.id?'<span class="stc" style="background:#5E9E78;color:#0d1a12;margin-left:8px">Next by Priority Index</span>':''}${!j.ok&&sc.includes(j.id)?'<span class="bad sm">Not ready: expect a delay</span>':''}</div></div>`;
+    if(role==='su'&&ph==='schedule'){
+      const row=j=>`<div class="job ${j.ok?'':'nr'}" ${ST((j.ok?'Ready · ':'Not ready · ')+j.wo,j.type==='BI'||sc.includes(j.id)||!!WZH[j.id],sc.includes(j.id)?['hand','su','te','clip',j.wo+' is on the Technician’s week. Watch the '+j.craft+' load against capacity.']:['stamp','clock','Held',j.wo+' stays in the backlog until it is ready.'],j.ok?'Ready work goes first, by Priority Index.':'Not ready. Assigning it risks a delay.')}>${jhead(j)}${rbar(j)}<div class="opts">${j.type==='BI'?'<button class="on" aria-disabled="true">Emergency: assigned automatically</button>':`<button data-a="sch" data-v="${j.id}" class="${sc.includes(j.id)?'on':''}">${sc.includes(j.id)?'Assigned to Technician ✓':j.ok?ic('send')+'Assign to Technician':'Assign anyway'}</button>${view==='play'&&!sc.includes(j.id)?`<button data-wzh="${j.id}" class="${WZH[j.id]?'on hold':''}">${ic('clock')}Hold</button>`:''}`}${nxt&&nxt.id===j.id?'<span class="stc" style="background:#5E9E78;color:#0d1a12;margin-left:8px;white-space:nowrap;align-self:center">Next by Priority Index</span>':''}${!j.ok&&sc.includes(j.id)?'<span class="bad sm">Not ready: expect a delay</span>':''}</div></div>`;
       const byPi=(x,y)=>(x.type==='BI'?-1:0)-(y.type==='BI'?-1:0)||y.pi-x.pi||x.rk0-y.rk0,rdy=js.filter(j=>j.ok).sort(byPi),nr=js.filter(j=>!j.ok).sort(byPi);
       const nxt=rdy.find(j=>j.type!=='BI'&&!sc.includes(j.id)),skp=nxt&&rdy.some(j=>j.type!=='BI'&&sc.includes(j.id)&&j.pi<nxt.pi);
       return `<div class="card"><h3>Build next week’s schedule</h3><p class="note">Assign ready work (85% or more) in Priority Index order. Load slightly above 100%.</p><div class="pileg"><span class="r">Risk</span><span class="w">Work type</span><span class="d">Readiness</span></div>${skp?`<p class="bad" style="margin:0 0 8px">You skipped ${nxt.wo} (Priority Index ${nxt.pi.toFixed(1)}). Assign by Priority Index unless that craft is already full.</p>`:''}${CRAFTS.map(k=>`<div class="crow cat"><span>${ic(CRI[k])}${k} ${R.load[k]} / ${R.cap[k]}h</span><b style="color:${R.loadPct[k]>125?'#FF7A72':R.loadPct[k]>=90?'#7FCB9B':'#D9A23B'}">${R.loadPct[k]}%</b></div><div class="bar"><i style="width:${Math.min(100,R.loadPct[k])}%"></i></div>`).join('')}</div>`
         +piCard()+`<div class="jgrp ok"><b>Ready to assign</b><span>${rdy.length} work order${rdy.length===1?'':'s'} at 85% or more</span></div>`+(rdy.map(row).join('')||'<p class="note">Nothing is ready yet. Ask your Planner what is blocking the packages.</p>')
         +`<div class="jgrp nr"><b>Not ready</b><span>${nr.length} work order${nr.length===1?'':'s'} held by a blocker or a missing item</span></div>`+(nr.map(row).join('')||'<p class="note">Every package is ready.</p>');
     }
-    if(role==='te'){
-      const pend=js.filter(j=>j.type!=='BI'&&!sc.includes(j.id)),pendH=`<div class="jgrp nr"><b>Not assigned to you yet</b><span>${pend.length} work order${pend.length===1?'':'s'} still waiting</span></div>`+(pend.map(j=>`<div class="job nr">${jhead(j)}<p class="sm" style="margin:6px 0 0">${j.ok?'<span class="good">Ready at '+j.ready+'%</span> · your Supervisor has not assigned it':'<span class="bad">'+whyNot(j)+'</span> · readiness '+j.ready+'%'}</p></div>`).join('')||'<p class="note">Nothing is waiting.</p>');
-      if(!R.sched.length)return `<div class="card"><h3>Execution</h3><p>Waiting for your Supervisor to assign the week’s work orders.</p></div>`+pendH+hud();
-      return `<div class="card"><h3>Execute the week</h3><p class="note">Execute each work order, then report what you found.</p></div><div class="jgrp ok"><b>Assigned to you</b><span>${R.sched.length} work order${R.sched.length===1?'':'s'} this week</span></div>`+R.sched.map(j=>{const e=R.ex[j.id],x=(w.exec||{})[j.id],sh=j.type==='BI'||R.shown(j.id);return `<div class="job" ${ST('Execute '+j.wo,j.type==='BI'||(!!x&&(e.st!=='done'||!!x.a)),x&&e.st==='done'?['hand','te','re','wrench','As found: '+(x.a||'')+'. The Reliability Engineer updates the risk. The loop closes.']:['stamp','warn','Delayed',String(e.why||'This job could not run.')],'Execute, then report what you found.')}>${jhead(j)}${sh?`<p class="${e.st==='done'?'good':'bad'}" style="margin:6px 0">${e.st==='done'?'✓ Completed':'✗ '+esc(e.why)}</p>`:''}${j.type==='BI'?'':`<div class="opts">${!x?`<button data-a="ex" data-v="${j.id}" class="go">${ic('play')}Execute</button>`:e.st==='done'?'<span class="afl">As found</span>'+['Good','Degraded','Failed'].map(t=>`<button data-a="exa" data-k="${j.id}" data-v="${t}" class="af-${t} ${x.a===t?'on':''}">${ic(AFI[t])}${t}</button>`).join(''):''}</div>`}</div>`}).join('')+pendH;
+    if(role==='te'&&ph==='execute'){
+      const pend=js.filter(j=>j.type!=='BI'&&!sc.includes(j.id)),pendH=`<div class="jgrp nr"><b>Not assigned to you</b><span>${pend.length} work order${pend.length===1?'':'s'} stayed in the backlog</span></div>`+(pend.map(j=>`<div class="job nr">${jhead(j)}<p class="sm" style="margin:6px 0 0">${j.ok?'<span class="good">Ready at '+j.ready+'%</span> · not on this week’s schedule':'<span class="bad">'+whyNot(j)+'</span> · readiness '+j.ready+'%'}</p></div>`).join('')||'<p class="note">Nothing is waiting.</p>');
+      if(!R.sched.length)return `<div class="card"><h3>Execution</h3><p>Waiting for your Supervisor to publish the week’s schedule.</p></div>`+pendH+hud();
+      const xs=w.exec||{},ord=R.sched.filter(j=>j.type!=='BI').sort((x,y)=>y.pi-x.pi||x.rk0-y.rk0),nxt=ord.find(j=>!xs[j.id]);
+      const exCard=j=>{const e=R.ex[j.id],x=xs[j.id],cl=exClosed(j,e,x);let b;
+        if(!x)b=`<div class="mrow pi"><span>Index</span><div class="pis"><i class="r" style="width:${j.pr}%">${j.pr.toFixed(0)}</i><i class="w" style="width:${j.pw}%">${j.pw.toFixed(0)}</i>${j.pd>=3?`<i class="d" style="width:${j.pd}%">${j.pd.toFixed(0)}</i>`:''}</div><b class="piv">${j.pi.toFixed(1)}</b></div><div class="opts"><button data-a="ex" data-v="${j.id}" class="go">${ic('play')}Start the job</button>${nxt&&nxt.id===j.id?'<span class="stc" style="background:#5E9E78;color:#0d1a12;margin-left:8px;white-space:nowrap;align-self:center">Next by Priority Index</span>':nxt?`<span class="sm bad" style="align-self:center">${nxt.wo} has a higher index</span>`:''}</div>`;
+        else{const qs=exQ(j,e,x),cur=qs.find(q=>!exHas(x,q)),os=cur?exOpts(cur,j):[];
+          b=`<p class="${e.st==='done'?'good':'bad'}" style="margin:6px 0">${e.st==='done'?'✓ Work completed on site':'✗ Could not run · '+esc(e.why)}</p><div class="exd">${qs.filter(q=>exHas(x,q)).map(q=>{const o=exOpts(q,j).find(o=>o[0]===String(x[q]));return `<button data-a="exq" data-k="${j.id}" data-v="${q}:">${EXL[q]} · <b>${o?o[1]:esc(x[q])}</b></button>`}).join('')}</div>`
+            +(cur?`<div class="exq"><b>${EXL[cur]}</b>${cur==='h'?`<span>${ic('clock')}Site clock: ${simH(j)} h on the job · planned ${j.h} h</span>`:cur==='l'?`<span>${ic('clock')}Site clock: 2 h lost before the job stopped</span>`:cur==='r'?'<span>Tell the right person why it did not run.</span>':''}<div class="tiles${os.length===3?' three':''}">${os.map(o=>`<button data-a="exq" data-k="${j.id}" data-v="${cur}:${o[0]}" class="tile sm">${ic(o[2])}<b>${o[1]}</b></button>`).join('')}</div></div>`:`<p class="good" style="margin:8px 0 0">${ic('check')}Work order closed. Tap an answer to change it.</p>`)}
+        return `<div class="job" ${ST('Execute '+j.wo,cl,e.st==='done'?['hand','te','re','wrench',j.wo+' closed. Failure, cause, action and '+(x&&x.h||simH(j))+' h are on record for the Reliability Engineer.']:['hand','te','pl','doc',j.wo+' goes back to planning: '+String(e.why||'it was not ready')+'.'],!x?'Work in Priority Index order.':'Document one answer at a time.')}>${jhead(j)}${b}</div>`};
+      return `<div class="card"><h3>Execute the week</h3><p class="note">Work in Priority Index order. Close out every work order: what you found, cause, action and real hours.</p></div><div class="jgrp ok"><b>Assigned to you</b><span>${ord.length} work order${ord.length===1?'':'s'} · ${R.closed} closed</span></div>`+ord.map(exCard).join('')+pendH;
     }
-    return `<div class="card"><h3>Crew schedule</h3>${R.sched.map(j=>`<div class="crow"><span><b class="wo">${j.wo}</b>${esc(j.text)}</span><b style="color:var(--ink)">${j.ready}%</b></div>`).join('')||'<p class="note">No work orders assigned yet.</p>'}</div><div class="card"><h3>Not assigned yet</h3>${js.filter(j=>j.type!=='BI'&&!sc.includes(j.id)).map(j=>`<div class="crow"><span><b class="wo">${j.wo}</b>${esc(j.text)}<br><span class="sm ${j.ok?'good':'bad'}">${j.ok?'Ready, not assigned':whyNot(j)}</span></span><b style="color:var(--ink)">${j.ready}%</b></div>`).join('')||'<p class="note">Nothing is waiting.</p>'}</div>`+hud();
+    return (ph==='execute'?`<div class="card"><h3>Execution, live</h3><div class="crow"><span>Closed work orders</span><b style="color:var(--ink)">${R.closed} of ${R.reg.length}</b></div><div class="crow"><span>Wrench time</span><b style="color:var(--ink)">${Math.round(R.wt*100)}%</b></div><div class="crow"><span>Stopped: not ready</span><b style="color:var(--ink)">${R.nrdy}</b></div><div class="crow"><span>Follow-up work identified</span><b style="color:var(--ink)">${R.fol}</b></div></div>`:'')+`<div class="card"><h3>Crew schedule</h3>${R.sched.map(j=>`<div class="crow"><span><b class="wo">${j.wo}</b>${esc(j.text)}${ph==='execute'&&R.shown(j.id)?`<br><span class="sm ${R.ex[j.id].st==='done'?'good':'bad'}">${R.ex[j.id].st==='done'?(exClosed(j,R.ex[j.id],(w.exec||{})[j.id])?'Closed out':'Done, close-out in progress'):esc(R.ex[j.id].why)}</span>`:''}</span><b style="color:var(--ink)">${j.ready}%</b></div>`).join('')||'<p class="note">No work orders assigned yet.</p>'}</div><div class="card"><h3>Not assigned yet</h3>${js.filter(j=>j.type!=='BI'&&!sc.includes(j.id)).map(j=>`<div class="crow"><span><b class="wo">${j.wo}</b>${esc(j.text)}<br><span class="sm ${j.ok?'good':'bad'}">${j.ok?'Ready, not assigned':whyNot(j)}</span></span><b style="color:var(--ink)">${j.ready}%</b></div>`).join('')||'<p class="note">Nothing is waiting.</p>'}</div>`+hud();
   }
-  if(ph==='control'){const R=results(aid);return `<div class="card"><h3>Crew ${aid} results</h3><div class="res"><span>Score</span><b>${R.score}</b></div><div class="crow"><span>RPN (reference)</span><b>${R.rp??'—'} (${R.ref})</b></div><div class="crow"><span>Risk covered</span><b>${Math.round(R.fmo.reduce((s,o)=>s+o.val,0)/3*100)}%</b></div><div class="crow"><span>Avg backlog readiness</span><b>${Math.round(R.avgReady)}%</b></div><div class="crow"><span>Schedule compliance</span><b>${Math.round(R.comp*100)}%</b></div><div class="crow"><span>MWh lost</span><b>${R.lost.toLocaleString()}</b></div></div>`+R.fmo.map(o=>`<div class="ev"><b>${esc(o.f.name)}</b>You chose ${o.s?STRAT[o.s]:'nothing'} · best: ${STRAT[o.f.best]}</div>`).join('')}
+  if(ph==='control'){const R=results(aid);return `<div class="card"><h3>Crew ${aid} results</h3><div class="res"><span>Score</span><b>${R.score}</b></div><div class="crow"><span>RPN (reference)</span><b>${R.rp??'—'} (${R.ref})</b></div><div class="crow"><span>Risk covered</span><b>${Math.round(R.fmo.reduce((s,o)=>s+o.val,0)/3*100)}%</b></div><div class="crow"><span>Avg backlog readiness</span><b>${Math.round(R.avgReady)}%</b></div><div class="crow"><span>Schedule compliance</span><b>${Math.round(R.comp*100)}%</b></div><div class="crow"><span>Wrench time</span><b>${Math.round(R.wt*100)}%</b></div><div class="crow"><span>Estimate accuracy</span><b>${Math.round(R.estAcc*100)}%</b></div><div class="crow"><span>Close-out quality</span><b>${Math.round(R.dq*100)}%</b></div><div class="crow"><span>MWh lost</span><b>${R.lost.toLocaleString()}</b></div></div>`+R.fmo.map(o=>`<div class="ev"><b>${esc(o.f.name)}</b>You chose ${o.s?STRAT[o.s]:'nothing'} · best: ${STRAT[o.f.best]}</div>`).join('')}
   return '';
 }
 // produce new value for a workspace action
@@ -1968,8 +2071,10 @@ function wsAction(d,aid,role,w){
   if(a==='bkc'){const k2=role==='te'?'bkct':'bkco',x=cl(w[k2])||{};x[k]=true;return [k2,x]}
   if(a==='cap'){const x=cap(w);x[k]=Math.max(0,Math.min(120,x[k]+(+v)));return ['cap',x]}
   if(a==='sch'){const x=cl(w.sched)||[];return ['sched',x.includes(v)?x.filter(y=>y!==v):x.concat(v)]}
-  if(a==='ex'){const x=cl(w.exec)||{};x[v]={a:null};return ['exec',x]}
-  if(a==='exa'){const x=cl(w.exec)||{};x[k]={a:v};return ['exec',x]}
+  if(a==='ex'){const x=cl(w.exec)||{};x[v]={n:Date.now()};return ['exec',x]}
+  if(a==='exq'){const x=cl(w.exec)||{},i=v.indexOf(':'),q=v.slice(0,i),val=v.slice(i+1);x[k]=Object.assign({n:Date.now()},x[k]||{});if(val==='')delete x[k][q];else x[k][q]=val;if(q==='a'&&val==='Good'){delete x[k].f;delete x[k].c}return ['exec',x]}
+  if(a==='ask'){const k2=role==='pl'?'askp':'askr',c=w[k2];return [k2,c&&c.q===v?{q:'',n:Date.now()}:{q:v,n:Date.now()}]}
+  if(a==='hv'){return ['hv'+role,{q:k,v}]}
   if(a==='hud'){return ['hud',{t:v,n:Date.now()}]}
   if(a==='done'){return ['done',{ph:k,v:v==='1'?1:0}]}
   return null;
@@ -2020,7 +2125,7 @@ function sumPayload(){
     strat:R.fmo.map(o=>({fm:o.f.name.slice(0,80),chosen:o.s||'',best:o.f.best}))};
 }
 function sumText(d){ // plain-text version, used when the participant's own mail app sends it
-  const L=[`Hi ${d.name},`,'',`Thank you for playing Risk-Driven Reliability at ${PLANT}.`,'',`YOUR RESULT`,`Character: ${ROLES[d.role].n} · Crew ${d.crew} · ${d.tag} (${d.asset})`,`Crew score: ${d.score} (#${d.rank} of ${d.crews}) · stages completed: ${d.stages} of 5`,`Risk: your RPN ${d.rpn??'not scored'} vs expert ${d.ref}`,...d.strat.map(x=>`Strategy · ${x.fm}: you chose ${STRAT[x.chosen]||'none'}, expert ${STRAT[x.best]}`),`Average work readiness: ${d.ready}% (target 85%)`,`Schedule compliance: ${d.comp}% (target 85%)`,'',
+  const L=[`Hi ${d.name},`,'',`Thank you for playing Risk-Driven Reliability at ${PLANT}.`,'',`YOUR RESULT`,`Character: ${ROLES[d.role].n} · Crew ${d.crew} · ${d.tag} (${d.asset})`,`Crew score: ${d.score} (#${d.rank} of ${d.crews}) · stages completed: ${d.stages} of 6`,`Risk: your RPN ${d.rpn??'not scored'} vs expert ${d.ref}`,...d.strat.map(x=>`Strategy · ${x.fm}: you chose ${STRAT[x.chosen]||'none'}, expert ${STRAT[x.best]}`),`Average work readiness: ${d.ready}% (target 85%)`,`Schedule compliance: ${d.comp}% (target 85%)`,'',
    'WHAT YOU PRACTICED','1. Asset Risk Analysis: Consequence x Probability = RPN tells you where to act first.','2. RCM: the right task for each failure mode (condition-based, time-based, failure-finding, run to failure).','3. Planning & Scheduling: package work to 85% readiness and load the week by capacity.','',
    'RECOMMENDED NEXT STEPS','- Rank your critical assets by quantified risk.','- Review the maintenance strategy of your top-risk assets with RCM logic.','- Measure readiness and schedule compliance every week.','',
    'Understanding risk is essential to delivery protection.','','To request a meeting with the VisualK team, reply to this email.','','VisualK · visualk.com'];
@@ -2178,7 +2283,7 @@ function renderPlay(){
   const wsN=workspace(me.crew,role,ph,wN);gestureTick(S.work[me.crew]||{},ph,role);
   const late=live&&localPh&&localPh!==PH[S.phase][0]?`<div class="card" style="border:2px solid var(--amb)"><b style="color:var(--ink)">You are completing an earlier round: ${PH.find(p=>p[0]===ph)[1]}</b><p class="note" style="margin:4px 0 8px">The facilitator is on “${PH[S.phase][1]}”.</p><button class="btn" data-ph="">Back to the current round</button></div>`:'';
   const subN=!stN.T?'':stN.s==='done'?`<div class="card subm ok"><div><b>Submitted ✓</b><span>Your crew can see your answers.</span></div><button class="btn g" data-a="done" data-k="${ph}" data-v="0">Edit my answers</button></div>`:`<div class="card subm"><div><b>${stN.n[0]} of ${stN.n[1]} done</b><span>${stN.s==='wait'?'Waiting for your crewmate first.':stN.can?'Ready? Submit so your crew knows you finished.':'Finish your part to submit.'}</span></div><button class="btn p" data-a="done" data-k="${ph}" data-v="1" ${stN.can&&stN.s!=='wait'?'':'disabled'}>Submit</button></div>`;
-  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}<span id="pseg"></span></span>${tabs}`+late+(S.learn&&LR[ph]?`<div class="plrn"><small>What you just learned</small><b>${LR[ph].h}</b><ul>${LR[ph].p.map(x=>`<li>${x}</li>`).join('')}</ul><p><em>Back at your plant:</em> ${LR[ph].d}</p></div>`:'')+'<div class="pgrid"><div class="pl">'+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+(showSummary(PH[S.phase][0])&&!localPh?summaryCard():'')+crewPanel(1,wN,ph,role)+`${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+'</div><div class="pr">'+roleAnim(ph,role)+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wizard(wsN,ph+':'+role+':'+me.crew,me.crew))+subN+'</div><div class="pb">'+crewPanel(2,wN,ph)+'</div></div>'+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
+  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}<span id="pseg"></span></span>${tabs}`+late+(S.learn&&LR[ph]?`<div class="plrn"><small>What you just learned</small><b>${LR[ph].h}</b><ul>${LR[ph].p.map(x=>`<li>${x}</li>`).join('')}</ul><p><em>Back at your plant:</em> ${LR[ph].d}</p></div>`:'')+'<div class="pgrid"><div class="pl">'+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+(showSummary(PH[S.phase][0])&&!localPh?summaryCard():'')+crewPanel(1,wN,ph,role)+`${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+'</div><div class="pr">'+roleAnim(ph,role)+helpCard(me.crew,role,wN)+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wizard(wsN,ph+':'+role+':'+me.crew,me.crew))+subN+'</div><div class="pb">'+crewPanel(2,wN,ph)+'</div></div>'+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
 }
 
 /* ======================= HOST ======================= */
@@ -2216,7 +2321,7 @@ function renderHost(){
   <div class="row" style="margin-top:8px"><span class="sm">Join QR for late arrivals</span>${[['Off',0],['Corner',1],['Full screen',2]].map(x=>`<button class="btn ${(S.qr|0)===x[1]?'p':'g'}" data-h="qr" data-v="${x[1]}">${x[0]}</button>`).join('')}</div>
   <p class="sm" style="margin-top:6px">Clicker or arrow keys also advance. Space = next.</p>
   <div class="row" style="margin-top:8px"><span class="sm">Round timer</span>${[3,5,8,10].map(n=>`<button class="btn" data-h="timer" data-v="${n}">${n} min</button>`).join('')}<button class="btn g" data-h="timer" data-v="0">Stop</button></div>
-  <div class="row" style="margin-top:8px">${ph==='schedule'||ph==='control'?`<button class="btn ${S.breakin?'p':''}" data-h="breakin">${S.breakin?'Break-in active':'Trigger break-in'}</button><button class="btn ${S.weekRun?'p':''}" data-h="week">${S.weekRun?'Week executed ✓':'Run the week'}</button>`:''}</div></div>
+  <div class="row" style="margin-top:8px">${ph==='schedule'||ph==='execute'||ph==='control'?`<button class="btn ${S.breakin?'p':''}" data-h="breakin">${S.breakin?'Break-in active':'Trigger break-in'}</button><button class="btn ${S.weekRun?'p':''}" data-h="week">${S.weekRun?'Week executed ✓':'Run the week'}</button>`:''}</div></div>
   <div class="hsec dkj"><h3>Project a crew</h3><p class="sm" style="margin-top:0">Shows that crew’s five characters working live on the big screen.</p><div class="row">${active().map(a=>`<button class="btn ${S.spot===a.id?'p':''}" data-h="spot" data-v="${a.id}">${a.id}</button>`).join('')}<button class="btn ${S.spot==='auto'?'p':''}" data-h="spot" data-v="auto">Rotate</button><button class="btn g" data-h="spot" data-v="">Plant view</button></div></div>
   ${ph==='control'?`<div class="hsec dkd"><h3>Crew debriefs</h3><p class="sm" style="margin-top:0">A cinematic replay of each crew, from last place to the winner, then the podium. Advance with Next or your clicker.</p><div class="row">${S.deb==null?'<button class="btn p" data-h="deb" data-v="0">Play crew debriefs ▶</button>':`<span class="sm">${S.deb>=active().length?'Podium':'Crew '+(S.deb+1)+' of '+active().length}</span><button class="btn g" data-h="deb" data-v="">Exit debriefs</button>`}</div></div>`:''}<!--/DK-->
   <div class="hsec"><h3>Let the machine play open seats</h3><p class="sm">Tap an open seat to hand it to the machine. It answers step by step in every round, like a person would, and steps aside if someone takes the seat.</p>

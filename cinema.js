@@ -270,8 +270,8 @@ function build(){
 .nrl .on .rg{border-color:#62d6ff;box-shadow:0 0 34px #62d6ff,inset 0 0 20px rgba(98,214,255,.3);transform:scale(1.08)}.nrl .on span{color:#62d6ff}
 .nrd{position:absolute;left:560px;right:96px;top:470px}
 .nrd h3{margin:0 0 12px;font:700 28px 'Barlow Condensed','Arial Narrow',sans-serif;color:#93a8bb}
-.nrd>div{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-.nrd>div>div{border:1.5px solid var(--k);border-radius:14px;background:rgba(18,36,52,.75);padding:12px 16px;box-shadow:inset 0 0 20px color-mix(in srgb,var(--k) 12%,transparent)}
+.nrd>div{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.nrd>div>div{border:1.5px solid var(--k);border-radius:14px;background:rgba(18,36,52,.75);padding:12px 12px;min-width:0;box-shadow:inset 0 0 20px color-mix(in srgb,var(--k) 12%,transparent)}
 .nrd i{font:800 22px 'Barlow Condensed',sans-serif;font-style:normal;color:var(--k);letter-spacing:1px}.nrd b{display:block;font:700 31px/1 'Barlow Condensed','Arial Narrow',sans-serif;color:#fff;margin:2px 0 4px}.nrd span{font:500 18px/1.2 Barlow,sans-serif;color:#93a8bb}
 .nru{position:absolute;left:560px;right:96px;top:690px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .nru div{border:1.5px solid rgba(150,185,215,.25);border-radius:16px;background:rgba(18,36,52,.72);padding:18px 22px}
@@ -640,14 +640,14 @@ const SC=[
  // how we play: what happens on your screen
  ()=>{base();amb({plant:.3,city:.2});setHud(null);
    const chain=[['te','Technician','Field evidence'],['re','Reliability Engineer','Risk and strategy'],['op','Operator','Work requests'],['pl','Planner','Ready work packages'],['su','Supervisor','The weekly schedule']];
-   const R=[['#62d6ff','ROUND 1','Asset risk','ARA: score the risk'],['#f3a817','ROUND 2','Strategy','RCM: pick the task'],['#35a862','ROUND 3','Operate','Raise work requests'],['#35a862','ROUND 4','Plan','Get the work ready'],['#e5262e','ROUND 5','Schedule','Run the week']];
+   const R=[['#62d6ff','ROUND 1','Asset risk','ARA: score the risk'],['#f3a817','ROUND 2','Strategy','RCM: pick the task'],['#35a862','ROUND 3','Operate','Raise work requests'],['#35a862','ROUND 4','Plan','Get the work ready'],['#e5262e','ROUND 5','Schedule','Load the week'],['#e5262e','ROUND 6','Execute','Close out the work']];
    const crew=[['re','Ana (you)',['Waiting','Your turn','Your turn','Submitted ✓'],['#E3B23C','#C8322C','#C8322C','#3E6B4F']],['te','Ben',['Working','Submitted ✓','Submitted ✓','Submitted ✓'],['#C8322C','#3E6B4F','#3E6B4F','#3E6B4F']],['op','Cy',['Next','Next','Next','Next'],['#343436','#343436','#343436','#343436']]];
    neo(`<div class="nkb fu">HOW WE PLAY <span>2 · Your screen, your crew</span></div><div class="nev fu" style="animation-delay:.2s">POWERGEN 2027<small>PGU201 · Room 250A</small></div>
    <div class="ip big fu" style="animation-delay:.5s;left:124px;top:166px"><div class="ipb"><span>1:20</span><i></i></div>${['g1','g2','g3','g3b','g4'].map((g,j)=>`<img class="pg pg${j}" src="shots/${g}.jpg" alt="">`).join('')}</div>
    <div class="C fu" style="animation-delay:.8s;position:absolute;left:124px;top:972px;width:366px;text-align:center;font-weight:700;font-size:26px;color:#62d6ff">YOUR SCREEN · REAL VIEW</div>
    <div class="C fu" style="animation-delay:.6s;position:absolute;left:560px;top:136px;font-weight:700;font-size:28px;color:#93a8bb">Every character's output is the next character's input</div>
    <div class="nrl">${chain.map((x,i)=>`<div class="fu" id="nr${i}" style="animation-delay:${1+i*.25}s"><div class="rg">${role(x[0])}</div><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>
-   <div class="nrd fu" style="animation-delay:2.4s"><h3>Five rounds, one winter week at Bonneville</h3><div>${R.map(x=>`<div style="--k:${x[0]}"><i>${x[1]}</i><b>${x[2]}</b><span>${x[3]}</span></div>`).join('')}</div></div>
+   <div class="nrd fu" style="animation-delay:2.4s"><h3>Six rounds, one winter week at Bonneville</h3><div>${R.map(x=>`<div style="--k:${x[0]}"><i>${x[1]}</i><b>${x[2]}</b><span>${x[3]}</span></div>`).join('')}</div></div>
    <div class="nru">${[['Your screen tells you <em>whose turn it is</em>','Who you are waiting for, and who depends on you.'],['Answer, then press <em>Submit</em>','You see your crew, their answers, and can message them.'],['Watch <em>the big screen</em>','Every crew’s progress, live. The city is counting on you.']].map((x,i)=>`<div class="fu" style="animation-delay:${3+i*.3}s"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
    <div class="nkey fu" style="animation-delay:4.2s;top:900px;left:560px;text-align:left;font-size:34px">No character left? Join as a Crew Advisor and coach your crew.</div>`);
    const el=ovr.querySelector('.neo');let i=0;const hi=[0,1,1,1,2];const step=()=>{const k=i%5;el.className='neo s'+k;chain.forEach((x,j)=>el.querySelector('#nr'+j).classList.toggle('on',j===hi[k]));sfx(k===4?'stage':'tick');i++;later(k===4?3200:2400,step)};later(1800,step);el.classList.add('s0');

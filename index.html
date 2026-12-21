@@ -190,6 +190,7 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 #plantfx{position:absolute;pointer-events:none;overflow:visible}.pfl{opacity:0;animation:pfl 3.600s .2s both}@keyframes pfl{12%{opacity:.85}80%{opacity:.85}100%{opacity:0}}
 .pfr{fill:none;stroke-width:4;opacity:0;transform-box:fill-box;transform-origin:center}.pfr.a{animation:pfr 1s .1s ease-out}.pfr.b{animation:pfr 1.100s 2.900s ease-out}.pfr.b2{animation:pfr 1.100s 3.300s ease-out}@keyframes pfr{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.5);opacity:0}}
 .pfb>g{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pfb 2.200s 2.900s cubic-bezier(.2,1.8,.4,1) both}@keyframes pfb{0%{transform:scale(0)}18%{transform:scale(1)}85%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
+#mon #pev{position:absolute;width:470px}
 #pev{position:fixed;left:28px;bottom:28px;width:min(470px,36vw);z-index:38;pointer-events:none;background:#1A1A1Af2;border:1px solid #ffffff22;border-left:6px solid var(--cc,#C8322C);border-radius:16px;padding:14px 18px 16px;color:#F5F3EF;box-shadow:0 18px 50px -12px #000;transform:translateY(140%);opacity:0;transition:transform .55s cubic-bezier(.2,1.3,.4,1),opacity .3s}#pev.on{transform:none;opacity:1}
 .pevh{display:flex;align-items:center;gap:8px;margin-bottom:10px}.pevh i{width:10px;height:10px;border-radius:50%;background:var(--cc)}.pevh small{font:700 12px Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#A9A9AD}.pevh b{margin-left:auto;font-size:13px;font-weight:500;color:#D9D9DB}
 .pevs{display:flex;align-items:flex-start}.pevp{flex:none;width:112px;text-align:center}.pevp span{position:relative;display:inline-flex;width:60px;height:60px;border-radius:16px;background:#242426;border:1px solid #ffffff1f;align-items:center;justify-content:center}.pevp .ic{width:30px;height:30px;margin:0;color:#D9D9DB}.pevp em{display:block;font-style:normal;font-size:12px;line-height:1.2;color:#A9A9AD;margin-top:6px}
@@ -737,7 +738,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b78';
+const BUILD='b79';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1047,7 +1048,7 @@ function stageEvent(aid,role,key,val,old){const a=AS[aid],w=S.work[aid];let e=nu
   if(e)w.evl=(w.evl||[]).concat({n:Date.now(),r:role,e}).slice(-8)}
 const evLoc=(label,aid)=>{const b=BLD[EVB[label]];if(b)return [b.x+70,b.y+22];const p=POS[aid]||POS.A;return label==='The crew'?[p.cl[0]+70,p.cl[1]+10]:[p.x+p.w/2,p.y+p.h/2]};
 function plantFx(a,e,bad,mv){
-  const pl=$('plant');if(!pl)return;const r=pl.getBoundingClientRect(),wr=pl.parentElement.getBoundingClientRect();if(r.width<200)return;
+  const pl=$('plant');if(!pl)return;const r0=pl.getBoundingClientRect(),w0=pl.parentElement.getBoundingClientRect(),k=(pl.clientWidth?r0.width/pl.clientWidth:1)||1,r={left:r0.left/k,top:r0.top/k,width:r0.width/k,height:r0.height/k},wr={left:w0.left/k,top:w0.top/k};if(r.width<200)return;
   let o=$('plantfx');if(!o){pl.insertAdjacentHTML('afterend','<svg id="plantfx" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid meet"></svg>');o=$('plantfx')}
   o.style.left=(r.left-wr.left)+'px';o.style.top=(r.top-wr.top)+'px';o.style.width=r.width+'px';o.style.height=r.height+'px';
   const A=evLoc(e[2],a.id),B=evLoc(e[4],a.id),cc=a.cc,same=A[0]===B[0]&&A[1]===B[1],col=bad?'#FF3B30':cc;
@@ -1057,13 +1058,13 @@ function plantFx(a,e,bad,mv){
   if(g&&g.animate)g.animate([{transform:T(A)+' scale(.3)',opacity:0},{transform:T(A)+' scale(1)',opacity:1,offset:.12},{transform:T(B)+' scale(1)',opacity:1,offset:.9},{transform:T(B)+' scale(.5)',opacity:0}],{duration:2700,delay:350,fill:'both',easing:'cubic-bezier(.45,0,.3,1)'});
   clearTimeout(plantFx.t);plantFx.t=setTimeout(()=>{o.innerHTML=''},5300)}
 function stageEvents(){
-  const big=view==='stage'||view==='host'||view==='show';if(!big||view==='host')return;const ph=PH[S.phase][0];
+  const big=view==='stage'||view==='host'||view==='show';if(!big)return;const ph=PH[S.phase][0];
   const all=[];active().forEach(a=>((S.work[a.id]||{}).evl||[]).forEach(m=>all.push([a,m])));
   if(stageEvents.seen===undefined){stageEvents.seen=new Set(all.map(x=>x[0].id+x[1].n));stageEvents.q=[];return}
   all.forEach(x=>{const k=x[0].id+x[1].n;if(!stageEvents.seen.has(k)){stageEvents.seen.add(k);if(stageEvents.q.length<4)stageEvents.q.push(x)}});
   if(stageEvents.busy||!stageEvents.q.length)return;
   if(ph==='intro'||ph==='lobby'||S.intro||S.learn||S.hold||S.deb!=null||S.qr===2){stageEvents.q=[];return}
-  let el=$('pev');if(!el){el=document.createElement('div');el.id='pev';document.body.appendChild(el)}
+  let el=$('pev');if(!el){el=document.createElement('div');el.id='pev';(view==='host'&&$('mon')||document.body).appendChild(el)}
   const [a,m]=stageEvents.q.shift(),e=m.e,bad=e[0].endsWith('!'),mv=e[0].replace('!',''),who=S.players&&Object.values(S.players).find(q=>q.c===a.id&&q.r===m.r&&!q.aw);
   const mover=mv.startsWith('p:')?`<svg viewBox="-20 -16 40 46">${person(0,0,mv.slice(2),a.cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg>`:`<i>${ic(mv.slice(2))}</i>`;
   stageEvents.busy=true;el.className=bad?'bad':'';el.style.setProperty('--cc',a.cc);

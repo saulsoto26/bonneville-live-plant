@@ -97,9 +97,15 @@ function build(){
   // storeroom
   const sr=room(13,8,8.4,5,3.4,0x4a4238,'STOREROOM');O.sr=sr;const shM=M(0x30353b,{metalness:.5});
   for(let r=0;r<3;r++){const sx=-2.8+r*2.6;box(.08,2.6,.08,shM,sx-1,1.3,-1.9,sr);box(.08,2.6,.08,shM,sx+1,1.3,-1.9,sr);for(let l=0;l<3;l++){box(2.1,.07,.8,shM,sx,.55+l*.9,-1.9,sr);for(let b=0;b<3;b++){if((r+l+b)%4===3)continue;box(.5,.42+((r*3+l+b)%3)*.09,.55,M([0x9a6b3c,0x3f6a8f,0xa07a4a,0x6f7b52][(r+l*2+b)%4],{roughness:.9}),sx-.65+b*.65,.82+l*.9,-1.9,sr)}}}
-  box(3.2,1,.7,M(0x55402c,{roughness:.8}),-1.6,.58,1.9,sr);box(3.3,.07,.8,M(0x22262b),-1.6,1.1,1.9,sr);
+  box(3.2,1,.7,M(0x55402c,{roughness:.8}),-1.6,.58,.9,sr);box(3.3,.07,.8,M(0x22262b),-1.6,1.1,.9,sr);
+  const binT=ctex(256,96,(g,W,Hh)=>{g.fillStyle='#F5F3EF';g.fillRect(0,0,W,Hh);g.fillStyle='#141414';g.font='700 34px Poppins,Arial';g.fillText('A-14-03',14,40);for(let i=0;i<34;i++){g.fillRect(14+i*6.6,54,(i*7)%3?2:4,32)}});const bl=mesh(new THREE.PlaneGeometry(.42,.16),new THREE.MeshBasicMaterial({map:binT}),-2.15,1.4,-1.49,sr);bl.castShadow=false;
+  const fnT=ctex(128,128,(g,W)=>{g.strokeStyle='rgba(205,214,224,.36)';g.lineWidth=1.5;for(let i=-W;i<W*2;i+=16){g.beginPath();g.moveTo(i,0);g.lineTo(i+W,W);g.stroke();g.beginPath();g.moveTo(i,W);g.lineTo(i+W,0);g.stroke()}});fnT.wrapS=fnT.wrapT=THREE.RepeatWrapping;
+  const fence=(x0,x1,z0,z1)=>{const L=Math.hypot(x1-x0,z1-z0),m=new THREE.MeshBasicMaterial({map:fnT.clone(),transparent:true,side:THREE.DoubleSide,depthWrite:false});m.map.repeat.set(L*2.4,5);m.map.needsUpdate=true;const f=mesh(new THREE.PlaneGeometry(L,2.2),m,(x0+x1)/2,1.1,(z0+z1)/2,sr);f.rotation.y=-Math.atan2(z1-z0,x1-x0);f.castShadow=false;
+    const r=box(L,.06,.06,shM,(x0+x1)/2,2.2,(z0+z1)/2,sr);r.rotation.y=f.rotation.y;const r2=box(L,.05,.05,shM,(x0+x1)/2,.08,(z0+z1)/2,sr);r2.rotation.y=f.rotation.y;const n=Math.max(1,Math.round(L/1.4));for(let i=0;i<=n;i++)cyl(.04,2.2,shM,lerp(x0,x1,i/n),1.1,lerp(z0,z1,i/n),sr,10)};
+  fence(-4.2,-3.7,2.5,2.5);fence(-2.3,4.2,2.5,2.5);fence(-3.7,-3.7,2.5,1.15);          // the last one is the gate leaf, swung open
+  box(1.5,.34,.08,M(0x141414),-3,2.42,2.5,sr);sign('PARTS ISSUE · GATE',1.4,.24,-3,2.42,2.55,sr);
   const sl=new THREE.PointLight(0xffd9a0,1.6,12,2);sl.position.set(0,2.8,.6);sr.add(sl);
-  O.sk=figure({vest:0x6b7f3a,hat:0x2f6ea5});O.sk.position.set(11.4,0,9.1);
+  O.sk=figure({vest:0x6b7f3a,hat:0x2f6ea5});O.sk.position.set(10.85,0,7.05);
   O.kit=new THREE.Group();scene.add(O.kit);box(.62,.4,.46,new THREE.MeshStandardMaterial({color:0xd9772a,roughness:.6,emissive:0xff7a1a,emissiveIntensity:.35}),0,0,0,O.kit);box(.64,.06,.48,M(0x1b1b1b),0,.17,0,O.kit);O.kitH=halo(0xff9a3c,2.2,0,0,0,O.kit);
   const kl=ctex(256,128,(g,W,Hh)=>{g.fillStyle='#F5F3EF';g.fillRect(0,0,W,Hh);g.fillStyle='#141414';g.font='700 40px Poppins,Arial';g.fillText('KIT',20,52);g.font='600 30px Poppins,Arial';g.fillText('WO-B101',20,100)});const kp=mesh(new THREE.PlaneGeometry(.42,.2),new THREE.MeshBasicMaterial({map:kl}),0,-.02,.235,O.kit);kp.castShadow=false;
   // work package (hologram), permit board, barricade, lock, cart, tablet, new bearing
@@ -141,18 +147,23 @@ const SH=[ // [start, end, pos0, pos1, look0, look1, fov0, fov1]
  [15.5,23.5,[-18.2,2.35,14.6],[-14.6,1.9,11.6],[-12.6,1.7,6.2],[-12.9,1.8,6],34,30],
  [23.5,30.5,[.4,1.7,10.4],[-.5,1.85,8.9],[-1.1,1.85,3.5],[-1.3,1.9,3.5],30,28],
  [30.5,38.5,[9.4,5.6,10.2],[6.2,2.5,7.6],[.4,1,0],[.8,1.1,0],36,33],
- [38.5,47,[8.2,1.7,16.2],[15.4,2.0,13.8],[9,1.2,8],[11.9,1.2,9.8],34,30],
- [47,54.5,[-8.4,.75,8.6],[-.6,1.15,7.6],[-6,.8,3],[-1.4,.9,2.4],36,32],
+ [38.5,47,[9.4,1.75,16.4],[14.9,2.05,13.4],[9,1.2,8],[11.9,1.2,9.8],34,30],
+ [47,54.5,[-4.4,.8,9.3],[-.6,1.15,7.6],[-6,.8,3],[-1.4,.9,2.4],36,32],
  [54.5,66.5,null,null,null,null,34,30],
  [66.5,75.5,[2.25,2.0,2.75],[1.85,1.88,2.4],[.72,1.33,1.3],[.72,1.33,1.3],30,26],
  [75.5,84.5,[7.6,2.5,8.6],[11.5,7.5,15.5],[.5,1.5,-1],[3,3,-6],36,38],
  [84.5,DUR,[12,8,17],[46,21,76],[2,3,-6],[-8,15,-40],38,42]];
-const TE_P0=[3.9,3.5],TE_C=[11.5,11.5],TE_W=[.62,1.95];
+const TE_P0=[3.9,3.5],TE_C=[11.5,10.05],TE_W=[.62,1.95];
+const P_IN=[TE_P0,[7.7,12.1],[10,12.1],[10,10.45],TE_C],P_OUT=[TE_C,[10,10.45],[10,12.1],[7.4,11.6],TE_W];
+function poly(P,k){const L=[];let T=0;for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);L.push(d);T+=d}let d=cl(k)*T;
+  for(let i=0;i<L.length;i++){if(d<=L[i]||i===L.length-1){const u=cl(d/L[i]),h=Math.atan2(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);let h0=i?Math.atan2(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]):h,dh=h-h0;while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;return [lerp(P[i][0],P[i+1][0],u),lerp(P[i][1],P[i+1][1],u),h0+dh*cl(d/.7)]}d-=L[i]}}
+const SK_S=[10.85,7.05],SK_K=[11.4,8.1];
+function skAt(t){if(t<41.9)return [SK_S[0],SK_S[1],Math.PI,0];if(t<43.1){const k=eio((t-41.9)/1.2);return [lerp(SK_S[0],SK_K[0],k),lerp(SK_S[1],SK_K[1],k),lerp(Math.PI,0,cl(k*1.6)),1]}return [SK_K[0],SK_K[1],0,0]}
 function techAt(t){ // x,z,facing,walking
-  if(t<38.5)return [TE_P0[0],TE_P0[1],-2.2,0];
-  if(t<45){const k=eio(cl((t-38.5)/6.5));return [lerp(TE_P0[0],TE_C[0],k),lerp(TE_P0[1],TE_C[1],k),k>.93?Math.PI:Math.atan2(TE_C[0]-TE_P0[0],TE_C[1]-TE_P0[1]),k>0&&k<1?1:0]}
-  if(t<47.5)return [TE_C[0],TE_C[1],Math.PI,0];
-  if(t<54){const k=eio(cl((t-47.5)/6.5));return [lerp(TE_C[0],TE_W[0],k),lerp(TE_C[1],TE_W[1],k),k>.94?Math.PI:Math.atan2(TE_W[0]-TE_C[0],TE_W[1]-TE_C[1]),k>0&&k<1?1:0]}
+  if(t<37.2)return [TE_P0[0],TE_P0[1],-2.2,0];
+  if(t<44.6){const k=(t-37.2)/7.4,e=k*.75+eio(k)*.25,q=poly(P_IN,e);return [q[0],q[1],k>.97?Math.PI:q[2],k<1?1:0]}
+  if(t<46.7)return [TE_C[0],TE_C[1],Math.PI,0];
+  if(t<54){const k=(t-46.7)/7.3,e=k*.75+eio(k)*.25,q=poly(P_OUT,e);return [q[0],q[1],k>.96?Math.PI:q[2],k<1?1:0]}
   if(t<76.5)return [TE_W[0],TE_W[1],Math.PI,0];
   if(t<79.5){const k=eio(cl((t-76.5)/3));return [lerp(TE_W[0],3.2,k),lerp(TE_W[1],4.1,k),lerp(Math.PI,Math.PI*1.0-.5,k),k<1?1:0]}
   return [3.2,4.1,Math.PI-.5,0]}
@@ -180,17 +191,24 @@ function frame(t,rt){
   // technician, kit, cart
   const te=techAt(tt);O.te.position.x=te[0];O.te.position.z=te[1];O.te.rotation.y=te[2];walk(O.te,rt*8.2,te[3]);
   if(!te[3]){O.te.armL.rotation.x=0;O.te.armR.rotation.x=0;O.te.position.y=0}
-  const carry=tt>=46.3&&tt<54;
-  if(tt<45.2)O.kit.position.set(11.5,1.36,9.75);else if(tt<46.3){const k=eio((tt-45.2)/1.1);O.kit.position.set(11.5,lerp(1.36,1.12,k),lerp(9.75,11.0,k))}
+  const carry=tt>=46.4&&tt<54,sk=skAt(tt);O.sk.position.x=sk[0];O.sk.position.z=sk[1];O.sk.rotation.y=sk[2];walk(O.sk,rt*8.2,sk[3]);if(!sk[3]){O.sk.position.y=0;O.sk.armL.rotation.x=O.sk.armR.rotation.x=0}
+  const hx=sk[0]+Math.sin(sk[2])*.42,hz=sk[1]+Math.cos(sk[2])*.42,SH0=[10.85,1.72,6.2],CT=[11.5,1.36,8.75];
+  if(tt<41.5){O.kit.position.set(SH0[0],SH0[1],SH0[2]);O.kit.rotation.y=0}
+  else if(tt<41.9){const k=eio((tt-41.5)/.4);O.kit.position.set(lerp(SH0[0],hx,k),lerp(SH0[1],1.12,k),lerp(SH0[2],hz,k))}
+  else if(tt<43.1){O.kit.position.set(hx,1.12+O.sk.position.y,hz);O.kit.rotation.y=sk[2]}
+  else if(tt<43.5){const k=eio((tt-43.1)/.4);O.kit.position.set(lerp(hx,CT[0],k),lerp(1.12,CT[1],k),lerp(hz,CT[2],k));O.kit.rotation.y=0}
+  else if(tt<45.4){O.kit.position.set(CT[0],CT[1],CT[2]);O.kit.rotation.y=0}
+  else if(tt<46.4){const k=eio((tt-45.4)/1);O.kit.position.set(CT[0],lerp(CT[1],1.12,k),lerp(CT[2],TE_C[1]-.42,k))}
   else if(carry){O.kit.position.set(te[0]+Math.sin(te[2])*.42,1.1+O.te.position.y,te[1]+Math.cos(te[2])*.42);O.kit.rotation.y=te[2];O.te.armL.rotation.x=O.te.armR.rotation.x=-1.05}
   else{O.kit.position.set(1.75,.2,2.55);O.kit.rotation.y=.3}
-  O.kitH.material.opacity=tt<46.3?.5+.3*Math.sin(rt*4):.12;
-  // the storekeeper scans the kit out to the work order, then hands it over
-  const scn=tt>=42.6&&tt<45.3;O.scan.visible=scn||(tt>=38.5&&tt<47);O.sk.armR.rotation.x=scn?-1.75:tt>=45.3&&tt<46.3?-1.2:0;O.sk.armL.rotation.x=scn?-.5:0;
-  O.scan.position.set(11.78,scn?1.82:1.2,scn?9.36:9.12);O.scan.rotation.x=scn?1.1:0;O.scan.scale.setScalar(scn?1.5:1);
-  const bm=tt>=43.3&&tt<44.9;O.beam.visible=O.beamH.visible=bm;if(bm){const a=V(11.78,1.8,9.42),b2=V(11.5+Math.sin(rt*9)*.22,1.58,9.78),mid=a.clone().add(b2).multiplyScalar(.5);O.beam.position.copy(mid);O.beam.scale.set(1,a.distanceTo(b2),1);O.beam.lookAt(b2);O.beam.rotateX(Math.PI/2);O.beamH.position.copy(b2);O.beamH.material.opacity=.6+.4*Math.sin(rt*30)}
-  if(tt>=45.4&&tt<46.3){O.te.armL.rotation.x=O.te.armR.rotation.x=-1.05*sm(45.4,46.2,tt)}
-  const ck=eio(cl((tt-47.3)/5.6));O.cart.position.set(lerp(-10.5,-1.55,ck),0,lerp(4.3,3.35,ck));O.cart.rotation.y=.12;O.cart.visible=tt>46.8;
+  O.kitH.material.opacity=tt<46.4?.45+.3*Math.sin(rt*4):.12;
+  // the storekeeper: scan the bin, pick, scan the part ID, key the quantity, issue, hand over
+  const sBin=tt>=40.2&&tt<41.5,sPart=tt>=43.6&&tt<44.6,sQty=tt>=44.6&&tt<45.3,hold=tt>=41.5&&tt<43.5;
+  if(hold){O.sk.armL.rotation.x=O.sk.armR.rotation.x=-1.05}else if(sBin||sPart){O.sk.armR.rotation.x=-1.7;O.sk.armL.rotation.x=-.4}else if(sQty){O.sk.armR.rotation.x=-1.5;O.sk.armL.rotation.x=-1.35+Math.sin(rt*14)*.12}else if(tt>=45.4&&tt<46.4){O.sk.armL.rotation.x=O.sk.armR.rotation.x=-1.15}
+  O.scan.visible=tt>=38&&tt<47&&!hold;const sa=sBin?V(11.1,1.62,6.75):sPart||sQty?V(11.78,1.8,8.36):V(sk[0]+.33*Math.cos(sk[2]),1.0,sk[1]-.33*Math.sin(sk[2]));O.scan.position.copy(sa);O.scan.rotation.set(sBin?-1.1:sPart||sQty?1.1:0,0,0);O.scan.scale.setScalar(sBin||sPart||sQty?1.5:1);
+  const bm=(tt>=40.4&&tt<41.4)||(tt>=43.7&&tt<44.5);O.beam.visible=O.beamH.visible=bm;if(bm){const b2=sBin?V(10.85+Math.sin(rt*9)*.14,1.4,6.53):V(11.5+Math.sin(rt*9)*.22,1.58,8.78),a2=sa.clone(),mid=a2.clone().add(b2).multiplyScalar(.5);O.beam.position.copy(mid);O.beam.scale.set(1,a2.distanceTo(b2),1);O.beam.lookAt(b2);O.beam.rotateX(Math.PI/2);O.beamH.position.copy(b2);O.beamH.material.opacity=.6+.4*Math.sin(rt*30)}
+  if(tt>=45.4&&tt<46.4){O.te.armL.rotation.x=O.te.armR.rotation.x=-1.05*sm(45.4,46.2,tt)}
+  const ck=eio(cl((tt-47.3)/5.6));O.cart.position.set(lerp(-7.4,-1.55,ck),0,lerp(4.3,3.35,ck));O.cart.rotation.y=.12;O.cart.visible=tt>46.8;
   // execution: wrench arm, sparks, bearing swap
   if(tt>=54.5&&tt<66.5){O.te.armR.rotation.x=-1.25+Math.sin(rt*7)*.42;O.te.armL.rotation.x=-.9;O.te.torso.rotation.x=.12}else O.te.torso.rotation.x=0;
   const out=sm(57.5,59.3,tt),inn=sm(60.2,62,tt);O.A.bearing.position.set(.52,1.02+out*.25,out*1.5);O.A.bearing.visible=out<.99;
@@ -211,7 +229,7 @@ function frame(t,rt){
   let si=SH.findIndex(s=>tt>=s[0]&&tt<s[1]);if(si<0)si=SH.length-1;const s=SH[si],k=cl((tt-s[0])/(s[1]-s[0])),e=si===0||si===10?1-Math.pow(1-k,2.2):eio(k)*.6+k*.4;
   if(si===7){const a=lerp(-.95,.9,e),R=lerp(5.4,4.1,e);camP=V(.7+Math.sin(a)*R,lerp(1.55,2.7,e),.9+Math.cos(a)*R);camL=V(.6,1.2,.6)}
   else{camP=V(lerp(s[2][0],s[3][0],e),lerp(s[2][1],s[3][1],e),lerp(s[2][2],s[3][2],e));camL=V(lerp(s[4][0],s[5][0],e),lerp(s[4][1],s[5][1],e),lerp(s[4][2],s[5][2],e));
-    if(si===5){camL.set(lerp(te[0],11.9,sm(44,46,tt)),1.2,lerp(te[1]-1,9.9,sm(44,46,tt)))}
+    if(si===5){const k1=sm(39.4,40.2,tt),k2=sm(43,44,tt),sx=lerp(lerp(te[0],O.sk.position.x,k1),11.5,k2),sz=lerp(lerp(te[1]-1,O.sk.position.z-.4,k1),9.1,k2);camL.set(sx,lerp(1.2,1.35,k1),sz)}
     if(si===6){camL.set(O.cart.position.x+.4,.85,O.cart.position.z-.2)}}
   if(t>DUR){const x=(t-DUR)*.35;camP.x+=x;camP.y+=x*.3;camP.z+=x*.5}
   camP.x+=Math.sin(rt*.9)*.035;camP.y+=Math.sin(rt*1.3+1)*.028;
@@ -226,13 +244,13 @@ const CMT='Outer race pitted. Oil sample sent to the lab. Recheck vibration in 3
 const T_START=56.2,T_STOP=73.7;
 const hms=s=>{s=Math.max(0,Math.round(s));const p=n=>String(n).padStart(2,'0');return p(Math.floor(s/3600))+':'+p(Math.floor(s/60)%60)+':'+p(s%60)};
 function devAt(t,rt){
-  const mode=t>=42.8&&t<47?'issue':t>=54.8&&t<58.6?'start':t>=62.8&&t<66.3?'photo':t>=66.9&&t<75.3?'close':'';
+  const mode=t>=39.9&&t<47?'issue':t>=54.8&&t<58.6?'start':t>=62.8&&t<66.3?'photo':t>=66.9&&t<75.3?'close':'';
   show(H.dev,!!mode,true);
   const run=cl((t-T_START)/(T_STOP-T_START)),clk=hms(run*21600);
   show(H.clk,t>=T_START&&t<77.5);H.clk.innerHTML=t<T_STOP?`<i></i>IN PROGRESS · ${clk}`:'<i class="d"></i>COMPLETED · 06:00:00';
   if(!mode)return;let key=mode,b='';
-  if(mode==='issue'){const st=t<43.3?0:t<44.9?1:2;key+=st;
-    b=`<h6>Issue parts to work order</h6><div class="fdw">WO-B101 · BFP-1A · Replace thrust bearing</div><div class="fdi${st===1?' sc':''}"><b>Thrust bearing kit</b><span>Part 7316-BECBM · Bin A-14-03 · Qty 1</span><u></u></div>`+(st===2?`<div class="fdok">✓ Scanned · issued to WO-B101</div><div class="fdr"><span>Stock on hand</span><b>2 → 1</b></div><div class="fdr"><span>Cost posted to the work order</span><b>✓</b></div>`:`<div class="fdh">${st?'Scanning the kit label…':'Point the scanner at the kit label'}</div>`)}
+  if(mode==='issue'){const bin=t>=41.4,part=t>=44.5,q=t>=44.95,done=t>=45.3,scB=t>=40.4&&!bin,scP=t>=43.7&&!part;key+=[bin,part,q,done,scB,scP].map(x=>x?1:0).join('');
+    b=`<h6>Issue parts to work order</h6><div class="fdw">WO-B101 · BFP-1A · Replace thrust bearing</div><div class="fdi${scB?' sc':''}"><b>${bin?'✓ Bin A-14-03':'1 · Scan the bin'}</b><span>${bin?'Aisle A · rack 14 · level 03':'Storeroom location label'}</span><u></u></div><div class="fdi${scP?' sc':''}"><b>${part?'✓ Part 7316-BECBM':'2 · Scan the part ID'}</b><span>${part?'Thrust bearing kit · reserved for WO-B101':'Label on the item'}</span><u></u></div><div class="fdr"><span>3 · Quantity issued</span><b>${q?'1 EA':'–'}</b></div>`+(done?`<div class="fdok">✓ Issued to WO-B101</div><div class="fdr"><span>Stock on hand in A-14-03</span><b>2 → 1</b></div>`:`<div class="fdh">${scB?'Scanning the bin…':!bin?'Point the scanner at the bin label':scP?'Scanning the part ID…':!part?'Pick the item and scan its label':!q?'Enter the quantity':'Confirm the issue'}</div>`)}
   else if(mode==='start'){const on=t>=T_START;key+=on?1:0;key+=on?clk:'';
     b=`<h6>My work · tonight</h6><div class="fdw">WO-B101 · Priority Index 91.4</div><div class="fdi"><b>Replace thrust bearing</b><span>BFP-1A · planned 6 h · window 02:00–06:00</span></div><div class="fdr"><span>Permit · LOTO</span><b>✓</b></div><div class="fdr"><span>Parts · tools</span><b>✓</b></div>`+(on?`<div class="fdbtn on">In progress · ${clk}</div>`:`<div class="fdbtn${t>55.9?' pr':''}">▶ Start activity</div>`)}
   else if(mode==='photo'){const n=t<63.85?0:t<65.1?1:2;key+=n;
@@ -240,7 +258,7 @@ function devAt(t,rt){
   else{const n=[67.7,68.8,69.9].filter(x=>t>=x).length,cm=CMT.slice(0,Math.floor(cl((t-70.7)/2.3)*CMT.length)),done=t>=T_STOP;key+=n+'|'+cm.length+'|'+(done?1:0)+(t>73.3?'p':'');
     b=`<h6>Close out · WO-B101</h6>`+[['Failure','Bearing wear'],['Cause','Lubricant contamination'],['Action','Bearing replaced, oil flushed']].map((r,i)=>`<div class="fdr f${i<n?' on':''}"><span>${r[0]}</span><b>${i<n?r[1]+' ✓':'Select…'}</b></div>`).join('')+`<div class="fdcm"><small>Comment · 2 photos, 1 video attached</small>${cm||'&nbsp;'}${cm.length&&cm.length<CMT.length?'<em></em>':''}</div>`+(done?`<div class="fdok">■ Stopped · duration 6 h 00 min</div><div class="fdr"><span>Calculated by the system · planned 6 h</span><b>✓</b></div>`:`<div class="fdbtn stop${t>73.3?' pr':''}">■ Stop activity · ${clk}</div>`)}
   if(H._d!==key){H._d=key;H.devb.innerHTML=b}}
-const CH=[['',''],['THE ASSET','BFP-1A feeds the boiler. If it stops, the megawatts stop.'],['01 · OPERATING WINDOW','Operations releases the pump. The standby unit carries the load.'],['02 · THE TASK','One clear scope. Five steps. Six hours. No surprises.'],['03 · PERMITS AND AREA','Permit signed. Energy isolated and locked. Area secured.'],['04 · PARTS','The kit is waiting. One scan issues it to the work order.'],['05 · TOOLS','Tools staged at the job before the first bolt turns.'],['EXECUTION','Start is tapped at the job. The clock measures work, not searching.'],['CLOSE-OUT','Failure, cause, action, photos and comments, captured at the job.'],['RETURN TO SERVICE','The function is protected. The risk is mitigated.'],['','']];
+const CH=[['',''],['THE ASSET','BFP-1A feeds the boiler. If it stops, the megawatts stop.'],['01 · OPERATING WINDOW','Operations releases the pump. The standby unit carries the load.'],['02 · THE TASK','One clear scope. Five steps. Six hours. No surprises.'],['03 · PERMITS AND AREA','Permit signed. Energy isolated and locked. Area secured.'],['04 · PARTS','Bin, part ID and quantity: scanned and issued to the work order.'],['05 · TOOLS','Tools staged at the job before the first bolt turns.'],['EXECUTION','Start is tapped at the job. The clock measures work, not searching.'],['CLOSE-OUT','Failure, cause, action, photos and comments, captured at the job.'],['RETURN TO SERVICE','The function is protected. The risk is mitigated.'],['','']];
 const TK=[19.4,26.2,35.8,46.3,52.9],RL=['Operating window','Task defined','Permits · area secured','Parts kitted','Tools staged'];
 function hudBuild(){
   root.innerHTML=`<style>
@@ -328,7 +346,7 @@ function music(t,si){
   const note=(fr,dur,vol,type='triangle',at=.01)=>{try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(vol,now+at);g.gain.exponentialRampToValueAtTime(.0008,now+dur);o.connect(g).connect(ac.destination);o.start(now);o.stop(now+dur+.05)}catch(e){}};
   const beat=Math.floor(t/.5);if(beat!==lastBeat&&t>15.5&&t<84){lastBeat=beat;const seq=[146.83,220,146.83,174.61,146.83,220,196,174.61],v=lerp(.012,.05,sm(15.5,66,t));note(seq[beat%8],.32,v);if(beat%4===0)note(73.42,.5,v*1.6,'sine');if(t>54&&beat%2===1)note(seq[beat%8]*2,.2,v*.55)}
   if(si!==lastCut){lastCut=si;if(si>0)sfx('whoosh');if(si===0)sfx('boom');if(si===10){[146.83,220,293.66,369.99,440,587.33].forEach((fr,i)=>note(fr,11,.05,i<2?'sine':'triangle',2.4+i*.25));sfx('boom')}}
-  [[44.9,1760,'s'],[T_START,988,'g'],[63.85,2400,'p'],[T_STOP,1318,'e']].forEach(a=>{if(t>=a[0]&&t<a[0]+.4&&!lastTick[a[2]]){lastTick[a[2]]=1;note(a[1],.16,.07,'square');if(a[2]!=='p')setTimeout(()=>sfx('tick'),120)}});
+  [[41.4,1760,'s1'],[44.5,1760,'s2'],[45.3,1320,'s3'],[T_START,988,'g'],[63.85,2400,'p'],[T_STOP,1318,'e']].forEach(a=>{if(t>=a[0]&&t<a[0]+.4&&!lastTick[a[2]]){lastTick[a[2]]=1;note(a[1],.16,.07,'square');if(a[2]!=='p')setTimeout(()=>sfx('tick'),120)}});
   TK.forEach((x,i)=>{if(t>=x&&t<x+.5&&!lastTick[i]){lastTick[i]=1;note(880,.5,.06,'sine');note(1320,.7,.045,'sine')}});
   if(t>=82.2&&t<82.8&&!lastTick.r){lastTick.r=1;[523.25,659.25,783.99,1046.5].forEach((fr,i)=>setTimeout(()=>{const n2=ac.currentTime;try{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=fr;g.gain.setValueAtTime(.07,n2);g.gain.exponentialRampToValueAtTime(.001,n2+.9);o.connect(g).connect(ac.destination);o.start(n2);o.stop(n2+1)}catch(e){}},i*130))}}
 function quiet(){if(score){try{const ac=window.__actx();score.g.gain.setTargetAtTime(0,ac.currentTime,.15);const s=score;setTimeout(()=>{try{s.os.forEach(o=>o.stop())}catch(e){}},900)}catch(e){}score=null}lastBeat=-1;lastTick={};lastCut=-1}

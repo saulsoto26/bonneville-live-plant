@@ -2,7 +2,7 @@
    Everything on screen is a pure function of the film time t (seconds), so it can be synced, paused and tested. */
 (function(){
 'use strict';
-const DUR=102,T_INS=84.5,INS=11;   // world time runs 0..DUR; the reliability scene is spliced in at T_INS for INS seconds
+const DUR=106,T_INS=84.5,INS=11,CX=-60,CZ=-430;   // world time runs 0..DUR; the reliability scene is spliced in at T_INS for INS seconds
 let THREE,root,canvas,renderer,scene,camera,O={},H={},on=false,raf=0,t0=0,heldT=null,D={},mini=false,lastBeat=-1,lastTick={},score=null,lastCut=-1;
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k;
 const sm=(a,b,t)=>{const k=cl((t-a)/(b-a));return k*k*(3-2*k)};          // smoothstep between two times
@@ -138,6 +138,30 @@ function build(){
   O.flash=halo(0xffffff,7,0,-5,0);O.flashL=new THREE.PointLight(0xffffff,0,14,2);scene.add(O.flashL);
   // flow pulses on the discharge line
   O.flow=[];for(let i=0;i<12;i++){const s=mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshBasicMaterial({color:0x7fd0ff,transparent:true}),0,-5,0);s.castShadow=false;s.h=halo(0x4fb8ff,1.6,0,0,0,s);O.flow.push(s)}
+  // the city the plant serves: a valley town at first light (generic, not a real place)
+  {const C=O.city=new THREE.Group();C.position.set(CX,0,CZ);scene.add(C);let sd=7;const R=()=>{sd=(sd*16807)%2147483647;return sd/2147483647};
+   const gp=mesh(new THREE.PlaneGeometry(640,520),M(0x14181d,{roughness:1}),0,.03,20,C);gp.rotation.x=-Math.PI/2;gp.castShadow=false;
+   const wt=v=>ctex(64,128,(g,W,Hh)=>{g.fillStyle='#161c24';g.fillRect(0,0,W,Hh);let q=v*97+3;for(let y=0;y<10;y++)for(let x=0;x<4;x++){q=(q*16807)%2147483647;const lit=q/2147483647<.5;g.fillStyle=lit?(q%5?'#ffd79a':'#cfe6ff'):'#1e2732';g.fillRect(4+x*15,5+y*12.3,10,7)}});
+   O.cm=[[1,1],[2,2],[2,4],[3,7]].map((r,i)=>{const t=wt(i);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(r[0],r[1]);return new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.5,roughness:.8})});
+   const roof=M(0x10141a),nb=(w,h,d,x,z)=>{const m=O.cm[h>30?3:h>16?2:h>8?1:0],b=box(w,h,d,m,x,h/2,z,C);b.castShadow=false;const r=box(w+.4,.5,d+.4,roof,x,h+.2,z,C);r.castShadow=false;return b};
+   for(let i=-5;i<=5;i++)for(let j=-4;j<=4;j++){if(R()<.12)continue;const dd=Math.hypot(i*.9,j),h=dd<1.7?26+R()*28:dd<3.1?11+R()*13:4+R()*7;nb(8+R()*3,h,8+R()*3,i*16+(R()-.5)*3,j*16+(R()-.5)*3)}
+   // hospital with a lit sign, homes in the foreground
+   nb(18,13,12,58,58);const hs=ctex(128,128,(g,W)=>{g.fillStyle='#1f6fb8';g.fillRect(0,0,W,W);g.fillStyle='#fff';g.font='700 104px Poppins,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('H',W/2,W/2+6)});const hp=mesh(new THREE.PlaneGeometry(4.2,4.2),new THREE.MeshBasicMaterial({map:hs}),58,10,64.1,C);hp.castShadow=false;halo(0x6fb4ff,14,58,10,64.6,C);
+   const hw=new THREE.MeshBasicMaterial({color:0xffd79a}),hm=[M(0x3a3f47),M(0x4a4038),M(0x34404a)],rf=M(0x23272d);O.hw=[];
+   for(let k=0;k<26;k++){const x=-78+(k%13)*12.5+(R()-.5)*3,z=92+Math.floor(k/13)*15+(R()-.5)*3,b=box(6,3.2,5.5,hm[k%3],x,1.6,z,C);b.castShadow=false;const r=mesh(new THREE.ConeGeometry(4.6,2.4,4),rf,x,4.4,z,C);r.rotation.y=Math.PI/4;r.castShadow=false;const w=mesh(new THREE.PlaneGeometry(1.5,1.1),hw.clone(),x+(R()-.5)*2,1.8,z+2.78,C);w.castShadow=false;w.userData.on=R();O.hw.push(w)}
+   // street lamps as one cloud of points, traffic, a light-rail train
+   const lp=[];for(let i=-5;i<=5;i++)for(let j=-4;j<=5;j++){lp.push(i*16+8,3.2,j*16-8)}for(let k=0;k<14;k++)lp.push(-80+k*12.5,3.2,84);
+   const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(lp),3));O.lamps=new THREE.Points(lg,new THREE.PointsMaterial({map:glowTex,color:0xffc878,size:7,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));C.add(O.lamps);
+   O.cars=[];for(let k=0;k<34;k++){const hz=k%2===0,ln=hz?(Math.floor(R()*10)-4)*16-8:(Math.floor(R()*11)-5)*16+8,dir=R()<.5?1:-1,c=halo(dir>0?0xfff2d0:0xff4030,3.2,0,1,0,C);c.userData={hz,ln:ln+dir*1.2,dir,sp:6+R()*7,of:R()*200};O.cars.push(c)}
+   O.train=new THREE.Group();C.add(O.train);for(let k=0;k<3;k++){const b=box(11,2.6,2.6,M(0xd9dde2,{roughness:.5,metalness:.4}),k*11.6,2.1,0,O.train);b.castShadow=false;const w=mesh(new THREE.PlaneGeometry(9.6,.9),new THREE.MeshBasicMaterial({color:0xfff0c8}),k*11.6,2.5,1.32,O.train);w.castShadow=false}halo(0xffffff,6,-6,2,0,O.train);
+   const trk=box(260,.12,3.4,M(0x2a2e33),0,.1,76,C);trk.castShadow=false;
+   // mountains behind, snow on top; transmission line arriving from the plant
+   [[-250,120,110],[-90,150,130],[70,135,120],[240,125,115]].forEach((m,i)=>{const b=mesh(new THREE.ConeGeometry(m[2],m[1],7),M(0x2a3550,{roughness:1,flatShading:true}),m[0],m[1]/2-4,-250,C);b.castShadow=false;b.rotation.y=i*1.7});
+   [[-190,64,50],[-120,88,62],[-50,70,56],[20,96,66],[95,74,58],[165,90,64],[230,62,50]].forEach((m,i)=>{const b=mesh(new THREE.ConeGeometry(m[2],m[1],6),M(0x1b2433,{roughness:1,flatShading:true}),m[0],m[1]/2-2,-150-(i%2)*26,C);b.castShadow=false;b.rotation.y=i;const sn=mesh(new THREE.ConeGeometry(m[2]*.3,m[1]*.3,6),M(0xaeb9c9,{roughness:1,flatShading:true}),m[0],m[1]*.85-2,-150-(i%2)*26,C);sn.castShadow=false;sn.rotation.y=i});
+   const tw=new THREE.MeshBasicMaterial({color:0x8a94a0,wireframe:true}),TP=[[118,172],[92,138],[68,104],[48,70]];
+   TP.forEach((p,i)=>{const t=mesh(new THREE.ConeGeometry(3.4,24,4,5),tw,p[0],12,p[1],C);t.castShadow=false;[17.5,21].forEach(y=>{const a=box(10-(y>20?3:0),.3,.3,M(0x8a94a0),p[0],y,p[1],C);a.castShadow=false;a.rotation.y=.62});
+     if(i){const q=TP[i-1],L=Math.hypot(p[0]-q[0],p[1]-q[1]);[-4,0,4].forEach(o=>{const w=cyl(.07,L,M(0x9aa3ad,{metalness:.6}),(p[0]+q[0])/2+o*.8,17.5-(o?0:-3.5)-1,(p[1]+q[1])/2-o*.55,C,5);w.castShadow=false;w.rotation.z=Math.PI/2;w.rotation.y=-Math.atan2(p[1]-q[1],p[0]-q[0])})}});
+   O.cd=[halo(0xff8f3e,820,-30,14,-300,C),halo(0xff6a5a,1300,40,60,-330,C)];O.cd.forEach(h=>{h.material.fog=false;h.material.toneMapped=false;h.material.opacity=0});C.visible=false}
   O.sparks=[];for(let i=0;i<16;i++){const s=halo(0xffc46a,.22,0,-5,0);O.sparks.push(s)}
 }
 
@@ -153,7 +177,8 @@ const SH=[ // [start, end, pos0, pos1, look0, look1, fov0, fov1]
  [54.5,66.5,null,null,null,null,34,30],
  [66.5,75.5,[2.25,2.0,2.75],[1.85,1.88,2.4],[.72,1.33,1.3],[.72,1.33,1.3],30,26],
  [75.5,84.5,[7.6,2.5,8.6],[11.5,7.5,15.5],[.5,1.5,-1],[3,3,-6],36,38],
- [84.5,DUR,[12,8,17],[46,21,76],[2,3,-6],[-8,15,-40],38,42]];
+ [84.5,90.5,[12,8,17],[36,17,58],[2,3,-6],[-4,10,-26],38,41],
+ [90.5,DUR,[CX+118,50,CZ+204],[CX+56,25,CZ+146],[CX+12,10,CZ+24],[CX-6,17,CZ-14],41,37]];
 const TE_P0=[3.9,3.5],TE_C=[11.5,10.05],TE_W=[.62,1.95];
 const P_IN=[TE_P0,[7.7,12.1],[10,12.1],[10,10.45],TE_C],P_OUT=[TE_C,[10,10.45],[10,12.1],[7.4,11.6],TE_W];
 function poly(P,k){const L=[];let T=0;for(let i=1;i<P.length;i++){const d=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);L.push(d);T+=d}let d=cl(k)*T;
@@ -227,8 +252,12 @@ function frame(tr,rt){
   // flow: B carries the load during the window, A returns after
   O.flow.forEach((s,i)=>{const onA=tt>=79.5,onB=tt>=19&&tt<81,src=i%2?(onA?O.A:null):(onB?O.B:(onA?O.A:null));if(!src){s.visible=false;return}s.visible=true;const k=((rt*.33+i/O.flow.length)%1),z0=src.position.z;
     if(k<.12)s.position.set(1.62,1.9+k/.12*1.25,z0);else if(k<.55)s.position.set(1.62,3.15,z0-(k-.12)/.43*(10.2+ (z0?-5.4:0)));else s.position.set(1.62+(k-.55)/.45*17,3.15+(k-.55)/.45*3.1,-10.2);s.material.opacity=Math.sin(k*Math.PI)});
+  // the city: lights come on house by house, traffic and the first train of the day
+  const cty=tt>=90.3;O.city.visible=cty;if(cty){scene.fog.density=.0026;const c=sm(90.5,99,tt);O.cm.forEach((m,i)=>m.emissiveIntensity=.55+.75*sm(90.5+i*.8,96+i*.8,tt));O.hw.forEach(w=>{w.material.color.setHex(tt>91+w.userData.on*6.5?0xffd79a:0x20242a)});
+    O.lamps.material.opacity=1-c*.35;O.cars.forEach(v=>{const u=v.userData,q=((rt*u.sp*u.dir+u.of)%190+190)%190-95;u.hz?v.position.set(q,1.1,u.ln):v.position.set(u.ln,1.1,q*.8)});
+    O.train.position.set(lerp(120,-150,cl((tt-90.5)/15.5)),0,76);O.cd[0].material.opacity=.3+d*.4;O.cd[1].material.opacity=.1+d*.16}
   // camera
-  let si=SH.findIndex(s=>tt>=s[0]&&tt<s[1]);if(si<0)si=SH.length-1;const s=SH[si],k=cl((tt-s[0])/(s[1]-s[0])),e=si===0||si===10?1-Math.pow(1-k,2.2):eio(k)*.6+k*.4;
+  let si=SH.findIndex(s=>tt>=s[0]&&tt<s[1]);if(si<0)si=SH.length-1;const s=SH[si],k=cl((tt-s[0])/(s[1]-s[0])),e=si===0||si===10||si===11?1-Math.pow(1-k,2.2):eio(k)*.6+k*.4;
   if(si===7){const a=lerp(-.95,.9,e),R=lerp(5.4,4.1,e);camP=V(.7+Math.sin(a)*R,lerp(1.55,2.7,e),.9+Math.cos(a)*R);camL=V(.6,1.2,.6)}
   else{camP=V(lerp(s[2][0],s[3][0],e),lerp(s[2][1],s[3][1],e),lerp(s[2][2],s[3][2],e));camL=V(lerp(s[4][0],s[5][0],e),lerp(s[4][1],s[5][1],e),lerp(s[4][2],s[5][2],e));
     if(si===5){const k1=sm(39.4,40.2,tt),k2=sm(43,44,tt),sx=lerp(lerp(te[0],O.sk.position.x,k1),11.5,k2),sz=lerp(lerp(te[1]-1,O.sk.position.z-.4,k1),9.1,k2);camL.set(sx,lerp(1.2,1.35,k1),sz)}
@@ -240,7 +269,7 @@ function frame(tr,rt){
   O.key.intensity=lerp(1.9,1.0,d);
   renderer.render(scene,camera);
   hudAt(tt,si,k,rt,ap,tr);
-  return {si:ap>=0?11:si,t,ap}}
+  return {si:ap>=0?99:si,t,ap}}
 
 /* ---------- titles, captions, readiness and risk ---------- */
 const CMT='Outer race pitted. Oil sample sent to the lab. Recheck vibration in 30 days.';
@@ -342,14 +371,14 @@ function hudBuild(){
   const q=s=>root.querySelector(s);H={ap:q('.fap'),fin:q('#fin'),cut:q('.fcut'),eye:q('.feye'),rk:q('.frk'),rkb:q('.frk b'),rke:q('.frk em'),rks:q('.frk u s'),rd:q('.frd'),pc:q('.frd .fpc'),rows:[...root.querySelectorAll('.frd .frow')],cap:q('.fcap'),cs:q('.fcap small'),ct:q('.fcap span'),ttl:q('.fttl'),end:q('.fend'),u:q('.fu'),dev:q('.fdev'),devb:q('.fdb'),clk:q('.fclk')};canvas=q('canvas.gl')}
 const show=(el,v,dn)=>{el.classList.toggle('o0',!v);if(dn)el.classList.toggle('dn',!v)};
 function hudAt(t,si,k,rt,ap,tr){
-  const s=SH[si],edge=Math.min(t-s[0],s[1]-t),cut=si===0&&t<1.2?1-t/1.2:(si<10&&s[1]-t<.28?1-(s[1]-t)/.28:(si>0&&t-s[0]<.32?1-(t-s[0])/.32:0));H.cut.style.opacity=cl(ap>=0?(ap<.32?1-ap/.32:INS-ap<.28?1-(INS-ap)/.28:0):cut);
+  const s=SH[si],edge=Math.min(t-s[0],s[1]-t),cut=si===0&&t<1.2?1-t/1.2:(si<11&&s[1]-t<.28?1-(s[1]-t)/.28:(si>0&&t-s[0]<.32?1-(t-s[0])/.32:0));H.cut.style.opacity=cl(ap>=0?(ap<.32?1-ap/.32:INS-ap<.28?1-(INS-ap)/.28:0):cut);
   show(H.ttl,t>1.6&&t<7.4);show(H.eye,t>8.8&&t<84);show(H.rk,t>10.2&&t<85.5);
-  const capOn=ap>=0?(ap>.9&&INS-ap>.55):(si>0&&si<10&&t-s[0]>.9&&s[1]-t>.55),ck=ap>=0?'apm':si;if(H._c!==ck&&capOn){H._c=ck;H.cs.textContent=ap>=0?'RELIABILITY · OCTAVE APM':CH[si][0];H.ct.textContent=ap>=0?'Good data closes the loop. The Reliability Engineer sees the condition restored.':CH[si][1]}show(H.cap,capOn,true);
+  const capOn=ap>=0?(ap>.9&&INS-ap>.55):(si>0&&si<10&&t-s[0]>.9&&s[1]-t>.55)||(si===11&&t>91.3&&t<97.1&&!(t>94.2&&t<94.6)),ck=ap>=0?'apm':si===11?(t<94.4?'c1':'c2'):si;if(H._c!==ck&&capOn){H._c=ck;H.cs.textContent=ap>=0?'RELIABILITY · OCTAVE APM':si===11?'06:00 · THE CITY':CH[si][0];H.ct.textContent=ap>=0?'Good data closes the loop. The Reliability Engineer sees the condition restored.':ck==='c1'?'The city wakes up. Nobody noticed a thing.':ck==='c2'?'750 MW delivered. Zero interruptions. A good day.':CH[si][1]}show(H.cap,capOn,true);
   // readiness panel
   const n=TK.filter(x=>t>=x).length;show(H.rd,t>16.5&&t<84);if(H._n!==n){H._n=n;H.rows.forEach((r,i)=>r.classList.toggle('on',i<n));H.pc.textContent=Math.round(n/5*100)+'%';H.pc.style.color=n===5?'#5fd08a':'#F5F3EF'}
   // risk: before -> after
   const r0=D.rpn0||19.4,r1=D.rpn1||4.9,m=ap>=0?sm(5.6,8.2,ap):tr>=T_INS?1:0,v=lerp(r0,r1,m),col=v>=15?'#C8322C':v>=7?'#D9A23B':'#3E9B62';H.rkb.textContent=v.toFixed(1);H.rkb.style.color=col;H.rke.textContent=v>=15?'HIGH':v>=7?'MEDIUM':'LOW';H.rke.style.background=col;H.rke.style.color=v>=7&&v<15?'#111':'#fff';H.rks.style.width=(v/25*100)+'%';H.rks.style.background=col;
-  show(H.end,t>89.5);devAt(t,rt);apmAt(ap)}
+  show(H.end,t>97.8);devAt(t,rt);apmAt(ap)}
 
 /* ---------- Octave APM: the reliability engineer's view ---------- */
 const APTH=(()=>{let d='';for(let i=0;i<=80;i++){const x=i*5,hi=30+Math.sin(i*.9)*5+Math.sin(i*.37)*4,lo=104+Math.sin(i*.8)*2,y=i<50?hi:i<54?hi+(lo-hi)*(i-50)/4:lo;d+=(i?'L':'M')+x+' '+y.toFixed(1)}return d})();
@@ -367,10 +396,10 @@ function music(t,si,tr,ap){
   const ac=window.__actx&&window.__actx(),ok=ac&&window.__audible&&window.__audible();
   if(!ok){if(score){try{score.g.gain.setTargetAtTime(0,ac?ac.currentTime:0,.2)}catch(e){}}return}
   if(!score){const g=ac.createGain();g.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=240;f.Q.value=.7;f.connect(g).connect(ac.destination);const os=[73.42,73.9,110,36.71].map((fr,i)=>{const o=ac.createOscillator();o.type=i===3?'sine':'sawtooth';o.frequency.value=fr;const og=ac.createGain();og.gain.value=i===3?.5:.16;o.connect(og).connect(f);o.start();return o});score={g,f,os}}
-  const now=ac.currentTime;score.g.gain.setTargetAtTime(t>DUR+6?0:lerp(.05,.11,sm(8,60,t))*(1-sm(98,DUR+5,t)*.6),now,.4);score.f.frequency.setTargetAtTime(lerp(220,1500,sm(15,86,t)),now,.6);
+  const now=ac.currentTime;score.g.gain.setTargetAtTime(t>DUR+6?0:lerp(.05,.11,sm(8,60,t))*(1-sm(101,DUR+5,t)*.6),now,.4);score.f.frequency.setTargetAtTime(lerp(220,1500,sm(15,86,t)),now,.6);
   const note=(fr,dur,vol,type='triangle',at=.01)=>{try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(vol,now+at);g.gain.exponentialRampToValueAtTime(.0008,now+dur);o.connect(g).connect(ac.destination);o.start(now);o.stop(now+dur+.05)}catch(e){}};
   const beat=Math.floor(tr/.5);if(beat!==lastBeat&&t>15.5&&(t<84||ap>=0)){lastBeat=beat;const seq=[146.83,220,146.83,174.61,146.83,220,196,174.61],v=lerp(.012,.05,sm(15.5,66,t));note(seq[beat%8],.32,v);if(beat%4===0)note(73.42,.5,v*1.6,'sine');if(t>54&&beat%2===1)note(seq[beat%8]*2,.2,v*.55)}
-  if(si!==lastCut){lastCut=si;if(si>0)sfx('whoosh');if(si===0)sfx('boom');if(si===10){[146.83,220,293.66,369.99,440,587.33].forEach((fr,i)=>note(fr,11,.05,i<2?'sine':'triangle',2.4+i*.25));sfx('boom')}}
+  if(si!==lastCut){lastCut=si;if(si>0)sfx('whoosh');if(si===0)sfx('boom');if(si===10){[146.83,220,293.66,369.99,440,587.33].forEach((fr,i)=>note(fr,22,.05,i<2?'sine':'triangle',2.4+i*.25));sfx('boom')}}
   [[41.4,1760,'s1'],[44.5,1760,'s2'],[45.3,1320,'s3'],[T_START,988,'g'],[63.85,2400,'p'],[T_STOP,1318,'e']].forEach(a=>{if(t>=a[0]&&t<a[0]+.4&&!lastTick[a[2]]){lastTick[a[2]]=1;note(a[1],.16,.07,'square');if(a[2]!=='p')setTimeout(()=>sfx('tick'),120)}});
   TK.forEach((x,i)=>{if(t>=x&&t<x+.5&&!lastTick[i]){lastTick[i]=1;note(880,.5,.06,'sine');note(1320,.7,.045,'sine')}});
   if(ap>=7.7&&!lastTick.r){lastTick.r=1;[523.25,659.25,783.99,1046.5].forEach((fr,i)=>setTimeout(()=>{const n2=ac.currentTime;try{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=fr;g.gain.setValueAtTime(.07,n2);g.gain.exponentialRampToValueAtTime(.001,n2+.9);o.connect(g).connect(ac.destination);o.start(n2);o.stop(n2+1)}catch(e){}},i*130))}}

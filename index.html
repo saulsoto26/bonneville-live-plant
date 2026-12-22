@@ -190,6 +190,7 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 #plantfx{position:absolute;pointer-events:none;overflow:visible}.pfl{opacity:0;animation:pfl 3.600s .2s both}@keyframes pfl{12%{opacity:.85}80%{opacity:.85}100%{opacity:0}}
 .pfr{fill:none;stroke-width:4;opacity:0;transform-box:fill-box;transform-origin:center}.pfr.a{animation:pfr 1s .1s ease-out}.pfr.b{animation:pfr 1.100s 2.900s ease-out}.pfr.b2{animation:pfr 1.100s 3.300s ease-out}@keyframes pfr{0%{transform:scale(.3);opacity:1}100%{transform:scale(1.5);opacity:0}}
 .pfb>g{transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pfb 2.200s 2.900s cubic-bezier(.2,1.8,.4,1) both}@keyframes pfb{0%{transform:scale(0)}18%{transform:scale(1)}85%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
+#finp{position:absolute;inset:0;z-index:60;background:#0b0d10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#F5F3EF}#finp b{font:700 64px Lora,serif}#finp span{font-size:26px;color:#A9A9AD}
 #mon #pev{position:absolute;width:470px}
 #pev{position:fixed;left:28px;bottom:28px;width:min(470px,36vw);z-index:38;pointer-events:none;background:#1A1A1Af2;border:1px solid #ffffff22;border-left:6px solid var(--cc,#C8322C);border-radius:16px;padding:14px 18px 16px;color:#F5F3EF;box-shadow:0 18px 50px -12px #000;transform:translateY(140%);opacity:0;transition:transform .55s cubic-bezier(.2,1.3,.4,1),opacity .3s}#pev.on{transform:none;opacity:1}
 .pevh{display:flex;align-items:center;gap:8px;margin-bottom:10px}.pevh i{width:10px;height:10px;border-radius:50%;background:var(--cc)}.pevh small{font:700 12px Poppins,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#A9A9AD}.pevh b{margin-left:auto;font-size:13px;font-weight:500;color:#D9D9DB}
@@ -738,7 +739,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b79';
+const BUILD='b80';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -843,7 +844,7 @@ const LVN={L:'Low',M:'Medium',H:'High'};
 const refRpn=a=>r1(cScore(a.ref.c)*a.ref.p);
 const araDone=w=>w.ara&&w.ara.p&&CAT.every(([k])=>w.ara.c&&w.ara.c[k]);
 const crewRpn=w=>araDone(w)?r1(cScore(w.ara.c)*w.ara.p):null;
-const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fun:true,cameo:null,narr:false,nvoice:'',sndT:0,evd:'2027-01-18',evt:'13:00',mus:{arrive:'',break:''},bots:{},play:false,pz:false,sT:null,sP:0,sK:-1,sN:0,hold:'',seg:1,segT:null,segLog:{},ag:null,t0:null,tshow:true,joinUrl:''});
+const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fin:0,fun:true,cameo:null,narr:false,nvoice:'',sndT:0,evd:'2027-01-18',evt:'13:00',mus:{arrive:'',break:''},bots:{},play:false,pz:false,sT:null,sP:0,sK:-1,sN:0,hold:'',seg:1,segT:null,segLog:{},ag:null,t0:null,tshow:true,joinUrl:''});
 let S=blank();
 const active=()=>ASSETS.slice(0,S.nCrews);
 
@@ -1106,7 +1107,7 @@ if(!PID){PID=Math.random().toString(36).slice(2,10);try{localStorage.setItem('rr
 let fbOn=false,iLead=false,leadRec=null;const BORN=Date.now();
 const canLead=()=>view==='stage'||view==='host',myId=()=>PID+':'+view;
 function isLeader(){return fbOn?(canLead()&&iLead):(view==='stage'||(view==='host'&&!stageSeen))}
-const NAV=['v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','learn','qr','fun','cameo','narr','nvoice','sndT','evd','evt','mus','play','pz','sT','sP','sK','sN','hold','seg','segT','segLog','ag','t0','tshow','timer'];
+const NAV=['fin','v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','learn','qr','fun','cameo','narr','nvoice','sndT','evd','evt','mus','play','pz','sT','sP','sK','sN','hold','seg','segT','segLog','ag','t0','tshow','timer'];
 let leaderSeen=false,lastNav=0,navV=0;
 function sendNav(){if(room&&isLeader()){const n={};NAV.forEach(k=>n[k]=S[k]);room.emit('st',n).catch(()=>{})}}
 function commit(){ // leader changed state
@@ -1200,6 +1201,22 @@ setInterval(()=>{try{
     w.ap=w.ap||{};w.ap[role]=1;botTick=(botTick+n+1)%keys.length;closeRounds();commit();return}
 }catch(e){console.error(e)}},1100);
 
+// ---- closing film (3D): loaded only on the big screens, only when asked for ----
+let finShown=0,finLoad=0;
+function finTick(){
+  const big=view==='stage'||view==='show'||view==='host';if(!big)return;
+  const c=$('finc');if(c&&S.fin){const t=Math.max(0,Math.floor((Date.now()-S.fin)/1000));c.textContent=t<100?`Playing · ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} of 1:40`:'Ended on the closing title. Press Next or Stop to leave it.'}
+  if(!S.fin){if(finShown){finShown=0;if(window.Finale)window.Finale.hide();const p=$('finp');if(p)p.remove()}return}
+  if(finShown===S.fin)return;
+  const elsewhere=view==='host'&&(showOpen()||showSeen||(fbOn&&!isLeader()));
+  if(elsewhere){finShown=S.fin;let p=$('finp');if(!p){p=document.createElement('div');p.id='finp';($('mon')||document.body).appendChild(p)}p.innerHTML='<b>Closing film</b><span>Playing on the presentation screen</span>';return}
+  if(!window.Finale){if(!finLoad){finLoad=1;const add=(src,cb)=>{const e=document.createElement('script');e.src=src;e.onload=cb;e.onerror=()=>{finLoad=0};document.head.appendChild(e)};add('three.min.js',()=>add('finale.js',()=>{}))}return}
+  const a=AS.B,c0=+cScore(a.ref.c)||4.85;
+  try{window.__amb&&window.__amb({})}catch(e){}
+  const ok=window.Finale.show(view==='host'?($('mon')||document.body):document.body,{start:S.fin,fixed:view!=='host',mini:view==='host',data:{rpn0:Math.round(c0*a.ref.p*10)/10,rpn1:Math.round(c0*10)/10,logo:'logo.png'}});
+  finShown=S.fin;if(!ok)console.warn('closing film could not start')}
+setInterval(()=>{try{finTick()}catch(e){console.error(e)}},400);
+
 // ---- opening as a video: scene lengths (seconds), pause, auto-advance ----
 const SD=[30,35,35,40,35,45,40,40,45,45,45,45,40,90,45,75,120,60,75,45];
 const sdur=i=>(SD[i]||40)*1000,scEl=()=>S.sT==null?0:S.pz?S.sP:Date.now()-S.sT;
@@ -1251,7 +1268,9 @@ function advance(d){
 }
 function runCmd(c){
   if(!c||typeof c!=='object')return;
-  if(c.c==='adv'){advance(c.d>0?1:-1);closeRounds()}
+  if(c.c==='adv'&&S.fin){S.fin=0}
+  else if(c.c==='fin'){S.fin=S.fin?0:Date.now()}
+  else if(c.c==='adv'){advance(c.d>0?1:-1);closeRounds()}
   else if(c.c==='phase'){S.phase=Math.max(0,Math.min(PH.length-1,c.v|0));S.reveal=false;S.learn=false;S.hold='';S.intro=false;S.scene=0;closeRounds()}
   else if(c.c==='timer'){S.timer=c.v?Date.now()+c.v*60000:null}
   else if(c.c==='crews'){S.nCrews=Math.max(1,Math.min(4,c.v|0))}
@@ -1584,7 +1603,7 @@ const RC={
 };
 /* ======================= GAME FEEL ======================= */
 let SND=true;try{SND=localStorage.getItem('rrsnd')!=='0'}catch(e){}
-let actx=null;
+let actx=null;window.__actx=()=>actx;
 const wake=()=>{if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume().catch(()=>{});Amb.apply()};addEventListener('pointerdown',wake);addEventListener('keydown',wake);
 let showSeen=false;
 // ---- narrator for the opening story: the browser's own voice reads each scene on the screen that has the sound ----
@@ -1640,6 +1659,7 @@ function sndTick(){
   if((S.sndT||0)!==sndSeen){sndSeen=S.sndT;if(Date.now()-S.sndT<15000&&st.on){sfx.chime();setTimeout(()=>sfx.fanfare&&sfx.fanfare(),500)}}
 }
 setInterval(()=>{try{sndTick()}catch(e){}},700);
+window.__audible=()=>audible();
 function audible(){return SND&&view!=='play'&&view!=='cards'&&!((view==='stage'||view==='host')&&(showOpen()||showSeen))&&!(view==='host'&&!isLeader())}
 function sweep(type,f0,f1,dur,vol=.1,lp=2000){if(!actx||!audible())return;try{const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain(),f=actx.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+dur*.15);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(f).connect(g).connect(actx.destination);o.start(t);o.stop(t+dur+.1)}catch(e){}}
 function chords(seq,type='triangle',vol=.07){if(!actx||!audible())return;try{let t=actx.currentTime+.02;seq.forEach(([notes,dur])=>{notes.forEach(fr=>{const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.04);g.gain.setValueAtTime(vol,t+dur*.6);g.gain.exponentialRampToValueAtTime(.001,t+dur*1.25);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur*1.3)});t+=dur})}catch(e){}}
@@ -2339,7 +2359,7 @@ function renderHost(){
   ${[['arrive','Arrival and seating'],['break','Break']].map(([k,l])=>{const v=(S.mus||{})[k]||'',e=musicEmbed(v);return `<p class="sm" style="margin:10px 0 4px;color:var(--ink)">${l}</p><input id="hmus_${k}" placeholder="https://…" value="${esc(musDraft['hmus_'+k]!=null?musDraft['hmus_'+k]:v)}">${e?`<p class="sm ${e.src?'good':'bad'}" style="margin:4px 0 0">${e.src?e.s+' link saved. '+(e.s==='YouTube'?'It starts by itself if that window has been clicked once.':'Press play in the player on the big screen. Sign in to '+e.s+' in that browser for full tracks.'):'This is not a music link I can show as a player.'} <a href="${esc(v)}" target="_blank" rel="noopener" style="color:inherit">Open ↗</a></p>`:''}`}).join('')}
   <div class="row" style="margin-top:10px"><button class="btn" data-h="music">Save music links</button></div></div>
   <!--DK--><div class="dkh"><button class="btn ng" data-h="reset" title="Erases all players, answers, messages and scores, and restarts at the opening">New game</button><span class="sm">${showOpen()?'<span class="good">Presentation window is open.</span>':'Drag the presentation window to the projector and press Full screen.'}</span><a class="btn p" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc((S.joinUrl||DEFAULT_JOIN).split('#')[0])}#show" target="_blank" rel="noopener">Open presentation window ↗</a></div>
-  <div class="hsec dkp"><h3>Presentation · opening</h3>${ph!=='intro'?'<div class="row"><button class="btn" data-h="toopen">Go to opening</button></div>':S.hold?'<p class="sm" style="margin:0">The opening starts when you leave the welcome screen.</p>':''}
+  <div class="hsec dkp"><div class="row" style="margin-bottom:10px"><button class="btn ${S.fin?'p':''}" data-h="fin">${S.fin?'■ Stop the closing film':'▶ Closing film · One job. Done right.'}</button>${S.fin?`<span class="sm" id="finc"></span>`:'<span class="sm">3D finale, 1 min 40 s. Play it after the podium.</span>'}</div><h3>Presentation · opening</h3>${ph!=='intro'?'<div class="row"><button class="btn" data-h="toopen">Go to opening</button></div>':S.hold?'<p class="sm" style="margin:0">The opening starts when you leave the welcome screen.</p>':''}
   ${ph==='intro'&&!S.hold?`<div class="vt"><button class="btn g" data-h="scene" data-v="${S.scene-1}" aria-label="Previous scene" ${S.scene?'':'disabled'}>⏮</button><button class="btn p" data-h="pz">${S.pz?'▶ Resume':'❚❚ Pause'}</button><button class="btn g" data-h="scene" data-v="${S.scene+1}" aria-label="Next scene" ${S.scene<SCENES.length-1?'':'disabled'}>⏭</button><b id="vtt">0:00</b><span class="sm" style="margin-left:auto">Auto-advance</span><button class="btn ${S.play?'p':'g'}" data-h="play">${S.play?'On':'Off'}</button></div>
   <div class="vbar">${SD.map((x,i)=>`<button data-h="scene" data-v="${i}" style="flex:${x}" class="${i<S.scene?'dn':i===S.scene?'cu':''}" title="Scene ${i+1}" aria-label="Go to scene ${i+1}">${i===S.scene?'<u id="vfill"></u>':''}</button>`).join('')}</div>
   <div class="vlab">${[['Opening story',0,13],['Who we are',13,16],['The method',16,17],['How we play',17,20]].map(g=>`<span style="flex:${SD.slice(g[1],g[2]).reduce((a,x)=>a+x,0)}">${g[0]}</span>`).join('')}</div>`:''}</div>
@@ -2396,6 +2416,7 @@ function hostClick(e){
     if(h==='scene')cmd({c:'scene',v:+b.dataset.v});
     if(h==='agm')cmd({c:'agm',i:+b.dataset.i,d:+b.dataset.d});
     if(h==='tshow')cmd({c:'tshow'});
+    if(h==='fin')cmd({c:'fin'});
     if(h==='clock0')cmd({c:'clock0'});
     if(h==='cameo')cmd({c:'cameo'});
     if(h==='breakin')cmd({c:'breakin'});

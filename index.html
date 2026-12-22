@@ -739,7 +739,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b82';
+const BUILD='b83';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1205,7 +1205,7 @@ setInterval(()=>{try{
 let finShown=0,finLoad=0;
 function finTick(){
   const big=view==='stage'||view==='show'||view==='host';if(!big)return;
-  const c=$('finc');if(c&&S.fin){const t=Math.max(0,Math.floor((Date.now()-S.fin)/1000));c.textContent=t<102?`Playing · ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} of 1:42`:'Ended on the closing title. Press Next or Stop to leave it.'}
+  const c=$('finc');if(c&&S.fin){const t=Math.max(0,Math.floor((Date.now()-S.fin)/1000));c.textContent=t<113?`Playing · ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} of 1:53`:'Ended on the closing title. Press Next or Stop to leave it.'}
   if(!S.fin){if(finShown){finShown=0;if(window.Finale)window.Finale.hide();const p=$('finp');if(p)p.remove()}return}
   if(finShown===S.fin)return;
   const elsewhere=view==='host'&&(showOpen()||showSeen||(fbOn&&!isLeader()));
@@ -2359,7 +2359,7 @@ function renderHost(){
   ${[['arrive','Arrival and seating'],['break','Break']].map(([k,l])=>{const v=(S.mus||{})[k]||'',e=musicEmbed(v);return `<p class="sm" style="margin:10px 0 4px;color:var(--ink)">${l}</p><input id="hmus_${k}" placeholder="https://…" value="${esc(musDraft['hmus_'+k]!=null?musDraft['hmus_'+k]:v)}">${e?`<p class="sm ${e.src?'good':'bad'}" style="margin:4px 0 0">${e.src?e.s+' link saved. '+(e.s==='YouTube'?'It starts by itself if that window has been clicked once.':'Press play in the player on the big screen. Sign in to '+e.s+' in that browser for full tracks.'):'This is not a music link I can show as a player.'} <a href="${esc(v)}" target="_blank" rel="noopener" style="color:inherit">Open ↗</a></p>`:''}`}).join('')}
   <div class="row" style="margin-top:10px"><button class="btn" data-h="music">Save music links</button></div></div>
   <!--DK--><div class="dkh"><button class="btn ng" data-h="reset" title="Erases all players, answers, messages and scores, and restarts at the opening">New game</button><span class="sm">${showOpen()?'<span class="good">Presentation window is open.</span>':'Drag the presentation window to the projector and press Full screen.'}</span><a class="btn p" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc((S.joinUrl||DEFAULT_JOIN).split('#')[0])}#show" target="_blank" rel="noopener">Open presentation window ↗</a></div>
-  <div class="hsec dkp"><div class="row" style="margin-bottom:10px"><button class="btn ${S.fin?'p':''}" data-h="fin">${S.fin?'■ Stop the closing film':'▶ Closing film · One job. Done right.'}</button>${S.fin?`<span class="sm" id="finc"></span>`:'<span class="sm">3D finale, 1 min 42 s. Play it after the podium.</span>'}</div><h3>Presentation · opening</h3>${ph!=='intro'?'<div class="row"><button class="btn" data-h="toopen">Go to opening</button></div>':S.hold?'<p class="sm" style="margin:0">The opening starts when you leave the welcome screen.</p>':''}
+  <div class="hsec dkp"><div class="row" style="margin-bottom:10px"><button class="btn ${S.fin?'p':''}" data-h="fin">${S.fin?'■ Stop the closing film':'▶ Closing film · One job. Done right.'}</button>${S.fin?`<span class="sm" id="finc"></span>`:'<span class="sm">3D finale, 1 min 53 s. Play it after the podium.</span>'}</div><h3>Presentation · opening</h3>${ph!=='intro'?'<div class="row"><button class="btn" data-h="toopen">Go to opening</button></div>':S.hold?'<p class="sm" style="margin:0">The opening starts when you leave the welcome screen.</p>':''}
   ${ph==='intro'&&!S.hold?`<div class="vt"><button class="btn g" data-h="scene" data-v="${S.scene-1}" aria-label="Previous scene" ${S.scene?'':'disabled'}>⏮</button><button class="btn p" data-h="pz">${S.pz?'▶ Resume':'❚❚ Pause'}</button><button class="btn g" data-h="scene" data-v="${S.scene+1}" aria-label="Next scene" ${S.scene<SCENES.length-1?'':'disabled'}>⏭</button><b id="vtt">0:00</b><span class="sm" style="margin-left:auto">Auto-advance</span><button class="btn ${S.play?'p':'g'}" data-h="play">${S.play?'On':'Off'}</button></div>
   <div class="vbar">${SD.map((x,i)=>`<button data-h="scene" data-v="${i}" style="flex:${x}" class="${i<S.scene?'dn':i===S.scene?'cu':''}" title="Scene ${i+1}" aria-label="Go to scene ${i+1}">${i===S.scene?'<u id="vfill"></u>':''}</button>`).join('')}</div>
   <div class="vlab">${[['Opening story',0,13],['Who we are',13,16],['The method',16,17],['How we play',17,20]].map(g=>`<span style="flex:${SD.slice(g[1],g[2]).reduce((a,x)=>a+x,0)}">${g[0]}</span>`).join('')}</div>`:''}</div>

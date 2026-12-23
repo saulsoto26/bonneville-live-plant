@@ -496,7 +496,7 @@ const SC=[
    later(3300,()=>setHud({out:[750,500,2400],red:1,dem:[0,738]}));
    later(3700,()=>{svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'))});
    later(6000,()=>{ovr.innerHTML='';camTo({x:150,y:280,w:1500},3200)});
-   later(8000,()=>{lights(.5,3000);sfx('low');caption('Last winter · February 3','The cooperative buys power at $210 per MWh.','',0);
+   later(8000,()=>{lights(.5,3000);sfx('low');caption('Last winter · February 3','The cooperative buys power at $210 per MWh.','On a normal day, wholesale power costs about $55. That night it cost almost four times more.',0);
      ovr.innerHTML=`<div class="imp"><div style="animation-delay:.1s"><small>Capacity lost</small><b>250 MW</b><span>one third of the plant</span></div><div style="animation-delay:1.1s"><small>Time to restore</small><b>31 hours</b><span>in the coldest week of the year</span></div><div style="animation-delay:2.1s"><small>Replacement power bought</small><b id="money">$0</b><span>$52,500 every hour</span></div></div>`;
      [100,1100,2100].forEach(t=>later(t,()=>sfx('boom')));
      later(2200,()=>count(root.querySelector('#money'),0,1627500,7000,v=>'$'+v.toLocaleString()))})},

@@ -739,11 +739,11 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b84';
+const BUILD='b85';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
-const PRICE=210,DEMAND=742,PLANT='Bonneville Energy Center';
+const PRICE=210,PRICE0=55,DEMAND=742,PLANT='Bonneville Energy Center';
 const ASSETS=[
 {id:'A',tag:'GT-1',name:'Gas turbine 1',cc:'#E2574F',mw:250,oh:31,
  ev:[['Age vs design life','In service 14 years of a 25-year design life: 56% of life consumed.'],
@@ -751,7 +751,7 @@ const ASSETS=[
      ['Field note','Exhaust-spread alarms twice last quarter. The last hot-gas-path inspection was deferred 9 months.'],
      ['Last trip impact','Trip in March: 250 MW lost for 31 h, a NOx exceedance report to the regulator, $410k repair.'],
      ['Alarm panel · last 30 days','14 alarms on GT-1: 9 exhaust-spread high, 3 compressor discharge pressure low, 2 gas-detector pre-alarms.'],
-     ['Operating context','Base-loaded around the clock this winter. No spare gas turbine: every MW lost is bought at $210 per MWh.']],
+     ['Operating context','Base-loaded around the clock this winter. No spare gas turbine: every MW lost is bought at $210 per MWh, against about $55 on a normal day.']],
  apm:['Exhaust temperature spread 46°F · limit 40°F','Corrected output −2.4% against baseline · limit −2%'],
  act:{a1:'Borescope the combustion liners at the next 4-hour window.',a2:'Plan an offline compressor wash.',a3:'Verify with a portable gas detector now and leak-check the fuel-gas flanges.'},
  ref:{p:4,c:{ops:5,env:3,saf:4,cost:5}},
@@ -1532,7 +1532,7 @@ const SCENES_OLD=[
    <div class="lead fu" ${d(2700)}>Two gas turbines, two heat-recovery steam generators, one steam turbine. Fourteen winters old.</div></div>`}),
  ()=>({cls:'cine',h:`<div class="scn"><div class="kick fu">This week</div><div class="h1 fu" ${d(300)}>Capacity 750 MW. Demand 742 MW.<br>Margin: <span style="color:var(--red)">8 MW</span>.</div>
    <div class="capbar fu" ${d(500)}><i></i><em></em></div><div class="capleg fu" ${d(600)}><span>0 MW</span><span>Demand 742 · 98.9% of capacity</span><span>750 MW</span></div>
-   <div class="lead fu" ${d(2800)}>One trip at peak and the cooperative buys power at <b style="color:var(--ink)">$${PRICE}/MWh</b>, if it can find any.<br>A 250 MW trip costs <b style="color:var(--ink)">$<span data-count="${250*PRICE}" data-from="0" data-delay="3000">0</span> every hour</b>.</div></div>`}),
+   <div class="lead fu" ${d(2800)}>On a normal day, wholesale power costs about $${PRICE0}/MWh.<br>One trip at peak and the cooperative pays <b style="color:var(--ink)">$${PRICE}/MWh</b>, almost ${Math.round(PRICE/PRICE0)} times more, if it can find any.<br>A 250 MW trip costs <b style="color:var(--ink)">$<span data-count="${250*PRICE}" data-from="0" data-delay="3000">0</span> every hour</b>.</div></div>`}),
  ()=>({cls:'cine',h:`<div class="scn l"><div class="kick fu">Operating context · last winter</div><div class="h1 fu" ${d(300)}>Bonneville already told us its story.</div>
    <div class="stats">${[['11','forced outages',11],['6.8%','EFOR · target 3%',null],['62%','of maintenance was reactive',62],['41%','schedule compliance',41],['$9.4M','replacement power bought',null]].map((x,i)=>`<div class="fu" ${d(900+i*350)}><b>${x[2]!=null?`<span data-count="${x[2]}" data-from="0" data-delay="${900+i*350}">0</span>${x[0].replace(/[0-9]/g,'')}`:x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
    <div class="lead fu" ${d(3000)}>Backlog: 2,400 hours. Planners chasing parts. Technicians waiting on permits. Engineers writing PMs nobody executes.</div></div>`}),

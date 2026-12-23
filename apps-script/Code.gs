@@ -12,14 +12,14 @@ const LOGO_URL = 'https://saulsoto26.github.io/bonneville-live-plant/logo.png';
 const DAILY_LIMIT = 300;  // emails per day, to stay inside Google quotas and limit abuse
 
 const STRAT = {CBM: 'Condition-based', TB: 'Time-based PM', FF: 'Failure-finding test', RTF: 'Run to failure', RD: 'Redesign'};
-const ROLES = {re: 'Reliability Engineer', te: 'Technician', op: 'Operator', pl: 'Planner', su: 'Supervisor', ad: 'Crew Advisor'};
+const ROLES = {re: 'Reliability Engineer', te: 'Technician', op: 'Operator', pl: 'Planner', su: 'Maintenance Supervisor', ad: 'Crew Advisor'};
 const ASSETS = {A: 'GT-1 · Gas turbine 1', B: 'BFP-1A · HP boiler feed pump', C: 'HRSG-1 · Heat recovery steam generator 1', D: 'GSU-2 · Generator step-up transformer 2'};
 const ROLE_LESSON = {
   re: 'As Reliability Engineer you turned field evidence into a number. A risk score is only as good as the failure history and field knowledge behind it.',
   te: 'As Technician you held the field truth. The engineer could not score the risk, and the planner could not reach readiness, without what you know.',
   op: 'As Operator you were the first line of detection. A clear work request with the right priority turns a surprise into planned work.',
   pl: 'As Planner you made work ready before it reached the schedule. Readiness at 85% beats a perfect plan that arrives late.',
-  su: 'As Supervisor you matched work to real capacity. A schedule built on ready work and true hours is one the crew can actually keep.',
+  su: 'As Maintenance Supervisor you matched work to real capacity. A schedule built on ready work and true hours is one the crew can actually keep.',
   ad: 'As Crew Advisor you saw the whole chain at once: every decision in one role becomes the input of the next.'
 };
 

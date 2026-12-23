@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Risk-Driven Reliability Live Plant</title>
-<meta name="claude:search" content="An interactive workshop game set in a 2x1 combined-cycle power plant. Attendees join by QR code as Reliability Engineers, Operators, Technicians, Planners and Supervisors, and work as crews through asset risk analysis, RCM, work requests, planning, scheduling and execution while an animated plant and live KPI board react on the big screen. A facilitator console runs the phases and can play any character.">
+<meta name="claude:search" content="An interactive workshop game set in a 2x1 combined-cycle power plant. Attendees join by QR code as Reliability Engineers, Operators, Technicians, Planners and Maintenance Supervisors, and work as crews through asset risk analysis, RCM, work requests, planning, scheduling and execution while an animated plant and live KPI board react on the big screen. A facilitator console runs the phases and can play any character.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -643,7 +643,7 @@ const ROLES={
  te:{n:'Technician',s:'TE',hat:'#E3B23C',m:'You hold the field truth: failure history, what you hear and see. Share it, walk the jobs and execute the work.'},
  op:{n:'Operator',s:'OP',hat:'#6E93B3',m:'You see the plant first. Spot abnormal conditions, raise work requests with the right priority and give operating windows.'},
  pl:{n:'Planner',s:'PL',hat:'#5E9E78',m:'Turn the work bank into ready-to-execute packages. Target 85% readiness and find the key blocker.'},
- su:{n:'Supervisor',s:'SU',hat:'#C8322C',m:'Set weekly crew capacity, build the schedule by risk and readiness, and handle the break-in.'},
+ su:{n:'Maintenance Supervisor',s:'SU',hat:'#C8322C',m:'Set weekly crew capacity, build the schedule by risk and readiness, and handle the break-in.'},
  ad:{n:'Crew Advisor',s:'AD',hat:'#A9A9AD',m:'You coach your crew: watch every decision live and push your advice to the big screen. The characters make the call.'}
 };
 const TASKS={
@@ -739,7 +739,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b86';
+const BUILD='b87';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1042,7 +1042,7 @@ function stageEvent(aid,role,key,val,old){const a=AS[aid],w=S.work[aid];let e=nu
     if(o){const M={req:['t:doc','box','Storeroom','Material requisition received by the storeroom'],store:['p:pl','box','Storeroom','The Planner walks to the storeroom to check the shelf with the storekeeper'],swap:['p:pl','gear','Spare unit','Looking for an interchangeable part on a spare unit'],exp:['t:truck','box','Storeroom','Expedited purchase: the part is on its way'],night:['t:clock','gauge','Control room','Operations is asked for a short window at low demand'],part:['t:doc','factory',a.tag,'Online part of the job goes ahead now'],wait:['t:cal','cal','Outage plan','Parked for the next planned outage'],force:['t:warn','gauge','Control room','Forced outage requested'],rfi:['t:doc','pen','Engineering','Drawing requested from engineering'],walk:['p:pl','factory',a.tag,'Planner and Technician walk the job down'],copy:['t:doc','doc','CMMS','Job plan copied from the sister unit'],go:['p:te','factory',a.tag,'Crew sent without a defined scope']}[o[0]];
       if(M)e=[M[0],'doc','Planner’s desk',M[1],M[2],j.wo+' · '+M[3]]}}
   else if(key==='askr'||key==='askp'){if(val&&val.q)e=['t:help',key==='askr'?'wave':'doc',key==='askr'?'Reliability office':'Planner’s desk','walk','The crew',ROLES[role].n+' asks the crew for a second opinion']}
-  else if(key==='sched'){const id=(val||[]).find(x=>!(old||[]).includes(x)),j=id&&J(id);if(j)e=['t:cal','clip','Supervisor','wrench','Maintenance shop',j.wo+' is on the Technician’s week']}
+  else if(key==='sched'){const id=(val||[]).find(x=>!(old||[]).includes(x)),j=id&&J(id);if(j)e=['t:cal','clip','Maintenance Supervisor','wrench','Maintenance shop',j.wo+' is on the Technician’s week']}
   else if(key==='exec'){const R=results(aid),id=Object.keys(val||{}).find(k=>!old||!old[k]);
     if(id){const j=J(id),x=R.ex[id];if(j&&x)e=x.st==='done'?['p:te','wrench','Maintenance shop','factory',a.tag,'Technician starts '+j.wo]:['p:te!','wrench','Maintenance shop','factory',a.tag,j.wo+' stopped on site · '+(x.why||'not ready')]}
     else{const id2=Object.keys(val||{}).find(k=>{const j=J(k);return j&&R.ex[k]&&exClosed(j,R.ex[k],val[k])&&!(old&&exClosed(j,R.ex[k],old[k]))}),j=id2&&J(id2);if(j)e=R.ex[id2].st==='done'?['t:check','factory',a.tag,'doc','CMMS',j.wo+' closed: failure, cause, action and hours on record']:['t:doc','factory',a.tag,'doc','Planner’s desk',j.wo+' sent back to planning with the reason']}}
@@ -1436,7 +1436,7 @@ async function connect(){
 
 /* ======================= PLANT SVG ======================= */
 const BLD={CR:{x:660,y:463,i:'gauge',n:'Control room',s:'Operations'},MS:{x:815,y:463,i:'wrench',n:'Maintenance',s:''},SR:{x:660,y:530,i:'box',n:'Storeroom',s:''},OF:{x:815,y:530,i:'doc',n:'Planning office',s:'Planner · Reliability'}};
-const EVB={'Control room':'CR','Maintenance department':'MS','Maintenance shop':'MS','Supervisor':'MS','Storeroom':'SR','Planner’s desk':'OF','CMMS':'OF','Engineering':'OF','Outage plan':'OF','Reliability office':'OF'};
+const EVB={'Control room':'CR','Maintenance department':'MS','Maintenance shop':'MS','Maintenance Supervisor':'MS','Storeroom':'SR','Planner’s desk':'OF','CMMS':'OF','Engineering':'OF','Outage plan':'OF','Reliability office':'OF'};
 const POS={A:{x:95,y:150,w:170,h:66,cl:[80,262]},B:{x:548,y:420,w:46,h:46,cl:[500,520]},C:{x:305,y:120,w:140,h:120,cl:[300,262]},D:{x:110,y:490,w:70,h:56,cl:[210,535]}};
 function person(x,y,role,cc,bob,cnt){
   const h=ROLES[role].hat;
@@ -1591,7 +1591,7 @@ const RC={
   viz:()=>`<h4>RCM decision logic (SAE JA1011)</h4><div class="tree">${[['Gives a warning you can measure?','Condition-based'],['Wears out with age, predictably?','Time-based PM'],['Hidden until you need it?','Failure-finding test'],['Low consequence, redundant?','Run to failure'],['Nothing works?','Redesign']].map(x=>`<div>${x[0]}<span>${x[1]}</span></div>`).join('')}</div>`},
  operate:{n:3,q:'What is the plant telling us?',lead:['op','te'],feeds:'Work requests with priority → <b>the Planner</b>',
   viz:()=>`<h4>The P-F interval: your window to plan</h4><svg viewBox="0 0 420 190" style="width:100%"><path d="M20 30 L200 34 C280 40 320 90 360 170" fill="none" stroke="#F5F3EF" stroke-width="3"/><circle cx="235" cy="44" r="8" fill="#D9A23B"/><text x="235" y="24" text-anchor="middle" fill="#D9A23B" font-size="14" font-family="Poppins" font-weight="600">P · detectable</text><circle cx="360" cy="170" r="8" fill="#C8322C"/><text x="350" y="160" text-anchor="end" fill="#C8322C" font-size="14" font-family="Poppins" font-weight="600">F · failure</text><path d="M235 120 L360 120" stroke="#6E93B3" stroke-width="2" marker-end="url(#ar)"/><text x="297" y="112" text-anchor="middle" fill="#6E93B3" font-size="13" font-family="Poppins">plan it here</text><text x="20" y="185" fill="#6f7073" font-size="12" font-family="Poppins">Time →</text><defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6E93B3"/></marker></defs></svg><p class="sm" style="margin:6px 0 0">P1 emergency · P2 this week · P3 routine. Detect early and the job becomes planned work.</p>`},
- plan:{n:4,q:'Is the work ready to execute?',lead:['pl','op','te','su'],feeds:'Ready, risk-ranked backlog → <b>the Supervisor’s schedule</b>',
+ plan:{n:4,q:'Is the work ready to execute?',lead:['pl','op','te','su'],feeds:'Ready, risk-ranked backlog → <b>the Maintenance Supervisor’s schedule</b>',
   viz:()=>`<h4>Planning discipline (Doc Palmer)</h4><div class="stg">${[['Capacity','Hours by specialty'],['Work bank','CM · PM · PdM · backlog'],['Package','≥85% readiness, key blocker'],['Prioritize','Risk + work type + readiness']].map(x=>`<div><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>
   <div class="tree" style="margin-top:10px">${RITEMS.map(r=>`<div>${r[1]} <span>${r[2]}% · ${ROLES[r[3]].s}</span></div>`).join('')}</div><p class="sm" style="margin:10px 0 0">“The plan does not have to be perfect.”</p>`},
  execute:{n:6,q:'Did the work get done, and what did we learn?',lead:['te'],feeds:'Failure, cause, action and hours → <b>back to the Reliability Engineer and the Planner</b>',
@@ -1717,7 +1717,7 @@ function achievements(aid){
   const a=AS[aid],w=S.work[aid]||{},out=[],rp=crewRpn(w);
   if(evCount(w,AS[aid]||AS.A)[0]===evCount(w,AS[aid]||AS.A)[1])out.push(['ev','Field truth shared','All evidence reached the RE']);
   {const jb=jobs(aid,w).filter(j=>j.type!=='BI');if(w.plf&&jb.length&&jb[0].id===w.plf)out.push(['pi','Risk first','The Planner started with the highest Priority Index'])}
-  {const jb=jobs(aid,w).filter(j=>j.type!=='BI'&&j.ok),sc=w.sched||[],pk=jb.filter(j=>sc.includes(j.id));if(pk.length>=2&&!jb.some(j=>!sc.includes(j.id)&&pk.some(k=>k.pi<j.pi&&k.craft===j.craft)))out.push(['pis','Index-driven schedule','The Supervisor assigned ready work in Priority Index order'])}
+  {const jb=jobs(aid,w).filter(j=>j.type!=='BI'&&j.ok),sc=w.sched||[],pk=jb.filter(j=>sc.includes(j.id));if(pk.length>=2&&!jb.some(j=>!sc.includes(j.id)&&pk.some(k=>k.pi<j.pi&&k.craft===j.craft)))out.push(['pis','Index-driven schedule','The Maintenance Supervisor assigned ready work in Priority Index order'])}
   if(flagN(w))out.push(['flag','Early warning','A work request was raised straight from the risk analysis']);
   if(rp!=null&&Math.abs(rp-refRpn(a))<=1)out.push(['rpn','Risk nailed','RPN within 1 point of the expert']);
   const rc=w.rcm||{};
@@ -1797,7 +1797,7 @@ function renderSpot(){
   }else if(ph==='schedule'||ph==='execute'){
     const R=results(aid);
     board=`<div class="spb two">${ph==='execute'?`<div><h4>Execution and close-out</h4><div class="spn rpn ${R.wt>=.85?'L':'M'}${J('wt',Math.round(R.wt*100))}" style="margin:0 auto 14px"><span>Wrench time</span><b>${Math.round(R.wt*100)}%</b><em>hands-on ÷ hours spent</em></div><div class="spr"><span>Closed work orders</span><b class="${J('cl',R.closed)}">${R.closed} of ${R.reg.length}</b></div><div class="spr"><span>Stopped on site: not ready</span><b>${R.nrdy}</b></div><div class="spr"><span>Estimate accuracy</span><b>${Math.round(R.estAcc*100)}%</b></div><div class="spr"><span>Close-out quality</span><b>${Math.round(R.dq*100)}%</b></div><div class="spr"><span>Follow-up work identified</span><b>${R.fol}</b></div><div class="spr"><span>Executed in priority order</span><b>${R.ordOk?'Yes':'Not yet'}</b></div></div>`:''}<div ${ph==='execute'?'style="display:none"':''}><h4>Weekly load against capacity</h4>${CRAFTS.map(k=>`<div class="spl"><span>${k}</span><div class="bar"><i style="width:${Math.min(100,R.loadPct[k]/1.3)}%;background:${R.loadPct[k]>125?'#C8322C':R.loadPct[k]>=90?'#5E9E78':'#D9A23B'}"></i><u></u></div><b class="${J('ld'+k,R.loadPct[k])}">${R.loadPct[k]}%</b><small>${R.load[k]} of ${R.cap[k]} h</small></div>`).join('')}<p class="sm">The line marks 100% of capacity. Good practice: load slightly above it.</p></div>
-    <div><h4>This week’s schedule · ${R.sched.length} jobs</h4>${R.sched.slice(0,8).map(j=>{const e=R.ex[j.id],sh=j.type==='BI'||R.shown(j.id);return `<div class="spj s"><div><b>${esc(j.text.length>52?j.text.slice(0,51)+'…':j.text)}</b><span>${j.type==='BI'?'Emergency':j.ready+'% ready'} · ${j.h}h ${j.craft}</span></div>${sh?(e.st==='done'?pill(chk+(exClosed(j,e,(w.exec||{})[j.id])?'Closed':'Done'),'x'+j.id,'done','ok'):pill(esc(e.why),'x'+j.id,'no','bad')):pill('Scheduled','x'+j.id,'s','')}</div>`}).join('')||'<p class="w">Waiting for the Supervisor to build the schedule.</p>'}</div></div>`;
+    <div><h4>This week’s schedule · ${R.sched.length} jobs</h4>${R.sched.slice(0,8).map(j=>{const e=R.ex[j.id],sh=j.type==='BI'||R.shown(j.id);return `<div class="spj s"><div><b>${esc(j.text.length>52?j.text.slice(0,51)+'…':j.text)}</b><span>${j.type==='BI'?'Emergency':j.ready+'% ready'} · ${j.h}h ${j.craft}</span></div>${sh?(e.st==='done'?pill(chk+(exClosed(j,e,(w.exec||{})[j.id])?'Closed':'Done'),'x'+j.id,'done','ok'):pill(esc(e.why),'x'+j.id,'no','bad')):pill('Scheduled','x'+j.id,'s','')}</div>`}).join('')||'<p class="w">Waiting for the Maintenance Supervisor to build the schedule.</p>'}</div></div>`;
   }else{
     const R=results(aid);
     board=`<div class="spb two"><div><h4>Failure modes</h4>${R.fmo.map(o=>`<div class="spj s"><div><b>${esc(o.f.name)}</b><span>Chose ${o.s?STRAT[o.s]:'nothing'} · expert ${STRAT[o.f.best]}</span></div>${pill(Math.round(o.val*100)+'% covered','f'+o.f.id,o.val,o.val>=.75?'ok':o.val<.5?'bad':'')}</div>`).join('')}</div><div><h4>Crew result</h4><div class="spn rpn L" style="margin:0 auto 14px"><span>Score</span><b>${R.score}</b></div><div class="spr"><span>Schedule compliance</span><b>${Math.round(R.comp*100)}%</b></div><div class="spr"><span>Average readiness</span><b>${Math.round(R.avgReady)}%</b></div><div class="spr"><span>MWh lost</span><b>${R.lost.toLocaleString()}</b></div></div></div>`;
@@ -1897,7 +1897,7 @@ function renderStage(){
   if(S.intro&&RC[ph]){
     o.classList.remove('hide');
     if(lastKey!=='rc'+ph){lastKey='rc'+ph;const c=RC[ph];o.className='ovl cine';
-      o.innerHTML=`<div class="rc"><div><div class="kick fu">Round ${c.n} · ${PH[S.phase][1]}</div><div class="q fu" ${d(250)}>${c.q}</div><div class="fu" ${d(600)}>${roleChips(c.lead)}</div><div class="feeds fu" ${d(900)}>Your output feeds ${c.feeds}</div>${ph==='plan'||ph==='schedule'?`<div class="fu" ${d(1300)}>${PIX}<p class="pin">${ph==='plan'?'Planner: prepare the package with the highest Priority Index first.':'Supervisor: assign ready work in Priority Index order, up to the crew’s capacity.'}</p></div>`:''}</div><div class="viz fu" ${d(500)}>${c.viz()}</div></div><div class="hint">press → to start the round</div>`;sfx.whoosh()}
+      o.innerHTML=`<div class="rc"><div><div class="kick fu">Round ${c.n} · ${PH[S.phase][1]}</div><div class="q fu" ${d(250)}>${c.q}</div><div class="fu" ${d(600)}>${roleChips(c.lead)}</div><div class="feeds fu" ${d(900)}>Your output feeds ${c.feeds}</div>${ph==='plan'||ph==='schedule'?`<div class="fu" ${d(1300)}>${PIX}<p class="pin">${ph==='plan'?'Planner: prepare the package with the highest Priority Index first.':'Maintenance Supervisor: assign ready work in Priority Index order, up to the crew’s capacity.'}</p></div>`:''}</div><div class="viz fu" ${d(500)}>${c.viz()}</div></div><div class="hint">press → to start the round</div>`;sfx.whoosh()}
     return;
   }
   if(S.learn&&LR[ph]){
@@ -2084,7 +2084,7 @@ function workspace(aid,role,ph,w,inp){
     }
     if(role==='te'&&ph==='execute'){
       const pend=js.filter(j=>j.type!=='BI'&&!sc.includes(j.id)),pendH=`<div class="jgrp nr"><b>Not assigned to you</b><span>${pend.length} work order${pend.length===1?'':'s'} stayed in the backlog</span></div>`+(pend.map(j=>`<div class="job nr">${jhead(j)}<p class="sm" style="margin:6px 0 0">${j.ok?'<span class="good">Ready at '+j.ready+'%</span> · not on this week’s schedule':'<span class="bad">'+whyNot(j)+'</span> · readiness '+j.ready+'%'}</p></div>`).join('')||'<p class="note">Nothing is waiting.</p>');
-      if(!R.sched.length)return `<div class="card"><h3>Execution</h3><p>Waiting for your Supervisor to publish the week’s schedule.</p></div>`+pendH+hud();
+      if(!R.sched.length)return `<div class="card"><h3>Execution</h3><p>Waiting for your Maintenance Supervisor to publish the week’s schedule.</p></div>`+pendH+hud();
       const xs=w.exec||{},ord=R.sched.filter(j=>j.type!=='BI').sort((x,y)=>y.pi-x.pi||x.rk0-y.rk0),nxt=ord.find(j=>!xs[j.id]);
       const exCard=j=>{const e=R.ex[j.id],x=xs[j.id],cl=exClosed(j,e,x);let b;
         if(!x)b=`<div class="mrow pi"><span>Index</span><div class="pis"><i class="r" style="width:${j.pr}%">${j.pr.toFixed(0)}</i><i class="w" style="width:${j.pw}%">${j.pw.toFixed(0)}</i>${j.pd>=3?`<i class="d" style="width:${j.pd}%">${j.pd.toFixed(0)}</i>`:''}</div><b class="piv">${j.pi.toFixed(1)}</b></div><div class="opts"><button data-a="ex" data-v="${j.id}" class="go">${ic('play')}Start the job</button>${nxt&&nxt.id===j.id?'<span class="stc" style="background:#5E9E78;color:#0d1a12;margin-left:8px;white-space:nowrap;align-self:center">Next by Priority Index</span>':nxt?`<span class="sm bad" style="align-self:center">${nxt.wo} has a higher index</span>`:''}</div>`;
@@ -2443,7 +2443,7 @@ function renderCards(){
   const C=$('cards');C.classList.remove('hide');
   const base=(S.joinUrl||DEFAULT_JOIN).split('#')[0];
   if(C.dataset.b===base+S.nCrews)return;C.dataset.b=base+S.nCrews;
-  C.innerHTML=active().map(a=>`<div class="tc" style="--cc:${a.cc}"><div class="q" id="tq${a.id}"></div><div><p style="font-weight:600;color:${a.cc}">${PLANT}</p><h2>Crew ${a.id}</h2><p><b>${esc(a.tag)}</b> · ${esc(a.name)}</p><p>Scan and take a free seat:<br>Reliability Engineer · Technician · Operator · Planner · Supervisor</p><p class="rl">All seats taken? Join as Crew Advisor and coach your crew.</p></div></div>`).join('');
+  C.innerHTML=active().map(a=>`<div class="tc" style="--cc:${a.cc}"><div class="q" id="tq${a.id}"></div><div><p style="font-weight:600;color:${a.cc}">${PLANT}</p><h2>Crew ${a.id}</h2><p><b>${esc(a.tag)}</b> · ${esc(a.name)}</p><p>Scan and take a free seat:<br>Reliability Engineer · Technician · Operator · Planner · Maintenance Supervisor</p><p class="rl">All seats taken? Join as Crew Advisor and coach your crew.</p></div></div>`).join('');
   active().forEach(a=>{try{new QRCode($('tq'+a.id),{text:base+'#crew-'+a.id.toLowerCase(),width:400,height:400,colorDark:'#141414',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}});
 }
 let lastShow='',localScene=0;

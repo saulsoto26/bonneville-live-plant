@@ -436,7 +436,7 @@ function base(){ // neutral state every scene starts from
   svg.querySelector('#pl1').style.display='';
 }
 /* ---------------- people ---------------- */
-const HAT={re:'#F5F3EF',te:'#E3B23C',op:'#6E93B3',pl:'#5E9E78',su:'#C8322C'},NAMES={re:'Reliability Engineer',te:'Technician',op:'Operator',pl:'Planner',su:'Supervisor'};
+const HAT={re:'#F5F3EF',te:'#E3B23C',op:'#6E93B3',pl:'#5E9E78',su:'#C8322C'},NAMES={re:'Reliability Engineer',te:'Technician',op:'Operator',pl:'Planner',su:'Maintenance Supervisor'};
 function fig(k){return `<g><rect x="-11" y="8" width="22" height="26" rx="6" fill="#3E4C57"/><rect x="-3" y="8" width="6" height="26" fill="#F5F3EF" opacity=".45"/><circle cy="0" r="9" fill="#E9C9A8"/><path d="M-11 -3 a11 10 0 0 1 22 0z" fill="${HAT[k]}"/><rect x="-13" y="-4" width="26" height="4" rx="2" fill="${HAT[k]}"/><text y="54" text-anchor="middle" font-family="Poppins" font-size="13" font-weight="600" fill="#D9D9DB">${NAMES[k]}</text></g>`}
 function crowd(){const g=svg.querySelector('#ppl');const ks=Object.keys(HAT);
   g.innerHTML=`<path id="chainp" d="M2330 770 H2930" stroke="#E2574F" stroke-width="4" stroke-dasharray="12 10" class="pipe" opacity="0"/>`+ks.map((k,i)=>`<g id="pp-${k}">${fig(k)}</g>`).join('');
@@ -553,7 +553,7 @@ const SC=[
      setHud({clock:'Jan 13',temp:'−6°F',dem:[0,738],out:[0,750]});amb({plant:.45,hum:.2,city:.3});
      ovr.innerHTML=`<div class="wht"></div><div class="arr"><small>THREE WEEKS EARLIER</small><b>JANUARY 13</b><i></i><span>The warning has just appeared.</span></div>`;later(500,()=>sfx('warm'))});
    later(T3,()=>{ovr.innerHTML='';caption('Same plant. Same failure. Different decisions.','This time, the crew sees it coming.','',0)});
-   const steps=[['op','January 13','Operator','Exhaust spread rising on GT-2. Work request raised, P2.'],['re','January 14','Reliability Engineer','High-risk asset, known failure mode: condition-based task triggered.'],['pl','January 20','Planner','Liner kit, borescope, permits: package 90% ready.'],['su','January 25','Supervisor','Scheduled for the low-demand window: January 26, 1–7 AM.'],['te','January 26','Technician','Cracked liner replaced. As-found data back to the engineer.']];
+   const steps=[['op','January 13','Operator','Exhaust spread rising on GT-2. Work request raised, P2.'],['re','January 14','Reliability Engineer','High-risk asset, known failure mode: condition-based task triggered.'],['pl','January 20','Planner','Liner kit, borescope, permits: package 90% ready.'],['su','January 25','Maintenance Supervisor','Scheduled for the low-demand window: January 26, 1–7 AM.'],['te','January 26','Technician','Cracked liner replaced. As-found data back to the engineer.']];
    later(T4,()=>{ovr.innerHTML=`<div class="tl">${steps.map(x=>`<div class="st" id="st-${x[0]}">${role(x[0])}<div><b>${x[1]} · ${x[2]}</b><span>${x[3]}</span></div></div>`).join('<i class="ar">→</i>')}</div>`;
      steps.forEach((x,i)=>later(600+i*2000,()=>{root.querySelector('#st-'+x[0]).classList.add('on');sfx('tick')}))});
    later(T4+600+5*2000+800,()=>{setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});camTo({x:150,y:280,w:1500},3000);caption('February 3 · 3:17 AM','Nothing happens.','GT-2 keeps running. The city stays warm. <b style="color:#F5F3EF">That is what delivery protection looks like.</b>',1200);later(1800,()=>{sfx('warm');amb({city:.55,plant:.3,hum:.2})})})},
@@ -643,7 +643,7 @@ const SC=[
    later(300,()=>sfx('whoosh'))},
  // how we play: what happens on your screen
  ()=>{base();amb({plant:.3,city:.2});setHud(null);
-   const chain=[['te','Technician','Field evidence'],['re','Reliability Engineer','Risk and strategy'],['op','Operator','Work requests'],['pl','Planner','Ready work packages'],['su','Supervisor','The weekly schedule']];
+   const chain=[['te','Technician','Field evidence'],['re','Reliability Engineer','Risk and strategy'],['op','Operator','Work requests'],['pl','Planner','Ready work packages'],['su','Maintenance Supervisor','The weekly schedule']];
    const R=[['#62d6ff','ROUND 1','Asset risk','ARA: score the risk'],['#f3a817','ROUND 2','Strategy','RCM: pick the task'],['#35a862','ROUND 3','Operate','Raise work requests'],['#35a862','ROUND 4','Plan','Get the work ready'],['#e5262e','ROUND 5','Schedule','Load the week'],['#e5262e','ROUND 6','Execute','Close out the work']];
    const crew=[['re','Ana (you)',['Waiting','Your turn','Your turn','Submitted ✓'],['#E3B23C','#C8322C','#C8322C','#3E6B4F']],['te','Ben',['Working','Submitted ✓','Submitted ✓','Submitted ✓'],['#C8322C','#3E6B4F','#3E6B4F','#3E6B4F']],['op','Cy',['Next','Next','Next','Next'],['#343436','#343436','#343436','#343436']]];
    neo(`<div class="nkb fu">HOW WE PLAY <span>2 · Your screen, your crew</span></div><div class="nev fu" style="animation-delay:.2s">POWERGEN 2027<small>PGU201 · Room 250A</small></div>

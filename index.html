@@ -709,8 +709,8 @@ function crewProgress(aid,ph){ // headline + what is still pending, for the big 
   return {pill,line:line?`<div class="cpend">${line}</div>`:''};
 }
 const stageDots=(aid,cur)=>`<div class="sdots">${STAGES.map((ph,i)=>{const d=crewComplete(aid,ph,S.work[aid]||{});return `<span class="${d?'d':''}${ph===cur?' c':''}"><i>${d?'✓':i+1}</i>${{ara:'Risk',rcm:'RCM',operate:'Operate',plan:'Plan',schedule:'Sched.',execute:'Execute'}[ph]}</span>`}).join('')}</div>`;
-const ST={turn:['Working','#C8322C','#fff'],wait:['Waiting','#D9A23B','#111'],done:['Submitted ✓','#5E9E78','#0d1a12'],coach:['Coaching','#3A3A3E','#D9D9DB'],open:['Open seat','transparent','#8A8A8D']};
-const chip=(aid,r,ph,w,me)=>{let st=roleStatus(aid,r,ph,w).s;if(st!=='coach'&&st!=='done'&&!holders(aid,r).length)st='open';const c=ST[st];return `<span class="stc" style="background:${c[1]};color:${c[2]};${st==='open'?'border:1px dashed #6f7073':''}">${me&&st==='turn'?'Your turn':c[0]}</span>`};
+const ST={turn:['Working','#C8322C','#fff'],wait:['Waiting','#D9A23B','#111'],done:['Submitted ✓','#5E9E78','#0d1a12'],coach:['Coaching','#3A3A3E','#D9D9DB'],open:['Open seat','transparent','#8A8A8D'],away:['Away','transparent','#D9A23B']};
+const chip=(aid,r,ph,w,me)=>{let st=roleStatus(aid,r,ph,w).s;if(st!=='coach'&&st!=='done'&&!me&&!holders(aid,r).length&&!isBot(aid,r))st=Object.values(S.players).some(q=>q.c===aid&&q.r===r)?'away':'open';const c=ST[st];return `<span class="stc" style="background:${c[1]};color:${c[2]};${st==='open'||st==='away'?'border:1px dashed '+(st==='away'?'#D9A23B':'#6f7073'):''}">${me&&st==='turn'?'Your turn':c[0]}</span>`};
 function closeRounds(){ // when the facilitator moves on, finished answers count as submitted
   const cur=PH[S.phase][0],ci=STAGES.indexOf(cur),upto=cur==='control'?STAGES.length:ci<0?0:ci;
   STAGES.slice(0,upto).forEach(ph=>active().forEach(a=>{const w=S.work[a.id]||(S.work[a.id]={});Object.keys(TASKS[ph]).forEach(r=>{if(isDone(w,ph,r))return;const T=TASKS[ph][r],n=T.n(w,a.id);if(n[0]>0&&n[0]>=(T.min||n[1])){w.done=w.done||{};w.done[ph]=w.done[ph]||{};w.done[ph][r]=2}})}));
@@ -749,7 +749,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b88';
+const BUILD='b89';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1389,8 +1389,10 @@ function fbPeers(){onPeersChange({peers:Object.values(fbPlayers).map(j=>{try{ret
 function fbCalc(){const now=Date.now(),mine=PID+view,live=Object.keys(fbScreens).filter(k=>k!==mine&&now-(fbSeen[k]||0)<13000).map(k=>(fbScreens[k]||{}).view);
   const c=live.includes('show');if(c!==showSeen){showSeen=c;render()}
   leadCalc();
-  if(isLeader()&&fbAdopted){fbPeers();let ch=false;const now2=Date.now();Object.entries(S.players).forEach(([id,q])=>{if(plSeen[id]===undefined)plSeen[id]=now2;const aw=now2-plSeen[id]>100000;if(!!q.aw!==aw){if(aw)q.aw=1;else delete q.aw;ch=true}});if(ch)commit()}}
-const plSeen={};
+  if(isLeader()&&fbAdopted){fbPeers();let ch=false;const now2=Date.now();Object.entries(S.players).forEach(([id,q])=>{if(plSeen[id]===undefined)plSeen[id]=now2;const aw=now2-plSeen[id]>AWAY_MS;if(!!q.aw!==aw){if(aw)q.aw=1;else delete q.aw;ch=true}});if(ch)commit()}}
+const plSeen={},plBeat={};
+const AWAY_MS=+(localStorage.getItem('rraway')||0)||150000,BEAT_MS=Math.min(25000,AWAY_MS/4);
+function plTouch(k,d){const m=/"n":(\d+)/.exec(typeof d==='string'?d:JSON.stringify(d||''));const n=m?m[1]:'?';if(plBeat[k]!==n){plBeat[k]=n;plSeen[k]=Date.now()}}
 const claim=()=>fbPut('leader',{id:myId(),t:Date.now()});
 let forceAdopt=false;
 function takeLead(){leadRec={id:myId(),t:Date.now()};leadKnown=true;iLead=true;fbAdopted=true;claim();S.v+=10;fbPeers();leadCalc();commit()}
@@ -1408,7 +1410,7 @@ function fbConnect(){
   setInterval(fbPoll,5000);setInterval(()=>fbWatch(false),15000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){lastContact=Date.now();fbWatch(true);fbPoll();if(view==='play')sendPresence()}});
   addEventListener('online',()=>{fbWatch(true);fbPoll()});
-  if(view==='play')setInterval(()=>{if(!document.hidden&&me.crew&&me.role)sendPresence()},30000);
+  if(view==='play')setInterval(()=>{if(me.crew&&me.role)sendPresence()},BEAT_MS);
   if(view==='play')setInterval(()=>{const off=Date.now()-lastContact>25000;if(off!==wasOff){wasOff=off;renderPlay()}},4000);
   if(view==='play'){sendPresence();return}
   if(view==='cards')return;
@@ -1418,7 +1420,7 @@ function fbConnect(){
   fbListen('leader',(p,d)=>{if(p!=='/')return;leadRec=d;leadKnown=true;leadCalc()});
   setInterval(()=>{if(iLead&&canLead())claim()},8000);
   let first=true;fbListen('cmd',(p,d)=>{if(first){first=false;try{doneCmd.add(JSON.parse(d).id)}catch(e){}return}if(typeof d==='string'&&isLeader()){try{takeCmd(JSON.parse(d))}catch(e){}}});
-  fbListen('players',(p,d)=>{if(p==='/'){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);Object.assign(fbPlayers,d||{})}else{const k=p.split('/')[1];if(d==null)delete fbPlayers[k];else{fbPlayers[k]=d;plSeen[k]=Date.now()}}if(p==='/')Object.keys(fbPlayers).forEach(k=>plSeen[k]=Date.now());if(isLeader()&&fbAdopted)fbPeers()});
+  fbListen('players',(p,d)=>{if(p==='/'){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);Object.assign(fbPlayers,d||{})}else{const k=p.split('/')[1];if(d==null)delete fbPlayers[k];else{fbPlayers[k]=d;plTouch(k,d)}}if(p==='/')Object.keys(fbPlayers).forEach(k=>plTouch(k,fbPlayers[k]));if(isLeader()&&fbAdopted)fbPeers()});
 
 }
 async function connect(){
@@ -1742,7 +1744,7 @@ function achievements(aid){
 }
 let seenAch=null,prevScore={},prevTrip={},lastScene=-1,lastKey='';
 const seenPl={},joinT={};
-function localReset(){seenAch={};prevScore={};prevTrip={};[seenPl,joinT,typeof plSeen==='object'?plSeen:{}].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));spKey='';lastKey='';lastDeb='';prevPh=-1;const t=$('toasts');if(t)t.innerHTML='';const c=$('cele');if(c)c.classList.remove('on')}
+function localReset(){seenAch={};prevScore={};prevTrip={};[seenPl,joinT,typeof plSeen==='object'?plSeen:{},typeof plBeat==='object'?plBeat:{}].forEach(o=>Object.keys(o).forEach(k=>delete o[k]));spKey='';lastKey='';lastDeb='';prevPh=-1;const t=$('toasts');if(t)t.innerHTML='';const c=$('cele');if(c)c.classList.remove('on')}
 function gameFeel(){
   const firstRun=seenAch===null;if(firstRun)seenAch={};
   const fresh=[];Object.entries(S.players).forEach(([id,q])=>{const k=id+q.c+q.r;if(!seenPl[k]){seenPl[k]=1;if(!firstRun){fresh.push(q);joinT[id]=Date.now()}}});

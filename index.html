@@ -490,14 +490,22 @@ b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color
 .opts button.on{background:var(--red);color:#fff;font-weight:600}
 .opts button[disabled]{opacity:.35}
 /* one-tap actions: red means "your move", green means done. Choices keep the tile and scale styles. */
-.opts button.act{display:inline-flex;align-items:center;justify-content:center;background:var(--red);color:#fff;font-weight:600;min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid transparent;box-shadow:0 3px 0 var(--deep),0 8px 16px -8px rgba(200,50,44,.75)}
-.opts button.act:active{transform:translateY(2px) scale(.98);box-shadow:0 1px 0 var(--deep)}
-.opts button.act.on{background:#2F8F5B;color:#fff;box-shadow:0 3px 0 #1F6A41}
+.opts button.act,.bkb button.act{display:inline-flex;align-items:center;justify-content:center;background:var(--red);color:#fff;font-weight:600;min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid transparent;box-shadow:0 3px 0 var(--deep),0 8px 16px -8px rgba(200,50,44,.75)}
+.opts button.act:active,.bkb button.act:active{transform:translateY(2px) scale(.98);box-shadow:0 1px 0 var(--deep)}
+.opts button.act.on,.bkb button.act.on{background:#2F8F5B;color:#fff;box-shadow:0 3px 0 #1F6A41}
 .opts button.act.opt:not(.on){background:transparent;color:var(--ink);border-color:var(--red);box-shadow:none}
 .opts button.act.on.warn{background:var(--amb);color:#111;box-shadow:0 3px 0 #8A6414}
 .opts button.act[aria-disabled]{box-shadow:none;cursor:default}
 .wzb .opts button.act{flex:1 1 auto;min-width:58%}
 .chk button.mine:not(.on):not(.blk){border:1.5px solid var(--red);background:rgba(200,50,44,.14);color:var(--ink);font-weight:600}
+/* answers: a red outline means "pick one"; the one you picked turns green */
+.opts:not(.scale) button:not(.act):not(.on):not([aria-disabled]):not([disabled]),.bkb button:not(.act):not(.on),.tile:not(.on){border:2px solid var(--red)}
+.opts button.on:not(.act),.bkb button.on:not(.act),.tile.on,.tile.pr-P2.on,.tile.pr-P3.on,.tile.pr-NONE.on{background:#2F8F5B;color:#fff;border:2px solid #2F8F5B;font-weight:600}
+.opts.scale button:not(.on){border:2px solid var(--red);border-bottom:5px solid var(--sc)}
+.opts.scale button.on{background:#2F8F5B;color:#fff;border:2px solid #2F8F5B;border-bottom:5px solid var(--sc);box-shadow:0 6px 14px -6px #2F8F5B}
+.tile.on .ic,.tile.pr-P1.on .ic,.tile.pr-P2.on .ic,.tile.pr-P3.on .ic{color:#fff}
+.exd button{border:1.5px solid #2F8F5B;background:rgba(47,143,91,.16)}
+body.th-funny .opts button.on:not(.act),body.th-funny .tile.on{background:#2F8F5B;box-shadow:none}
 body.th-funny .opts button.act.on{background:#2F8F5B;box-shadow:0 3px 0 #1F6A41}body.th-funny .opts button.act.on.warn{background:var(--amb)}
 .ev{border-left:3px solid var(--amb);background:var(--c3);border-radius:6px;padding:8px 10px;margin-top:8px;font-size:14px}
 .ev b{color:var(--ink);display:block;font-size:13px}
@@ -749,7 +757,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b89';
+const BUILD='b90';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';

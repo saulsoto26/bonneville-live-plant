@@ -1,0 +1,19 @@
+{
+  "id": "bfp-1a",
+  "asset": "BFP-1A · HP boiler feed pump",
+  "failureMode": "Thrust bearing wear (outboard bearing vibration 0.32 in/s, alert 0.30 in/s)",
+  "request": {
+    "model": "gen4.5",
+    "ratio": "1280:720",
+    "duration": 5,
+    "promptText": "Photorealistic industrial film shot inside a modern combined-cycle power plant at night. A large horizontal multistage high-pressure boiler feed pump on a heavy steel baseplate: thick cylindrical forged-steel barrel casing, bearing housings at both ends, a closed coupling guard, and a large electric motor in line with the pump. Insulated suction and discharge pipes with bolted flanges, small lube-oil lines running to the bearings. The camera starts on the whole pump train and pushes in slowly and steadily toward the outboard bearing housing at the free end of the pump, which trembles with a fine, fast, barely visible vibration. A thin film of oil shivers on the housing. Everything else is still. Cool overhead industrial light, warm amber accent on the bearing housing, clean concrete floor, shallow depth of field, realistic metal texture. Tense, quiet mood. No people, no text, no logos, no smoke, no fire, no sparks."
+  },
+  "review": [
+    "One horizontal pump and one electric motor, in line on the same baseplate",
+    "Closed coupling guard; no exposed rotating shaft",
+    "Bearing housing at the free end of the pump, not in the middle of the casing",
+    "Pipes connect to the pump with flanges; none end in the air",
+    "Vibration is subtle: the casing does not bend, jump or change shape",
+    "No fire, smoke, sparks, people, invented text or logos"
+  ]
+}

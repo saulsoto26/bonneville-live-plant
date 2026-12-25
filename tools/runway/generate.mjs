@@ -23,7 +23,7 @@ if (req.promptText.length > 1000) stop(`Prompt is ${req.promptText.length} chara
 const client = new RunwayML();
 
 async function check() {
-  const { models } = await client.modelCatalog.list();
+  const { models } = await client.modelCatalog.list({ includePrice: 'true' });
   const e = models.flatMap((m) => m.entries)
     .find((x) => x.requestName === req.model && x.path.endsWith('/text_to_video'));
   if (!e) stop(`${req.model} is not available to this API key for text to video.`);

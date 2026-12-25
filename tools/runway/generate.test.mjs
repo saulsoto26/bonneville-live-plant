@@ -23,7 +23,7 @@ async function run(args, { status = 'SUCCEEDED', key = 'test', drop = false } = 
     if (q.url.startsWith('/v1/tasks/')) return json({ id: 'task-1', status, createdAt: '2026-12-25T00:00:00Z',
       ...(status === 'FAILED' ? { failure: 'Bad input', failureCode: 'X.1' } : { output: [`http://127.0.0.1:${srv.address().port}/clip.mp4`] }) });
     if (q.method === 'GET' && /catalog|models/.test(q.url)) return json({ schemaVersion: 1, ungroupedEntries: [], models: [{ id: 'm', name: 'm', medium: 'video',
-      entries: [{ path: '/v1/text_to_video', requestName: 'gen4.5', state: 'available', price: { credits: 7, unit: 'credits_per_second' } }] }] });
+      entries: [{ path: '/v1/text_to_video', requestName: 'gen4.5', state: 'available', ...(q.url.includes('includePrice=true') && { price: { credits: 7, unit: 'credits_per_second' } }) }] }] });
     r.statusCode = 404; r.end();
   });
   await new Promise((ok) => srv.listen(0, '127.0.0.1', ok));

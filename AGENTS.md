@@ -1,0 +1,41 @@
+# Working on this repository
+
+Static workshop game (GitHub Pages) for a live event on January 18, 2027. **`main` is the live game**: every merge publishes.
+
+## Who does what
+
+| Who | Does |
+|---|---|
+| Saúl | Decides, checks technical accuracy, runs Runway, merges |
+| Claude | Writes prompts and code on a branch, processes clips, opens the pull request |
+| Codex | Reviews every pull request: code, technical content of prompts, regressions. May propose fixes on its own branch |
+| Runway | Makes images and clips from `tools/runway/shots.md`. Saúl starts it |
+
+## How work moves
+
+1. Claude adds or changes a shot in `tools/runway/shots.md` and opens a pull request.
+2. Codex reviews it. Findings are answered or fixed before any credits are spent.
+3. Saúl makes the still image, then the video, in Runway.
+4. Claude checks the clip, prepares it for the web and wires it into the game in a new pull request.
+5. Codex reviews. Saúl tests and merges.
+
+One branch per piece of work. Two agents never push to the same branch.
+
+## Rules
+
+- Never commit to `main` directly and never merge. Saúl merges.
+- Never run `generate`, locally or in Actions: it spends credits.
+- Never put an API key in the repository. It is public.
+- Small changes only. Keep existing screens, texts and formats unless the task says otherwise.
+- Never test against the live Firebase database. Block external requests or set `localStorage.rrfb` to a local mock.
+- Product text is in English. Raise `BUILD` in `index.html` when the game changes.
+- Equipment data (tags, readings, limits) comes from `ASSETS` in `index.html`. Clips and captions must match it.
+
+## Review checklist for clips (`CLIPS` in `index.html`)
+
+- If the file is missing or slow, the crew board appears as always.
+- Plays only on `#stage` and `#show`, only in round 1, once per game. Phones never download it.
+- The caption repeats the reading in `ASSETS` exactly.
+- File under 6 MB, H.264, no audio track, labeled as AI-generated.
+
+Run `npm test` in `tools/runway` when changing that folder. It uses a fake server and costs nothing.

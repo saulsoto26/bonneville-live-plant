@@ -5,7 +5,7 @@ Each shot is made in two steps in the Runway app: first the **still image**, cor
 | Shot | Asset | Reading in the caption | State |
 |---|---|---|---|
 | 1 | BFP-1A | Outboard bearing vibration 0.32 in/s · alert 0.30 in/s | In the game (b97) |
-| 2 | GT-1 | Exhaust temperature spread 46°F · limit 40°F | Prompt in review |
+| 2 | GT-1 | Exhaust temperature spread 46°F · limit 40°F | In the game (b98) |
 | 3 | HRSG-1 | Makeup-water flow +35% against baseline · limit +15% | Prompt in review |
 | 4 | GSU-2 | Acetylene 4 ppm · limit 1 ppm | Prompt in review |
 
@@ -18,6 +18,10 @@ Image:
 ```
 Photorealistic industrial film still, 16:9, inside the acoustic enclosure of a heavy-duty 250 MW gas turbine in a modern power plant at night. Side three-quarter view of the turbine casing: a large horizontal split steel casing with a bolted flange line, and a ring of identical can-type combustors evenly spaced around it, each with a bolted round end cover and one fuel-gas pipe from a common ring manifold. Behind them the casing widens into the insulated exhaust section. Heavy support legs on a steel base. Clean grated walkway with handrails. Cool overhead industrial light, warm amber accent on the combustor nearest the camera. Realistic metal texture, shallow depth of field. All covers closed. No visible flame, no glow, no smoke, no aircraft engine, no fan blades, no people, no text, no logos.
 ```
+
+Correction that was needed (image version 2): remove the two large combustors that appeared outside the ring, keep one single ring of equal combustors, and remove every open-ended tube.
+
+Fixed after the video, without credits: water droplets appeared on the casing in the close-up. A running turbine casing is hot and dry. For the next shots add "all surfaces dry, no water droplets, no condensation" to the video prompt.
 
 Check: heavy-duty industrial turbine, not a jet engine · combustors identical, evenly spaced, closed · every fuel pipe connects at both ends · no flame outside the casing.
 
@@ -51,6 +55,7 @@ Replace TARGET: shot 2 "the combustor lit in amber", shot 3 "the pipe bends lit 
 Animate this image as the exact first frame. 8 seconds, 16:9, one single take, no audio. Tell me the credit cost and wait for my approval before you generate.
 Camera: one slow, smooth, continuous push-in toward TARGET, ending in a medium close-up, then hold still for the last 2 seconds. No cuts, no orbit, no shake.
 All equipment stays completely still and rigid. Keep every bolt, pipe and flange unchanged. Nothing opens, rotates, bends, appears or disappears. Keep the lighting constant.
+All surfaces dry: no water droplets, no condensation.
 No people, no text, no logos, no smoke, no steam, no fire, no sparks, no leaks.
 ```
 

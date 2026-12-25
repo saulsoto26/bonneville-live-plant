@@ -4,7 +4,7 @@ Generates short clips for the workshop **before** the event, from GitHub or your
 
 ## From a phone (GitHub Actions)
 
-1. Once: in the repository, **Settings > Secrets and variables > Actions > New repository secret**. Name `RUNWAYML_API_SECRET`, value: the Runway key.
+1. Once: in the repository, **Settings > Secrets and variables > Actions > New repository secret**. Name `BONNEVILLE`, value: the Runway key.
 2. **Actions > Runway clip > Run workflow**. Choose `check` (free) or `generate` (ONE paid take).
 3. Open the finished run: the summary shows the result and the clip is under **Artifacts**.
 

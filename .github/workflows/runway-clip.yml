@@ -42,7 +42,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Run
         env:
-          RUNWAYML_API_SECRET: ${{ secrets.RUNWAYML_API_SECRET }}
+          RUNWAYML_API_SECRET: ${{ secrets.BONNEVILLE }}
           ACTION: ${{ inputs.action }}
           CLIP: ${{ inputs.clip }}
           TASK_ID: ${{ inputs.task_id }}

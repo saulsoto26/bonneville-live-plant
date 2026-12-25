@@ -1,0 +1,66 @@
+name: Runway clip
+
+# Started by hand only. "check" is free. "generate" creates ONE paid take.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "check = free · generate = uses Runway credits · resume = download a paid take again"
+        type: choice
+        options: [check, generate, resume]
+        default: check
+      clip:
+        description: "Clip"
+        type: choice
+        options: [bfp-1a]
+        default: bfp-1a
+      task_id:
+        description: "Task ID (only for resume)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: runway-clip
+  cancel-in-progress: false
+
+jobs:
+  clip:
+    # Re-running an old "generate" run would charge again, so only first attempts are allowed.
+    if: github.actor == github.repository_owner && (inputs.action != 'generate' || github.run_attempt == 1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: tools/runway
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: npm ci --ignore-scripts
+      - name: Run
+        env:
+          RUNWAYML_API_SECRET: ${{ secrets.BONNEVILLE }}
+          ACTION: ${{ inputs.action }}
+          CLIP: ${{ inputs.clip }}
+          TASK_ID: ${{ inputs.task_id }}
+        run: |
+          case "$ACTION" in
+            generate) set -- --yes ;;
+            resume)   set -- "$TASK_ID" ;;
+            *)        set -- ;;
+          esac
+          code=0
+          node generate.mjs "$ACTION" "$CLIP" "$@" > run.log 2>&1 || code=$?
+          cat run.log
+          { echo '```'; cat run.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"
+      - uses: actions/upload-artifact@v7
+        if: success() && inputs.action != 'check'
+        with:
+          name: ${{ inputs.clip }}
+          path: tools/runway/out/*.mp4
+          if-no-files-found: error
+          retention-days: 14

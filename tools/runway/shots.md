@@ -7,7 +7,7 @@ Each shot is made in two steps in the Runway app: first the **still image**, cor
 | 1 | BFP-1A | Outboard bearing vibration 0.32 in/s · alert 0.30 in/s | In the game (b97) |
 | 2 | GT-1 | Exhaust temperature spread 46°F · limit 40°F | In the game (b98) |
 | 3 | HRSG-1 | Makeup-water flow +35% against baseline · limit +15% | In the game (b99) |
-| 4 | GSU-2 | Acetylene 4 ppm · limit 1 ppm | Prompt in review |
+| 4 | GSU-2 | Acetylene 4 ppm · limit 1 ppm | In the game (b100) |
 
 Same look in all: night, cool overhead light, one warm amber accent on the part that matters, no people, no text.
 
@@ -46,8 +46,12 @@ Check: every riser goes from casing to drum, none ends in the air · one drum in
 Image:
 
 ```
-Photorealistic industrial film still, 16:9, outdoor generator step-up transformer at a power plant on a cold clear winter night. One very large oil-filled power transformer on a concrete pad inside a low oil-containment curb: rectangular welded steel tank with vertical stiffeners, three tall porcelain high-voltage bushings on top, a horizontal cylindrical oil conservator above one end, and radiator banks with cooling fans along the side. A concrete fire wall beside it. At the bottom of the tank wall, facing the camera, a small closed oil-sampling valve with a capped fitting. Cool overhead light, warm amber accent on the sampling valve and the tank wall around it. Clean gravel, thin frost. Realistic painted metal. No oil leak, no smoke, no fire, no sparks, no electric arcs, no people, no text, no logos.
+Photorealistic industrial film still, 16:9, outdoor generator step-up transformer at a power plant on a cold clear winter night. One very large oil-filled power transformer on a concrete pad inside a low oil-containment curb: rectangular welded steel tank with vertical stiffeners, three tall porcelain high-voltage bushings on top, each with its own overhead conductor leaving through the top of the frame, a horizontal cylindrical oil conservator above one end, and radiator banks with cooling fans along the side. A concrete fire wall beside it. At the bottom of the tank wall, facing the camera, a small closed oil-sampling valve with a capped fitting. Cool overhead light, warm amber accent on the sampling valve and the tank wall around it. Clean gravel, thin frost. Realistic painted metal. No oil leak, no smoke, no fire, no sparks, no electric arcs, no people, no text, no logos.
 ```
+
+Corrections that were needed (image version 2): connect the bushings to conductors (the first image looked out of service), remove a cloud that looked like smoke, and clean dark streaks from the conservator. The prompt above already includes the conductors.
+
+The camera move was made from the approved still image, with depth, instead of a Runway video: nothing moves in this shot, so it cost no video credits. Worth considering for any shot of equipment at rest.
 
 Check: exactly three high-voltage bushings, equal and vertical · one conservator · radiators joined to the tank · no arcs, oil or smoke · no second transformer.
 

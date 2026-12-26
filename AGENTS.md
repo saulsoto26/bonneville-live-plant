@@ -58,3 +58,9 @@ Test facilitator features with the real buttons, starting from **Go** in the run
 ## Plant output
 
 `plantMW` in `index.html` gives the net MW for any set of tripped assets. Never add up the losses of each asset: A, B and C share train 1. Run `node --test tests/plant-model.test.mjs` after changing it. Direct losses, MWh, costs and scores per crew are separate and come from `ASSETS`.
+
+## Phones (`#play`)
+
+- `playFocus` keeps the screen on what needs an answer: the open step on your turn, the top after Submit, while waiting or coaching. It never moves the page while someone types, and only moves on a new round, status or step.
+- During a round the crew card shows only the characters who play it. "See crew" opens the full list; it closes again on the next round. Pending work from earlier rounds stays visible to its owner.
+- On phones the open step comes right after the status, and Submit right after the step.

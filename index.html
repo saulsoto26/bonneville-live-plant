@@ -629,6 +629,10 @@ body.th-funny input,body.th-funny select{background:rgba(20,8,50,.7)}
 .stc{display:inline-block;font:600 11.5px Poppins;padding:3px 9px;border-radius:12px;white-space:nowrap;vertical-align:middle}
 .crs{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.crs:first-of-type{border-top:0}
 .crs svg{width:28px;height:32px;flex:none}.crs>div{flex:1;min-width:0}.crs b{display:block;color:var(--ink);font-size:14px}.crs span{font-size:12px;color:var(--mu)}
+.crh{display:flex;align-items:center;justify-content:space-between;gap:10px}.crw .crh h3{margin:0}.crt{flex:none;background:var(--c3);color:var(--ink);border-radius:999px;padding:0 14px;min-height:44px;font:600 13px Poppins,sans-serif}
+.crw{padding:8px 14px 10px}.crn{display:flex;gap:6px;margin-top:4px}.crm{flex:1 1 0;min-width:0;text-align:center}.crm svg{display:block;width:24px;height:28px;margin:0 auto}.crm b{display:block;font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.crm .stc{font-size:11px;padding:2px 7px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* phones: the open step comes right after the status; the round context moves below Submit */
+@media(max-width:959px){.pgrid{display:flex;flex-direction:column}.pgrid>.pl,.pgrid>.pr{display:contents}.pgrid .rcq,.pgrid .ran,.pgrid .wz~[data-ex]{order:1}.pgrid>.pb{order:2}}
 .crs.me{background:rgba(255,255,255,.04);border-radius:8px;padding-inline:6px}
 .locked{pointer-events:none;opacity:.55;filter:saturate(.6)}
 .subm{display:flex;align-items:center;gap:12px;justify-content:space-between;border:2px solid var(--line)}.subm b{display:block;color:var(--ink)}.subm span{font-size:13px;color:var(--mu)}
@@ -765,7 +769,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b104';
+const BUILD='b105';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -2114,7 +2118,7 @@ function wizard(html,key,aid){
 function wzClick(v){if(!wz.key)return;clearTimeout(wz.tm);wz.fx=null;const o=wz.i;
   if(v==='rev'){wz.rev=!wz.rev;renderPlay();return}
   if(v==='next'){wz.seen[wz.i]=1;wz.was[wz.i]=true;wz.i++}else if(v==='back')wz.i=Math.max(0,wz.i-1);else wz.i=Math.max(0,+v||0);
-  wz.dir=wz.i<o?-1:1;renderPlay();const e=document.querySelector('.wz');if(e&&e.getBoundingClientRect().top<0)e.scrollIntoView({block:'start',behavior:'smooth'})}
+  wz.dir=wz.i<o?-1:1;renderPlay()}
 
 /* ======================= WORKSPACE (phone + facilitator) ======================= */
 function workspace(aid,role,ph,w,inp){
@@ -2369,7 +2373,10 @@ function crewPanel(part,wIn,ph,myRole){
   const nameOf=id=>{const q=S.players[id];return q?(q.n||ROLES[q.r].n):'teammate'};
   const chat=(w.chat||[]).filter(m=>!m.to||m.to===PID||m.f===PID).map(m=>m.g?`<div class="msg gst">${m.f===PID?'You '+(m.g==='thanks'?'thanked ':'popped up on the screen of ')+esc(nameOf(m.to)):esc(m.w||ROLES[m.r].n)+(m.g==='thanks'?' says thanks 🙌':' is waiting for you 👀')}</div>`:`<div class="msg ${m.f===PID?'mine':''}">${m.f!==PID&&S.players[m.f]?`<button class="gbtn sm" data-g="thanks" data-to="${esc(m.f)}">🙌 Thanks</button>`:''}<b>${esc(m.w||ROLES[m.r].n)} · ${ROLES[m.r]?ROLES[m.r].s:''}${m.to?' → '+esc(m.to===PID?'you':nameOf(m.to))+' (private)':''}</b>${esc(m.t)}</div>`).join('')||'<p class="note" style="margin:0">No messages yet.</p>';
   const others=mates.filter(([id])=>id!==PID);
-  const crewCard=`<div class="card"><h3>Your crew · ${esc(AS[aid].tag)}${TASKS[ph]&&crewComplete(aid,ph,w)?' <span class="stc" style="background:#5E9E78;color:#0d1a12">Round complete ✓</span>':''}</h3>${seats}${ads.length?`<p class="note">Advisors: ${ads.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')).join(', ')}</p>`:''}<p class="note" style="margin-bottom:2px">Stages completed by your crew</p>${stageDots(aid,ph)}${(()=>{const cur=PH[S.phase][0],pd=pendingDetail(aid,closedN(cur));if(!pd)return '';const mine=STAGES.slice(0,closedN(cur)).filter(x=>!crewComplete(aid,x,w)&&CORE[x].includes(myRole)&&x!==ph);return `<div class="cpend"><b>Still pending from earlier rounds</b>${pd}${mine.map(x=>`<button class="btn p" style="width:100%;margin-top:8px" data-ph="${x}">Complete ${SNAME[x]} now</button>`).join('')}</div>`})()}</div>`;
+  const cmp=!!TASKS[ph],full=!cmp||crewOn,rdone=cmp&&crewComplete(aid,ph,w);
+  const now=cmp?RK.filter(k=>TASKS[ph][k]).map(k=>{const q=mates.filter(([,q])=>q.r===k),mine=q.some(([id])=>id===PID);return `<div class="crm ${mine?'me':''}"><svg viewBox="-20 -16 40 46">${person(0,0,k,AS[aid].cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg><b>${mine?'You':q.length?esc(q[0][1].n||'No name'):({su:'Supervisor',re:'Reliability'}[k]||ROLES[k].n)}</b>${chip(aid,k,ph,w,mine)}</div>`}).join(''):'';
+  const cur=PH[S.phase][0],pd=pendingDetail(aid,closedN(cur)),mineP=pd?STAGES.slice(0,closedN(cur)).filter(x=>!crewComplete(aid,x,w)&&CORE[x].includes(myRole)&&x!==ph):[];
+  const crewCard=`<div class="card crw"><div class="crh"><h3>${cmp&&!crewOn?'Playing this round':'Your crew · '+esc(AS[aid].tag)}${rdone?' <span class="stc" style="background:#5E9E78;color:#0d1a12">Round complete ✓</span>':''}</h3>${cmp?`<button class="crt" data-crewon="1" aria-expanded="${crewOn}">${crewOn?'Hide crew ▴':'See crew ▾'}</button>`:''}</div>${full?`${seats}${ads.length?`<p class="note">Advisors: ${ads.map(([id,q])=>esc(q.n||'No name')+(id===PID?' (you)':'')).join(', ')}</p>`:''}<p class="note" style="margin-bottom:2px">Stages completed by your crew</p>${stageDots(aid,ph)}`:`<div class="crn">${now}</div>`}${pd&&(full||mineP.length)?`<div class="cpend"><b>Still pending from earlier rounds</b>${full?pd:''}${mineP.map(x=>`<button class="btn p" style="width:100%;margin-top:8px" data-ph="${x}">Complete ${SNAME[x]} now</button>`).join('')}</div>`:''}</div>`;
   if(part===1)return crewCard;
   if(part===2)return `<div class="card"><h3>What your crew has answered</h3>${crewSummary(aid)}</div>`+chatCard();
   return crewCard+chatCard();
@@ -2380,7 +2387,21 @@ function crewPanel(part,wIn,ph,myRole){
 }
 function sendChat(){const el=$('chatin');if(!el)return;const t=el.value.trim();if(!t)return;el.value='';inp.msg={t:t.slice(0,140),n:Date.now(),f:PID,to:($('chatto')||{}).value||''};ptoast('Message sent');seq++;sendPresence();
   const lg=$('chatlog');if(lg){lg.insertAdjacentHTML('beforeend',`<div class="msg mine" style="opacity:.6"><b>Sending…</b>${esc(t)}</div>`);lg.scrollTop=lg.scrollHeight}}
-let piOpen=false;
+let piOpen=false,crewOn=false,crewAt='';
+// keep the phone on the part that needs an answer: the open step on your turn, the top when you submit, wait or coach
+let fcKey='',fcStep='',fcSt='',fcTouch=0;
+['touchstart','wheel'].forEach(n=>addEventListener(n,()=>{fcTouch=Date.now()},{passive:true}));
+function playFocus(st){
+  const key=[S.ep,S.phase,localPh,!!S.learn,!!S.intro,me.crew,me.role,st].join('|'),step=wz.key+'|'+wz.i,turn=st==='turn'&&!S.learn&&!S.intro;
+  const nk=key!==fcKey,ns=turn&&step!==fcStep;if(nk&&turn&&fcSt==='wait')ptoast('It is your turn');
+  fcKey=key;fcStep=step;fcSt=st;if(!nk&&!ns)return;
+  const go=smooth=>{
+    if(view!=='play'||fcKey!==key||/^(INPUT|SELECT|TEXTAREA)$/.test((document.activeElement||{}).tagName||''))return;
+    const e=turn&&(document.querySelector('#play .pr .wz')||document.querySelector('#play .pr>.card:not(.helpc)'));let y=0;
+    if(e){const b=e.getBoundingClientRect();if(b.top>=0&&b.bottom<=innerHeight)return;y=Math.max(0,b.top+scrollY-8)}
+    if(Math.abs(y-scrollY)>4)scrollTo({top:y,behavior:smooth?'smooth':'auto'})};
+  const t0=Date.now();setTimeout(()=>go(true),30);
+  setTimeout(()=>{if(fcTouch<=t0&&(!turn||fcStep===step))go(false)},900)} // the page may have changed height meanwhile; never fight a finger
 let TH='dark';try{TH=localStorage.getItem('rrth')||'dark'}catch(e){}if(!['dark','light','funny'].includes(TH))TH='dark';
 function applyTheme(){document.body.classList.toggle('th-light',view==='play'&&TH==='light');document.body.classList.toggle('th-funny',view==='play'&&TH==='funny')}
 function renderPlay(){
@@ -2437,12 +2458,13 @@ function renderPlay(){
   if(ph==='intro'&&live){P.innerHTML=head+offB()+`<div class="card" style="text-align:center;padding:30px 16px"><span class="phase">Opening</span><h1 style="font-size:32px;margin-top:12px">${PLANT}</h1><p>750 MW · demand 742 MW this week.<br>Eyes on the big screen.</p></div>`+crewPanel(0,myW(),'intro')+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p>`;return}
   let tabs='';
   if(!live)tabs=`<div class="tabs">${PH.map(p=>`<button data-ph="${p[0]}" class="${p[0]===ph?'on':''}">${p[1]}</button>`).join('')}</div><p class="note">Not connected to the big screen: follow the facilitator and pick the round here. Show your result to the facilitator.</p>`;
-  const rc=RC[ph];
+  const rc=RC[ph];if(crewAt!==ph){crewAt=ph;crewOn=false}
   const wN=myW(role);let stN=roleStatus(me.crew,role,ph,wN);if(stN.s==='done'&&wN.done[ph][role]!==1)stN={s:'turn',n:stN.n,T:stN.T,can:true};
   const wsN=workspace(me.crew,role,ph,wN);gestureTick(S.work[me.crew]||{},ph,role);
   const late=live&&localPh&&localPh!==PH[S.phase][0]?`<div class="card" style="border:2px solid var(--amb)"><b style="color:var(--ink)">You are completing an earlier round: ${PH.find(p=>p[0]===ph)[1]}</b><p class="note" style="margin:4px 0 8px">The facilitator is on “${PH[S.phase][1]}”.</p><button class="btn" data-ph="">Back to the current round</button></div>`:'';
   const subN=!stN.T?'':stN.s==='done'?`<div class="card subm ok"><div><b>Submitted ✓</b><span>Your crew can see your answers.</span></div><button class="btn g" data-a="done" data-k="${ph}" data-v="0">Edit my answers</button></div>`:`<div class="card subm"><div><b>${stN.n[0]} of ${stN.n[1]} done</b><span>${stN.s==='wait'?'Waiting for your crewmate first.':stN.can?'Ready? Submit so your crew knows you finished.':'Finish your part to submit.'}</span></div><button class="btn p" data-a="done" data-k="${ph}" data-v="1" ${stN.can&&stN.s!=='wait'?'':'disabled'}>Submit</button></div>`;
-  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}<span id="pseg"></span></span>${tabs}`+late+(S.learn&&LR[ph]?`<div class="plrn"><small>What you just learned</small><b>${LR[ph].h}</b><ul>${LR[ph].p.map(x=>`<li>${x}</li>`).join('')}</ul><p><em>Back at your plant:</em> ${LR[ph].d}</p></div>`:'')+'<div class="pgrid"><div class="pl">'+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+(showSummary(PH[S.phase][0])&&!localPh?summaryCard():'')+crewPanel(1,wN,ph,role)+`${rc?`<div class="card" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+'</div><div class="pr">'+roleAnim(ph,role)+helpCard(me.crew,role,wN)+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wizard(wsN,ph+':'+role+':'+me.crew,me.crew))+subN+'</div><div class="pb">'+crewPanel(2,wN,ph)+'</div></div>'+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
+  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}<span id="pseg"></span></span>${tabs}`+late+(S.learn&&LR[ph]?`<div class="plrn"><small>What you just learned</small><b>${LR[ph].h}</b><ul>${LR[ph].p.map(x=>`<li>${x}</li>`).join('')}</ul><p><em>Back at your plant:</em> ${LR[ph].d}</p></div>`:'')+'<div class="pgrid"><div class="pl">'+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+(showSummary(PH[S.phase][0])&&!localPh?summaryCard():'')+crewPanel(1,wN,ph,role)+`${rc?`<div class="card rcq" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+'</div><div class="pr">'+roleAnim(ph,role)+helpCard(me.crew,role,wN)+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wizard(wsN,ph+':'+role+':'+me.crew,me.crew))+subN+'</div><div class="pb">'+crewPanel(2,wN,ph)+'</div></div>'+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
+  playFocus(stN.s);
 }
 
 /* ======================= HOST ======================= */
@@ -2676,6 +2698,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.role){if(!me.crew||t.disabled)return;me.role=t.dataset.role;me.name=(($('nm')||{}).value||me.name).trim();inp={};seq++;sendPresence();renderPlay();scrollTo(0,0);return}
   if(t.id==='switch'){me.role='';me.in=false;pick.role='';sendPresence();renderPlay();scrollTo(0,0);return}
   if(t.dataset.ph!==undefined){localPh=t.dataset.ph||null;renderPlay();scrollTo(0,0);return}
+  if(t.dataset.crewon){crewOn=!crewOn;renderPlay();return}
   if(t.dataset.pi){piOpen=!piOpen;renderPlay();return}
   if(t.dataset.th){TH=t.dataset.th;try{localStorage.setItem('rrth',TH)}catch(x){}renderPlay();ptoast(TH==='funny'?'Funny mode on 🎉':TH==='light'?'Light mode':'Dark mode');return}
   if(t.dataset.g){sendGesture(t.dataset.g,t.dataset.to);return}

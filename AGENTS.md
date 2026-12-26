@@ -53,3 +53,7 @@ Test facilitator features with the real buttons, starting from **Go** in the run
 - Opening clock: 5:42 AM, then 6:00 to 7:00 while demand climbs to 742 MW, 7:10 at the plant, 7:15 at the delivery. Trip night: 3:17 AM, then 3:25 when ST-1 has come down. Demand climbs "in under two hours".
 - GT-2 trip in the opening: 750 MW, then 500 (GT-2 gone), then about 375 (ST-1 has less steam). Cost: 375 MW × 31 h × $210/MWh = $2,441,250, a gross scenario estimate; always label it as an estimate on screen. The round exercises still use their own figures; do not change them without Saúl.
 - Homes stay lit after the GT-2 trip: the story is lost generation and the cost of replacement power, not a blackout.
+
+## Plant output
+
+`plantMW` in `index.html` gives the net MW for any set of tripped assets. Never add up the losses of each asset: A, B and C share train 1. Run `node --test tests/plant-model.test.mjs` after changing it. Direct losses, MWh, costs and scores per crew are separate and come from `ASSETS`.

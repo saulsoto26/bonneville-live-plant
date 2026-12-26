@@ -473,6 +473,8 @@ const SC=[
    camTo({x:40,y:300,w:1300},9000);later(4200,()=>{lights(.25,4000);sfx('whoosh')});
    whenFilm('city',()=>{Film.on('city',{fade:900,z:.34,zFrom:0,zMs:30000,lit:[.04,0],exp:[.8,9000,.6],snow:[1,0]});later(3600,()=>Film.set('city',{lit:[.42,4500]}))})},
  ()=>{base();amb({wind:.35,city:.5});setCam({x:40,y:300,w:1300});lights(.25);setHud({clock:'6:00 AM',temp:'−9°F',dem:[430,742,7000],out:[0,750],mar:1});
+   // the clock runs with the load: 742 MW at 7:00 AM, 78 minutes after 5:42. HUD and caption always show the same time
+   count($h('h-clock'),360,420,7000,m=>{const t=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' AM';cap.querySelector('.k').textContent=t;return t});
    later(7100,()=>{sfx('low');ovr.innerHTML=`<div class="mrg"><small>Available margin</small><b>8 MW</b><div class="mb"><i></i></div><span>742 MW demand · 750 MW capacity</span></div>`});
    lights(.95,6000);later(400,()=>sfx('whoosh'));
    caption('6:00 AM','Every furnace switches on at once.','Demand on one plant climbs from 430 to 742 MW in under two hours.',600);
@@ -481,7 +483,7 @@ const SC=[
      later(4600,()=>camTo({x:900,y:260,w:1500},5600));later(7600,()=>Film.off(2200))}
    else camTo({x:560,y:220,w:1500},8000)},
  // II · the plant
- ()=>{base();amb({wind:.25,hum:.5,city:.15});chapter('II','The plant');lights(.95);setCam({x:900,y:260,w:1500});setHud({clock:'6:04 AM',temp:'−9°F',dem:[0,742],out:[0,750]});
+ ()=>{base();amb({wind:.25,hum:.5,city:.15});chapter('II','The plant');lights(.95);setCam({x:900,y:260,w:1500});setHud({clock:'7:10 AM',temp:'−9°F',dem:[0,742],out:[0,750]});
    camTo({x:1950,y:230,w:1620},5200);later(300,()=>sfx('whoosh'));
    later(4300,()=>{amb({wind:.15,hum:.25,plant:.55});title('Wasatch Power Cooperative','Bonneville<br>Energy Center',[['750 MW','2×1 combined cycle'],['2012','in commercial operation'],['560,000','homes it keeps warm'],['#1','must-run unit in winter peaks']]);sfx('fanfare')})},
  ()=>{base();lights(.95);setCam(WIDE);setHud(null);

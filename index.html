@@ -447,11 +447,12 @@ b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color
 #host.full{width:100vw;border:0}
 #mon{position:fixed;top:0;left:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:#141414;z-index:1}
 /* on a phone the monitor is a few hundred pixels wide: lay the films out small and enlarge them, instead of painting 1600 x 900 three times over */
-#mon.ph>#cine,#mon.ph>#fin{inset:auto;left:0;top:0;width:400px;height:225px;transform:scale(4);--q:.25;transform-origin:0 0}
+#mon.ph>#cine,#mon.ph>#finroot{inset:0 auto auto 0!important;width:400px;height:225px;transform:scale(4);--q:.25;transform-origin:0 0}
 #mon.ph>#cine .kick{font-size:3.75px}#mon.ph>#cine :is(.sm,.note,.pin){font-size:3.5px;margin-top:2px}#mon.ph>#cine .stats{gap:3px;margin-top:0}#mon.ph>#cine .stats div{border-radius:3px;padding:4.5px;border-top-width:1px}#mon.ph>#cine .stats b{font-size:11px}#mon.ph>#cine .stats div>span{display:block;font-size:3.5px}
-#mon.ph:has(>#cine:not(.hide)) #stage,#mon.ph:has(>#fin) #stage{visibility:hidden}
+#mon.ph:has(>#cine:not(.hide)) #stage,#mon.ph:has(>#finroot:not([style*="none"])) #stage{visibility:hidden}
 #calmp{position:absolute;inset:0;z-index:16;background:#141414;color:#F5F3EF;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 90px;font-family:Poppins,sans-serif}#calmp.hide{display:none}#calmp span{font-size:38px;color:#A9A9AD}#calmp b{font:700 84px Lora,serif}#calmp p{font-size:38px;color:#D9D9DB;margin:0}
-#calm{position:absolute;right:24px;top:24px;z-index:40;background:#242426;color:#F5F3EF;border:2px solid #D9A23B;border-radius:18px;padding:18px 26px;font:600 34px Poppins,sans-serif}
+body>#calmp{position:fixed;padding:0 28px;gap:10px}body>#calmp span,body>#calmp p{font-size:16px}body>#calmp b{font-size:32px}
+#calm{position:absolute;right:24px;top:24px;z-index:40;background:#242426;color:#F5F3EF;border:2px solid #D9A23B;border-radius:18px;padding:18px 26px;font:600 34px Poppins,sans-serif}body>#calm{position:fixed;right:12px;top:auto;bottom:70px;padding:12px 16px;border-radius:12px;font-size:14px}
 #mon #stage{height:900px;width:1600px}
 #monl{position:fixed;z-index:31;font-size:12px;font-weight:600;color:#fff;background:var(--red);padding:2px 10px;border-radius:10px}
 #deck{position:fixed;bottom:0;z-index:29;overflow:auto;padding:0 12px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px;align-content:start;background:#151517}
@@ -2612,6 +2613,8 @@ function renderCards(){
   active().forEach(a=>{try{new QRCode($('tq'+a.id),{text:base+'#crew-'+a.id.toLowerCase(),width:400,height:400,colorDark:'#141414',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M})}catch(e){}});
 }
 let lastShow='',localScene=0;
+function calmBtn(p){if($('calm'))return;p.insertAdjacentHTML('beforeend','<button id="calm">Simple picture · tap for the full one</button>');$('calm').onclick=e=>{e.stopPropagation();try{localStorage.removeItem('rrcalm')}catch(x){}location.reload()}}
+if(CALM)setTimeout(()=>{if(view==='stage'||view==='show')calmBtn(document.body)},300);
 function renderShow(){
   if(!window.Cine)return;
   const linked=isSynced();
@@ -2632,7 +2635,7 @@ function isSynced(){let t=0;try{t=+localStorage.getItem('rrstage')||0}catch(e){}
 let linkedLocal=false;
 function layoutMon(){
   let m=$('mon');
-  if(!m){m=document.createElement('div');m.id='mon';if(PHONE)m.className='ph';document.body.appendChild(m);if(CALM){m.insertAdjacentHTML('beforeend','<button id="calm">Simple picture · tap for the full one</button>');$('calm').onclick=()=>{try{localStorage.removeItem('rrcalm')}catch(e){}location.reload()}}['stage','spot','toasts','confetti','jqr','cameo','speek'].forEach(i=>m.appendChild($(i)));const c=$('cine');if(c)m.appendChild(c);
+  if(!m){m=document.createElement('div');m.id='mon';if(PHONE)m.className='ph';document.body.appendChild(m);if(CALM)calmBtn(m);['stage','spot','toasts','confetti','jqr','cameo','speek'].forEach(i=>m.appendChild($(i)));const c=$('cine');if(c)m.appendChild(c);
     m.insertAdjacentHTML('afterend','<div id="monl">On screen now</div>')}
   const wide=innerWidth>=900,sw=Math.round(Math.min(460,Math.max(330,innerWidth*.3))),mw=wide?innerWidth-sw:innerWidth,k=wide?Math.min(mw/1600,Math.max(.2,innerHeight*(innerHeight<760?.48:.56)/900)):mw/1600,H=$('host'),l=$('monl'),ox=wide?Math.max(0,(mw-1600*k)/2):0;
   m.style.transform=`scale(${k})`;m.style.left=ox+'px';
@@ -2713,8 +2716,8 @@ document.addEventListener('click',e=>{
   const spb=e.target.closest('[data-spot]');if(spb&&view!=='play'){cmd({c:'spot',v:spb.dataset.spot});return}
   if(e.target.id==='fsbtn'){try{document.documentElement.requestFullscreen().catch(()=>{})}catch(x){}return}
   if(view==='show'&&isSynced()&&e.target.closest('#ovl')&&(S.intro||S.learn)){cmd({c:'adv',d:1});return}
-  if(view==='show'&&e.target.closest('#cine')){if(isSynced())cmd({c:'adv',d:1});else{localScene=Math.min(SCENES.length-1,localScene+1);renderShow()}return}
-  if((view==='stage'||view==='host')&&e.target.closest('#cine')){cmd({c:'adv',d:1});return}
+  if(view==='show'&&e.target.closest('#cine,#calmp')){if(isSynced())cmd({c:'adv',d:1});else{localScene=Math.min(SCENES.length-1,localScene+1);renderShow()}return}
+  if((view==='stage'||view==='host')&&e.target.closest('#cine,#calmp')){cmd({c:'adv',d:1});return}
   if(view==='stage'&&e.target.closest('#ovl')&&(PH[S.phase][0]==='intro'||S.intro||S.learn)){cmd({c:'adv',d:1});return}
   if(view!=='play')return;
   const t=e.target.closest('button');if(!t)return;

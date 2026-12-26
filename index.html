@@ -446,6 +446,12 @@ b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color
 #host{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);background:#1d1d1f;border-left:1px solid var(--line);z-index:30;overflow:auto;padding:16px;box-shadow:-10px 0 30px rgba(0,0,0,.5)}
 #host.full{width:100vw;border:0}
 #mon{position:fixed;top:0;left:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:#141414;z-index:1}
+/* on a phone the monitor is a few hundred pixels wide: lay the films out small and enlarge them, instead of painting 1600 x 900 three times over */
+#mon.ph>#cine,#mon.ph>#fin{inset:auto;left:0;top:0;width:400px;height:225px;transform:scale(4);--q:.25;transform-origin:0 0}
+#mon.ph>#cine .kick{font-size:3.75px}#mon.ph>#cine :is(.sm,.note,.pin){font-size:3.5px;margin-top:2px}#mon.ph>#cine .stats{gap:3px;margin-top:0}#mon.ph>#cine .stats div{border-radius:3px;padding:4.5px;border-top-width:1px}#mon.ph>#cine .stats b{font-size:11px}#mon.ph>#cine .stats div>span{display:block;font-size:3.5px}
+#mon.ph:has(>#cine:not(.hide)) #stage,#mon.ph:has(>#fin) #stage{visibility:hidden}
+#calmp{position:absolute;inset:0;z-index:16;background:#141414;color:#F5F3EF;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 90px;font-family:Poppins,sans-serif}#calmp.hide{display:none}#calmp span{font-size:38px;color:#A9A9AD}#calmp b{font:700 84px Lora,serif}#calmp p{font-size:38px;color:#D9D9DB;margin:0}
+#calm{position:absolute;right:24px;top:24px;z-index:40;background:#242426;color:#F5F3EF;border:2px solid #D9A23B;border-radius:18px;padding:18px 26px;font:600 34px Poppins,sans-serif}
 #mon #stage{height:900px;width:1600px}
 #monl{position:fixed;z-index:31;font-size:12px;font-weight:600;color:#fff;background:var(--red);padding:2px 10px;border-radius:10px}
 #deck{position:fixed;bottom:0;z-index:29;overflow:auto;padding:0 12px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:10px;align-content:start;background:#151517}
@@ -771,7 +777,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b107';
+const BUILD='b108';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1174,6 +1180,19 @@ function applyInput(aid,role,key,val,who){
 /* ======================= SYNC ======================= */
 let LOCK='';
 const VIEW=()=>{const h=location.hash.slice(1);const m=/^crew-([a-d])$/.exec(h);if(m){LOCK=m[1].toUpperCase();return 'play'}LOCK='';if(['stage','play','host','cards','show'].includes(h))return h;return innerWidth<760?'play':'stage'};
+// Phones have little graphics memory and Safari closes the page when it runs out. If this phone just closed the console or the stage by itself, come back in calm mode: same controls, plain picture.
+const PHONE=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600;let CALM=false;
+if(PHONE&&/^#(host|stage|show)$/.test(location.hash)){
+  const K='rralive',C='rrcalm',up=()=>{try{localStorage.setItem(K,Date.now())}catch(e){}},dn=()=>{try{localStorage.removeItem(K)}catch(e){}};
+  try{const n=Date.now(),a=+localStorage.getItem(K)||0;if(a&&n-a<30000)localStorage.setItem(C,n);CALM=n-(+localStorage.getItem(C)||0)<12*36e5}catch(e){}
+  if(CALM&&window.Cine){ // same scenes and results, as plain text
+    const pn=(k,t,x)=>{let e=document.getElementById('calmp');if(!e){e=document.createElement('div');e.id='calmp';(document.getElementById('mon')||document.body).appendChild(e)}e.className='';e.innerHTML=`<span>${k}</span><b>${t}</b><p>${x||''}</p>`},n=window.Cine.n,m=v=>Number(v||0).toLocaleString();
+    window.Cine={n,setPaused(){},hide(){const e=document.getElementById('calmp');if(e)e.className='hide'},
+      show(i){pn('Opening story',`Scene ${Math.min(i+1,n)} of ${n}`,'It plays in full on the presentation screen.')},
+      debrief(d){pn('Crew '+d.crew+' · '+esc(d.tag),`Score ${m(d.score)} · #${d.rank} of ${d.total}`,`${m(d.lost)} MWh lost · $${m(d.cost)}`)},
+      podium(p){pn('The week is over',p.rows.slice(0,3).map((x,i)=>`#${i+1} Crew ${esc(x.crew)}`).join(' · '),`Replacement power: ${m(p.lost)} MWh · $${m(p.cost)}`)}}}
+  up();setInterval(()=>{if(!document.hidden)up()},2000);addEventListener('pagehide',dn);addEventListener('pageshow',up);document.addEventListener('visibilitychange',()=>document.hidden?dn():up());
+}
 let view=VIEW(),room=null,db=null,leader=false,stageSeen=false,seen={},wTimer=null,writing=false,dirty=false;
 let PID='';try{PID=localStorage.getItem('rrpid')||''}catch(e){}
 if(!PID){PID=Math.random().toString(36).slice(2,10);try{localStorage.setItem('rrpid',PID)}catch(e){}}
@@ -1286,7 +1305,7 @@ function finTick(){
   const c=$('finc');if(c&&S.fin){const t=Math.max(0,Math.floor((Date.now()-S.fin)/1000));c.textContent=t<117?`Playing · ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} of 1:57`:'Ended on the closing title. Press Next or Stop to leave it.'}
   if(!S.fin){if(finShown){finShown=0;if(window.Finale)window.Finale.hide();const p=$('finp');if(p)p.remove()}return}
   if(finShown===S.fin)return;
-  const elsewhere=view==='host'&&(showOpen()||showSeen||(fbOn&&!isLeader()));
+  const elsewhere=CALM||view==='host'&&(showOpen()||showSeen||(fbOn&&!isLeader()));
   if(elsewhere){finShown=S.fin;let p=$('finp');if(!p){p=document.createElement('div');p.id='finp';($('mon')||document.body).appendChild(p)}p.innerHTML='<b>Closing film</b><span>Playing on the presentation screen</span>';return}
   if(!window.Finale){if(!finLoad){finLoad=1;const add=(src,cb)=>{const e=document.createElement('script');e.src=src;e.onload=cb;e.onerror=()=>{finLoad=0};document.head.appendChild(e)};add('three.min.js',()=>add('finale.js',()=>{}))}return}
   const a=AS.B,c0=+cScore(a.ref.c)||4.85;
@@ -1848,13 +1867,13 @@ const CLIPS={A:{src:'clips/gt-1.mp4',at:6,say:'Exhaust temperature spread <em>46
   D:{src:'clips/gsu-2.mp4',at:6,say:'Acetylene <em>4 ppm</em> · limit 1 ppm'}};
 const clipV={},clipDone={};let clipAsk=null;
 function assetClip(){
-  if(view!=='stage'&&view!=='show'&&view!=='host')return;
+  if(CALM||(view!=='stage'&&view!=='show'&&view!=='host'))return;
   const cur=$('aclip'),ok=PH[S.phase][0]==='ara'&&!S.learn&&!S.hold,id=S.spot;   // also over the concept card that opens the round
   if(cur&&(!ok||id!==cur.dataset.a))closeClip(cur);
   if(!ok||!CLIPS[id])clipAsk=null;
   if(!ok)return;
   const vid=k=>{let v=clipV[k];if(!v||v.error){v=clipV[k]=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.src=CLIPS[k].src}return v};
-  if(view!=='host')active().forEach(a=>{if(CLIPS[a.id]&&!clipV[a.id])vid(a.id)});
+  if(view!=='host'&&!PHONE)active().forEach(a=>{if(CLIPS[a.id]&&!clipV[a.id])vid(a.id)});
   const c=CLIPS[id],a=AS[id],re=String(S.spotRe||''),k=id+(S.ep||'')+(re[0]===id?':'+re:'');   /* pressing the same crew again gives a new key: play again */
   if(!c||clipDone[k]||clipAsk===k)return;clipAsk=k;
   if(cur&&cur.dataset.a===id&&!cur.dataset.x){clipDone[k]=1;return}
@@ -1869,7 +1888,7 @@ function assetClip(){
   try{v.currentTime=0}catch(e){}
   const pl=v.play();if(pl)pl.catch(end);
 }
-function closeClip(el){if(el.dataset.x)return;el.dataset.x=1;el.removeAttribute('id');el.classList.add('aclip');el.classList.remove('on');setTimeout(()=>{const v=el.querySelector('video');if(v)v.pause();el.remove()},500)}
+function closeClip(el){if(el.dataset.x)return;el.dataset.x=1;el.removeAttribute('id');el.classList.add('aclip');el.classList.remove('on');setTimeout(()=>{const v=el.querySelector('video');if(v)v.pause();el.remove();if(v&&PHONE){Object.keys(clipV).forEach(k=>{if(clipV[k]===v)delete clipV[k]});v.onerror=null;v.removeAttribute('src');v.load()}},500)} // phones give the memory of the clip back
 function renderSpot(){
   try{assetClip()}catch(e){}
   const el=$('spot');const ph=PH[S.phase][0];
@@ -2613,7 +2632,7 @@ function isSynced(){let t=0;try{t=+localStorage.getItem('rrstage')||0}catch(e){}
 let linkedLocal=false;
 function layoutMon(){
   let m=$('mon');
-  if(!m){m=document.createElement('div');m.id='mon';document.body.appendChild(m);['stage','spot','toasts','confetti','jqr','cameo','speek'].forEach(i=>m.appendChild($(i)));const c=$('cine');if(c)m.appendChild(c);
+  if(!m){m=document.createElement('div');m.id='mon';if(PHONE)m.className='ph';document.body.appendChild(m);if(CALM){m.insertAdjacentHTML('beforeend','<button id="calm">Simple picture · tap for the full one</button>');$('calm').onclick=()=>{try{localStorage.removeItem('rrcalm')}catch(e){}location.reload()}}['stage','spot','toasts','confetti','jqr','cameo','speek'].forEach(i=>m.appendChild($(i)));const c=$('cine');if(c)m.appendChild(c);
     m.insertAdjacentHTML('afterend','<div id="monl">On screen now</div>')}
   const wide=innerWidth>=900,sw=Math.round(Math.min(460,Math.max(330,innerWidth*.3))),mw=wide?innerWidth-sw:innerWidth,k=wide?Math.min(mw/1600,Math.max(.2,innerHeight*(innerHeight<760?.48:.56)/900)):mw/1600,H=$('host'),l=$('monl'),ox=wide?Math.max(0,(mw-1600*k)/2):0;
   m.style.transform=`scale(${k})`;m.style.left=ox+'px';

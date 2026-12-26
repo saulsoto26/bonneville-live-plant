@@ -1184,8 +1184,10 @@ const VIEW=()=>{const h=location.hash.slice(1);const m=/^crew-([a-d])$/.exec(h);
 // Phones have little graphics memory and Safari closes the page when it runs out. If this phone just closed the console or the stage by itself, come back in calm mode: same controls, plain picture.
 const PHONE=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600;let CALM=false;
 if(PHONE&&/^#(host|stage|show)$/.test(location.hash)){
-  const K='rralive',C='rrcalm',up=()=>{try{localStorage.setItem(K,Date.now())}catch(e){}},dn=()=>{try{localStorage.removeItem(K)}catch(e){}};
-  try{const n=Date.now(),a=+localStorage.getItem(K)||0;if(a&&n-a<30000)localStorage.setItem(C,n);CALM=n-(+localStorage.getItem(C)||0)<12*36e5}catch(e){}
+  let wid='';try{wid=sessionStorage.getItem('rrwid')||Math.random().toString(36).slice(2,9);sessionStorage.setItem('rrwid',wid)}catch(e){}
+  const K='rralive'+location.hash+wid,C='rrcalm', // this window only: another healthy window is not a crash
+    up=()=>{try{localStorage.setItem(K,Date.now())}catch(e){}},dn=()=>{try{localStorage.removeItem(K)}catch(e){}};
+  try{const n=Date.now(),a=+localStorage.getItem(K)||0;Object.keys(localStorage).forEach(k=>{if(k.startsWith('rralive')&&k!==K&&n-localStorage.getItem(k)>6e4)localStorage.removeItem(k)});if(a&&n-a<30000)localStorage.setItem(C,n);CALM=n-(+localStorage.getItem(C)||0)<12*36e5}catch(e){}
   if(CALM&&window.Cine){ // same scenes and results, as plain text
     const pn=(k,t,x)=>{let e=document.getElementById('calmp');if(!e){e=document.createElement('div');e.id='calmp';(document.getElementById('mon')||document.body).appendChild(e)}e.className='';e.innerHTML=`<span>${k}</span><b>${t}</b><p>${x||''}</p>`},n=window.Cine.n,m=v=>Number(v||0).toLocaleString();
     window.Cine={n,setPaused(){},hide(){const e=document.getElementById('calmp');if(e)e.className='hide'},

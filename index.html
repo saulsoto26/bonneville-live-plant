@@ -764,11 +764,22 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b101';
+const BUILD='b103';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
 const PRICE=210,PRICE0=55,DEMAND=742,PLANT='Bonneville Energy Center';
+/* PLANT MODEL: what the 2×1 plant can still deliver, given which assets are tripped (tests/plant-model.test.mjs runs all 16 cases).
+   Train 1: GT-1 → HRSG-1, fed by BFP-1A. Train 2: GT-2 → HRSG-2, connected through GSU-2. ST-1 makes half its power from each train's steam.
+   A or C down stops train 1. B down only cuts HRSG-1 steam (60 MW less), so it adds nothing when train 1 is already stopped. D down stops GT-2.
+   Scenario approximation. Direct losses, MWh, costs and scores of each crew are separate and stay as they are in ASSETS. */
+function plantMW(t){
+  const GT=250,ST=250,RUNBACK=60,g1=!(t.A||t.C),g2=!t.D;
+  const st=(g1?ST/2-(t.B?RUNBACK:0):0)+(g2?ST/2:0);
+  return {g1,g2,st,net:(g1?GT:0)+(g2?GT:0)+st};
+}
+/* END PLANT MODEL */
+const plantNow=()=>plantMW(Object.fromEntries(active().map(a=>[a.id,results(a.id).trip])));
 const ASSETS=[
 {id:'A',tag:'GT-1',name:'Gas turbine 1',cc:'#E2574F',mw:250,oh:31,
  ev:[['Age vs design life','In service 14 years of a 25-year design life: 56% of life consumed.'],
@@ -1528,10 +1539,10 @@ function plantSVG(){
   s+=fl('M740 300 L800 300 M800 330 L740 330','#6E93B3',false,true);
   s+=fl('M240 164 L255 164 L255 96 M290 70 L930 70','#C8322C',t1off);
   s+=fl('M145 490 L145 590 L975 590 L975 70','#C8322C',t2off);
-  s+=fl('M835 205 L870 205 L870 70','#C8322C',false);
+  s+=fl('M835 205 L870 205 L870 70','#C8322C',t1off&&t2off);
   // GT1 / GT2
   const gt=(x,y,lab,off)=>`<g><rect x="${x}" y="${y}" width="40" height="66" rx="4" fill="#2E2E31" stroke="#4a4a4e"/><path d="M${x+40} ${y+8} L${x+120} ${y+18} L${x+120} ${y+48} L${x+40} ${y+58}Z" fill="#3E4C57"/><rect x="${x+120}" y="${y+14}" width="50" height="38" rx="3" fill="#2E2E31" stroke="#4a4a4e"/><circle cx="${x+80}" cy="${y+33}" r="13" fill="none" stroke="#A9A9AD" stroke-width="2" stroke-dasharray="6 5" class="spin${off?' off':''}"/><text x="${x+85}" y="${y+84}" text-anchor="middle" font-size="12" fill="#D9D9DB" font-family="Poppins" font-weight="600">${lab}</text></g>`;
-  s+=gt(95,150,'',tripA)+gt(95,365,'GT-2 · 250 MW',false);
+  s+=gt(95,150,'',t1off)+gt(95,365,'GT-2 · 250 MW',t2off);
   // GSUs
   const tx=(x,y,lab)=>`<g><rect x="${x}" y="${y}" width="70" height="56" rx="4" fill="#2E2E31" stroke="#4a4a4e"/>${[0,1,2,3,4].map(i=>`<rect x="${x+8+i*12}" y="${y+10}" width="6" height="36" fill="#3E4C57"/>`).join('')}<circle cx="${x+20}" cy="${y-8}" r="5" fill="#6f7073"/><circle cx="${x+50}" cy="${y-8}" r="5" fill="#6f7073"/><text x="${x+35}" y="${y+72}" text-anchor="middle" font-size="12" fill="#D9D9DB" font-family="Poppins" font-weight="600">${lab}</text></g>`;
   s+=tx(220,40,'GSU-1');
@@ -1540,7 +1551,7 @@ function plantSVG(){
   const hr=(x,y,lab,off)=>`<g><rect x="${x}" y="${y}" width="140" height="120" rx="4" fill="#2E2E31" stroke="#4a4a4e"/>${[0,1,2,3,4,5].map(i=>`<line x1="${x+14+i*21}" y1="${y+14}" x2="${x+14+i*21}" y2="${y+106}" stroke="#3E4C57" stroke-width="5"/>`).join('')}<rect x="${x+150}" y="${y-60}" width="20" height="180" fill="#2E2E31" stroke="#4a4a4e"/><g class="plume" ${off?'style="display:none"':''}><circle cx="${x+160}" cy="${y-64}" r="10" fill="#A9A9AD"/><circle cx="${x+160}" cy="${y-64}" r="8" fill="#A9A9AD" style="animation-delay:1.3s"/><circle cx="${x+160}" cy="${y-64}" r="9" fill="#A9A9AD" style="animation-delay:2.6s"/></g><text x="${x+70}" y="${y+138}" text-anchor="middle" font-size="12" fill="#D9D9DB" font-family="Poppins" font-weight="600">${lab}</text></g>`;
   s+=hr(305,120,S.nCrews>2?'':'HRSG-1',t1off)+hr(305,335,'HRSG-2',t2off);
   // ST + gen
-  s+=`<g><path d="M600 175 L700 160 L700 245 L600 230Z" fill="#3E4C57"/><rect x="700" y="172" width="20" height="60" fill="#2E2E31"/><circle cx="790" cy="205" r="42" fill="#2E2E31" stroke="#4a4a4e"/><circle cx="790" cy="205" r="22" fill="none" stroke="#A9A9AD" stroke-width="2" stroke-dasharray="7 6" class="spin"/><text x="700" y="268" text-anchor="middle" font-size="12" fill="#D9D9DB" font-family="Poppins" font-weight="600">ST-1 · 250 MW</text></g>`;
+  s+=`<g><path d="M600 175 L700 160 L700 245 L600 230Z" fill="#3E4C57"/><rect x="700" y="172" width="20" height="60" fill="#2E2E31"/><circle cx="790" cy="205" r="42" fill="#2E2E31" stroke="#4a4a4e"/><circle cx="790" cy="205" r="22" fill="none" stroke="#A9A9AD" stroke-width="2" stroke-dasharray="7 6" class="spin${t1off&&t2off?' off':''}"/><text x="700" y="268" text-anchor="middle" font-size="12" fill="#D9D9DB" font-family="Poppins" font-weight="600">ST-1 · 250 MW</text></g>`;
   // condenser
   s+=`<g><rect x="620" y="285" width="120" height="50" rx="20" fill="#2E2E31" stroke="#4a4a4e"/><text x="680" y="314" text-anchor="middle" font-size="11" fill="#A9A9AD" font-family="Poppins">Condenser</text></g>`;
   // cooling tower
@@ -1906,7 +1917,7 @@ function renderSpot(){
 function debPayload(i){
   const rows=active().map(a=>({a,r:results(a.id)})).sort((x,y)=>x.r.score-y.r.score); // last place first
   const total=rows.length;
-  if(i>=total){const ranked=rows.slice().reverse();let lost=0,lostMW=0;ranked.forEach(x=>{lost+=x.r.lost;if(x.r.trip)lostMW+=x.a.id==='B'?60:x.a.id==='C'?370:250});const avail=750-lostMW;
+  if(i>=total){const ranked=rows.slice().reverse();let lost=0;ranked.forEach(x=>{lost+=x.r.lost});const avail=plantNow().net;
     return {podium:1,short:avail<DEMAND,avail,demand:DEMAND,lost,cost:lost*PRICE,rows:ranked.map(x=>({crew:x.a.id,tag:x.a.tag,color:x.a.cc,score:x.r.score}))}}
   const {a,r}=rows[i],w=S.work[a.id]||{};
   const rc=w.rcm||{},wr=w.wr||{};
@@ -1935,8 +1946,7 @@ function renderStage(){
   const [pb,pd,pk]=plantSVG(),pl=$('plant');
   if(pl.dataset.k!==pk){pl.innerHTML='<g id="pbase"></g><g id="pdyn"></g>';$('pbase').innerHTML=pb;pl.dataset.k=pk}
   if($('pdyn').dataset.h!==pd){$('pdyn').innerHTML=pd;$('pdyn').dataset.h=pd}
-  let lost=0;active().forEach(a=>{const r=results(a.id);if(r.trip)lost+=a.id==='B'?60:a.id==='C'?370:250});
-  $('mwv').textContent=Math.max(0,750-lost);
+  $('mwv').textContent=plantNow().net;
   const ph=PH[S.phase][0];
   const cDone=active().filter(a=>allDone(a.id)),cPend=active().filter(a=>!allDone(a.id));
   const cSum=ph==='intro'||ph==='lobby'?'':`<div class="csum"><b>${cDone.length} of ${active().length} crews completed</b>${cDone.length?`<span class="ok">Done: ${cDone.map(a=>a.id).join(', ')}</span>`:''}${cPend.length?`<span>Pending: ${cPend.map(a=>a.id+' ('+nDone(a.id)+'/'+STAGES.length+')').join(' · ')}</span>`:''}</div>`;
@@ -2018,7 +2028,7 @@ function renderStage(){
     const rows=active().map(a=>({a,r:results(a.id)})).sort((x,y)=>y.r.score-x.r.score);
     const totL=rows.reduce((s,x)=>s+x.r.lost,0);
     const firstShow=!lastKey.startsWith('ctl');lastKey=ck;
-    const avail=750-active().reduce((s2,a)=>s2+(results(a.id).trip?(a.id==='B'?60:a.id==='C'?370:250):0),0);
+    const avail=plantNow().net;
     if(firstShow){sfx.fanfare();setTimeout(()=>confetti(160),rows.length*600+400)}
     o.innerHTML=`<div class="kpis"><h2>The week is done. Here is what your decisions were worth.</h2>${avail<DEMAND?`<div class="short">${PLANT} ended the week at <b>${avail} MW</b>, short of the ${DEMAND} MW demand. The cooperative bought <b>${totL.toLocaleString()} MWh</b> at $${PRICE}/MWh: <b>$${(totL*PRICE).toLocaleString()}</b>.</div>`:`<p style="font-size:18px">${PLANT} held <b style="color:var(--ink)">${avail} MW</b> against ${DEMAND} MW demand. Replacement power still bought: <b style="color:var(--ink)">${totL.toLocaleString()} MWh · $${(totL*PRICE).toLocaleString()}</b>.</p>`}
     <table class="ktab"><thead><tr><th>Crew</th><th>Score</th><th>RPN (ref)</th><th>Risk covered</th><th>Avg backlog readiness</th><th>Scheduled ≥85% ready</th><th>Schedule compliance</th><th>Wrench time</th><th>Close-out quality</th><th>PM : CM done</th><th>MWh lost</th></tr></thead><tbody>

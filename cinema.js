@@ -512,7 +512,7 @@ const SC=[
    later(3350,()=>{shake();sparks(2380,570)});later(3800,()=>{sparks(2460,620)});
    later(3300,()=>{setHud({out:[750,500,1400],red:1,dem:[0,738]});if(rm)Film.mw(750,500,1400)});
    // 2×1 combined cycle: without GT-2 there is less steam, so ST-1 comes down too. About 375 MW is this scenario's estimate.
-   later(6400,()=>{setHud({out:[500,375,3000],red:1,dem:[0,738]});if(rm){Film.state('trip steam');Film.mw(500,375,3000)}sfx('low');const e=ovr.querySelector('.slam');if(e)e.innerHTML='<b>ST-1 LOSES STEAM</b><span>MINUTES LATER: ABOUT 375 MW LEFT</span>'});
+   later(6400,()=>{setHud({out:[500,375,3000],red:1,dem:[0,738]});if(rm){Film.state('trip steam');Film.mw(500,375,3000)}sfx('low');count($h('h-clock'),197,205,3000,m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' AM');const e=ovr.querySelector('.slam');if(e)e.innerHTML='<b>ST-1 LOSES STEAM</b><span>MINUTES LATER: ABOUT 375 MW LEFT</span>'});
    later(3700,()=>{svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'))});
    later(11000,()=>{ovr.innerHTML='';camTo({x:150,y:280,w:1500},3200);if(rm&&film('city'))Film.on('city',{fade:1700,z:.12,zFrom:.5,zMs:26000,lit:[1.05,0],exp:[.78,0],snow:[.8,0]})});
    later(13000,()=>{if(rm&&film('city')){Film.dark(true);Film.set('city',{exp:[.72,3000]})}sfx('low');caption('Last winter · February 3','The cooperative buys power at $210 per MWh.','On a normal day, wholesale power costs about $55. That night it cost almost four times more.',0);
@@ -557,7 +557,7 @@ const SC=[
  ()=>{base();amb({tension:.5,wind:.35,heart:1});chapter('VI','Rewind');
    lights(.95);root.classList.add('flash');setCam({x:150,y:280,w:1500});svg.querySelector('#gt2rot').classList.add('off');svg.querySelector('#pl2').style.display='none';svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'));
    setHud({clock:'Feb 4',temp:'−6°F',dem:[0,738],out:[0,375],red:1});
-   caption('31 hours. $2,441,250. One cracked liner.','What if we could go back?','',300);
+   caption('31 hours. $2,441,250 (estimated). One cracked liner.','What if we could go back?','',300);
    if(film('city'))Film.on('city',{fade:500,z:.2,zFrom:.12,zMs:5000,lit:[1.05,0],exp:[.72,0],snow:[.8,0]});
    const T1=3000,TT=4400,T2=T1+TT,T3=T2+2700,T4=T3+1100;
    later(T1,()=>{if(window.Film)Film.off(350);caption('','','',0);root.classList.remove('flash');root.classList.add('warp');sfx('warp');sfx('riser');

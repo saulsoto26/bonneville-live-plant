@@ -50,6 +50,6 @@ Test facilitator features with the real buttons, starting from **Go** in the run
 - The drawn opening is the backup: it stays whenever an image or WebGL is missing. Only a copy opened from a folder (`file://`) shows the images flat, because browsers do not let WebGL read them there. Keep all paths working. A scene uses the images only when both are loaded.
 - Use `clk()`, not `performance.now()`, so everything stops on Pause.
 - Scene lengths live in `SD` in `index.html`; the narrator depends on them.
-- Opening clock: 5:42 AM, then 6:00 to 7:00 while demand climbs to 742 MW, 7:10 at the plant, 7:15 at the delivery. Demand climbs "in under two hours".
-- GT-2 trip in the opening: 750 MW, then 500 (GT-2 gone), then about 375 (ST-1 has less steam). Cost: 375 MW × 31 h × $210/MWh = $2,441,250, a gross scenario estimate. The round exercises still use their own figures; do not change them without Saúl.
+- Opening clock: 5:42 AM, then 6:00 to 7:00 while demand climbs to 742 MW, 7:10 at the plant, 7:15 at the delivery. Trip night: 3:17 AM, then 3:25 when ST-1 has come down. Demand climbs "in under two hours".
+- GT-2 trip in the opening: 750 MW, then 500 (GT-2 gone), then about 375 (ST-1 has less steam). Cost: 375 MW × 31 h × $210/MWh = $2,441,250, a gross scenario estimate; always label it as an estimate on screen. The round exercises still use their own figures; do not change them without Saúl.
 - Homes stay lit after the GT-2 trip: the story is lost generation and the cost of replacement power, not a blackout.

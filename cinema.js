@@ -97,6 +97,8 @@ function build(){
 @keyframes scn{50%{transform:translateY(3px)}}
 .ann{position:absolute;left:5cqw;top:22cqh;display:flex;gap:.5cqw;flex-wrap:wrap}.ann span{font:600 1.05cqw Poppins,sans-serif;letter-spacing:.08em;padding:.5cqw .9cqw;border:1px solid #3A3A3E;background:rgba(20,20,22,.88);color:#8A8A8D;border-radius:.3cqw}
 .ann span:first-child{background:none;border-color:transparent;color:#F5F3EF}.ann .am{color:#141414;background:#E3B23C;border-color:#E3B23C;animation:cbl .5s infinite}.ann .rd{color:#fff;background:#C8322C;border-color:#C8322C;box-shadow:0 0 2cqw #C8322C;animation:cbl .25s infinite}
+.mrg{position:absolute;left:5cqw;top:17cqh;text-align:left}.mrg small{display:block;font:600 1.3cqw Poppins,sans-serif;color:#F5F3EF}.mrg b{display:block;font:700 clamp(60px,8.6cqw,150px)/1.02 Lora,serif;color:#FF5A4F;text-shadow:0 .3cqw 2.4cqw rgba(0,0,0,.75);animation:slam .5s cubic-bezier(.2,1.3,.4,1) both}
+.mrg .mb{position:relative;width:34cqw;height:1.1cqw;margin:.8cqw 0 .6cqw;border-radius:.3cqw;background:#FF5A4F;overflow:hidden}.mrg .mb i{position:absolute;inset:0 1.07% 0 0;background:#DCE3EA;transform-origin:0 0;animation:mbg 1.2s ease-out both}@keyframes mbg{from{transform:scaleX(.573)}}.mrg span{font:500 1.15cqw Poppins,sans-serif;color:#F5F3EF;text-shadow:0 1px 8px #000}
 .ann.fm{top:19cqh}.slam.fm{inset:auto auto 11cqh 5cqw;display:block;text-align:left}.slam.fm b{font-size:clamp(34px,5.2cqw,92px)}.slam.fm span{margin-left:0}
 .blk{position:absolute;inset:0;background:#000;z-index:5}
 .slam{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}.slam b{display:block;font:700 12cqw/1 Lora,serif;color:#fff;letter-spacing:.04em;text-shadow:0 0 1.6cqw #C8322C,0 .35cqw 0 #7d0d11;animation:slam .5s cubic-bezier(.2,1.4,.4,1) both}
@@ -307,7 +309,7 @@ function build(){
 </style>
 <svg id="cw" viewBox="0 280 1300 731" preserveAspectRatio="xMidYMid slice"></svg><canvas id="snow"></canvas><div class="vig"></div><div class="dim" id="cdim"></div>
 <div class="bars t"></div><div class="bars b"></div>
-<div id="chud"><div>Salt Lake Valley<b id="h-clock">5:42 AM</b></div><div>Outside<b id="h-temp">−8°F</b></div><div>Demand on Bonneville<b id="h-dem">430 MW</b></div><div>Plant output<b id="h-out">750 MW</b></div></div>
+<div id="chud"><div>Salt Lake Valley<b id="h-clock">5:42 AM</b></div><div>Outside<b id="h-temp">−8°F</b></div><div>Demand on Bonneville<b id="h-dem">430 MW</b></div><div>Plant output<b id="h-out">750 MW</b></div><div id="h-mw">Available margin<b id="h-mar"></b></div></div>
 <div id="ccap"><div class="k"></div><div class="l"></div><div class="s"></div></div>
 <div id="cttl"><div class="u"></div><div class="t"></div><div class="f"></div></div>
 <div id="covr"></div><div class="scan"></div><div id="cchap"></div><div class="grain"></div><div id="chint"></div>`;
@@ -422,7 +424,8 @@ const $h=id=>root.querySelector('#'+id);
 function setHud(o){hud.classList.toggle('on',!!o);if(!o)return;
   if(o.clock)$h('h-clock').textContent=o.clock;if(o.temp)$h('h-temp').textContent=o.temp;
   const dm=$h('h-dem'),ou=$h('h-out');
-  if(o.dem)o.dem[2]?count(dm,o.dem[0],o.dem[1],o.dem[2],v=>v+' MW'):dm.textContent=o.dem[1]+' MW';
+  const mar=v=>{$h('h-mar').textContent=750-v+' MW';$h('h-mar').classList.toggle('red',750-v<=20)};$h('h-mw').style.display=o.mar?'':'none';if(o.mar)mar(o.dem[0]);
+  if(o.dem)o.dem[2]?count(dm,o.dem[0],o.dem[1],o.dem[2],v=>{if(o.mar)mar(v);return v+' MW'}):dm.textContent=o.dem[1]+' MW';
   if(o.out)o.out[2]?count(ou,o.out[0],o.out[1],o.out[2],v=>v+' MW'):ou.textContent=o.out[1]+' MW';
   ou.classList.toggle('red',!!o.red)}
 function caption(k,l,sub,delay=600){cap.classList.remove('on');const K=cap.querySelector('.k'),L=cap.querySelector('.l'),Sx=cap.querySelector('.s');K.textContent=k||'';Sx.textContent='';L.textContent='';Sx.innerHTML='';
@@ -469,7 +472,8 @@ const SC=[
    caption((window.__evLabel?window.__evLabel():'Monday, January 18, 2027')+' · Salt Lake Valley','−8°F. The coldest morning in nine years.','A polar front settles over the Wasatch Front. Half a million homes are about to wake up.',2200);
    camTo({x:40,y:300,w:1300},9000);later(4200,()=>{lights(.25,4000);sfx('whoosh')});
    whenFilm('city',()=>{Film.on('city',{fade:900,z:.34,zFrom:0,zMs:30000,lit:[.04,0],exp:[.8,9000,.6],snow:[1,0]});later(3600,()=>Film.set('city',{lit:[.42,4500]}))})},
- ()=>{base();amb({wind:.35,city:.5});setCam({x:40,y:300,w:1300});lights(.25);setHud({clock:'5:58 AM',temp:'−9°F',dem:[430,742,7000],out:[0,750]});
+ ()=>{base();amb({wind:.35,city:.5});setCam({x:40,y:300,w:1300});lights(.25);setHud({clock:'6:00 AM',temp:'−9°F',dem:[430,742,7000],out:[0,750],mar:1});
+   later(7100,()=>{sfx('low');ovr.innerHTML=`<div class="mrg"><small>Available margin</small><b>8 MW</b><div class="mb"><i></i></div><span>742 MW demand · 750 MW capacity</span></div>`});
    lights(.95,6000);later(400,()=>sfx('whoosh'));
    caption('6:00 AM','Every furnace switches on at once.','Demand on one plant climbs from 430 to 742 MW in under two hours.',600);
    if(film('city')){ // the street wakes up, the load runs down the lines, and the picture opens onto the plant
@@ -507,7 +511,7 @@ const SC=[
    later(3300,()=>{setHud({out:[750,500,2400],red:1,dem:[0,738]});if(rm)Film.mw(750,500,2400)});
    later(3700,()=>{svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'))});
    later(6000,()=>{ovr.innerHTML='';camTo({x:150,y:280,w:1500},3200);if(rm&&film('city'))Film.on('city',{fade:1700,z:.12,zFrom:.5,zMs:26000,lit:[1.05,0],exp:[.78,0],snow:[.8,0]})});
-   later(8000,()=>{lights(.5,3000);if(rm&&film('city')){Film.dark(true);Film.set('city',{lit:[.42,3000],exp:[.58,3000]})}sfx('low');caption('Last winter · February 3','The cooperative buys power at $210 per MWh.','On a normal day, wholesale power costs about $55. That night it cost almost four times more.',0);
+   later(8000,()=>{if(rm&&film('city')){Film.dark(true);Film.set('city',{exp:[.72,3000]})}sfx('low');caption('Last winter · February 3','The cooperative buys power at $210 per MWh.','On a normal day, wholesale power costs about $55. That night it cost almost four times more.',0);
      ovr.innerHTML=`<div class="imp"><div style="animation-delay:.1s"><small>Capacity lost</small><b>250 MW</b><span>one third of the plant</span></div><div style="animation-delay:1.1s"><small>Time to restore</small><b>31 hours</b><span>in the coldest week of the year</span></div><div style="animation-delay:2.1s"><small>Replacement power bought</small><b id="money">$0</b><span>$52,500 every hour</span></div></div>`;
      [100,1100,2100].forEach(t=>later(t,()=>sfx('boom')));
      later(2200,()=>count(root.querySelector('#money'),0,1627500,7000,v=>'$'+v.toLocaleString()))})},
@@ -547,10 +551,10 @@ const SC=[
    later(5600,()=>caption('3 · Planning & Scheduling','Is the work ready, and done on time?','Package to ≥85% readiness, find the key blocker, rank by risk, load the week by capacity.',0))},
  // VI · rewind: travel back three weeks
  ()=>{base();amb({tension:.5,wind:.35,heart:1});chapter('VI','Rewind');
-   lights(.5);root.classList.add('flash');setCam({x:150,y:280,w:1500});svg.querySelector('#gt2rot').classList.add('off');svg.querySelector('#pl2').style.display='none';svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'));
+   lights(.95);root.classList.add('flash');setCam({x:150,y:280,w:1500});svg.querySelector('#gt2rot').classList.add('off');svg.querySelector('#pl2').style.display='none';svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'));
    setHud({clock:'Feb 4',temp:'−6°F',dem:[0,738],out:[0,500],red:1});
    caption('31 hours. $1,627,500. One cracked liner.','What if we could go back?','',300);
-   if(film('city'))Film.on('city',{fade:500,z:.2,zFrom:.12,zMs:5000,lit:[.5,0],exp:[.6,0],snow:[.8,0]});
+   if(film('city'))Film.on('city',{fade:500,z:.2,zFrom:.12,zMs:5000,lit:[1.05,0],exp:[.72,0],snow:[.8,0]});
    const T1=3000,TT=4400,T2=T1+TT,T3=T2+2700,T4=T3+1100;
    later(T1,()=>{if(window.Film)Film.off(350);caption('','','',0);root.classList.remove('flash');root.classList.add('warp');sfx('warp');sfx('riser');
      const W=['$1,627,500','31 HOURS','250 MW SHORT','3:17 AM · TRIP','ALARM','EXHAUST SPREAD ↑','CRACKED LINER','NOBODY OWNED THE RISK'];

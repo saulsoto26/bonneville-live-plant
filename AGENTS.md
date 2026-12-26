@@ -50,3 +50,4 @@ Test facilitator features with the real buttons, starting from **Go** in the run
 - The drawn opening is the backup: it stays whenever an image or WebGL is missing. Only a copy opened from a folder (`file://`) shows the images flat, because browsers do not let WebGL read them there. Keep all paths working. A scene uses the images only when both are loaded.
 - Use `clk()`, not `performance.now()`, so everything stops on Pause.
 - Scene lengths live in `SD` in `index.html`; the narrator depends on them.
+- Homes stay lit after the GT-2 trip: the story is lost generation and the cost of replacement power, not a blackout.

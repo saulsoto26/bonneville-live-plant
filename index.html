@@ -448,7 +448,7 @@ b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color
 #mon{position:fixed;top:0;left:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:#141414;z-index:1}
 /* on a phone the monitor is a few hundred pixels wide: lay the films out small and enlarge them, instead of painting 1600 x 900 three times over */
 #mon.ph>#cine,#mon.ph>#finroot{inset:0 auto auto 0!important;width:400px;height:225px;transform:scale(4);--q:.25;transform-origin:0 0}
-#mon.ph>#cine .kick{font-size:3.75px}#mon.ph>#cine :is(.sm,.note,.pin){font-size:3.5px;margin-top:2px}#mon.ph>#cine .stats{gap:3px;margin-top:0}#mon.ph>#cine .stats div{border-radius:3px;padding:4.5px;border-top-width:1px}#mon.ph>#cine .stats b{font-size:11px}#mon.ph>#cine .stats div>span{display:block;font-size:3.5px}
+#mon.ph>#cine{font-size:4px}#mon.ph>#cine .kick{font-size:3.75px}#mon.ph>#cine :is(.sm,.note,.pin){font-size:3.5px;margin-top:2px}#mon.ph>#cine .stats{gap:3px;margin-top:0}#mon.ph>#cine .stats div{border-radius:3px;padding:4.5px;border-top-width:1px}#mon.ph>#cine .stats b{font-size:11px}#mon.ph>#cine .stats div>span{display:block;font-size:3.5px}
 #mon.ph:has(>#cine:not(.hide)) #stage,#mon.ph:has(>#finroot:not([style*="none"])) #stage{visibility:hidden}
 #calmp{position:absolute;inset:0;z-index:16;background:#141414;color:#F5F3EF;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 90px;font-family:Poppins,sans-serif}#calmp.hide{display:none}#calmp span{font-size:38px;color:#A9A9AD}#calmp b{font:700 84px Lora,serif}#calmp p{font-size:38px;color:#D9D9DB;margin:0}
 body>#calmp{position:fixed;padding:0 28px;gap:10px}body>#calmp span,body>#calmp p{font-size:16px}body>#calmp b{font-size:32px}

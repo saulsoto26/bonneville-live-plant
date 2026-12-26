@@ -731,7 +731,7 @@ C.podium=function(p){
   prep();const r=C._r;r.setCam({x:1950,y:200,w:1700});r.camTo({x:2000,y:260,w:1560},8000);r.lights(p.short?.5:.95);r.dawn(1);r.hud(null);r.dim(true);
   const top=p.rows.slice(0,3),ord=[top[1],top[0],top[2]].filter(Boolean),hgt={0:38,1:28,2:20};
   r.ovr.innerHTML=`<div class="pod"><div class="kick fu">The week is over</div><div class="h1 fu" style="animation-delay:.3s">${p.short?`Bonneville fell short: ${p.avail} MW against ${p.demand} MW.`:`Bonneville held the line: ${p.avail} MW against ${p.demand} MW.`}</div>
-   <div class="podr">${ord.map(x=>{const i=p.rows.indexOf(x);return `<div class="pc" style="--cc:${x.color};--h:${hgt[i]}vh;animation-delay:${1.2+(2-i)*.6}s"><b>Crew ${esc(x.crew)}</b><span>${esc(x.tag)}</span><div class="pb"><em>#${i+1}</em><strong>${x.score}</strong></div></div>`}).join('')}</div>
+   <div class="podr">${ord.map(x=>{const i=p.rows.indexOf(x);return `<div class="pc" style="--cc:${x.color};--h:${hgt[i]}cqh;animation-delay:${1.2+(2-i)*.6}s"><b>Crew ${esc(x.crew)}</b><span>${esc(x.tag)}</span><div class="pb"><em>#${i+1}</em><strong>${x.score}</strong></div></div>`}).join('')}</div>
    <p class="lead fu" style="animation-delay:3.4s">Replacement power bought across the plant: <b style="color:#F5F3EF">${p.lost.toLocaleString()} MWh · $${p.cost.toLocaleString()}</b>. Understanding risk is essential to delivery protection.</p></div>`;
   amb(p.short?{wind:.45,city:.15,tension:.2}:{city:.55,plant:.35,hum:.2});later(1200,()=>sfx('tick'));later(2400,()=>{if(p.short)sfx('somber');else{sfx('triumph');window.__confetti&&window.__confetti(220)}});
 };

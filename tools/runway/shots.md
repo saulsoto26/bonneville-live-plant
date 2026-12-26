@@ -57,17 +57,21 @@ Check: exactly three high-voltage bushings, equal and vertical · one conservato
 
 ## Opening still · the plant (transition to the drawing)
 
-Still image only, no video. It joins the street to the drawn plant, so the order from left to right must match the drawing: transmission lines, switchyard and transformers, two parallel trains (front GT-1 and HRSG-1, rear GT-2 and HRSG-2) with their stacks almost overlapping, steam turbine building, cooling tower.
+Still image only, no video. **Attach `plant-reference.png`** (the drawn plant, without text): the photo dissolves into that drawing, so every element must be where the drawing has it.
 
 ```
 Create one still image only. Do not generate a video.
-Photorealistic aerial oblique view, 16:9, of a modern 2x1 combined-cycle power plant in a snowy valley before dawn. Drone about 40 meters high, facing the long side of the plant.
-From left to right: steel lattice transmission towers with power lines; an outdoor switchyard with large transformers; then two identical parallel power trains, one in front and one directly behind it, slightly offset. Each train runs left to right: gas turbine enclosure with a tall boxy air inlet filter house, then a large rectangular heat recovery steam generator, then one tall slender exhaust stack. The two stacks stand close together, almost overlapping, just right of center. To the right, one long steam turbine building with a row of warm lit windows; at the right edge, one large concrete cooling tower, partly out of frame.
-Snow-covered mountains behind. Upper third dark blue cloudy sky. Lower third open snowy ground, dark and empty. Cold blue light, warm amber lights on the equipment, light snow. Thin white water vapor from the cooling tower only.
-No flames, no dark smoke, no coal, no people, no text, no numbers, no logos.
+Use the attached drawing as the composition reference: keep the same camera, framing, horizon, and the position and size of every building. Turn it into a photorealistic photograph; do not keep the flat drawing style.
+Subject: a modern 2x1 combined-cycle power plant in a snowy valley before dawn, seen from the side, from a slightly raised viewpoint, wide 16:9.
+From left to right, exactly as in the reference: steel lattice transmission tower and outdoor switchyard; large transformers; two parallel power trains, one in front and one directly behind it, each with a gas turbine enclosure under a tall boxy air inlet filter house, then a tall rectangular heat recovery steam generator; two tall slender exhaust stacks side by side at the center; a long steam turbine building with a row of warm lit windows; one large concrete cooling tower on the right, fully visible.
+All buildings stand on the same ground line at the middle of the frame. The lower half is open snowy ground, dark and empty. Snow-covered mountains behind, dark blue cloudy sky.
+Cold blue light, warm amber lights on the equipment, light snow. Thin white vapor from the stacks and the cooling tower.
+No round fans or wheels on the buildings: the circles in the drawing are only symbols. No flames, no dark smoke, no coal, no people, no text, no numbers, no logos.
 ```
 
-Check: two parallel trains, one behind the other, never four machines in a row · each train is turbine, HRSG, stack, from left to right · exactly two stacks, close together, just right of center · one steam turbine building · dark empty ground below · no smoke, no text.
+Positions in the drawing, as a share of the frame width (tolerance about 3 points): tower and switchyard 0 to 14, transformers 15 to 22, gas turbine trains 22 to 38, HRSGs 38 to 50, stacks 49 to 54, steam turbine building 55 to 72, cooling tower 77 to 91. Ground line at 52% of the height, stack tops at 10%.
+
+Check: positions above · two parallel trains, never four machines in a row · exactly two stacks · one cooling tower, not cut · dark empty ground below · no smoke, no text.
 
 ## Video prompt for all shots
 

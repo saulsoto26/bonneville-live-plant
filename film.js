@@ -107,7 +107,8 @@ const F={order:['city','room'],snows:false,
     const st=document.createElement('style');st.textContent=CSS;root.appendChild(st);
     wrap=document.createElement('div');wrap.id='filmw';wrap.style.visibility='hidden';wrap.innerHTML=screens();svg.after(wrap);
     ['wall','desk','wire'].forEach(k=>scr[k]=wrap.querySelector('#fs-'+k));tag=document.createElement('div');tag.id='ftag';tag.textContent='Simulated scenario · AI-generated image';root.appendChild(tag);
-    try{initGL()}catch(e){try{flat()}catch(x){dead=true}}load('city');load('room')},
+    try{initGL()}catch(e){dead=true;return} // no WebGL: the drawn opening stays
+    load('city');load('room')},
   /* true while the image can be used; the scenes ask before changing anything of the drawn version */
   ok(k){return !!root&&!dead&&!!IMG[k].ok},
   loading(k){return !!root&&!dead&&!IMG[k].ok&&!IMG[k].bad},

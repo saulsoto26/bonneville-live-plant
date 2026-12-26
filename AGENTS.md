@@ -47,6 +47,6 @@ Test facilitator features with the real buttons, starting from **Go** in the run
 
 - `film.js` shows two still images (`opening/`) with depth, light, snow and live screens over the drawn opening. Everything readable on the screens is SVG written by code, never part of an image.
 - `*-map.png`: red = depth, green = when each window lights up (street) or where the screens are (control room).
-- The drawn opening is the backup: it stays whenever an image or WebGL is missing. Keep both paths working. A scene uses the images only when both are loaded.
+- The drawn opening is the backup: it stays whenever an image or WebGL is missing. Only a copy opened from a folder (`file://`) shows the images flat, because browsers do not let WebGL read them there. Keep all paths working. A scene uses the images only when both are loaded.
 - Use `clk()`, not `performance.now()`, so everything stops on Pause.
 - Scene lengths live in `SD` in `index.html`; the narrator depends on them.

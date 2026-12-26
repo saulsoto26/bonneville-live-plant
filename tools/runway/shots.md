@@ -55,6 +55,24 @@ The camera move was made from the approved still image, with depth, instead of a
 
 Check: exactly three high-voltage bushings, equal and vertical · one conservator · radiators joined to the tank · no arcs, oil or smoke · no second transformer.
 
+## Opening still · the plant (transition to the drawing)
+
+Still image only, no video. **Attach `plant-reference.png`** (the drawn plant, without text): the photo dissolves into that drawing, so every element must be where the drawing has it.
+
+```
+Create one still image only. Do not generate a video.
+Use the attached drawing as the composition reference: keep the same camera, framing, horizon, and the position and size of every building. Turn it into a photorealistic photograph; do not keep the flat drawing style.
+Subject: a modern 2x1 combined-cycle power plant in a snowy valley before dawn, seen from the side, from a slightly raised viewpoint, wide 16:9.
+From left to right, exactly as in the reference: steel lattice transmission tower and outdoor switchyard; large transformers; two parallel power trains, one in front and one directly behind it, each with a gas turbine enclosure under a tall boxy air inlet filter house, then a tall rectangular heat recovery steam generator; two tall slender exhaust stacks side by side at the center; a long steam turbine building with a row of warm lit windows; one large concrete cooling tower on the right, fully visible.
+All buildings stand on the same ground line at the middle of the frame. The lower half is open snowy ground, dark and empty. Snow-covered mountains behind, dark blue cloudy sky.
+Cold blue light, warm amber lights on the equipment, light snow. Thin white vapor from the stacks and the cooling tower.
+No round fans or wheels on the buildings: the circles in the drawing are only symbols. No flames, no dark smoke, no coal, no people, no text, no numbers, no logos.
+```
+
+Positions in the drawing, as a share of the frame width (tolerance about 3 points): tower and switchyard 0 to 14, transformers 15 to 22, gas turbine trains 22 to 38, HRSGs 38 to 50, stacks 49 to 54, steam turbine building 55 to 72, cooling tower 77 to 91. Ground line at 52% of the height, stack tops at 10%.
+
+Check: positions above · two parallel trains, never four machines in a row · exactly two stacks · one cooling tower, not cut · dark empty ground below · no smoke, no text.
+
 ## Video prompt for all shots
 
 Replace TARGET: shot 2 "the combustor lit in amber", shot 3 "the pipe bends lit in amber", shot 4 "the oil-sampling valve lit in amber".

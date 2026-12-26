@@ -562,7 +562,7 @@ const SC=[
    lights(.95);root.classList.add('flash');setCam({x:150,y:280,w:1500});svg.querySelector('#gt2rot').classList.add('off');svg.querySelector('#pl2').style.display='none';svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'));
    setHud({clock:'Feb 4',temp:'−6°F',dem:[0,738],out:[0,375],red:1});
    caption('31 hours. $2,441,250 (estimated). One cracked liner.','What if we could go back?','',300);
-   if(film('city'))Film.on('city',{fade:500,z:.2,zFrom:.12,zMs:5000,lit:[1.05,0],exp:[.72,0],snow:[.8,0]});
+   if(film('room')&&film('city'))Film.on('city',{fade:500,z:.2,zFrom:.12,zMs:5000,lit:[1.05,0],exp:[.72,0],snow:[.8,0]});
    const T1=3000,TT=4400,T2=T1+TT,T3=T2+2700,T4=T3+1100;
    later(T1,()=>{if(window.Film)Film.off(350);caption('','','',0);root.classList.remove('flash');root.classList.add('warp');sfx('warp');sfx('riser');
      const W=['EST. $2,441,250','31 HOURS','375 MW LOST','3:17 AM · TRIP','ALARM','EXHAUST SPREAD ↑','CRACKED LINER','NOBODY OWNED THE RISK'];

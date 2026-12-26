@@ -379,12 +379,13 @@ table.how tr:first-child td{font-weight:700;color:#111}table.how tr:first-child 
 <button class="fbtn hide" id="fbtn">Facilitator</button>
 <div id="toasts"></div><div id="confetti"></div>
 <style>
-#aclip{position:fixed;inset:0;z-index:13;background:#0b0c0e;opacity:0;transition:opacity .5s;overflow:hidden;cursor:pointer}#aclip.on{opacity:1}
-#aclip video{width:100%;height:100%;object-fit:cover;display:block}
-#aclip>div{position:absolute;left:4vw;bottom:5vh;padding:18px 26px;border-radius:14px;background:rgba(15,16,18,.82);border-left:5px solid var(--cc);color:#fff;max-width:70vw}
-#aclip span{display:block;font:600 clamp(14px,1.2vw,22px) Poppins;color:var(--cc)}#aclip h2{font-size:clamp(28px,3vw,56px);margin:2px 0 0;color:#fff}
-#aclip p{margin:8px 0 0;font:600 clamp(18px,1.9vw,36px) Poppins;color:#fff;display:none}#aclip.rd p{display:block;animation:aclipr .5s both}@keyframes aclipr{from{opacity:0;transform:translateY(8px)}}#aclip p em{font-style:normal;color:#FF8A7E}
-#aclip small{display:block;margin-top:10px;font:500 13px Poppins;color:rgba(255,255,255,.75)}
+:is(#aclip,.aclip){position:fixed;inset:0;z-index:13;background:#0b0c0e;opacity:0;transition:opacity .5s;overflow:hidden;pointer-events:none}:is(#aclip,.aclip).on{opacity:1;pointer-events:auto;cursor:pointer}
+:is(#aclip,.aclip) video{width:100%;height:100%;object-fit:cover;display:block}
+:is(#aclip,.aclip)>div{position:absolute;left:4vw;bottom:5vh;padding:18px 26px;border-radius:14px;background:rgba(15,16,18,.82);border-left:5px solid var(--cc);color:#fff;max-width:70vw}
+:is(#aclip,.aclip) span{display:block;font:600 clamp(14px,1.2vw,22px) Poppins;color:var(--cc)}:is(#aclip,.aclip) h2{font-size:clamp(28px,3vw,56px);margin:2px 0 0;color:#fff}
+:is(#aclip,.aclip) p{margin:8px 0 0;font:600 clamp(18px,1.9vw,36px) Poppins;color:#fff;display:none}:is(#aclip,.aclip).rd p{display:block;animation:aclipr .5s both}@keyframes aclipr{from{opacity:0;transform:translateY(8px)}}:is(#aclip,.aclip) p em{font-style:normal;color:#FF8A7E}
+:is(#aclip,.aclip) small{display:block;margin-top:10px;font:500 13px Poppins;color:rgba(255,255,255,.75)}
+#mon :is(#aclip,.aclip)>div{left:64px;bottom:45px;max-width:1120px}#mon :is(#aclip,.aclip) span{font-size:19px}#mon :is(#aclip,.aclip) h2{font-size:48px}#mon :is(#aclip,.aclip) p{font-size:30px}
 #spot{position:fixed;left:0;right:0;top:64px;bottom:0;z-index:12;background:#151517;border-top:4px solid var(--cc);padding:14px 18px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
 .sph{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
 .sph span{font:600 13px Poppins;color:var(--cc)}.sph h2{font-size:32px}.sph small{font:400 16px Poppins;color:var(--mu)}
@@ -763,7 +764,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b100';
+const BUILD='b101';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1818,29 +1819,35 @@ function animateCounts(root){
 
 /* ======================= SPOTLIGHT ======================= */
 let spotIdx=0,spotT=0,spKey='',spPrev={},spJust={};
-/* Short clip of the asset, once per game, when the facilitator projects that crew in round 1. If it cannot play, the board shows as always. */
+/* Short clip of the asset, once per game and window, when the facilitator projects that crew in round 1. The console shows it in its monitor.
+   The board is always underneath: it stays if the clip cannot start, and the next press tries again. */
 const CLIPS={A:{src:'clips/gt-1.mp4',at:6,say:'Exhaust temperature spread <em>46°F</em> · limit 40°F'},
   B:{src:'clips/bfp-1a.mp4',at:5.6,say:'Outboard bearing vibration <em>0.32 in/s</em> · alert 0.30 in/s'},
   C:{src:'clips/hrsg-1.mp4',at:6,say:'Makeup-water flow <em>+35%</em> against baseline · limit +15%'},
   D:{src:'clips/gsu-2.mp4',at:6,say:'Acetylene <em>4 ppm</em> · limit 1 ppm'}};
-const clipV={},clipDone={};
+const clipV={},clipDone={};let clipAsk=null;
 function assetClip(){
-  if(view!=='stage'&&view!=='show')return;
-  const cur=$('aclip'),ok=PH[S.phase][0]==='ara'&&!S.intro&&!S.learn&&!S.hold;
-  if(cur&&(!ok||S.spot!==cur.dataset.a))closeClip(cur);
-  if(!ok||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  active().forEach(a=>{if(CLIPS[a.id]&&!clipV[a.id]){const v=clipV[a.id]=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=CLIPS[a.id].src}});
-  const id=S.spot,c=CLIPS[id],a=AS[id],v=clipV[id],k=id+(S.ep||'');
-  if(!c||!v||clipDone[k])return;clipDone[k]=1;
-  if(v.error||v.readyState<3)return;
-  const el=document.createElement('div');el.id='aclip';el.dataset.a=id;el.style.setProperty('--cc',a.cc);
+  if(view!=='stage'&&view!=='show'&&view!=='host')return;
+  const cur=$('aclip'),ok=PH[S.phase][0]==='ara'&&!S.intro&&!S.learn&&!S.hold,id=S.spot;
+  if(cur&&(!ok||id!==cur.dataset.a))closeClip(cur);
+  if(!ok||!CLIPS[id])clipAsk=null;
+  if(!ok)return;
+  const vid=k=>{let v=clipV[k];if(!v||v.error){v=clipV[k]=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.src=CLIPS[k].src}return v};
+  if(view!=='host')active().forEach(a=>{if(CLIPS[a.id]&&!clipV[a.id])vid(a.id)});
+  const c=CLIPS[id],a=AS[id],k=id+(S.ep||'');
+  if(!c||clipDone[k]||clipAsk===k)return;clipAsk=k;
+  const v=vid(id),el=document.createElement('div');el.id='aclip';el.dataset.a=id;el.style.setProperty('--cc',a.cc);
   el.innerHTML=`<div><span>Crew ${id}</span><h2>${esc(a.tag)} · ${esc(a.name)}</h2><p>${c.say}</p><small>AI-generated image · simulated plant data</small></div>`;
-  el.prepend(v);document.body.appendChild(el);
-  const end=()=>closeClip(el);el.onclick=end;v.onended=end;v.onerror=end;v.ontimeupdate=()=>{if(v.currentTime>=c.at)el.classList.add('rd')};
-  v.currentTime=0;const pl=v.play();if(pl)pl.then(()=>el.classList.add('on')).catch(end);
-  setTimeout(end,14000);
+  el.prepend(v);((view==='host'&&$('mon'))||document.body).appendChild(el);
+  const end=()=>closeClip(el);
+  const wait=setTimeout(end,10000);
+  el.onclick=end;v.onended=end;v.onerror=end;
+  v.ontimeupdate=()=>{if(v.currentTime>=c.at)el.classList.add('rd')};
+  v.onplaying=()=>{if(el.dataset.x||clipDone[k])return;clearTimeout(wait);clipDone[k]=1;el.classList.add('on');setTimeout(end,14000)};
+  try{v.currentTime=0}catch(e){}
+  const pl=v.play();if(pl)pl.catch(end);
 }
-function closeClip(el){if(el.dataset.x)return;el.dataset.x=1;el.classList.remove('on');setTimeout(()=>{const v=el.querySelector('video');if(v)v.pause();el.remove()},500)}
+function closeClip(el){if(el.dataset.x)return;el.dataset.x=1;el.removeAttribute('id');el.classList.add('aclip');el.classList.remove('on');setTimeout(()=>{const v=el.querySelector('video');if(v)v.pause();el.remove()},500)}
 function renderSpot(){
   try{assetClip()}catch(e){}
   const el=$('spot');const ph=PH[S.phase][0];

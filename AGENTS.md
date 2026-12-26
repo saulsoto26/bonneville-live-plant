@@ -34,7 +34,8 @@ One branch per piece of work. Two agents never push to the same branch.
 ## Review checklist for clips (`CLIPS` in `index.html`)
 
 - If the file is missing or slow, the crew board appears as always.
-- Plays only on `#stage` and `#show`, only in round 1, once per game. Phones never download it.
+- Plays on `#stage`, `#show` and the monitor in `#host`, only in round 1, once per game and window. Participant phones never download it.
+- A clip that is not loaded yet still starts when it is ready (up to 10 s). If it fails, the next press tries again.
 - The caption repeats the reading in `ASSETS` exactly.
 - File under 6 MB, H.264, no audio track, labeled as AI-generated.
 

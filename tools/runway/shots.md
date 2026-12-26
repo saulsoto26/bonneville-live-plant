@@ -57,14 +57,17 @@ Check: exactly three high-voltage bushings, equal and vertical · one conservato
 
 ## Opening still · the plant (transition to the drawing)
 
-Still image only, no video. It joins the street to the drawn plant, so the order from left to right must match the drawing: transmission lines, switchyard and transformers, two gas turbines, two HRSGs with two stacks, steam turbine building, cooling tower.
+Still image only, no video. It joins the street to the drawn plant, so the order from left to right must match the drawing: transmission lines, switchyard and transformers, two parallel trains (front GT-1 and HRSG-1, rear GT-2 and HRSG-2) with their stacks almost overlapping, steam turbine building, cooling tower.
 
 ```
 Create one still image only. Do not generate a video.
-Photorealistic aerial oblique view, 16:9, of a modern 2x1 combined-cycle power plant in a snowy valley before dawn, drone about 60 meters high, looking straight at the long side of the plant so all equipment stands in one row across the frame. From left to right: steel lattice transmission towers with power lines; an outdoor switchyard with large transformers; two identical gas turbine units side by side, each with a tall boxy air inlet filter house; two identical large rectangular heat recovery steam generators, each with one tall slender exhaust stack, the two stacks just right of center; one long steam turbine building with a row of warm lit windows; one large concrete cooling tower at the right edge, partly out of frame. Snow-covered Wasatch-style mountains behind, upper third dark blue cloudy sky. Lower third open snowy ground, dark and empty. Cold blue light, warm amber lights on the equipment, same mood as a snowy neighborhood at blue hour. Light snow. Thin white water vapor from the cooling tower only. No flames, no dark smoke, no coal, no people, no readable text, no numbers, no logos.
+Photorealistic aerial oblique view, 16:9, of a modern 2x1 combined-cycle power plant in a snowy valley before dawn. Drone about 40 meters high, facing the long side of the plant.
+From left to right: steel lattice transmission towers with power lines; an outdoor switchyard with large transformers; then two identical parallel power trains, one in front and one directly behind it, slightly offset. Each train runs left to right: gas turbine enclosure with a tall boxy air inlet filter house, then a large rectangular heat recovery steam generator, then one tall slender exhaust stack. The two stacks stand close together, almost overlapping, just right of center. To the right, one long steam turbine building with a row of warm lit windows; at the right edge, one large concrete cooling tower, partly out of frame.
+Snow-covered mountains behind. Upper third dark blue cloudy sky. Lower third open snowy ground, dark and empty. Cold blue light, warm amber lights on the equipment, light snow. Thin white water vapor from the cooling tower only.
+No flames, no dark smoke, no coal, no people, no text, no numbers, no logos.
 ```
 
-Check: exactly two gas turbines, two HRSGs, two stacks, one steam turbine building · same left-to-right order as the drawing · stacks just right of center · dark empty ground below · no smoke, no text.
+Check: two parallel trains, one behind the other, never four machines in a row · each train is turbine, HRSG, stack, from left to right · exactly two stacks, close together, just right of center · one steam turbine building · dark empty ground below · no smoke, no text.
 
 ## Video prompt for all shots
 

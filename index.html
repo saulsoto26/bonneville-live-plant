@@ -516,6 +516,8 @@ body.th-funny .opts button.on:not(.act),body.th-funny .tile.on{background:#2F8F5
 body.th-funny .opts button.act.on{background:#2F8F5B;box-shadow:0 3px 0 #1F6A41}body.th-funny .opts button.act.on.warn{background:var(--amb)}
 .ev{border-left:3px solid var(--amb);background:var(--c3);border-radius:6px;padding:8px 10px;margin-top:8px;font-size:14px}
 .ev b{color:var(--ink);display:block;font-size:13px}
+.rvc{padding:0}.rvc.ok{border-color:var(--grn)}.rvh{display:flex;width:100%;min-height:52px;padding:8px 10px;gap:10px;align-items:center;justify-content:space-between;text-align:left;background:none;color:var(--ink)}.rvh span{flex:none;font:600 12px Poppins,sans-serif;background:var(--amb);color:#111;border-radius:999px;padding:5px 10px}.rvc.ok .rvh span{background:var(--grn);color:#0d1a12}
+.rvh::after{content:'▾';color:var(--mu);flex:none}.rvc.open .rvh::after{content:'▴'}.rvh b{flex:1;min-width:0}.rvb{display:none;padding:0 10px 10px}.rvc.open .rvb{display:block}
 .ev.lock{border-color:var(--line);color:var(--mu);font-style:italic}
 .crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-top:10px;font-size:14px}
 .res{display:flex;justify-content:space-between;align-items:center;background:var(--c1);border-radius:10px;padding:12px;margin-top:12px}
@@ -737,7 +739,7 @@ function closeRounds(){ // when the facilitator moves on, finished answers count
 }
 function randFill(aid){ // facilitator: finish whatever a crew left unanswered, at random; answers already given are kept
   const a=AS[aid],w=S.work[aid]||(S.work[aid]={}),rnd=n=>Math.floor(Math.random()*n),pick=x=>x[rnd(x.length)],chance=p=>Math.random()<p;
-  w.ev=evIdx(a,'te');w.oev=evIdx(a,'op');
+  w.ev=evIdx(a,'te');w.oev=evIdx(a,'op');w.rev=w.ev.concat(w.oev);
   w.ara=w.ara||{};w.ara.c=w.ara.c||{};if(!w.ara.p)w.ara.p=1+rnd(5);CAT.forEach(([k])=>{if(!w.ara.c[k])w.ara.c[k]=1+rnd(5)});
   w.det=a.fms.map(f=>f.id);w.rcm=w.rcm||{};a.fms.forEach(f=>{if(!w.rcm[f.id])w.rcm[f.id]=pick(Object.keys(STRAT))});
   w.conf=a.an.map(n=>n.id);w.wr=w.wr||{};a.an.forEach(n=>{const x=w.wr[n.id]=w.wr[n.id]||{};if(!x.p)x.p=pick(['P1','P2','P2','P3','P3','NONE']);if(!x.fm)x.fm=pick(a.fms.map(f=>f.id).concat('other'))});
@@ -769,7 +771,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b106';
+const BUILD='b107';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -883,6 +885,8 @@ const cScore=c=>c?CAT.reduce((s,[k])=>s+(c[k]||0)*W[k],0):0;
 const lvl=r=>r<7?'L':r<15?'M':'H';
 const LVN={L:'Low',M:'Medium',H:'High'};
 const refRpn=a=>r1(cScore(a.ref.c)*a.ref.p);
+// evidence the Reliability Engineer still has to review before scoring: [reviewed, total], or null when scoring is open
+const revGate=(w,aid)=>{const a=AS[aid];if(!a||araDone(w))return null;const all=evIdx(a,'te').concat(evIdx(a,'op')),n=all.filter(i=>evOn(w,a,i)&&(w.rev||[]).includes(i)).length;return n<all.length?[n,all.length]:null};
 const araDone=w=>w.ara&&w.ara.p&&CAT.every(([k])=>w.ara.c&&w.ara.c[k]);
 const crewRpn=w=>araDone(w)?r1(cScore(w.ara.c)*w.ara.p):null;
 const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fin:0,fun:true,cameo:null,narr:false,nvoice:'',sndT:0,evd:'2027-01-18',evt:'13:00',mus:{arrive:'',break:''},bots:{},play:false,pz:false,sT:null,sP:0,sK:-1,sN:0,hold:'',seg:1,segT:null,segLog:{},ag:null,t0:null,tshow:true,joinUrl:''});
@@ -1076,7 +1080,7 @@ function results(aid){
 }
 
 /* ======================= INPUT APPLY (leader) ======================= */
-const ALLOW={ad:['hud','msg'],re:['ara','rcm','fre','askr','hvre','rqr','hud','msg','done'],te:['ev','det','conf','walk','bkct','exec','hvte','rqt','hud','msg','done'],op:['wr','win','bkco','oev','fop','hvop','rqo','hud','msg','done'],pl:['plan','bk','askp','hvpl','rq','hud','msg','done'],su:['cap','sched','hvsu','rqs','hud','msg','done']};
+const ALLOW={ad:['hud','msg'],re:['rev','ara','rcm','fre','askr','hvre','rqr','hud','msg','done'],te:['ev','det','conf','walk','bkct','exec','hvte','rqt','hud','msg','done'],op:['wr','win','bkco','oev','fop','hvop','rqo','hud','msg','done'],pl:['plan','bk','askp','hvpl','rq','hud','msg','done'],su:['cap','sched','hvsu','rqs','hud','msg','done']};
 function describe(aid,role,key,val,old){
   const a=AS[aid];
   try{
@@ -1213,6 +1217,7 @@ addEventListener('storage',e=>{
 });
 function refAnswers(aid,role,ph,human){
   const a=AS[aid],w=S.work[aid]||(S.work[aid]={}),out=[];const set=(k,v)=>out.push([k,v]);
+  if(role==='re'&&ph==='ara')set('rev',evIdx(a,'te').concat(evIdx(a,'op')));
   if(role==='re'&&ph==='ara')set('ara',{p:a.ref.p,c:Object.assign({},a.ref.c)});
   if(role==='re'&&ph==='rcm')set('rcm',Object.fromEntries(a.fms.map(f=>[f.id,f.best])));
   if(role==='te'&&ph==='ara')set('ev',evIdx(a,'te'));
@@ -2084,7 +2089,7 @@ function helpCard(aid,role,w){
 const rqSeen={};
 
 /* ======================= ONE STEP AT A TIME ======================= */
-const WZH={};let wz={key:''};
+const WZH={},WAITEV='Waiting for the evidence';let wz={key:''};
 function fxPanel(f,aid){const x=f.split('|'),cc=(AS[aid]||AS.A).cc,av=k=>`<div class="fxa"><svg viewBox="-20 -16 40 46">${person(0,0,k,cc,false,0).replace(/<text[\s\S]*?<\/text>/,'')}</svg><span>${ROLES[k]?ROLES[k].n:''}</span></div>`;
   let v='',cap='';
   if(x[0]==='hand'){v=`<div class="fxh">${av(x[1])}<div class="fxt"><i>${ic(x[3])}</i></div>${av(x[2])}</div>`;cap=x[4]}
@@ -2099,6 +2104,7 @@ function wizard(html,key,aid){
   const st=els.map((e,i)=>({t:e.dataset.st,ok:e.dataset.ok==='1'||(e.dataset.ok==='r'&&!!wz.seen[i]),rd:e.dataset.ok==='r',fx:e.dataset.fx||'',tip:e.dataset.tip||'',h:e.classList.contains('card')?e.outerHTML:`<div class="card ${e.dataset.wc||''}">${e.outerHTML}</div>`})),n=st.length;
   if(wz.i<0){const f=st.findIndex(x=>!x.ok);wz.i=f<0?n:f;st.forEach((x,i)=>wz.was[i]=x.ok)}
   if(wz.i>n)wz.i=n;
+  if(wz.wt&&!st.some(x=>x.t===WAITEV)){const f=st.findIndex(x=>!x.ok);if(f>=0)wz.i=f}wz.wt=!!st[wz.i]&&st[wz.i].t===WAITEV; // the evidence is in: review it before scoring
   const cur=st[wz.i];
   // the tap that completed this step: play its effect, then slide on
   if(cur&&cur.ok&&!wz.was[wz.i]&&!cur.rd&&Date.now()-wz.tap<2500&&!wz.fx){const i=wz.i;wz.fx={i,f:cur.fx};clearTimeout(wz.tm);wz.tm=setTimeout(()=>{if(wz.key!==key)return;wz.fx=null;if(wz.i===i){wz.dir=1;wz.i=i+1}renderPlay()},cur.fx?2300:650);if(cur.fx)sfx.whoosh&&sfx.whoosh()}
@@ -2133,24 +2139,27 @@ function workspace(aid,role,ph,w,inp){
     const csv=+cScore(w.ara&&w.ara.c)||0,ppv=w.ara&&w.ara.p||0;
     const res=`<div class="res mx">${riskMx(csv,ppv)}<div><b>${rp??'—'}</b>${rp!=null?`<span class="lvl ${lvl(rp)}">${LVN[lvl(rp)]} risk</span>`:'<span class="sm">Complete all scores</span>'}<span class="sm">Consequence ${r1(cScore(w.ara&&w.ara.c))} × Probability ${ppv||'?'}</span></div></div>`;
     const mineF=(role==='re'?w.fre:w.fop)||[],flBtn=n=>{const by=flagOf(w,n.id),me=mineF.includes(n.id);return by&&!me?`<button class="act opt on" aria-disabled="true">Work request raised ✓ by your ${ROLES[by].n}</button>`:`<button data-a="flag" data-v="${n.id}" class="act opt ${me?'on':''}">${me?'Work request raised ✓':ic('plus')+'Raise work request'}</button>`};
-    const evCard=(i,from)=>evOn(w,a,i)?`<div class="ev">${evAnim(a,i)}<b>${esc(a.ev[i][0])}</b>${esc(a.ev[i][1])}</div>`:`<div class="ev lock">Locked: ask your ${from} to share “${esc(a.ev[i][0])}”</div>`;
+    rvd=i=>evOn(w,a,i)&&(w.rev||[]).includes(i),evCard=(i,from)=>evOn(w,a,i)?`<div class="ev rvc${rvd(i)?' ok':''}${evOpen[aid+i]?' open':''}"><button class="rvh" data-evo="${aid+i}" aria-expanded="${!!evOpen[aid+i]}"><b>${esc(a.ev[i][0])}</b><span>${rvd(i)?'Reviewed ✓':'Waiting for your review'}</span></button><div class="rvb">${evAnim(a,i)}${esc(a.ev[i][1])}${rvd(i)?'':`<div class="opts"><button data-a="rev" data-v="${i}" class="act">${ic('check')}Mark as reviewed</button></div>`}</div></div>`:`<div class="ev lock">Locked: ask your ${from} to share “${esc(a.ev[i][0])}”</div>`;
     if(role==='re'){
       h+=`<div class="card apm"><div class="apmh"><i><img src="logos/octave.png" alt="Octave" onerror="this.replaceWith(document.createTextNode('Octave'))"></i><div><b>Octave APM · ${esc(a.tag)}</b><span>Simulated workshop data</span></div></div>
         <div ${ST('Octave APM · evidence and readings','r',0,'What the monitoring system already knows.','apm')}>${evIdx(a,'re').map(i=>`<div class="ev">${evAnim(a,i)}<b>${esc(a.ev[i][0])}</b>${esc(a.ev[i][1])}</div>`).join('')}
         <p class="note" style="margin:12px 0 4px">Readings outside limits</p>${apmTrend(a)}${a.apm.map(x=>`<div class="apr"><u></u>${esc(x)}</div>`).join('')}
         </div><div ${ST('Octave APM · open advisories','r',0,'Cannot wait for the analysis? Raise a work request.','apm')}><p class="note" style="margin:12px 0 4px">Advisories · ${a.an.length} open</p>${a.an.map(n=>`<div class="adv ${SEV[n.p][1]}"><div><span class="sev">${SEV[n.p][0]} risk</span><b>${esc(n.text)}</b></div><p><em>Suggested action:</em> ${esc(a.act[n.id])}</p><div class="opts">${flBtn(n)}</div></div>`).join('')}</div></div>`;
-      h+=`<div class="card" ${ST('From the field','r',0,'Locked items unlock when your Technician shares them.')}><h3>From the field · your Technician</h3>${evIdx(a,'te').map(i=>evCard(i,'Technician')).join('')}</div>`;
-      h+=`<div class="card" ${ST('From the control room','r',0,'Locked items unlock when your Operator shares them.')}><h3>From the control room · your Operator</h3>${evIdx(a,'op').map(i=>evCard(i,'Operator')).join('')}</div>`;
+      h+=`<div class="card" ${ST('From the field',evIdx(a,'te').every(rvd),0,'Open each one, read it and mark it as reviewed.')}><h3>From the field · your Technician</h3>${evIdx(a,'te').map(i=>evCard(i,'Technician')).join('')}</div>`;
+      h+=`<div class="card" ${ST('From the control room',evIdx(a,'op').every(rvd),0,'Open each one, read it and mark it as reviewed.')}><h3>From the control room · your Operator</h3>${evIdx(a,'op').map(i=>evCard(i,'Operator')).join('')}</div>`;
       const evc=evCount(w,a);
       if(evc[0]<evc[1]){const miss=['te','op'].filter(r=>evIdx(a,r).some(i=>!evOn(w,a,i)));
-        h+=`<div class="card waitc" ${ST('Waiting for the evidence',false,0,'The risk analysis starts when the facts are in.')}><h3>Waiting for your crew</h3><div class="waitd"><i></i><i></i><i></i></div>${miss.map(r=>`<div class="crow cat"><span>${ic(r==='te'?'doc':'gauge')}${whoIs(aid,r)}</span><b style="color:var(--ink)">${evIdx(a,r).filter(i=>evOn(w,a,i)).length} of ${evIdx(a,r).length}</b></div>`).join('')}<p class="note" style="margin-top:8px">You score probability and consequence when your Technician and Operator have shared everything. Nudge them from your crew panel.</p></div>`;
+        h+=`<div class="card waitc" ${ST(WAITEV,false,0,'The risk analysis starts when the facts are in.')}><h3>Waiting for your crew</h3><div class="waitd"><i></i><i></i><i></i></div>${miss.map(r=>`<div class="crow cat"><span>${ic(r==='te'?'doc':'gauge')}${whoIs(aid,r)}</span><b style="color:var(--ink)">${evIdx(a,r).filter(i=>evOn(w,a,i)).length} of ${evIdx(a,r).length}</b></div>`).join('')}<p class="note" style="margin-top:8px">You score probability and consequence when your Technician and Operator have shared everything. Nudge them from your crew panel.</p></div>`;
         return h}
+      const rg=revGate(w,aid);
+      if(rg){const L=[['From the field','te',2],['From the control room','op',3]].map(([t,k,n])=>[t,evIdx(a,k).filter(rvd).length,evIdx(a,k).length,n]),nx=L.find(x=>x[1]<x[2]);
+        return h+`<div class="card" ${ST('Review the evidence first',false,0,'Scoring opens when you have reviewed all the evidence.')}><h3>Evidence reviewed · ${rg[0]} of ${rg[1]}</h3>${L.map(x=>`<div class="crow cat"><span>${ic(x[3]===2?'doc':'gauge')}${x[0]}</span><b style="color:${x[1]<x[2]?'var(--amb)':'var(--grn)'}">${x[1]} of ${x[2]}</b></div>`).join('')}<p class="note" style="margin-top:8px">Decide with facts: read what your crew shared, then score probability and consequence.</p>${view==='play'?`<button class="btn p" style="width:100%;margin-top:10px" data-wz="${nx[3]}">Go to the evidence</button>`:''}</div>`}
       h+=`<div class="card" ${ST('Probability',!!ppv,['mx',csv,ppv,'Probability '+ppv+' of 5. That row lights up on the risk matrix.'])}><h3>Probability (1–5)</h3><table class="how"><tr><th>Score</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr><tr><th>${ic('clock')}Life used</th><td>&lt;20%</td><td>20–40</td><td>40–60</td><td>60–80</td><td>&gt;80%</td></tr><tr><th>${ic('warn')}Failures / yr</th><td>&lt;0.2</td><td>0.2–0.5</td><td>0.5–1</td><td>1–2</td><td>&gt;2</td></tr></table><p class="note" style="margin-top:6px">Use the higher of the two.</p><div class="opts scale">${[1,2,3,4,5].map(n=>`<button data-a="p" data-v="${n}" class="s${n} ${w.ara&&w.ara.p===n?'on':''}">${n}</button>`).join('')}</div><div class="scl"><span>Rare</span><span>Almost certain</span></div>${askUI('p')}</div>`;
       h+=`<div class="card"><h3>Consequence (severity 1–5)</h3><div class="scl top"><span>No impact</span><span>Severe</span></div>${CAT.map(([k,l])=>`<div ${ST('Consequence · '+l,!!(w.ara&&w.ara.c&&w.ara.c[k]),['mx',csv,ppv,rp!=null?'RPN = consequence '+r1(csv)+' × probability '+ppv+' = '+rp+' · '+LVN[lvl(rp)]+' risk':'Consequence is a weighted score. '+l+' counts ×'+W[k]+'.'],'If it fails: 1 = no impact · 5 = severe')}><div class="crow cat"><span>${ic(CI[k])}${l} <span class="sm">×${W[k]}</span></span></div><div class="opts scale">${[1,2,3,4,5].map(n=>`<button data-a="c" data-k="${k}" data-v="${n}" class="s${n} ${w.ara&&w.ara.c&&w.ara.c[k]===n?'on':''}">${n}</button>`).join('')}</div>${askUI('c:'+k)}</div>`).join('')}<div ${ST('Your risk score','r',0,'Risk = consequence × probability.')}>${res}</div></div>`;
       return h;
     }
-    if(role==='te'){const ev=w.ev||[];return `<div class="card"><h3>Your field evidence</h3><p class="note">Only you can see these. Share each one with your RE.</p>${evIdx(a,'te').map(i=>`<div class="ev" ${ST('Field evidence',ev.includes(i),['hand','te','re','doc','Field evidence reached your Reliability Engineer. Risk scoring starts with facts.'],'Only you can see this. Share it.')}>${evAnim(a,i)}<b>${esc(a.ev[i][0])}</b>${esc(a.ev[i][1])}<div class="opts"><button data-a="ev" data-v="${i}" class="act ${ev.includes(i)?'on':''}">${ev.includes(i)?'Shared with RE ✓':ic('send')+'Share with RE'}</button></div></div>`).join('')}</div><div class="card"><h3>Live crew score</h3>${res}</div>`+hud()}
-    if(role==='op'){const ev=w.oev||[];return `<div class="card"><h3>Control room · monitoring and alarm panel</h3><p class="note">Only you can see the panel. Share each reading with your RE.</p>${evIdx(a,'op').map(i=>`<div class="ev" ${ST('Control room reading',ev.includes(i),['hand','op','re','gauge','The operating picture reached your Reliability Engineer. Consequence depends on it.'],'Only you can see the panel. Share it.')}>${evAnim(a,i)}<b>${esc(a.ev[i][0])}</b>${esc(a.ev[i][1])}<div class="opts"><button data-a="oev" data-v="${i}" class="act ${ev.includes(i)?'on':''}">${ev.includes(i)?'Shared with RE ✓':ic('send')+'Share with RE'}</button></div></div>`).join('')}</div>
+    if(role==='te'){const ev=w.ev||[];return `<div class="card"><h3>Your field evidence</h3><p class="note">Only you can see these. Share each one with your RE.</p>${evIdx(a,'te').map(i=>`<div class="ev" ${ST('Field evidence',ev.includes(i),['hand','te','re','doc','Field evidence reached your Reliability Engineer. Risk scoring starts with facts.'],'Only you can see this. Share it.')}>${evAnim(a,i)}<b>${esc(a.ev[i][0])}</b>${esc(a.ev[i][1])}<div class="opts"><button data-a="ev" data-v="${i}" class="act ${ev.includes(i)?'on':''}">${ev.includes(i)?((w.rev||[]).includes(i)?'Reviewed by RE ✓':'Shared with RE ✓'):ic('send')+'Share with RE'}</button></div></div>`).join('')}</div><div class="card"><h3>Live crew score</h3>${res}</div>`+hud()}
+    if(role==='op'){const ev=w.oev||[];return `<div class="card"><h3>Control room · monitoring and alarm panel</h3><p class="note">Only you can see the panel. Share each reading with your RE.</p>${evIdx(a,'op').map(i=>`<div class="ev" ${ST('Control room reading',ev.includes(i),['hand','op','re','gauge','The operating picture reached your Reliability Engineer. Consequence depends on it.'],'Only you can see the panel. Share it.')}>${evAnim(a,i)}<b>${esc(a.ev[i][0])}</b>${esc(a.ev[i][1])}<div class="opts"><button data-a="oev" data-v="${i}" class="act ${ev.includes(i)?'on':''}">${ev.includes(i)?((w.rev||[]).includes(i)?'Reviewed by RE ✓':'Shared with RE ✓'):ic('send')+'Share with RE'}</button></div></div>`).join('')}</div>
       <div class="card" ${ST('Active alarms','r',0,'Optional.')}><h3>Active alarms you can act on</h3><p class="note">Cannot wait for the analysis? Raise the work request now.</p>${a.an.map(n=>`<div class="adv ${SEV[n.p][1]} noz"><div><b>${esc(n.text)}</b></div><div class="opts">${flBtn(n)}</div></div>`).join('')}</div><div class="card"><h3>Live crew score</h3>${res}</div>`+hud()}
     return `<div class="card" data-ex><h3>Live crew score</h3>${res}</div>`+hud();
   }
@@ -2214,11 +2223,14 @@ function workspace(aid,role,ph,w,inp){
   return '';
 }
 // produce new value for a workspace action
+const evOpen={}; // evidence the Reliability Engineer has open on this screen
+addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-evo]');if(!b)return;const k=b.dataset.evo,on=evOpen[k]=!evOpen[k];b.setAttribute('aria-expanded',on);b.parentNode.classList.toggle('open',on)});
 function wsAction(d,aid,role,w){
   const a=d.a,k=d.k,v=d.v;const cl=x=>JSON.parse(JSON.stringify(x||null));
   if(a==='p'){const x=cl(w.ara)||{c:{}};x.p=+v;return ['ara',x]}
   if(a==='c'){const x=cl(w.ara)||{c:{}};x.c=x.c||{};x.c[k]=+v;return ['ara',x]}
   if(a==='ev'||a==='oev'){const x=cl(w[a])||[];const i=+v;return [a,x.includes(i)?x.filter(y=>y!==i):x.concat(i)]}
+  if(a==='rev'){const x=cl(w.rev)||[],i=+v;if(x.includes(i))return ['rev',x];delete evOpen[aid+i];if(view==='play')setTimeout(()=>{const e=document.querySelector('#play .wz');if(e&&e.getBoundingClientRect().top<0)scrollTo({top:Math.max(0,e.getBoundingClientRect().top+scrollY-8),behavior:'smooth'})},60);return ['rev',x.concat(i)]}
   if(a==='flag'){const k2=role==='re'?'fre':'fop',x=cl(w[k2])||[];return [k2,x.includes(v)?x.filter(y=>y!==v):x.concat(v)]}
   if(a==='det'||a==='conf'){const x=cl(w[a])||[];return [a,x.includes(v)?x.filter(y=>y!==v):x.concat(v)]}
   if(a==='rcm'){const x=cl(w.rcm)||{};x[k]=v;return ['rcm',x]}
@@ -2329,7 +2341,7 @@ function statusBanner(aid,r,ph,w,st){
   if(st.s==='coach'){h='You coach this round';sub=`Led by ${Object.keys(T).map(k=>whoIs(aid,k)).join(' and ')}. Follow their answers below and send advice.`}
   else if(st.s==='done'){h='Submitted ✓';sub=pending.length?`Waiting for ${pending.map(k=>whoIs(aid,k)).join(' and ')}.`:'Your crew finished this round. Wait for the facilitator.'}
   else if(st.s==='wait'){h=`Waiting for ${st.on.map(k=>whoIs(aid,k)).join(' and ')}`;sub=`They need to ${st.T.why} first. Then it is your turn.`}
-  else{h='Your turn';const dep=Object.keys(T).filter(k=>k!==r&&(T[k].needs||[]).includes(r)&&!isDone(w,ph,k));sub=`${st.T.t} · ${st.n[0]} of ${st.n[1]}`+(dep.length?`<br><b>${dep.map(k=>whoIs(aid,k)).join(' and ')} depend${dep.length>1?'':'s'} on you.</b>`:'')}
+  else{h='Your turn';const dep=Object.keys(T).filter(k=>k!==r&&(T[k].needs||[]).includes(r)&&!isDone(w,ph,k));const rg=ph==='ara'&&r==='re'&&revGate(w,aid);sub=(rg?`Review the evidence from your crew · ${rg[0]} of ${rg[1]}`:`${st.T.t} · ${st.n[0]} of ${st.n[1]}`)+(dep.length?`<br><b>${dep.map(k=>whoIs(aid,k)).join(' and ')} depend${dep.length>1?'':'s'} on you.</b>`:'')}
   let nb='';const tg=(st.s==='wait'?st.on:st.s==='done'?pending:[]).map(k=>holders(aid,k).filter(([id])=>id!==PID)[0]).filter(Boolean)[0];
   if(tg&&S.players[PID])nb=`<button class="gbtn" data-g="nudge" data-to="${esc(tg[0])}">👀 Pop up on ${esc(tg[1].n||ROLES[tg[1].r].n)}’s screen</button>`;
   return `<div class="sban ${cls}"><i></i><div><b>${h}</b><span>${sub}</span>${nb}</div></div>`;
@@ -2462,7 +2474,7 @@ function renderPlay(){
   const wN=myW(role);let stN=roleStatus(me.crew,role,ph,wN);if(stN.s==='done'&&wN.done[ph][role]!==1)stN={s:'turn',n:stN.n,T:stN.T,can:true};
   const wsN=workspace(me.crew,role,ph,wN);gestureTick(S.work[me.crew]||{},ph,role);
   const late=live&&localPh&&localPh!==PH[S.phase][0]?`<div class="card" style="border:2px solid var(--amb)"><b style="color:var(--ink)">You are completing an earlier round: ${PH.find(p=>p[0]===ph)[1]}</b><p class="note" style="margin:4px 0 8px">The facilitator is on “${PH[S.phase][1]}”.</p><button class="btn" data-ph="">Back to the current round</button></div>`:'';
-  const subN=!stN.T?'':stN.s==='done'?`<div class="card subm ok"><div><b>Submitted ✓</b><span>Your crew can see your answers.</span></div><button class="btn g" data-a="done" data-k="${ph}" data-v="0">Edit my answers</button></div>`:`<div class="card subm"><div><b>${stN.n[0]} of ${stN.n[1]} done</b><span>${stN.s==='wait'?'Waiting for your crewmate first.':stN.can?'Ready? Submit so your crew knows you finished.':'Finish your part to submit.'}</span></div><button class="btn p" data-a="done" data-k="${ph}" data-v="1" ${stN.can&&stN.s!=='wait'?'':'disabled'}>Submit</button></div>`;
+  const subN=!stN.T?'':stN.s==='done'?`<div class="card subm ok"><div><b>Submitted ✓</b><span>Your crew can see your answers.</span></div><button class="btn g" data-a="done" data-k="${ph}" data-v="0">Edit my answers</button></div>`:`<div class="card subm"><div><b>${stN.n[0]} of ${stN.n[1]} done</b><span>${stN.s==='wait'?'Waiting for your crewmate first.':stN.can?'Ready? Submit so your crew knows you finished.':ph==='ara'&&role==='re'&&revGate(wN,me.crew)?'Review all the evidence to start scoring.':'Finish your part to submit.'}</span></div><button class="btn p" data-a="done" data-k="${ph}" data-v="1" ${stN.can&&stN.s!=='wait'?'':'disabled'}>Submit</button></div>`;
   P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}<span id="pseg"></span></span>${tabs}`+late+(S.learn&&LR[ph]?`<div class="plrn"><small>What you just learned</small><b>${LR[ph].h}</b><ul>${LR[ph].p.map(x=>`<li>${x}</li>`).join('')}</ul><p><em>Back at your plant:</em> ${LR[ph].d}</p></div>`:'')+'<div class="pgrid"><div class="pl">'+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+(showSummary(PH[S.phase][0])&&!localPh?summaryCard():'')+crewPanel(1,wN,ph,role)+`${rc?`<div class="card rcq" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+'</div><div class="pr">'+roleAnim(ph,role)+helpCard(me.crew,role,wN)+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wizard(wsN,ph+':'+role+':'+me.crew,me.crew))+subN+'</div><div class="pb">'+crewPanel(2,wN,ph)+'</div></div>'+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
   playFocus(stN.s);
 }

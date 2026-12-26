@@ -39,7 +39,7 @@ function tex(img){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.
 function flat(){if(g2)return;if(cv)cv.remove();gl=null;cv=mk();g2=cv.getContext('2d')}
 const pic=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
 function load(k){const o=IMG[k];Promise.all([pic(DIR+o.src+'.webp'),pic(DIR+o.src+'-map.png')]).then(([a,b])=>{
-  o.el=a;if(gl){try{o.im=tex(a);o.mp=tex(b);if(gl.getError())throw 0}catch(e){flat()}}o.ok=true}).catch(()=>{o.bad=true})}
+  o.el=a;if(gl){try{o.im=tex(a);o.mp=tex(b);if(gl.getError())throw 0}catch(e){if(location.protocol==='file:')flat();else{dead=true;return}}}o.ok=true}).catch(()=>{o.bad=true})}
 /* ---------- what the screens show: SVG, driven by the scenario ---------- */
 const T=(x,y,s,f,t,o='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" ${o}>${t}</text>`;
 const W='#E9EEF2',G='#5FD39A',B='#7FC4DE',M='#8FA3B0';

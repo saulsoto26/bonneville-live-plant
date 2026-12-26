@@ -44,17 +44,17 @@ function load(k){const o=IMG[k];Promise.all([pic(DIR+o.src+'.webp'),pic(DIR+o.sr
 const T=(x,y,s,f,t,o='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" ${o}>${t}</text>`;
 const W='#E9EEF2',G='#5FD39A',B='#7FC4DE',M='#8FA3B0';
 const rot=(id,x,y)=>`<g class="fr ${id}" transform="translate(${x},${y})"><circle r="17" fill="#0c1a22" stroke="currentColor" stroke-width="2.5"/><g class="fsp"><path d="M0-12V12M-10.4-6L10.4 6M-10.4 6L10.4-6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></g></g>`;
-const unit=(id,n,y,mw)=>`<g class="fu-${id} fun">${rot(id,1306,y)}<rect x="1334" y="${y-24}" width="176" height="48" rx="5" fill="rgba(12,28,36,.9)" stroke="currentColor" stroke-width="2"/>${T(1346,y-3,18,W,n,'font-weight="700"')}<text class="on" x="1346" y="${y+16}" font-size="13.5" fill="currentColor">RUNNING${mw}</text><text class="off" x="1346" y="${y+16}" font-size="13.5" fill="currentColor">TRIPPED · 0 MW</text><path class="ffl" d="M1512 ${y}H1610V540" fill="none" stroke="currentColor" stroke-width="3.5"/></g>`;
+const unit=(id,n,y,mw)=>`<g class="fu-${id} fun">${rot(id,1306,y)}<rect x="1334" y="${y-24}" width="176" height="48" rx="5" fill="rgba(12,28,36,.9)" stroke="currentColor" stroke-width="2"/>${T(1346,y-3,18,W,n,'font-weight="700"')}<text class="on" x="1346" y="${y+16}" font-size="13.5" fill="currentColor">RUNNING${mw}</text><text class="off" x="1346" y="${y+16}" font-size="13.5" fill="currentColor">${id==='s1'?'LESS STEAM · ~125 MW':'TRIPPED · 0 MW'}</text><path class="ffl" d="M1512 ${y}H1610V540" fill="none" stroke="currentColor" stroke-width="3.5"/></g>`;
 const row=(c,x,y,w,t,s=14)=>`<g class="al ${c}"><rect x="${x}" y="${y-s*1.05}" width="${w}" height="${s*1.5}" rx="2"/><text x="${x+7}" y="${y+1}" font-size="${s}">${t}</text></g>`;
 const rows=(x,y,w,g,s)=>row('r1',x,y,w,'GT-2 EXH SPREAD HIGH',s)+row('r2',x,y+g,w,'GT-2 EXH SPREAD HI-HI',s)+row('r3',x,y+2*g,w,'GT-2 TURBINE TRIP',s)+row('r4',x,y+3*g,w,'GT-2 GEN BREAKER OPEN',s);
 function screens(){
   const wall=`<rect x="1006" y="400" width="791" height="327" fill="none"/>${T(1022,421,14,W,'BONNEVILLE ENERGY CENTER · UNIT OVERVIEW','font-weight="600"')}
    ${T(1030,462,14,M,'NET PLANT OUTPUT')}<text class="fmw" x="1028" y="524" font-size="64" font-weight="700">750</text>${T(1150,524,24,M,'MW')}
    ${T(1030,592,14,M,'DEMAND')}${T(1028,634,40,W,'738','font-weight="700"')}${T(1104,634,20,M,'MW')}
-   ${unit('g1','GT-1',466,' · 250 MW')}${unit('g2','GT-2',540,' · 250 MW')}${unit('s1','ST-1',614,'')}
+   ${unit('g1','GT-1',466,' · 250 MW')}${unit('g2','GT-2',540,' · 250 MW')}${unit('s1','ST-1',614,' · 250 MW')}
    <path d="M1610 540H1668" stroke="#7FC4DE" stroke-width="5"/><rect x="1668" y="508" width="104" height="64" rx="5" fill="rgba(12,28,36,.9)" stroke="#7FC4DE" stroke-width="2"/>${T(1720,536,15,W,'GRID','text-anchor="middle" font-weight="700"')}${T(1720,557,13,B,'SALT LAKE','text-anchor="middle"')}
    ${T(750,403,12.5,W,'ALARM SUMMARY','font-weight="600"')}<g class="ok">${T(752,442,16,G,'● No active alarms')}</g>${rows(750,436,240,29,14)}
-   ${T(1814,399,12.5,W,'PLANT OUTPUT · MW','font-weight="600"')}<path d="M1820 420V540H2066M1820 460H2066M1820 500H2066" stroke="#35505e" fill="none" stroke-width="1.5"/><path class="tn" d="M1822 442L1870 440L1920 443L1965 440L2010 442L2062 441" /><path class="tt" pathLength="1" d="M1822 442L1870 440L1920 443L1962 441L1974 502L2010 505L2062 504"/>
+   ${T(1814,399,12.5,W,'PLANT OUTPUT · MW','font-weight="600"')}<path d="M1820 420V540H2066M1820 460H2066M1820 500H2066" stroke="#35505e" fill="none" stroke-width="1.5"/><path class="tn" d="M1822 442L1870 440L1920 443L1965 440L2010 442L2062 441" /><path class="tt" pathLength="1" d="M1822 442L1870 440L1920 443L1962 441L1974 502L2004 503"/><path class="ts" pathLength="1" d="M2004 503L2032 521L2062 532"/>
    ${T(1814,578,12.5,W,'GT-2 · EXHAUST SPREAD','font-weight="600"')}<path d="M1820 594V710H2066" stroke="#35505e" fill="none" stroke-width="1.5"/><path d="M1820 632H2066" stroke="#E3B23C" stroke-width="2" stroke-dasharray="7 6"/>${T(2064,626,12,'#E3B23C','LIMIT','text-anchor="end"')}<path class="sn" d="M1822 690L1870 688L1920 691L1970 687L2020 690L2062 688"/><path class="sh" pathLength="1" d="M1822 690L1870 684L1920 672L1960 654L2000 628L2030 610L2062 600"/>`;
   const seq=['Exhaust spread HI-HI','Fuel stop valves closed','Generator breaker open','Controlled coast-down'];
   const desk=`<g transform="matrix(1 -.03 .01 1 -8 24)">${T(704,819,13,W,'ACTIVE ALARMS','font-weight="600"')}<g class="ok">${T(706,866,19,G,'● No active alarms')}${T(706,896,15,M,'All units in service')}</g>${rows(704,858,252,34,17)}</g>
@@ -70,6 +70,7 @@ const CSS=`#filmw{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .fun{color:#5FD39A}.fun .off,#filmw .ko{display:none}.fsp{animation:fsp .9s linear infinite}@keyframes fsp{to{transform:rotate(360deg)}}.ffl{stroke-dasharray:10 9;animation:ffl .8s linear infinite}@keyframes ffl{to{stroke-dashoffset:-19}}
 .fmw{fill:#F5F3EF}#filmw .al{display:none}#filmw .al rect{fill:#C8322C}#filmw .al text{fill:#fff;font-weight:600}#filmw .al.r1 rect{fill:#E3B23C}#filmw .al.r1 text{fill:#141414}
 #filmw .tn,#filmw .tt,#filmw .sn,#filmw .sh{fill:none;stroke-width:3.2;stroke:#5FD39A;stroke-linejoin:round}#filmw .tt,#filmw .sh{display:none;stroke:#FF6A5F;stroke-dasharray:1;animation:fdr 2.6s ease-out both}#filmw .sh{animation-duration:3s;stroke:#E3B23C}@keyframes fdr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+#filmw .ts{display:none;fill:none;stroke-width:3.2;stroke:#E3B23C;stroke-dasharray:1;animation:fdr 2.8s ease-out both}#filmw.steam .ts{display:inline}#filmw.steam .fu-s1{color:#E3B23C}#filmw.steam .fu-s1 .on{display:none}#filmw.steam .fu-s1 .off{display:inline}#filmw.steam .s1 .fsp{animation-duration:2.4s}
 #filmw .sq{display:none}#filmw .sq circle{fill:#FF6A5F}#filmw .sq text{fill:#F5F3EF}
 #filmw.warn .ok,#filmw.hihi .ok,#filmw.trip .ok:not(.on){display:none}#filmw.warn .on.ok,#filmw.hihi .on.ok{display:inline}
 #filmw:is(.warn,.hihi,.trip) .r1,#filmw:is(.hihi,.trip) .r2,#filmw.trip .r3,#filmw.trip .r4{display:inline}#filmw:is(.warn,.hihi,.trip) .sh{display:inline}#filmw:is(.warn,.hihi,.trip) .sn{display:none}#filmw.trip .sh,#filmw.hihi .sh{stroke:#FF6A5F}
@@ -119,7 +120,7 @@ const F={order:['city','room'],snows:false,
     F.set(k,o)},
   set(k,o){const l=L[k];if(o.z!=null)go(l.z,o.z,o.zMs,o.zFrom);['lit','exp','snow','alarm'].forEach(n=>{if(o[n])go(l[n],o[n][0],o[n][1],o[n][2])});if(o.wire)go(wire,o.wire[0],o.wire[1])},
   dark(v){wrap.classList.toggle('top',!!v)}, // darker top for the cost figures
-  state(s){wrap.classList.remove('warn','hihi','trip');if(s)wrap.classList.add(s)},
+  state(s){wrap.classList.remove('warn','hihi','trip','steam');if(s)wrap.classList.add(...s.split(' '))},
   mw(from,to,ms){const e=wrap.querySelector('.fmw'),t0=clk(),id=mw={};const st=()=>{if(mw!==id)return;const k=ms&&!RM?Math.min(1,(clk()-t0)/ms):1;e.textContent=Math.round(from+(to-from)*(1-(1-k)**3));if(k<1)requestAnimationFrame(st)};st()},
   start(){if(!run&&root){run=true;requestAnimationFrame(loop)}},stop(){run=false;if(root)['city','room'].forEach(k=>go(L[k].a,0,0))},
   _d:{L,IMG,val,get mode(){return dead?'off':gl?'webgl':'flat'},kill(){dead=true}}

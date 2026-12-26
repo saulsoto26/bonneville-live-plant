@@ -55,6 +55,17 @@ The camera move was made from the approved still image, with depth, instead of a
 
 Check: exactly three high-voltage bushings, equal and vertical · one conservator · radiators joined to the tank · no arcs, oil or smoke · no second transformer.
 
+## Opening still · the plant (transition to the drawing)
+
+Still image only, no video. It joins the street to the drawn plant, so the order from left to right must match the drawing: transmission lines, switchyard and transformers, two gas turbines, two HRSGs with two stacks, steam turbine building, cooling tower.
+
+```
+Create one still image only. Do not generate a video.
+Photorealistic aerial oblique view, 16:9, of a modern 2x1 combined-cycle power plant in a snowy valley before dawn, drone about 60 meters high, looking straight at the long side of the plant so all equipment stands in one row across the frame. From left to right: steel lattice transmission towers with power lines; an outdoor switchyard with large transformers; two identical gas turbine units side by side, each with a tall boxy air inlet filter house; two identical large rectangular heat recovery steam generators, each with one tall slender exhaust stack, the two stacks just right of center; one long steam turbine building with a row of warm lit windows; one large concrete cooling tower at the right edge, partly out of frame. Snow-covered Wasatch-style mountains behind, upper third dark blue cloudy sky. Lower third open snowy ground, dark and empty. Cold blue light, warm amber lights on the equipment, same mood as a snowy neighborhood at blue hour. Light snow. Thin white water vapor from the cooling tower only. No flames, no dark smoke, no coal, no people, no readable text, no numbers, no logos.
+```
+
+Check: exactly two gas turbines, two HRSGs, two stacks, one steam turbine building · same left-to-right order as the drawing · stacks just right of center · dark empty ground below · no smoke, no text.
+
 ## Video prompt for all shots
 
 Replace TARGET: shot 2 "the combustor lit in amber", shot 3 "the pipe bends lit in amber", shot 4 "the oil-sampling valve lit in amber".

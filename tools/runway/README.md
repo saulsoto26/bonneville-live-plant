@@ -27,6 +27,8 @@ node --env-file=.env generate.mjs resume bfp-1a TASK_ID    # download a paid tas
 
 Each `generate` is one new paid take. `npm test` uses a fake server and costs nothing.
 
+Shot list and prompts for the Runway app: [`shots.md`](shots.md).
+
 ## Rules for people and coding agents
 
 - Work on a branch and open a pull request. `main` publishes straight to the live game.

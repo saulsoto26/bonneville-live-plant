@@ -379,7 +379,7 @@ table.how tr:first-child td{font-weight:700;color:#111}table.how tr:first-child 
 <button class="fbtn hide" id="fbtn">Facilitator</button>
 <div id="toasts"></div><div id="confetti"></div>
 <style>
-:is(#aclip,.aclip){position:fixed;inset:0;z-index:13;background:#0b0c0e;opacity:0;transition:opacity .5s;overflow:hidden;pointer-events:none}:is(#aclip,.aclip).on{opacity:1;pointer-events:auto;cursor:pointer}
+:is(#aclip,.aclip){position:fixed;inset:0;z-index:24;background:#0b0c0e;opacity:0;transition:opacity .5s;overflow:hidden;pointer-events:none}:is(#aclip,.aclip).on{opacity:1;pointer-events:auto;cursor:pointer}
 :is(#aclip,.aclip) video{width:100%;height:100%;object-fit:cover;display:block}
 :is(#aclip,.aclip)>div{position:absolute;left:4vw;bottom:5vh;padding:18px 26px;border-radius:14px;background:rgba(15,16,18,.82);border-left:5px solid var(--cc);color:#fff;max-width:70vw}
 :is(#aclip,.aclip) span{display:block;font:600 clamp(14px,1.2vw,22px) Poppins;color:var(--cc)}:is(#aclip,.aclip) h2{font-size:clamp(28px,3vw,56px);margin:2px 0 0;color:#fff}
@@ -1160,7 +1160,7 @@ if(!PID){PID=Math.random().toString(36).slice(2,10);try{localStorage.setItem('rr
 let fbOn=false,iLead=false,leadRec=null;const BORN=Date.now();
 const canLead=()=>view==='stage'||view==='host',myId=()=>PID+':'+view;
 function isLeader(){return fbOn?(canLead()&&iLead):(view==='stage'||(view==='host'&&!stageSeen))}
-const NAV=['fin','v','phase','scene','intro','deb','spot','weekRun','breakin','reveal','learn','qr','fun','cameo','narr','nvoice','sndT','evd','evt','mus','play','pz','sT','sP','sK','sN','hold','seg','segT','segLog','ag','t0','tshow','timer'];
+const NAV=['fin','v','phase','scene','intro','deb','spot','spotRe','weekRun','breakin','reveal','learn','qr','fun','cameo','narr','nvoice','sndT','evd','evt','mus','play','pz','sT','sP','sK','sN','hold','seg','segT','segLog','ag','t0','tshow','timer'];
 let leaderSeen=false,lastNav=0,navV=0;
 function sendNav(){if(room&&isLeader()){const n={};NAV.forEach(k=>n[k]=S[k]);room.emit('st',n).catch(()=>{})}}
 function commit(){ // leader changed state
@@ -1333,7 +1333,7 @@ function runCmd(c){
   else if(c.c==='crews'){S.nCrews=Math.max(1,Math.min(4,c.v|0))}
   else if(c.c==='breakin'){S.breakin=!S.breakin}
   else if(c.c==='seats'){S.seats=c.v===2?2:1}
-  else if(c.c==='spot'){S.spot=['A','B','C','D','auto'].includes(c.v)?c.v:null}
+  else if(c.c==='spot'){if(c.v&&S.spot===c.v)S.spotRe=c.v+((parseInt(String(S.spotRe||'').slice(1),10)||0)+1);S.spot=['A','B','C','D','auto'].includes(c.v)?c.v:null}
   else if(c.c==='deb'){S.deb=c.v==null?null:Math.max(0,c.v|0);if(S.deb!=null){S.weekRun=true;S.spot=null}}
   else if(c.c==='seat'){const q=S.players[c.pid];if(!q)return;if(c.r==='x'){dropTraces(c.pid,q);delete S.players[c.pid];if(fbOn){delete fbPlayers[c.pid];fetch(FB+'players/'+c.pid+'.json',{method:'DELETE'}).catch(()=>{})}}else if(ROLES[c.r]&&(c.r==='ad'||taken(q.c,c.r,c.pid)<seatsFor(c.r)))q.r=c.r;else return}
   else if(c.c==='week'){S.weekRun=!S.weekRun}
@@ -1819,8 +1819,8 @@ function animateCounts(root){
 
 /* ======================= SPOTLIGHT ======================= */
 let spotIdx=0,spotT=0,spKey='',spPrev={},spJust={};
-/* Short clip of the asset, once per game and window, when the facilitator projects that crew in round 1. The console shows it in its monitor.
-   The board is always underneath: it stays if the clip cannot start, and the next press tries again. */
+/* Short clip of the asset, once per game and window (again if the same crew is pressed twice), when the facilitator projects that crew in round 1. The console shows it in its monitor.
+   The board is always underneath: it stays if the clip cannot start, and pressing the crew again retries or replays it. */
 const CLIPS={A:{src:'clips/gt-1.mp4',at:6,say:'Exhaust temperature spread <em>46°F</em> · limit 40°F'},
   B:{src:'clips/bfp-1a.mp4',at:5.6,say:'Outboard bearing vibration <em>0.32 in/s</em> · alert 0.30 in/s'},
   C:{src:'clips/hrsg-1.mp4',at:6,say:'Makeup-water flow <em>+35%</em> against baseline · limit +15%'},
@@ -1828,14 +1828,15 @@ const CLIPS={A:{src:'clips/gt-1.mp4',at:6,say:'Exhaust temperature spread <em>46
 const clipV={},clipDone={};let clipAsk=null;
 function assetClip(){
   if(view!=='stage'&&view!=='show'&&view!=='host')return;
-  const cur=$('aclip'),ok=PH[S.phase][0]==='ara'&&!S.intro&&!S.learn&&!S.hold,id=S.spot;
+  const cur=$('aclip'),ok=PH[S.phase][0]==='ara'&&!S.learn&&!S.hold,id=S.spot;   // also over the concept card that opens the round
   if(cur&&(!ok||id!==cur.dataset.a))closeClip(cur);
   if(!ok||!CLIPS[id])clipAsk=null;
   if(!ok)return;
   const vid=k=>{let v=clipV[k];if(!v||v.error){v=clipV[k]=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.src=CLIPS[k].src}return v};
   if(view!=='host')active().forEach(a=>{if(CLIPS[a.id]&&!clipV[a.id])vid(a.id)});
-  const c=CLIPS[id],a=AS[id],k=id+(S.ep||'');
+  const c=CLIPS[id],a=AS[id],re=String(S.spotRe||''),k=id+(S.ep||'')+(re[0]===id?':'+re:'');   /* pressing the same crew again gives a new key: play again */
   if(!c||clipDone[k]||clipAsk===k)return;clipAsk=k;
+  if(cur&&cur.dataset.a===id&&!cur.dataset.x){clipDone[k]=1;return}
   const v=vid(id),el=document.createElement('div');el.id='aclip';el.dataset.a=id;el.style.setProperty('--cc',a.cc);
   el.innerHTML=`<div><span>Crew ${id}</span><h2>${esc(a.tag)} · ${esc(a.name)}</h2><p>${c.say}</p><small>AI-generated image · simulated plant data</small></div>`;
   el.prepend(v);((view==='host'&&$('mon'))||document.body).appendChild(el);

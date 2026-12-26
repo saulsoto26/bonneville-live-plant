@@ -34,9 +34,11 @@ One branch per piece of work. Two agents never push to the same branch.
 ## Review checklist for clips (`CLIPS` in `index.html`)
 
 - If the file is missing or slow, the crew board appears as always.
-- Plays on `#stage`, `#show` and the monitor in `#host`, only in round 1, once per game and window. Participant phones never download it.
-- A clip that is not loaded yet still starts when it is ready (up to 10 s). If it fails, the next press tries again.
+- Plays on `#stage`, `#show` and the monitor in `#host`, only in round 1 (also over its concept card), once per game and window. Participant phones never download it.
+- A clip that is not loaded yet still starts when it is ready (up to 10 s). Pressing the same crew again retries a failed clip or replays a finished one.
 - The caption repeats the reading in `ASSETS` exactly.
 - File under 6 MB, H.264, no audio track, labeled as AI-generated.
 
 Run `npm test` in `tools/runway` when changing that folder. It uses a fake server and costs nothing.
+
+Test facilitator features with the real buttons, starting from **Go** in the run of show. Setting the state by hand skips the concept card and hides bugs.

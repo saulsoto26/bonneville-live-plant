@@ -2102,7 +2102,7 @@ function wizard(html,key,aid){
   const st=els.map((e,i)=>({t:e.dataset.st,ok:e.dataset.ok==='1'||(e.dataset.ok==='r'&&!!wz.seen[i]),rd:e.dataset.ok==='r',fx:e.dataset.fx||'',tip:e.dataset.tip||'',h:e.classList.contains('card')?e.outerHTML:`<div class="card ${e.dataset.wc||''}">${e.outerHTML}</div>`})),n=st.length;
   if(wz.i<0){const f=st.findIndex(x=>!x.ok);wz.i=f<0?n:f;st.forEach((x,i)=>wz.was[i]=x.ok)}
   if(wz.i>n)wz.i=n;
-  if(wz.wt&&st[wz.i]&&st[wz.i].t!==WAITEV){const f=st.findIndex(x=>!x.ok);if(f>=0)wz.i=f}wz.wt=!!st[wz.i]&&st[wz.i].t===WAITEV; // the evidence is in: review it before scoring
+  if(wz.wt&&!st.some(x=>x.t===WAITEV)){const f=st.findIndex(x=>!x.ok);if(f>=0)wz.i=f}wz.wt=!!st[wz.i]&&st[wz.i].t===WAITEV; // the evidence is in: review it before scoring
   const cur=st[wz.i];
   // the tap that completed this step: play its effect, then slide on
   if(cur&&cur.ok&&!wz.was[wz.i]&&!cur.rd&&Date.now()-wz.tap<2500&&!wz.fx){const i=wz.i;wz.fx={i,f:cur.fx};clearTimeout(wz.tm);wz.tm=setTimeout(()=>{if(wz.key!==key)return;wz.fx=null;if(wz.i===i){wz.dir=1;wz.i=i+1}renderPlay()},cur.fx?2300:650);if(cur.fx)sfx.whoosh&&sfx.whoosh()}

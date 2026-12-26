@@ -561,7 +561,7 @@ const SC=[
    if(film('city'))Film.on('city',{fade:500,z:.2,zFrom:.12,zMs:5000,lit:[1.05,0],exp:[.72,0],snow:[.8,0]});
    const T1=3000,TT=4400,T2=T1+TT,T3=T2+2700,T4=T3+1100;
    later(T1,()=>{if(window.Film)Film.off(350);caption('','','',0);root.classList.remove('flash');root.classList.add('warp');sfx('warp');sfx('riser');
-     const W=['$2,441,250','31 HOURS','375 MW LOST','3:17 AM · TRIP','ALARM','EXHAUST SPREAD ↑','CRACKED LINER','NOBODY OWNED THE RISK'];
+     const W=['EST. $2,441,250','31 HOURS','375 MW LOST','3:17 AM · TRIP','ALARM','EXHAUST SPREAD ↑','CRACKED LINER','NOBODY OWNED THE RISK'];
      ovr.innerHTML=`<div class="tt${LITE?' lite':''}"><div class="ttr"></div><div class="ttm"></div><div class="ttg">${(LITE?[0,1,2]:[0,1,2,3]).map(i=>`<i style="animation-delay:${i*(LITE?.4:.3)}s"></i>`).join('')}</div>
        <div class="ttv">${W.map((w,i)=>`<span style="top:${[16,74,30,84,22,66,40,78][i]}%;animation-delay:${.25+i*.45}s">${w}</span>`).join('')}</div>
        <svg class="ttc" viewBox="-50 -50 100 100"><circle r="46" fill="none" stroke="#fff" stroke-width="2.5"/>${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<line x1="0" y1="-40" x2="0" y2="-45" stroke="#fff" stroke-width="2" transform="rotate(${i*30})"/>`).join('')}<line class="hh" x1="0" y1="0" x2="0" y2="-24" stroke="#fff" stroke-width="4" stroke-linecap="round"/><line class="mh" x1="0" y1="0" x2="0" y2="-36" stroke="#FF6A5F" stroke-width="2.5" stroke-linecap="round"/></svg>

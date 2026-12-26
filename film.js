@@ -2,18 +2,20 @@
    It sits over the drawn opening (#cw). If an image or WebGL fails, it stays off and the drawn scene is what people see. */
 window.Film=(function(){
 const DIR='opening/',VW=2576,VH=1438;            // coordinates used to place things on the images
-const IMG={city:{src:'neighborhood',f:[.6,.56],d:[.2,.2]},room:{src:'control-room',f:[.545,.4],d:[.34,.2]}};
+const IMG={city:{src:'neighborhood',f:[.6,.56],d:[.2,.2]},room:{src:'control-room',f:[.545,.4],d:[.34,.2]},
+  plant:{src:'plant',f:[.5,.515],d:[.1,.1],b:1,ar:16/9}};   // fitted to the drawn plant: at z 0 every building sits on its drawing
+const KEYS=Object.keys(IMG),far=k=>IMG[k].b||1.03;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,LITE=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<1100;
 let root,svg,cv,gl,g2,prog,U={},wrap,scr={},tag,dead=false,run=false,clk=()=>performance.now();
-const L={city:{a:tw(0),z:tw(0),lit:tw(1),exp:tw(1),snow:tw(1)},room:{a:tw(0),z:tw(0),alarm:tw(0),exp:tw(1)}};
+const L={city:{a:tw(0),z:tw(0),lit:tw(1),exp:tw(1),snow:tw(1)},room:{a:tw(0),z:tw(0),alarm:tw(0),exp:tw(1)},plant:{a:tw(0),z:tw(0),lit:tw(1),exp:tw(1),snow:tw(1)}};
 function tw(v){return {v,to:v,from:v,t0:0,d:0,e:0}}
 function go(o,to,d,from){o.from=from==null?val(o):from;o.v=o.from;o.to=to;o.t0=clk();o.d=RM?0:(d||0)}
 function val(o){const k=o.d?Math.max(0,Math.min(1,(clk()-o.t0)/o.d)):1;return o.from+(o.to-o.from)*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2)}
 const VS='attribute vec2 p;varying vec2 u;void main(){u=p*.5+.5;u.y=1.-u.y;gl_Position=vec4(p,0.,1.);}';
-const FS=`precision highp float;varying vec2 u;uniform sampler2D im,mp;uniform vec2 sc,fo,D;uniform float z,t,a,lit,ex,al,sn,room,asp;
+const FS=`precision highp float;varying vec2 u;uniform sampler2D im,mp;uniform vec2 sc,fo,D;uniform float z,t,a,lit,ex,al,sn,room,asp,ba;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float flakes(vec2 q,float s,float sp,float r,float w){q*=s;q.y-=t*sp;q.x-=t*sp*w+sin(q.y*.35+t*.4)*.35;vec2 i=floor(q),f=fract(q)-.5;float n=h1(i);vec2 o=vec2(n-.5,h1(i+7.7)-.5)*.6;float l=length((f-o)*vec2(1.,.82));return smoothstep(r,r*.25,l)*step(.62,n);}
-void main(){vec2 q=(u-.5)*sc+.5,p=q;for(int i=0;i<5;i++){float d=texture2D(mp,p).r;p=fo+(q-fo)/(1.03+z*(D.x+D.y*d));}
+void main(){vec2 q=(u-.5)*sc+.5,p=q;for(int i=0;i<5;i++){float d=texture2D(mp,p).r;p=fo+(q-fo)/(ba+z*(D.x+D.y*d));}
  vec3 m=texture2D(mp,p).rgb,c=texture2D(im,p).rgb;
  if(room<.5){float w=smoothstep(.05,.26,c.r-c.b*.86),on=smoothstep(m.g,m.g+.12,lit*1.13);
   c=mix(c,vec3(dot(c,vec3(.3,.5,.2)))*vec3(.42,.5,.72),w*(1.-on)*.92);c+=w*on*(c*.75+vec3(.10,.05,.0))*(1.+.04*sin(t*2.+m.g*40.));
@@ -30,7 +32,7 @@ function initGL(){
   cv=mk();gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:'high-performance'});if(!gl)throw new Error('no webgl');
   prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error('link');
   gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
-  ['im','mp','sc','fo','D','z','t','a','lit','ex','al','sn','room','asp'].forEach(k=>U[k]=gl.getUniformLocation(prog,k));gl.uniform1i(U.im,0);gl.uniform1i(U.mp,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+  ['im','mp','sc','fo','D','z','t','a','lit','ex','al','sn','room','asp','ba'].forEach(k=>U[k]=gl.getUniformLocation(prog,k));gl.uniform1i(U.im,0);gl.uniform1i(U.mp,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   cv.addEventListener('webglcontextlost',e=>{e.preventDefault();dead=true;paint()});
 }
 function mk(){const c=document.createElement('canvas');c.id='film';wrap.prepend(c);return c}
@@ -81,48 +83,47 @@ const CSS=`#filmw{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 /* ---------- frame loop ---------- */
 function paint(){
   if(!root)return;const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;
-  const A={city:0,room:0};['city','room'].forEach(k=>{A[k]=(!dead&&IMG[k].ok)?val(L[k].a):0});
-  const top=Math.max(A.city,A.room),cover=1-(1-A.city)*(1-A.room);
+  const A={};KEYS.forEach(k=>{A[k]=(!dead&&IMG[k].ok)?val(L[k].a):0});
+  const top=Math.max(...KEYS.map(k=>A[k])),cover=1-KEYS.reduce((v,k)=>v*(1-A[k]),1),seen=k=>F.order.slice(F.order.indexOf(k)+1).reduce((v,j)=>v*(1-A[j]),A[k]); // seen: what the layers above leave visible
   wrap.style.visibility=top>0?'visible':'hidden';tag.classList.toggle('on',top>.5);svg.style.visibility=cover>.996?'hidden':'visible';F.snows=top>.4&&!g2||A.room>.4;
   if(top<=0)return;
   const lim=LITE?1280:1920,pr=Math.min(window.devicePixelRatio||1,lim/w,LITE?1.5:2),cw=Math.max(2,Math.round(w*pr)),ch=Math.max(2,Math.round(h*pr));
   if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
-  const ar=w/h,ia=VW/VH,sc=ar>ia?[1,ia/ar]:[ar/ia,1],t=(clk()/1000)%4000;
+  const ar=w/h,fitTo=k=>{const ia=IMG[k].ar||VW/VH;return ar>ia?[1,ia/ar]:[ar/ia,1]},t=(clk()/1000)%4000;
   if(gl){gl.viewport(0,0,cw,ch);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)}else g2.clearRect(0,0,cw,ch);
-  const put=(id,k,dep,op)=>{const e=scr[id];if(op<=0){e.style.opacity=0;return}const o=IMG[k],s=1.03+val(L[k].z)*(o.d[0]+o.d[1]*(g2?.35:dep)),dw=w/sc[0],dh=h/sc[1],ox=(w-dw)/2,oy=(h-dh)/2;
+  const put=(id,k,dep,op)=>{const e=scr[id];if(op<=0){e.style.opacity=0;return}const o=IMG[k],sc=fitTo(k),s=far(k)+val(L[k].z)*(o.d[0]+o.d[1]*(g2?.35:dep)),dw=w/sc[0],dh=h/sc[1],ox=(w-dw)/2,oy=(h-dh)/2;
     e.style.width=dw+'px';e.style.height=dh+'px';e.style.opacity=op;e.style.transform=`translate(${ox+o.f[0]*dw*(1-s)}px,${oy+o.f[1]*dh*(1-s)}px) scale(${s})`};
-  F.order.forEach(k=>{const a=A[k];if(a<=0)return;const o=IMG[k],l=L[k],z=val(l.z),ex=val(l.exp);
+  F.order.forEach(k=>{const a=A[k];if(a<=0)return;const o=IMG[k],l=L[k],z=val(l.z),ex=val(l.exp),sc=fitTo(k);
     if(gl){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,o.im);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,o.mp);
-      gl.uniform2f(U.sc,sc[0],sc[1]);gl.uniform2f(U.fo,o.f[0],o.f[1]);gl.uniform2f(U.D,o.d[0],o.d[1]);gl.uniform1f(U.z,z);gl.uniform1f(U.t,t);gl.uniform1f(U.a,a);gl.uniform1f(U.asp,ar);
+      gl.uniform2f(U.sc,sc[0],sc[1]);gl.uniform2f(U.fo,o.f[0],o.f[1]);gl.uniform2f(U.D,o.d[0],o.d[1]);gl.uniform1f(U.z,z);gl.uniform1f(U.t,t);gl.uniform1f(U.a,a);gl.uniform1f(U.asp,ar);gl.uniform1f(U.ba,far(k));
       gl.uniform1f(U.lit,l.lit?val(l.lit):1);gl.uniform1f(U.ex,ex);gl.uniform1f(U.al,l.alarm?val(l.alarm):0);gl.uniform1f(U.sn,l.snow?val(l.snow):0);gl.uniform1f(U.room,k==='room'?1:0);gl.drawArrays(gl.TRIANGLES,0,3)}
-    else{const s=1.03+z*(o.d[0]+o.d[1]*.35),dw=cw/sc[0]*s,dh=ch/sc[1]*s;g2.globalAlpha=a;g2.drawImage(o.el,(cw-cw/sc[0])/2+o.f[0]*cw/sc[0]*(1-s),(ch-ch/sc[1])/2+o.f[1]*ch/sc[1]*(1-s),dw,dh);
+    else{const s=far(k)+z*(o.d[0]+o.d[1]*.35),dw=cw/sc[0]*s,dh=ch/sc[1]*s;g2.globalAlpha=a;g2.drawImage(o.el,(cw-cw/sc[0])/2+o.f[0]*cw/sc[0]*(1-s),(ch-ch/sc[1])/2+o.f[1]*ch/sc[1]*(1-s),dw,dh);
       const dk=1-Math.min(1,ex*(l.lit?.7+.3*val(l.lit):1));if(dk>0){g2.globalAlpha=a*dk;g2.fillStyle='#060b18';g2.fillRect(0,0,cw,ch)}g2.globalAlpha=1}});
-  const roomTop=F.order[1]==='room',ro=roomTop?A.room:A.room*(1-A.city),ci=roomTop?A.city*(1-A.room):A.city;
-  put('wall','room',.15,ro);put('desk','room',.6,ro);put('wire','city',.3,ci*val(wire));
+  put('wall','room',.15,seen('room'));put('desk','room',.6,seen('room'));put('wire','city',.3,seen('city')*val(wire));
 }
 const wire=tw(0);
 const loop=()=>{if(!run)return;try{paint()}catch(e){dead=true;try{wrap.style.visibility='hidden';svg.style.visibility='visible'}catch(x){}}requestAnimationFrame(loop)};
 let mw=null;
-const F={order:['city','room'],snows:false,
+const F={order:KEYS.slice(),snows:false,
   init(r,s,clock){if(root)return;root=r;svg=s;clk=clock||clk;
     const st=document.createElement('style');st.textContent=CSS;root.appendChild(st);
     wrap=document.createElement('div');wrap.id='filmw';wrap.style.visibility='hidden';wrap.innerHTML=screens();svg.after(wrap);
     ['wall','desk','wire'].forEach(k=>scr[k]=wrap.querySelector('#fs-'+k));tag=document.createElement('div');tag.id='ftag';tag.textContent='Simulated scenario · AI-generated image';root.appendChild(tag);
     try{initGL()}catch(e){dead=true;return} // no WebGL: the drawn opening stays
-    load('city');load('room')},
+    KEYS.forEach(load)},
   /* true while the image can be used; the scenes ask before changing anything of the drawn version */
   ok(k){return !!root&&!dead&&!!IMG[k].ok},
   loading(k){return !!root&&!dead&&!IMG[k].ok&&!IMG[k].bad},
-  off(ms){if(wrap)wrap.classList.remove('top');['city','room'].forEach(k=>go(L[k].a,0,ms));go(wire,0,ms)},
+  off(ms){if(wrap)wrap.classList.remove('top');KEYS.forEach(k=>go(L[k].a,0,ms));go(wire,0,ms)},
   /* o: fade, z, zFrom, zMs, and any of lit, exp, snow, alarm as [value, ms, from] */
-  on(k,o){const x=k==='city'?'room':'city',l=L[k];const was=val(l.a);F.order=[x,k];go(l.a,1,o.fade||0,was);
-    if(val(L[x].a)>0){const hold=val(L[x].a);L[x].a=tw(hold);L[x].a.from=hold;L[x].a.to=0;L[x].a.t0=clk()+(o.fade||0);L[x].a.d=RM?0:1}
+  on(k,o){const l=L[k],was=val(l.a);F.order=[...F.order.filter(j=>j!==k),k];go(l.a,1,o.fade||0,was);
+    KEYS.filter(j=>j!==k&&val(L[j].a)>0).forEach(x=>{const hold=val(L[x].a);L[x].a=tw(hold);L[x].a.from=hold;L[x].a.to=0;L[x].a.t0=clk()+(o.fade||0);L[x].a.d=RM?0:1});
     F.set(k,o)},
   set(k,o){const l=L[k];if(o.z!=null)go(l.z,o.z,o.zMs,o.zFrom);['lit','exp','snow','alarm'].forEach(n=>{if(o[n])go(l[n],o[n][0],o[n][1],o[n][2])});if(o.wire)go(wire,o.wire[0],o.wire[1])},
   dark(v){wrap.classList.toggle('top',!!v)}, // darker top for the cost figures
   state(s){wrap.classList.remove('warn','hihi','trip','steam');if(s)wrap.classList.add(...s.split(' '))},
   mw(from,to,ms){const e=wrap.querySelector('.fmw'),t0=clk(),id=mw={};const st=()=>{if(mw!==id)return;const k=ms&&!RM?Math.min(1,(clk()-t0)/ms):1;e.textContent=Math.round(from+(to-from)*(1-(1-k)**3));if(k<1)requestAnimationFrame(st)};st()},
-  start(){if(!run&&root){run=true;requestAnimationFrame(loop)}},stop(){run=false;if(root)['city','room'].forEach(k=>go(L[k].a,0,0))},
+  start(){if(!run&&root){run=true;requestAnimationFrame(loop)}},stop(){run=false;if(root)KEYS.forEach(k=>go(L[k].a,0,0))},
   _d:{L,IMG,val,get mode(){return dead?'off':gl?'webgl':'flat'},kill(){dead=true}}
 };
 return F;

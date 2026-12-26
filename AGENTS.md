@@ -45,9 +45,10 @@ Test facilitator features with the real buttons, starting from **Go** in the run
 
 ## Opening film (`cinema.js` + `film.js`)
 
-- `film.js` shows two still images (`opening/`) with depth, light, snow and live screens over the drawn opening. Everything readable on the screens is SVG written by code, never part of an image.
+- `film.js` shows three still images (`opening/`) with depth, light, snow and live screens over the drawn opening. Everything readable on the screens is SVG written by code, never part of an image.
 - `*-map.png`: red = depth, green = when each window lights up (street) or where the screens are (control room).
-- The drawn opening is the backup: it stays whenever an image or WebGL is missing. Only a copy opened from a folder (`file://`) shows the images flat, because browsers do not let WebGL read them there. Keep all paths working. A scene uses the images only when both are loaded.
+- The drawn opening is the backup: it stays whenever an image or WebGL is missing. Only a copy opened from a folder (`file://`) shows the images flat, because browsers do not let WebGL read them there. Keep all paths working. The trip and rewind scenes use the images only when both the street and the control room are loaded. If the plant photo is missing, the street dissolves straight into the drawing.
+- `plant.webp` is fitted to the drawn plant at camera `{x:1950,y:230,w:1620}` so one dissolves into the other. If that camera or the drawing changes, fit the photo again.
 - Use `clk()`, not `performance.now()`, so everything stops on Pause.
 - Scene lengths live in `SD` in `index.html`; the narrator depends on them.
 - Opening clock: 5:42 AM, then 6:00 to 7:00 while demand climbs to 742 MW, 7:10 at the plant, 7:15 at the delivery. Trip night: 3:17 AM, then 3:25 when ST-1 has come down. Demand climbs "in under two hours".

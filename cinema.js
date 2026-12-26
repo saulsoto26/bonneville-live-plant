@@ -480,11 +480,15 @@ const SC=[
    caption('6:00 AM','Every furnace switches on at once.','Demand on one plant climbs from 430 to 742 MW in under two hours.',600);
    if(film('city')){ // the street wakes up, the load runs down the lines, and the picture opens onto the plant
      Film.on('city',{fade:600,z:.62,zMs:10500,exp:[.98,6000],lit:[1.05,6000],snow:[1,0]});later(500,()=>Film.set('city',{wire:[1,900]}));
-     later(4600,()=>camTo({x:900,y:260,w:1500},5600));later(7600,()=>Film.off(2200))}
+     if(film('plant'))later(8800,()=>Film.on('plant',{fade:2600,z:.55,zFrom:1,zMs:14000,exp:[.74,0],snow:[1,0]})); // from the homes to the real plant that feeds them
+     else{later(4600,()=>camTo({x:900,y:260,w:1500},5600));later(7600,()=>Film.off(2200))}}
    else camTo({x:560,y:220,w:1500},8000)},
  // II · the plant
  ()=>{base();amb({wind:.25,hum:.5,city:.15});chapter('II','The plant');lights(.95);setCam({x:900,y:260,w:1500});setHud({clock:'7:10 AM',temp:'−9°F',dem:[0,742],out:[0,750]});
-   camTo({x:1950,y:230,w:1620},5200);later(300,()=>sfx('whoosh'));
+   if(film('plant')){ // the photo settles on the same frame as the drawing, then the drawing takes over
+     setCam({x:1950,y:230,w:1620});Film.on('plant',{fade:500,z:0,zMs:2700,exp:[.66,2700],snow:[1,0]});later(2500,()=>Film.off(2300))}
+   else camTo({x:1950,y:230,w:1620},5200);
+   later(300,()=>sfx('whoosh'));
    later(4300,()=>{amb({wind:.15,hum:.25,plant:.55});title('Wasatch Power Cooperative','Bonneville<br>Energy Center',[['750 MW','2×1 combined cycle'],['2012','in commercial operation'],['560,000','homes it keeps warm'],['#1','must-run unit in winter peaks']]);sfx('fanfare')})},
  ()=>{base();lights(.95);setCam(WIDE);setHud(null);
    amb({plant:.6,hum:.15});

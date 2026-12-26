@@ -42,3 +42,11 @@ One branch per piece of work. Two agents never push to the same branch.
 Run `npm test` in `tools/runway` when changing that folder. It uses a fake server and costs nothing.
 
 Test facilitator features with the real buttons, starting from **Go** in the run of show. Setting the state by hand skips the concept card and hides bugs.
+
+## Opening film (`cinema.js` + `film.js`)
+
+- `film.js` shows two still images (`opening/`) with depth, light, snow and live screens over the drawn opening. Everything readable on the screens is SVG written by code, never part of an image.
+- `*-map.png`: red = depth, green = when each window lights up (street) or where the screens are (control room).
+- The drawn opening is the backup: it stays whenever an image or WebGL is missing. Keep both paths working. A scene uses the images only when both are loaded.
+- Use `clk()`, not `performance.now()`, so everything stops on Pause.
+- Scene lengths live in `SD` in `index.html`; the narrator depends on them.

@@ -97,6 +97,7 @@ function build(){
 @keyframes scn{50%{transform:translateY(3px)}}
 .ann{position:absolute;left:5cqw;top:22cqh;display:flex;gap:.5cqw;flex-wrap:wrap}.ann span{font:600 1.05cqw Poppins,sans-serif;letter-spacing:.08em;padding:.5cqw .9cqw;border:1px solid #3A3A3E;background:rgba(20,20,22,.88);color:#8A8A8D;border-radius:.3cqw}
 .ann span:first-child{background:none;border-color:transparent;color:#F5F3EF}.ann .am{color:#141414;background:#E3B23C;border-color:#E3B23C;animation:cbl .5s infinite}.ann .rd{color:#fff;background:#C8322C;border-color:#C8322C;box-shadow:0 0 2cqw #C8322C;animation:cbl .25s infinite}
+.ann.fm{top:19cqh}.slam.fm{inset:auto auto 11cqh 5cqw;display:block;text-align:left}.slam.fm b{font-size:clamp(34px,5.2cqw,92px)}.slam.fm span{margin-left:0}
 .blk{position:absolute;inset:0;background:#000;z-index:5}
 .slam{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}.slam b{display:block;font:700 12cqw/1 Lora,serif;color:#fff;letter-spacing:.04em;text-shadow:0 0 1.6cqw #C8322C,0 .35cqw 0 #7d0d11;animation:slam .5s cubic-bezier(.2,1.4,.4,1) both}
 .slam span{display:block;font:600 1.7cqw Poppins,sans-serif;letter-spacing:.45em;color:#FFB4AE;margin-top:1.2cqw;animation:fu .6s .55s both}
@@ -396,23 +397,27 @@ function setCam(c){cam=c;const h=c.w*9/16;svg.setAttribute('viewBox',`${c.x} ${c
   const p1=svg.querySelector('#par1'),p2=svg.querySelector('#par2');if(p1)p1.setAttribute('transform',`translate(${c.x*.55},0)`);if(p2)p2.setAttribute('transform',`translate(${c.x*.3},0)`)}
 function camTo(to,dur=2600){
   cancelAnimationFrame(camAnim);const from={...cam};if(RM||dur<=0){setCam(to);return}
-  const t0=performance.now();const e=k=>k<.5?4*k*k*k:1-(-2*k+2)**3/2;
-  const st=t=>{const k=Math.min(1,(t-t0)/dur),q=e(k);setCam({x:from.x+(to.x-from.x)*q,y:from.y+(to.y-from.y)*q,w:from.w+(to.w-from.w)*q});if(k<1)camAnim=requestAnimationFrame(st)};camAnim=requestAnimationFrame(st);
+  const t0=clk();const e=k=>k<.5?4*k*k*k:1-(-2*k+2)**3/2;
+  const st=()=>{const k=Math.min(1,(clk()-t0)/dur),q=e(k);setCam({x:from.x+(to.x-from.x)*q,y:from.y+(to.y-from.y)*q,w:from.w+(to.w-from.w)*q});if(k<1)camAnim=requestAnimationFrame(st)};camAnim=requestAnimationFrame(st);
 }
 /* ---------------- snow ---------------- */
 let flakes=[],snowOn=true;
 function sizeSnow(){snowC.width=innerWidth;snowC.height=innerHeight;flakes=Array.from({length:Math.round(innerWidth/6)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.2+.5,v:Math.random()*.8+.4}))}
-function snowLoop(){const g=snowC.getContext('2d');g.clearRect(0,0,snowC.width,snowC.height);if(snowOn){g.fillStyle='rgba(235,240,250,.8)';const wind=Math.sin(performance.now()/4000)*.6+.5;flakes.forEach(f=>{f.y+=f.v*1.4;f.x+=wind*f.v;if(f.y>snowC.height){f.y=-5;f.x=Math.random()*snowC.width}if(f.x>snowC.width)f.x=0;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()})}raf=requestAnimationFrame(snowLoop)}
+function snowLoop(){const g=snowC.getContext('2d');g.clearRect(0,0,snowC.width,snowC.height);if(snowOn&&!(window.Film&&window.Film.snows)){g.fillStyle='rgba(235,240,250,.8)';const wind=Math.sin(performance.now()/4000)*.6+.5;flakes.forEach(f=>{f.y+=f.v*1.4;f.x+=wind*f.v;if(f.y>snowC.height){f.y=-5;f.x=Math.random()*snowC.width}if(f.x>snowC.width)f.x=0;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()})}raf=requestAnimationFrame(snowLoop)}
 /* ---------------- helpers ---------------- */
 const LITE=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<1100; // phones and tablets get the lighter effects
-let cPaused=false,pend=[];
+let cPaused=false,pend=[],pAt=0,pOff=0;
+const clk=()=>(cPaused?pAt:performance.now())-pOff; // film time: stands still while paused
+const film=k=>!!(window.Film&&window.Film.ok(k)); // can the photographic layer show this image?
+const whenFilm=(k,fn,n=0)=>{if(film(k))fn();else if(n<24&&window.Film&&window.Film.loading(k))later(250,()=>whenFilm(k,fn,n+1))}; // first scene: the image may still be loading
 const later=(ms,fn)=>{const o={fn,at:performance.now()+ms,id:0,done:false};o.id=setTimeout(()=>{o.done=true;fn()},ms);pend.push(o);timers.push(o.id)};
-function clearAll(){timers.forEach(clearTimeout);timers=[];pend=[];cancelAnimationFrame(peopleRaf);if(cPaused){cPaused=false;if(root)root.classList.remove('paused');try{svg.unpauseAnimations()}catch(e){}}}
-function setPaused(v){v=!!v;if(!built||v===cPaused)return;cPaused=v;root.classList.toggle('paused',v);const now=performance.now();
+function clearAll(){run++;timers.forEach(clearTimeout);timers=[];pend=[];cancelAnimationFrame(peopleRaf);if(cPaused){pOff+=performance.now()-pAt;cPaused=false;if(root)root.classList.remove('paused');try{svg.unpauseAnimations()}catch(e){}}}
+function setPaused(v){v=!!v;if(!built||v===cPaused)return;const now=performance.now();if(v)pAt=now;else pOff+=now-pAt;cPaused=v;root.classList.toggle('paused',v);
   if(v){pend=pend.filter(o=>!o.done);pend.forEach(o=>{clearTimeout(o.id);o.rem=Math.max(0,o.at-now)});try{svg.pauseAnimations()}catch(e){}}
   else{pend.forEach(o=>{o.at=now+o.rem;o.id=setTimeout(()=>{o.done=true;o.fn()},o.rem);timers.push(o.id)});try{svg.unpauseAnimations()}catch(e){}}}
 function lights(frac,stagger=0){const n=Math.round(wins.length*frac);wins.forEach((w,i)=>{const on=i<n;if(stagger&&on!==w.classList.contains('lit'))later(stagger*Math.random(),()=>w.classList.toggle('lit',on));else w.classList.toggle('lit',on)});svg.querySelector('#cityglow').setAttribute('opacity',frac*.9)}
-function count(el,from,to,dur,fmt){const t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/dur),q=1-(1-k)**3;el.textContent=fmt(Math.round(from+(to-from)*q));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+let run=0; // a counter from a scene already left must not keep writing
+function count(el,from,to,dur,fmt){const t0=clk(),me=run;const st=()=>{if(me!==run)return;const k=Math.min(1,(clk()-t0)/dur),q=1-(1-k)**3;el.textContent=fmt(Math.round(from+(to-from)*q));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
 const $h=id=>root.querySelector('#'+id);
 function setHud(o){hud.classList.toggle('on',!!o);if(!o)return;
   if(o.clock)$h('h-clock').textContent=o.clock;if(o.temp)$h('h-temp').textContent=o.temp;
@@ -428,6 +433,7 @@ function power(on){svg.querySelectorAll('.pw').forEach(p=>p.classList.toggle('of
 function callouts(id){svg.querySelectorAll('.callout').forEach(c=>c.classList.toggle('on',c.id==='co-'+id))}
 function rings(on){['A','B','C','D'].forEach((k,i)=>{const r=svg.querySelector('#rg-'+k);r.classList.remove('on');if(on)later(500+i*450,()=>{r.classList.add('on');sfx('tick')})})}
 function base(){ // neutral state every scene starts from
+  if(window.Film)window.Film.off(700);
   root.classList.remove('flash');svg.querySelector('#dawn').setAttribute('opacity',0);$h('cdim').classList.remove('on');
   rotors(true);power(true);callouts(null);['A','B','C','D'].forEach(k=>svg.querySelector('#rg-'+k).classList.remove('on'));
   svg.querySelector('#ppl').innerHTML='';svg.querySelector('#fx').innerHTML='';ovr.innerHTML='';root.classList.remove('rewind');svg.querySelector('#pl2').style.display='';
@@ -461,11 +467,15 @@ const SC=[
  ()=>{base();amb({wind:.6,city:.04});chapter('I','The cold');setCam({x:120,y:330,w:1150});lights(0);power(false);setHud({clock:'5:42 AM',temp:'−8°F',dem:[0,430],out:[0,750]});
    root.querySelectorAll('.bars').forEach(b=>b.style.height='11cqh');
    caption((window.__evLabel?window.__evLabel():'Monday, January 18, 2027')+' · Salt Lake Valley','−8°F. The coldest morning in nine years.','A polar front settles over the Wasatch Front. Half a million homes are about to wake up.',2200);
-   camTo({x:40,y:300,w:1300},9000);later(4200,()=>{lights(.25,4000);sfx('whoosh')})},
+   camTo({x:40,y:300,w:1300},9000);later(4200,()=>{lights(.25,4000);sfx('whoosh')});
+   whenFilm('city',()=>{Film.on('city',{fade:900,z:.34,zFrom:0,zMs:30000,lit:[.04,0],exp:[.8,9000,.6],snow:[1,0]});later(3600,()=>Film.set('city',{lit:[.42,4500]}))})},
  ()=>{base();amb({wind:.35,city:.5});setCam({x:40,y:300,w:1300});lights(.25);setHud({clock:'5:58 AM',temp:'−9°F',dem:[430,742,7000],out:[0,750]});
    lights(.95,6000);later(400,()=>sfx('whoosh'));
    caption('6:00 AM','Every furnace switches on at once.','Demand on one plant climbs from 430 to 742 MW in under two hours.',600);
-   camTo({x:560,y:220,w:1500},8000)},
+   if(film('city')){ // the street wakes up, the load runs down the lines, and the picture opens onto the plant
+     Film.on('city',{fade:600,z:.62,zMs:10500,exp:[.98,6000],lit:[1.05,6000],snow:[1,0]});later(500,()=>Film.set('city',{wire:[1,900]}));
+     later(4600,()=>camTo({x:900,y:260,w:1500},5600));later(7600,()=>Film.off(2200))}
+   else camTo({x:560,y:220,w:1500},8000)},
  // II · the plant
  ()=>{base();amb({wind:.25,hum:.5,city:.15});chapter('II','The plant');lights(.95);setCam({x:900,y:260,w:1500});setHud({clock:'6:04 AM',temp:'−9°F',dem:[0,742],out:[0,750]});
    camTo({x:1950,y:230,w:1620},5200);later(300,()=>sfx('whoosh'));
@@ -483,20 +493,21 @@ const SC=[
  // III · the night it broke
  ()=>{base();amb({plant:.5,wind:.2,tension:.4});later(300,()=>sfx('riser'));chapter('III','The night it broke');lights(.95);setCam({x:2150,y:380,w:820});setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});
    caption('Last winter · February 3','3:17 AM. GT-2.','',600);
-   const ann=(c,t)=>{const e=root.querySelector('#an1');if(e){e.className=c;e.textContent=t}};
-   ovr.innerHTML=`<div class="ann fu"><span>GT-2 CONTROL</span><span id="an1">EXH SPREAD</span><span>VIBRATION</span><span>LUBE OIL</span><span>FLAME</span></div>`;
+   const rm=film('room')&&film('city'),ann=(c,t)=>{const e=root.querySelector('#an1');if(e){e.className=c;e.textContent=t}};
+   ovr.innerHTML=`<div class="ann fu${rm?' fm':''}"><span>GT-2 CONTROL</span><span id="an1">EXH SPREAD</span><span>VIBRATION</span><span>LUBE OIL</span><span>FLAME</span></div>`;
+   if(rm){Film.state('');Film.mw(750,750);Film.on('room',{fade:500,z:.3,zFrom:0,zMs:6500,exp:[1,0],alarm:[0,0]})}
    camTo({x:2260,y:450,w:600},2600);
-   later(900,()=>{ann('am','EXH SPREAD HIGH');sfx('tick')});
-   later(1900,()=>{ann('rd','EXH SPREAD HI-HI');amb({plant:.5,wind:.2,tension:.7,heart:1});sfx('tick')});
+   later(900,()=>{ann('am','EXH SPREAD HIGH');sfx('tick');if(rm)Film.state('warn')});
+   later(1900,()=>{ann('rd','EXH SPREAD HI-HI');if(rm){Film.state('hihi');Film.set('room',{alarm:[.35,700]})}amb({plant:.5,wind:.2,tension:.7,heart:1});sfx('tick')});
    later(2800,()=>{const k=document.createElement('div');k.className='blk';ovr.appendChild(k);later(150,()=>k.remove())});
-   later(2950,()=>{root.classList.add('flash');const r=svg.querySelector('#gt2rot');r.classList.add('off','alarm');sfx('alarm');sfx('powerdown');sfx('boom');amb({plant:.1,wind:.45,tension:.6,heart:1});shake();sparks(2420,600);svg.querySelector('#pl2').style.display='none';
-     root.querySelectorAll('.ann span').forEach((e,i)=>{if(i){e.className='rd'}});ann('rd','TURBINE TRIP');
-     caption('','','',0);ovr.insertAdjacentHTML('beforeend',`<div class="slam"><b>GT-2 TRIPPED</b><span>250 MW GONE IN SECONDS</span></div>`)});
+   later(2950,()=>{if(rm){Film.state('trip');Film.set('room',{alarm:[1,500]})}else root.classList.add('flash');const r=svg.querySelector('#gt2rot');r.classList.add('off','alarm');sfx('alarm');sfx('powerdown');if(!rm)sfx('boom');amb({plant:.1,wind:.45,tension:.6,heart:1});shake();sparks(2420,600);svg.querySelector('#pl2').style.display='none';
+     root.querySelectorAll('.ann span').forEach((e,i)=>{if(!i)return;if(!rm)e.className='rd';else if(i===4){e.className='am';e.textContent='FLAME OUT'}});ann('rd','TURBINE TRIP');
+     caption('','','',0);ovr.insertAdjacentHTML('beforeend',`<div class="slam${rm?' fm':''}"><b>GT-2 TRIPPED</b><span>250 MW GONE IN SECONDS</span></div>`)});
    later(3350,()=>{shake();sparks(2380,570)});later(3800,()=>{sparks(2460,620)});
-   later(3300,()=>setHud({out:[750,500,2400],red:1,dem:[0,738]}));
+   later(3300,()=>{setHud({out:[750,500,2400],red:1,dem:[0,738]});if(rm)Film.mw(750,500,2400)});
    later(3700,()=>{svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'))});
-   later(6000,()=>{ovr.innerHTML='';camTo({x:150,y:280,w:1500},3200)});
-   later(8000,()=>{lights(.5,3000);sfx('low');caption('Last winter · February 3','The cooperative buys power at $210 per MWh.','On a normal day, wholesale power costs about $55. That night it cost almost four times more.',0);
+   later(6000,()=>{ovr.innerHTML='';camTo({x:150,y:280,w:1500},3200);if(rm&&film('city'))Film.on('city',{fade:1700,z:.12,zFrom:.5,zMs:26000,lit:[1.05,0],exp:[.78,0],snow:[.8,0]})});
+   later(8000,()=>{lights(.5,3000);if(rm&&film('city')){Film.dark(true);Film.set('city',{lit:[.42,3000],exp:[.58,3000]})}sfx('low');caption('Last winter · February 3','The cooperative buys power at $210 per MWh.','On a normal day, wholesale power costs about $55. That night it cost almost four times more.',0);
      ovr.innerHTML=`<div class="imp"><div style="animation-delay:.1s"><small>Capacity lost</small><b>250 MW</b><span>one third of the plant</span></div><div style="animation-delay:1.1s"><small>Time to restore</small><b>31 hours</b><span>in the coldest week of the year</span></div><div style="animation-delay:2.1s"><small>Replacement power bought</small><b id="money">$0</b><span>$52,500 every hour</span></div></div>`;
      [100,1100,2100].forEach(t=>later(t,()=>sfx('boom')));
      later(2200,()=>count(root.querySelector('#money'),0,1627500,7000,v=>'$'+v.toLocaleString()))})},
@@ -539,8 +550,9 @@ const SC=[
    lights(.5);root.classList.add('flash');setCam({x:150,y:280,w:1500});svg.querySelector('#gt2rot').classList.add('off');svg.querySelector('#pl2').style.display='none';svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'));
    setHud({clock:'Feb 4',temp:'−6°F',dem:[0,738],out:[0,500],red:1});
    caption('31 hours. $1,627,500. One cracked liner.','What if we could go back?','',300);
+   if(film('city'))Film.on('city',{fade:500,z:.2,zFrom:.12,zMs:5000,lit:[.5,0],exp:[.6,0],snow:[.8,0]});
    const T1=3000,TT=4400,T2=T1+TT,T3=T2+2700,T4=T3+1100;
-   later(T1,()=>{caption('','','',0);root.classList.remove('flash');root.classList.add('warp');sfx('warp');sfx('riser');
+   later(T1,()=>{if(window.Film)Film.off(350);caption('','','',0);root.classList.remove('flash');root.classList.add('warp');sfx('warp');sfx('riser');
      const W=['$1,627,500','31 HOURS','250 MW SHORT','3:17 AM · TRIP','ALARM','EXHAUST SPREAD ↑','CRACKED LINER','NOBODY OWNED THE RISK'];
      ovr.innerHTML=`<div class="tt${LITE?' lite':''}"><div class="ttr"></div><div class="ttm"></div><div class="ttg">${(LITE?[0,1,2]:[0,1,2,3]).map(i=>`<i style="animation-delay:${i*(LITE?.4:.3)}s"></i>`).join('')}</div>
        <div class="ttv">${W.map((w,i)=>`<span style="top:${[16,74,30,84,22,66,40,78][i]}%;animation-delay:${.25+i*.45}s">${w}</span>`).join('')}</div>
@@ -556,7 +568,10 @@ const SC=[
    const steps=[['op','January 13','Operator','Exhaust spread rising on GT-2. Work request raised, P2.'],['re','January 14','Reliability Engineer','High-risk asset, known failure mode: condition-based task triggered.'],['pl','January 20','Planner','Liner kit, borescope, permits: package 90% ready.'],['su','January 25','Maintenance Supervisor','Scheduled for the low-demand window: January 26, 1–7 AM.'],['te','January 26','Technician','Cracked liner replaced. As-found data back to the engineer.']];
    later(T4,()=>{ovr.innerHTML=`<div class="tl">${steps.map(x=>`<div class="st" id="st-${x[0]}">${role(x[0])}<div><b>${x[1]} · ${x[2]}</b><span>${x[3]}</span></div></div>`).join('<i class="ar">→</i>')}</div>`;
      steps.forEach((x,i)=>later(600+i*2000,()=>{root.querySelector('#st-'+x[0]).classList.add('on');sfx('tick')}))});
-   later(T4+600+5*2000+800,()=>{setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});camTo({x:150,y:280,w:1500},3000);caption('February 3 · 3:17 AM','Nothing happens.','GT-2 keeps running. The city stays warm. <b style="color:#F5F3EF">That is what delivery protection looks like.</b>',1200);later(1800,()=>{sfx('warm');amb({city:.55,plant:.3,hum:.2})})})},
+   later(T4+600+5*2000+800,()=>{
+     if(film('room')&&film('city')){ovr.innerHTML='';Film.state('');Film.mw(750,750);Film.on('room',{fade:1100,z:.22,zFrom:0,zMs:9000,exp:[1,0],alarm:[0,0]}); // same room, same minute, same frame: nothing on the screens
+       later(5600,()=>{if(film('city'))Film.on('city',{fade:2000,z:.04,zFrom:.42,zMs:22000,lit:[1.05,0],exp:[1,0],snow:[1,0]})})}
+     setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});camTo({x:150,y:280,w:1500},3000);caption('February 3 · 3:17 AM','Nothing happens.','GT-2 keeps running. The city stays warm. <b style="color:#F5F3EF">That is what delivery protection looks like.</b>',1200);later(1800,()=>{sfx('warm');amb({city:.55,plant:.3,hum:.2})})})},
  // benefits
  ()=>{base();lights(.95);svg.querySelector('#dawn').setAttribute('opacity',.7);amb({city:.4,plant:.3});setCam({x:1990,y:240,w:1600});setHud(null);$h('cdim').classList.add('on');
    const rows=[['Forced outage rate (EFOR)','6.8%','2.9%',68,29],['Reactive work','62%','30%',62,30],['Schedule compliance','41%','88%',41,88],['Replacement power bought','$9.4M','$1.8M',94,18]];
@@ -667,8 +682,8 @@ function glow(k,c){const r=svg.querySelector('#rg-'+k);if(r){r.style.stroke=c;r.
 window.Cine={n:SC.length,
   _reset(){clearAll();base()},
   get _r(){return {root,ovr,setCam,camTo,lights,hud:setHud,chapter,caption,title,shake,sparks,tripAsset,glow,dawn:v=>svg.querySelector('#dawn').setAttribute('opacity',v),dim:v=>$h('cdim').classList.toggle('on',v)}},
-  show(i){if(!built){build();snowLoop()}root.classList.remove('hide');clearAll();i=Math.max(0,Math.min(SC.length-1,i));root.querySelector('#chint').textContent=`${i+1} / ${SC.length} · press → or click to continue`;try{SC[i]()}catch(e){console.error(e)}},
-  hide(){if(!built)return;clearAll();root.classList.add('hide')},
+  show(i){if(!built){build();snowLoop();if(window.Film)window.Film.init(root,svg,clk)}root.classList.remove('hide');if(window.Film)window.Film.start();clearAll();i=Math.max(0,Math.min(SC.length-1,i));root.querySelector('#chint').textContent=`${i+1} / ${SC.length} · press → or click to continue`;try{SC[i]()}catch(e){console.error(e)}},
+  hide(){if(!built)return;clearAll();if(window.Film)window.Film.stop();root.classList.add('hide')},
   setPaused
 };
 })();

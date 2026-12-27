@@ -427,7 +427,8 @@ const tour={v:null,box:null,ok:false,on:false,t0:0,slow:0,
   play(){this.t0=clk();this.on=true;this.slow=0;root.classList.add('touring');try{this.v.currentTime=0}catch(e){}this.box.style.transitionDuration='.7s';this.box.classList.add('on');this.sync()},
   hide(ms){if(!this.box)return;this.on=false;root.classList.remove('touring');this.box.style.transitionDuration=ms/1000+'s';this.box.classList.remove('on');setTimeout(()=>{if(!this.on)try{this.v.pause()}catch(e){}},ms)},
   sync(){const v=this.v;if(!this.on)return;const t=(clk()-this.t0)/1000;if(cPaused){if(!v.paused)v.pause();return}
-    if(t>=v.duration)return;if(v.readyState<2){if(++this.slow>6)this.hide(300);return}this.slow=0;if(Math.abs(v.currentTime-t)>.35&&!v.seeking)v.currentTime=Math.max(0,t);if(v.paused)v.play().catch(()=>this.hide(0))}};
+    if(t>=v.duration)return;const bad=v.readyState<3||v.seeking||Math.abs(v.currentTime-t)>.6;this.slow=Math.max(0,this.slow+(bad?1:-1));if(this.slow>7){this.hide(300);return} // frozen for about 1.5 s
+    if(v.readyState>=2&&Math.abs(v.currentTime-t)>.35&&!v.seeking)v.currentTime=Math.max(0,t);if(v.paused)v.play().catch(()=>this.hide(0))}};
 const later=(ms,fn)=>{const o={fn,at:performance.now()+ms,id:0,done:false};o.id=setTimeout(()=>{o.done=true;fn()},ms);pend.push(o);timers.push(o.id)};
 function clearAll(){run++;timers.forEach(clearTimeout);timers=[];pend=[];cancelAnimationFrame(peopleRaf);if(cPaused){pOff+=performance.now()-pAt;cPaused=false;if(root)root.classList.remove('paused');try{svg.unpauseAnimations()}catch(e){}}}
 function setPaused(v){v=!!v;if(!built||v===cPaused)return;const now=performance.now();if(v)pAt=now;else pOff+=now-pAt;cPaused=v;root.classList.toggle('paused',v);

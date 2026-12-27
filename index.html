@@ -1780,7 +1780,7 @@ function narrCues(sc,fresh){
       if(late>(fresh?6000:1500)||(late>350&&scEl()+len*1000+200>end)||voxOn.some(x=>x.live))return;
       taken=true;narrSaid.add(id);narrSay(t)};
     if(TTS()){say();return}
-    voxPlay(n,()=>ms-scEl(),slow=>taken||(SS&&!here&&el0<=ms&&slow>800)?false:(taken=true)).catch(say); // a file that arrives late does not start in the middle of a sentence
+    voxPlay(n,()=>ms-scEl(),slow=>{if(taken)return false;if(SS&&!here&&el0<=ms&&slow>800){say();return false}return taken=true}).catch(say); // a file that arrives late does not start in the middle of a sentence: the backup voice reads it if there is time
     at(()=>{if(voxSt[n]!=='ok'&&actx&&actx.state==='running')say()},ms-scEl()+1200)})} // no answer yet: do not wait for the network any longer
 const narrBusy=()=>PH[S.phase][0]==='intro'&&!S.hold&&S.sT!=null; // the opening is running or paused
 // the one screen that tells the story: the presentation window, else the main screen, else the console in charge

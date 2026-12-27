@@ -48,6 +48,7 @@ Test facilitator features with the real buttons, starting from **Go** in the run
 - `film.js` shows three still images (`opening/`) with depth, light, snow and live screens over the drawn opening. Everything readable on the screens is SVG written by code, never part of an image.
 - `*-map.png`: red = depth, green = when each window lights up (street) or where the screens are (control room).
 - The drawn opening is the backup: it stays whenever an image or WebGL is missing. Only a copy opened from a folder (`file://`) shows the images flat, because browsers do not let WebGL read them there. Keep all paths working. The trip and rewind scenes use the images only when both the street and the control room are loaded. If the plant photo is missing, the street dissolves straight into the drawing.
+- Scene 4 shows the real plant with one silent clip (`opening/tour.mp4`: zoom, GT-1, HRSG-1, ST-1, BFP-1A, GSU-2), cut to the narrator: fire at 2.6 s, steam at 5, power at 7.6. Captions are code (`at` in `cinema.js`): move both together. The clip follows `clk()`, is kept whole in memory for a lost connection and is not used on phones. If it is missing or stalls, the drawn tour plays. No readings or warnings there: round 1 keeps its surprise.
 - `plant.webp` is fitted to the drawn plant at camera `{x:1950,y:230,w:1620}` so one dissolves into the other. If that camera or the drawing changes, fit the photo again.
 - Use `clk()`, not `performance.now()`, so everything stops on Pause.
 - Scene lengths live in `SD` in `index.html`; the narrator depends on them.

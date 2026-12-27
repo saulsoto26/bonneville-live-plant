@@ -170,20 +170,6 @@ Check: no part of the wheel can be reached · one padlock with one shackle, real
 
 First still D: same pump as the reference · the lock is on the isolation valve, not on the pump casing · the chain really blocks the wheel · tape continuous from post to post, not crossing the pump · tag blank.
 
-### D2 · Correction of the lock (still image only)
-
-First result of D: the pump is right, but the chain only goes around the hub, so the wheel could still turn, and a second piece of chain hangs from the body of the padlock. Attach that image.
-
-```
-Edit the attached image. Create one still image only. Do not generate a video.
-Change only the chain and the padlock on the valve handwheel in the foreground. Keep everything else exactly as it is: the handwheel, the valve, the red blank tag, the pump, motor, pipes, barrier, floor, light and framing.
-The chain: one single steel chain that passes between the spokes of the handwheel, around the outer rim of the wheel, and then around the thick fixed vertical pipe right behind it, pulled tight. It clearly ties the wheel to the pipe, so the wheel cannot turn.
-The padlock: one safety padlock with a solid red body and a steel shackle. The shackle joins the two ends of the chain. Nothing hangs from the bottom of the padlock and no loose chain hangs down.
-No glare or spark on the padlock, only a soft warm light. No people, no text, no letters, no numbers, no logos.
-```
-
-Check: the chain ties the wheel to the fixed pipe · one closed loop, joined by the padlock · nothing below the padlock · the rest of the image did not change.
-
 ### E · Parts kitted (still image only)
 
 ```

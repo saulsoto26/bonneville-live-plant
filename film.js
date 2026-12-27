@@ -5,7 +5,8 @@ const DIR='opening/',VW=2576,VH=1438;            // coordinates used to place th
 const IMG={city:{src:'neighborhood',f:[.6,.56],d:[.2,.2]},room:{src:'control-room',f:[.545,.4],d:[.34,.2]},
   plant:{src:'plant',f:[.5,.515],d:[.1,.1],b:1,ar:16/9}};   // fitted to the drawn plant: at z 0 every building sits on its drawing
 const KEYS=Object.keys(IMG),far=k=>IMG[k].b||1.03;
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,LITE=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<1100;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,LITE=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<1100,
+  PHONE=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600; // phones keep the drawn opening: Safari closes the page when it runs out of memory
 let root,svg,cv,gl,g2,prog,U={},wrap,scr={},tag,dead=false,run=false,clk=()=>performance.now();
 const L={city:{a:tw(0),z:tw(0),lit:tw(1),exp:tw(1),snow:tw(1)},room:{a:tw(0),z:tw(0),alarm:tw(0),exp:tw(1)},plant:{a:tw(0),z:tw(0),lit:tw(1),exp:tw(1),snow:tw(1)}};
 function tw(v){return {v,to:v,from:v,t0:0,d:0,e:0}}
@@ -105,7 +106,7 @@ const wire=tw(0);
 const loop=()=>{if(!run)return;try{paint()}catch(e){dead=true;try{wrap.style.visibility='hidden';svg.style.visibility='visible'}catch(x){}}requestAnimationFrame(loop)};
 let mw=null;
 const F={order:KEYS.slice(),snows:false,
-  init(r,s,clock){if(root)return;root=r;svg=s;clk=clock||clk;
+  init(r,s,clock){if(root||PHONE)return;root=r;svg=s;clk=clock||clk;
     const st=document.createElement('style');st.textContent=CSS;root.appendChild(st);
     wrap=document.createElement('div');wrap.id='filmw';wrap.style.visibility='hidden';wrap.innerHTML=screens();svg.after(wrap);
     ['wall','desk','wire'].forEach(k=>scr[k]=wrap.querySelector('#fs-'+k));tag=document.createElement('div');tag.id='ftag';tag.textContent='Simulated scenario · AI-generated image';root.appendChild(tag);

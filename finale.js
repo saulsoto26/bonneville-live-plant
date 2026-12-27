@@ -413,7 +413,7 @@ window.Finale={DUR:DUR+INS,get on(){return on},
     if(!root){root=document.createElement('div');root.id='finroot';root.style.cssText='position:'+(o.fixed===false?'absolute':'fixed')+';inset:0;z-index:60'}
     if(root.parentElement!==parent)parent.appendChild(root);root.style.position=o.fixed===false?'absolute':'fixed';
     if(!renderer){hudBuild();try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}catch(e){root.innerHTML='<div style="position:absolute;inset:0;background:#000;color:#F5F3EF;display:flex;align-items:center;justify-content:center;font:600 22px Poppins,Arial">This screen cannot draw 3D. Play the closing film on the presentation window.</div>';return false}
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mini?1:1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;build();addEventListener('resize',size)}
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mini?(root.clientWidth<800?2:1):1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;build();addEventListener('resize',size)}
     root.style.display='';t0=o.start||Date.now();heldT=o.at!=null?o.at:null;quiet();H._c=H._n=H._d=null;size();if(!on){on=true;loop()}return true},
   hide(){on=false;cancelAnimationFrame(raf);quiet();if(root)root.style.display='none'},
   _at(t){heldT=t},_time(){return heldT!=null?heldT:(Date.now()-t0)/1000}};

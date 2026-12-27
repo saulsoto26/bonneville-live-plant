@@ -155,7 +155,20 @@ Leave the left third calm and darker, for titles added later.
 No people, no text, no letters, no numbers, no logos, no screens, no smoke, no steam, no fire, no sparks, no leaks.
 ```
 
-Check: same pump as the reference · the lock is on the isolation valve, not on the pump casing · the chain really blocks the wheel · tape continuous from post to post, not crossing the pump · tag blank.
+**Correction (D2).** In the first still the pump is right, but the chain only goes around the hub of the wheel, so the valve could still be opened; it also comes out of the bottom of the padlock, and the barrier is open on the left. A closed lockout cover is simpler to draw and correct. Attach the first still D:
+
+```
+Edit the attached image. Create one still image only. Do not generate a video.
+Keep the pump, motor, baseplate, pipes, hall, camera, focus and lighting exactly as they are. Change only these three things:
+1. Remove the chain, the padlock and the tag completely, including the piece of chain hanging below. In their place, enclose the whole handwheel in one closed round red plastic valve lockout cover: two matching half shells, joined by a hinge, that hide the full wheel, its spokes and its rim, with only the valve stem passing through the back toward the valve. The two halves are held shut by one red safety padlock through the hasp at the lower edge. One plain blank red tag hangs from the padlock shackle.
+2. Complete the barrier on the left: from the first orange post on the left, the same yellow and black striped tape continues backward to one more orange post behind the pump, at the same height, so the left side is closed.
+3. Soft, even amber light on the cover and the padlock. No bright spark, flare or star.
+No people, no text, no letters, no numbers, no logos.
+```
+
+Check: no part of the wheel can be reached · one padlock with one shackle, really through the hasp · no chain left · left side of the barrier closed · the pump has not changed.
+
+First still D: same pump as the reference · the lock is on the isolation valve, not on the pump casing · the chain really blocks the wheel · tape continuous from post to post, not crossing the pump · tag blank.
 
 ### E · Parts kitted (still image only)
 

@@ -73,6 +73,59 @@ Positions in the drawing, as a share of the frame width (tolerance about 3 point
 
 Check: positions above · two parallel trains, never four machines in a row · exactly two stacks · one cooling tower, not cut · dark empty ground below · no smoke, no text.
 
+## Tour of the plant (opening scene 4, "Follow the energy")
+
+One tour: zoom in to the plant, then each machine in the order of the energy. Made in pieces and joined in the game, because a single long AI take changes the equipment along the way and cannot follow the narrator.
+
+| Piece | Source |
+|---|---|
+| 1. Zoom in to the plant | New video (A), from the approved plant still |
+| 2. GT-1 · fuel becomes fire | Existing clip, first seconds |
+| 3. HRSG-1 · fire becomes steam | Existing clip, first seconds |
+| 4. ST-1 · steam becomes power | New still (B), then new video (C) |
+| 5. BFP-1A · water back to the boilers | Existing clip, first seconds, without the added vibration |
+| 6. GSU-2 · power to the grid | Existing clip, first seconds |
+
+The existing clips end on the warning sign. Only their first seconds are used here, without readings, so round 1 keeps its surprise. Scene length and narration do not change. Names and functions are written by code.
+
+### A · Zoom in to the plant (video)
+
+Attach the approved plant still as the first frame.
+
+```
+Animate the attached image as the exact first frame. 5 seconds, or the shortest length available above 4 seconds, 16:9, one single take, no audio. Tell me the credit cost and wait for my approval before you generate.
+Camera: one slow, smooth, continuous push-in in a straight line from the wide view toward the gas turbine building left of center, the beige building under the two tall louvered air inlet filter houses. Constant speed. End with that building and its filter houses filling most of the frame. No cuts, no orbit, no tilt, no shake.
+Every building, pipe, stack and tower stays rigid and unchanged. Nothing is added or removed: exactly two exhaust stacks, one cooling tower, two filter houses. Do not enter the building.
+Only the white vapor from the stacks and the cooling tower drifts slowly, and light snow falls. Keep the same cold blue light and warm amber lamps from first to last frame.
+No people, no vehicles, no text, no numbers, no logos, no flames, no dark smoke.
+```
+
+Check: two stacks and two filter houses in every frame · no new doors, pipes or signs in the close-up · straight move, so the next piece can start on it.
+
+### B · ST-1 steam turbine (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Photorealistic industrial film still, 16:9, inside the turbine hall of a modern combined-cycle power plant at night. Side three-quarter view of one 250 MW steam turbine generator on the operating floor, all on one straight horizontal shaft line.
+From left to right: a compact high and intermediate pressure turbine casing, thick steel, horizontally split, with a heavy bolted flange line and insulated steam pipes entering from below; one large insulated crossover pipe rising from it and curving down into the top of the low pressure turbine; the low pressure turbine, a much wider and taller casing with a smooth rounded hood; a closed coupling guard; and a long cylindrical generator with a smooth steel housing.
+The shaft is fully enclosed: no visible blades, no open rotor. Every pipe connects at both ends. Clean painted concrete floor, steel handrails, an overhead bridge crane in the dark background.
+Cool overhead industrial light with one warm amber lamp glow on the low pressure casing. All surfaces dry. The machine looks in normal operation and well maintained.
+No people, no text, no numbers, no logos, no steam leaks, no smoke, no fire, no sparks, no warning lights.
+```
+
+Check: one machine, not two · casings, crossover pipe and generator on the same shaft line · the crossover goes from the intermediate pressure casing to the low pressure casing · no exposed blades · nothing looks damaged or in alarm.
+
+### C · ST-1 (video)
+
+Only after still B is approved. Attach it as the first frame.
+
+```
+Animate the attached image as the exact first frame. 5 seconds, or the shortest length available above 4 seconds, 16:9, one single take, no audio. Tell me the credit cost and wait for my approval before you generate.
+Camera: one slow, smooth, continuous push-in toward the low pressure turbine casing. Constant speed. No cuts, no orbit, no shake.
+All equipment stays completely still and rigid. Keep every bolt, pipe and flange unchanged. Nothing opens, rotates, bends, appears or disappears. Same lighting and exposure from first to last frame.
+All surfaces dry. No people, no text, no logos, no smoke, no steam, no fire, no sparks, no leaks.
+```
+
 ## Video prompt for all shots
 
 Replace TARGET: shot 2 "the combustor lit in amber", shot 3 "the pipe bends lit in amber", shot 4 "the oil-sampling valve lit in amber".

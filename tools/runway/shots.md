@@ -126,6 +126,93 @@ All equipment stays completely still and rigid. Keep every bolt, pipe and flange
 All surfaces dry. No people, no text, no logos, no smoke, no steam, no fire, no sparks, no leaks.
 ```
 
+## Closing film ("One job. Done right.")
+
+Five new still images replace the drawn 3D scenes of the job on BFP-1A. The plant at night, the pump and the control room reuse approved material. Titles, work order, permits, EAM and APM screens, RPN and Job readiness stay in code, so the images carry no readable text. The current 3D film stays as the backup and on phones. Movement is added afterwards, without credits; a video is decided shot by shot later.
+
+The job, as the film tells it: work order WO-B101, replace the thrust bearing at the outboard end of BFP-1A, 1 mechanic and 1 helper, 6 h, inside a night window from 22:00 to 06:00. The old bearing is a rolling bearing (outer race pitted), so the new one is too.
+
+| Image | Film scene | Attach as reference |
+|---|---|---|
+| D. Area secured | Permits, lock out, barricade | Pump, wide view |
+| E. Parts kitted | Storeroom | None |
+| F. Tools staged | Tools beside the pump | Pump, wide view |
+| G. The work | Start and execution | Pump, bearing end |
+| H. The city at dawn | "The city wakes up." | None |
+
+References: first and last frame of the approved BFP-1A video. Order: D first. If the pump is not the same machine in D, stop and correct the prompt before making F and G.
+
+### D · Area secured (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Use the attached image as the exact reference for the pump, motor, baseplate, pipes and hall. Keep the same machine: same shapes, same flanges, same bolts, same dark blue baseplate.
+Photorealistic industrial film still, 16:9, night, inside the same plant hall. The pump train is stopped and secured for maintenance, seen in the middle distance and slightly out of focus.
+In the sharp foreground, on the right third: the handwheel of one closed isolation valve on a pipe, held by a steel chain with one red safety padlock and one plain red blank tag. The chain passes through the handwheel and around the valve yoke, so the wheel cannot turn.
+Around the pump, a complete barrier: orange posts with white bands and black bases, joined by one continuous yellow and black striped tape at waist height, with clear walking space between the tape and the pump.
+Clean, dry concrete floor. Cool overhead industrial light, one warm amber accent on the padlock.
+Leave the left third calm and darker, for titles added later.
+No people, no text, no letters, no numbers, no logos, no screens, no smoke, no steam, no fire, no sparks, no leaks.
+```
+
+Check: same pump as the reference · the lock is on the isolation valve, not on the pump casing · the chain really blocks the wheel · tape continuous from post to post, not crossing the pump · tag blank.
+
+### E · Parts kitted (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Photorealistic industrial film still, 16:9, inside the clean spare parts storeroom of a power plant at night. A steel counter in the foreground with one open orange parts box, lined with dark foam.
+Inside the box, neatly separated: one new large angular contact ball bearing, about 25 centimeters across, bright clean steel, with an outer ring, an inner ring, one row of evenly spaced balls and a brass cage; one new shaft oil seal; two new O-rings; and one folded lint-free cloth. The bearing is the hero of the image, lying flat and complete.
+Behind the counter, tidy steel shelves with plain closed boxes, out of focus, and a steel mesh partition.
+Cool overhead light, one warm amber lamp on the bearing. Shallow depth of field. Everything clean, dry and organized.
+Leave the right third calm and darker, for a screen added later.
+No people, no hands, no text, no labels, no barcodes, no numbers, no logos, no screens.
+```
+
+Check: one bearing, round, with even balls and two complete rings · not a gear or a roller chain · new, no rust · boxes without labels.
+
+### F · Tools staged (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Use the attached image as the exact reference for the pump, motor, baseplate, pipes and hall. Keep the same machine: same shapes, same flanges, same bolts, same dark blue baseplate.
+Photorealistic industrial film still, 16:9, night, inside the same plant hall. The pump is stopped, closed and complete. Beside its bearing end, on the free floor in the foreground, stands one red steel tool cart with four wheels and closed drawers.
+On top of the cart, laid out in order on a dark mat: three combination wrenches from large to small, one long torque wrench, one three-jaw bearing puller and one dial indicator on a magnetic stand. On the lower shelf, one closed orange parts box.
+Nothing touches the pump. No loose tools on the floor or on the baseplate. Clean, dry concrete floor.
+Cool overhead industrial light, one warm amber accent on the tools. The cart is sharp, the pump slightly out of focus behind it.
+Leave the left third calm and darker, for titles added later.
+No people, no text, no numbers, no readable dial, no logos, no screens, no smoke, no steam, no fire, no sparks, no leaks.
+```
+
+Check: same pump as the reference · pump still closed · tools whole and recognizable, not merged · four wheels on the floor · no numbers on the dial.
+
+### G · The work (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Use the attached image as the exact reference for the bearing end of the pump and the hall. Keep the same machine, pipes and dark blue baseplate.
+Photorealistic industrial film still, 16:9, night, inside the same plant hall. The pump is stopped for maintenance and the round end cover of the bearing housing has been removed, showing one stationary steel shaft end, centered in the open round housing.
+One mechanic kneels beside the pump, seen from behind over the shoulder, face not visible: yellow hard hat, safety glasses strap, ear protection, orange high-visibility jacket with plain reflective bands, dark work trousers, cut-resistant gloves. With both hands the mechanic guides one new bright steel ball bearing straight onto the end of the shaft. The bearing is concentric with the shaft and its size matches the housing.
+The removed round cover and its bolts lie in order on a clean dark mat on the floor. The small oil lines next to the housing are disconnected and closed with plain caps.
+All surfaces clean and dry. Calm, precise, controlled mood. Cool overhead industrial light, one warm amber work lamp on the hands and the bearing.
+Exactly one person, two hands, five fingers on each glove. No face, no text, no numbers, no logos, no screens, no smoke, no steam, no fire, no sparks, no leaks.
+```
+
+Check: one person, face not visible · two correct hands, away from any pinch point between bearing and housing · bearing in line with the shaft · open end is the free end of the pump, not the coupling side · hard hat, glasses, ear protection and gloves on.
+
+### H · The city at dawn (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Photorealistic cinematic film still, 16:9, a wide, high view over the Salt Lake Valley in Utah at dawn in winter, looking east. A broad flat valley of low houses and tree-lined streets in a regular grid, light snow on the roofs, a small group of mid-rise downtown buildings on the left, and the long snow-covered Wasatch mountain range across the whole background.
+The sun is just about to rise behind the mountains: a warm gold line of light along the ridge, soft pink and blue sky above, the valley still in cool blue shade.
+Thousands of warm lights on in homes and streets, in every neighborhood, without dark areas. A few cars with headlights on one long straight avenue. Calm, ordinary, peaceful morning.
+Leave the upper third as clear sky, for a title added later.
+No people in close view, no recognizable landmark in the foreground, no power plant, no smoke, no fog covering the city, no text, no signs, no numbers, no logos.
+```
+
+Check: lights on everywhere, no dark district · sunrise behind the mountains, not in front of them · streets form a believable grid · calm sky for the title.
+
 ## Video prompt for all shots
 
 Replace TARGET: shot 2 "the combustor lit in amber", shot 3 "the pipe bends lit in amber", shot 4 "the oil-sampling valve lit in amber".

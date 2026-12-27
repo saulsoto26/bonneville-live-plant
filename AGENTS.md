@@ -55,6 +55,13 @@ Test facilitator features with the real buttons, starting from **Go** in the run
 - GT-2 trip in the opening: 750 MW, then 500 (GT-2 gone), then about 375 (ST-1 has less steam). Cost: 375 MW × 31 h × $210/MWh = $2,441,250, a gross scenario estimate; always label it as an estimate on screen. The round exercises still use their own figures; do not change them without Saúl.
 - Homes stay lit after the GT-2 trip: the story is lost generation and the cost of replacement power, not a blackout.
 
+## Narrator (`NARR` in `index.html`, recordings in `voice/`)
+
+- Each cue is `[start ms, file, words, gain]`. The words must match the recording: the browser voice reads them when the file is missing or cannot play. To add a recording, save it as `voice/<file>.mp3`; no code change.
+- Cues follow the scene clock (`scEl`): pause stops the voice, resume and reload pick the sentence up where it should be. Only the screen that has the sound speaks, and it keeps all the recordings in memory in case the connection drops.
+- Scene 6 starts at 0.3, 4.35, 8.25 and 14.2 s so the cues do not overlap. Check start + length against the next cue and against `SD` when a recording changes.
+- The voice is AI-generated (Runway catalog); the console says so.
+
 ## Plant output
 
 `plantMW` in `index.html` gives the net MW for any set of tripped assets. Never add up the losses of each asset: A, B and C share train 1. Run `node --test tests/plant-model.test.mjs` after changing it. Direct losses, MWh, costs and scores per crew are separate and come from `ASSETS`.

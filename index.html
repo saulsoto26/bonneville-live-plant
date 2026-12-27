@@ -778,7 +778,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b108';
+const BUILD='b109';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1709,37 +1709,60 @@ let actx=null;window.__actx=()=>actx;
 const wake=()=>{if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume().catch(()=>{});Amb.apply()};addEventListener('pointerdown',wake);addEventListener('keydown',wake);
 let showSeen=false;
 // ---- narrator for the opening story: the browser's own voice reads each scene on the screen that has the sound ----
+// Narrator: [start in ms from the scene, recording in voice/, words, gain]. The words are read by the browser voice when the recording is missing or cannot play.
 const NARR=[
- [[1500,'Salt Lake Valley. Minus eight degrees: the coldest morning in nine years. A polar front has settled over the Wasatch Front, and half a million homes are about to wake up.']],
- [[1200,'Six A M. Every furnace switches on at once. In under two hours, the demand on a single plant climbs from 430 to 742 megawatts.']],
- [[1200,'This is Bonneville Energy Center. One fuel, two cycles. Gas turbines, heat recovery steam generators, and a steam turbine. Every asset is a link in the chain.']],
- [[1200,'Follow the energy. Fuel becomes fire. Fire becomes steam. Steam becomes power. Every machine depends on the one before it.']],
- [[1200,'Break one link, and the whole chain stops. And the delivery leaves no room: 742 megawatts, every hour, all week, from a plant that can make 750. The margin is 8. Bonneville cannot afford to lose a single asset.']],
- [[900,'Last winter. February third, 3 17 in the morning. Gas turbine two.'],[4300,'Tripped. 250 megawatts, gone in seconds.'],[7600,'With less steam, the steam turbine comes down too. The plant settles near 375.'],[14200,'Thirty-one hours to restore. And about two point four million dollars of replacement power.']],
- [[1200,'The investigation found something worse than the failure. The warning had been there for three weeks. The data was in the historian. Nobody owned the risk.']],
- [[1000,'The problem is not effort. It is direction. Everyone works hard, but nobody works on the same risk, until the decisions connect.'],[9000,'Risk-Driven Reliability. Understanding risk is essential to delivery protection.']],
- [[1200,'It starts with Asset Risk Analysis. Where is the risk? Consequence, times probability. Four assets can stop the delivery. Which one comes first? That will be your first job.']],
- [[1200,'Then, Reliability-Centered Maintenance. What is worth doing about it? For every failure mode, the right task: watch it, replace it, test it, or let it run.']],
- [[1200,'And then, Planning and Scheduling. Is the work ready, and is it done on time? Ready work, scheduled by risk, with the crew you actually have.']],
- [[900,'Thirty-one hours. One cracked liner. What if we could go back?'],[11500,'January thirteenth. Same plant. Same failure. Different decisions. This time, the crew sees it coming.'],[23500,'And on February third, at 3 17 in the morning, nothing happens. That is what delivery protection looks like.']],
- [[1200,'This is what changes. Fewer forced outages. Less reactive work. A schedule you can trust. From firefighting, to delivery protection.']]
+ [[1500,'s01',"Before dawn, half a million homes across the Salt Lake Valley are about to wake up. Outside, it's eight degrees below zero. The coldest morning in nine years. Inside, they trust the heat will be there."]],
+ [[1200,'s02','Six A M. Every furnace switches on at once. In under two hours, the demand on a single plant climbs from 430 to 742 megawatts.']],
+ [[1200,'s03','Across the valley, one plant carries an extraordinary responsibility. Welcome to Bonneville Energy Center. 750 megawatts. Two gas turbines. One steam turbine. Every asset is a link in the chain.']],
+ [[1200,'s04','Follow the energy. Fuel becomes fire. Fire becomes steam. Steam becomes power. Every machine depends on the one before it.']],
+ [[1200,'s05','Break one link, and the whole chain stops. 742 megawatts. Every hour. All week. From a plant that can produce 750. The margin is just 8 megawatts. Bonneville cannot afford to lose a single asset.']],
+ [[300,'s06a','February third. 3 17 A M. G T Two.'],[4350,'s06b','Tripped. 250 megawatts gone.'],[8250,'s06c','Steam production falls. Output settles near 375 megawatts.'],[14200,'s06d','Thirty-one hours to restore. And an estimated two point four million dollars in replacement power.']],
+ [[1200,'s07','The investigation found something worse than the failure. The warning had been there for three weeks. The data was in the historian. Nobody owned the risk.']],
+ [[1000,'s08a',"The problem isn't effort. It's direction. People work hard. But their decisions don't connect around the same risk."],[9000,'s08b','Risk-Driven Reliability. Understanding risk is essential to delivery protection.']],
+ [[1200,'s09','It starts with Asset Risk Analysis. Where is the risk? Consequence, times probability. Four assets can stop the delivery. Which one comes first? That will be your first job.']],
+ [[1200,'s10','Then, Reliability-Centered Maintenance. What is worth doing about it? For every failure mode, the right task: watch it, replace it, test it, or let it run.']],
+ [[1200,'s11','And then, Planning and Scheduling. Is the work ready? And will it be done on time? Ready work, scheduled by risk, with the crew you actually have.']],
+ [[900,'s12a','Thirty-one hours. One cracked liner. What if we could go back?'],[11500,'s12b','January thirteenth. Same plant. Same failure. Different decisions. This time, the crew sees it coming.'],[20600,'s12c','And on February third, at 3 17 in the morning, nothing happens. That is what delivery protection looks like.']],
+ [[1200,'s13','This is what changes. Fewer forced outages. Less reactive work. A schedule you can trust. From firefighting, to delivery protection.']]
 ];
 const SS=window.speechSynthesis||null;let narrKey='',narrT=[],narrWas=false;
+const TTS=()=>/^tts:/.test(S.nvoice||''); // a browser voice was chosen; otherwise the recordings play
+const voxRaw={};let voxOn=[],voxTok=0;
+const duck=on=>{if(!!window.__narrating!==on){window.__narrating=on;try{Amb.apply()}catch(e){}}};
+function voxGet(n){return voxRaw[n]||(voxRaw[n]=fetch('voice/'+n+'.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).catch(e=>{setTimeout(()=>delete voxRaw[n],15000);throw e}))}
+const voxDec=b=>new Promise((o,n)=>{const p=actx.decodeAudioData(b.slice(0),o,n);if(p&&p.catch)p.catch(n)});
+function voxStop(){voxTok++;voxOn.splice(0).forEach(({src,g})=>{src.onended=null;try{const t=actx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.03);src.stop(t+.15)}catch(e){}});duck(false)}
+// wait() is the time left in ms, negative when late, so a screen that joins, reloads or resumes picks the sentence up where it should be
+async function voxPlay(n,gain,wait){
+  const tok=voxTok;wake();if(!actx)throw 0;const b=await voxDec(await voxGet(n));if(tok!==voxTok)return;while(actx.state!=='running'){await new Promise(o=>setTimeout(o,200));if(tok!==voxTok)return} // the browser waits for the first tap: start then, at the right word
+  const d=wait()/1000;if(-d>=b.duration-.05)return;
+  const src=actx.createBufferSource(),g=actx.createGain(),t=actx.currentTime,o={src,g};src.buffer=b;src.connect(g);g.connect(actx.destination);g.gain.value=gain||1;src.start(t+Math.max(0,d),Math.max(0,-d));voxOn.push(o);
+  narrT.push(setTimeout(()=>{if(tok===voxTok)duck(true)},Math.max(0,d*1000-150)));
+  src.onended=()=>{voxOn=voxOn.filter(x=>x!==o);if(!voxOn.some(x=>x.g&&x.live))duck(false)};setTimeout(()=>{o.live=true},Math.max(0,d*1000));
+}
 function narrVoice(){if(!SS)return null;const vs=SS.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return null;
-  const pick=n=>vs.find(v=>v.name===n);if(S.nvoice&&pick(S.nvoice))return pick(S.nvoice);
+  const pick=n=>vs.find(v=>v.name===n);const w=TTS()&&pick(S.nvoice.slice(4));if(w)return w;
   const pref=[/Natural.*(Guy|Andrew|Christopher|Brian|Davis)/i,/Natural/i,/Google US English/i,/Daniel|Alex|Samantha|Aaron/i,/en[-_]US/i];
   for(const r of pref){const v=vs.find(v=>r.test(v.name)||r.test(v.lang));if(v)return v}return vs[0]}
-function narrStop(){narrT.forEach(clearTimeout);narrT=[];if(SS){try{SS.cancel()}catch(e){}}if(window.__narrating){window.__narrating=false;try{Amb.apply()}catch(e){}}}
+function narrStop(){voxStop();narrT.forEach(clearTimeout);narrT=[];if(SS){try{SS.cancel()}catch(e){}}if(window.__narrating){window.__narrating=false;try{Amb.apply()}catch(e){}}}
 function narrSay(text,local){if(!SS)return;const parts=text.match(/[^.!?:]+[.!?:]+|[^.!?:]+$/g)||[text],v=narrVoice();
   parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t.trim());if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=.93;u.pitch=.9;u.volume=1;
     if(!local){if(i===0)u.onstart=()=>{window.__narrating=true;try{Amb.apply()}catch(e){}};if(i===parts.length-1)u.onend=u.onerror=()=>{window.__narrating=false;try{Amb.apply()}catch(e){}}}
     try{SS.speak(u)}catch(e){}})}
+function narrCues(sc,fresh){
+  NARR[sc].forEach(([ms,n,t,gain])=>{const tok=voxTok,say=()=>{const w=ms-scEl();if(SS&&tok===voxTok&&(w>=0||(fresh&&scEl()<6000)))narrT.push(setTimeout(()=>narrSay(t),Math.max(0,w)))};
+    if(TTS())say();else voxPlay(n,gain,()=>ms-scEl()).catch(say)})}
 function narrTick(){
-  if(!SS||!(view==='stage'||view==='host'||view==='show'))return;
-  const on=S.narr&&audible()&&PH[S.phase][0]==='intro'&&!S.hold&&S.sT!=null&&NARR[S.scene],key=on?S.scene+'|'+(S.sN|0):'';
-  if(key!==narrKey){narrKey=key;narrStop();if(on&&scEl()<6000)NARR[S.scene].forEach(([ms,t])=>narrT.push(setTimeout(()=>narrSay(t),Math.max(0,ms-scEl()))))}
-  if(on){if(S.pz&&!narrWas){try{SS.pause()}catch(e){}}if(!S.pz&&narrWas){try{SS.resume()}catch(e){}}}narrWas=!!S.pz;
+  if(!(view==='stage'||view==='host'||view==='show'))return;
+  const on=S.narr&&audible()&&PH[S.phase][0]==='intro'&&!S.hold&&S.sT!=null&&!!NARR[S.scene],key=on?S.scene+'|'+(S.sN|0)+'|'+(S.nvoice||''):'';
+  if(key!==narrKey){narrKey=key;narrStop();if(SS&&!S.pz)try{SS.resume()}catch(e){}if(on&&!S.pz)narrCues(S.scene,true)} // cancel() leaves a paused voice paused
+  else if(on&&!!S.pz!==narrWas){
+    if(S.pz){voxStop();narrT.forEach(clearTimeout);narrT=[];if(SS)try{SS.pause()}catch(e){}}
+    else{if(SS)try{SS.resume()}catch(e){}narrCues(S.scene,false)}}
+  narrWas=!!S.pz;
+  if(on&&!TTS()&&!narrPre){narrPre=true;(async()=>{for(const c of NARR.flat())try{await voxGet(c[1])}catch(e){}})()} // keep them all here: the opening must survive a lost connection
 }
+let narrPre=false;
 setInterval(()=>{try{narrTick()}catch(e){}},400);if(SS){try{SS.getVoices();SS.onvoiceschanged=()=>{if(view==='host')renderHost()}}catch(e){}}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='hnv')cmd({c:'nvoice',v:e.target.value})});
 // why this screen is or is not making sound, in plain words
@@ -2520,9 +2543,9 @@ function renderHost(){
   <div class="agl">${(()=>{let t=evStart();return AG.map((x,i)=>{const st=t;t+=agMin(i)*60000;const lg=(S.segLog||{})[i],cur=S.segT!=null&&i===S.seg;return `<div class="agr${cur?' cur':lg?' done':''}"><span class="agt">${clk(st)}</span><b>${x[0]}</b><span class="agm"><button data-h="agm" data-i="${i}" data-d="-1" aria-label="One minute less">−</button>${agMin(i)}′<button data-h="agm" data-i="${i}" data-d="1" aria-label="One minute more">+</button></span><span class="aga">${cur?'now':lg?mmss(lg):''}</span><button class="btn ${cur?'p':''}" data-h="seg" data-v="${i}">Go</button></div>`}).join('')})()}</div>
   <div class="row" style="margin-top:8px"><span class="sm">Timer on the big screen</span><button class="btn ${S.tshow!==false?'p':'g'}" data-h="tshow">${S.tshow!==false?'On':'Off'}</button><button class="btn g" data-h="clock0">Restart the clock here</button></div></div>
   <div class="hsec"><h3>Sound effects</h3><p id="sndl" class="sm" style="margin:0 0 8px">${sndState().why}</p><div class="row"><button class="btn ${SND?'p':'g'}" data-h="sound">${SND?'Sound on':'Sound off'}</button><button class="btn" data-h="sndtest">Play a test sound</button></div><p class="sm" style="margin-top:8px">The test plays on whichever screen has the sound. On an iPhone or iPad, the side switch must not be on silent.</p>
-  <p class="sm" style="margin:12px 0 4px;color:var(--ink)">Narrator for the opening story</p>${SS?`<div class="row"><button class="btn ${S.narr?'p':'g'}" data-h="narr">${S.narr?'Narration on':'Narration off'}</button><button class="btn" data-h="narrtest">Hear this voice</button></div>
-  <select id="hnv" aria-label="Narrator voice" style="margin-top:8px"><option value="">Best available voice</option>${SS.getVoices().filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="${esc(v.name)}" ${S.nvoice===v.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('')}</select>
-  <p class="sm" style="margin-top:6px">It reads the 13 story scenes on the screen that has the sound, using a voice installed in that browser. The list shows the voices on this device.</p>`:'<p class="sm bad">This browser has no speech voice. Use Chrome, Edge or Safari on the presentation computer.</p>'}</div>
+  <p class="sm" style="margin:12px 0 4px;color:var(--ink)">Narrator for the opening story</p><div class="row"><button class="btn ${S.narr?'p':'g'}" data-h="narr">${S.narr?'Narration on':'Narration off'}</button><button class="btn" data-h="narrtest">Hear this voice</button></div>
+  <select id="hnv" aria-label="Narrator voice" style="margin-top:8px"><option value="">Recorded narrator</option>${SS?SS.getVoices().filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="tts:${esc(v.name)}" ${S.nvoice==='tts:'+v.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join(''):''}</select>
+  <p class="sm" style="margin-top:6px">It tells the 13 story scenes on the screen that has the sound. The recorded narrator is an AI-generated voice; the others are voices installed in this browser.</p></div>
   <div class="hsec"><h3>Music · arrival and break</h3><p class="sm">Paste a playlist link from YouTube, Spotify, Apple Music or Amazon Music. The player appears on the big screen during that session.</p>
   ${[['arrive','Arrival and seating'],['break','Break']].map(([k,l])=>{const v=(S.mus||{})[k]||'',e=musicEmbed(v);return `<p class="sm" style="margin:10px 0 4px;color:var(--ink)">${l}</p><input id="hmus_${k}" placeholder="https://…" value="${esc(musDraft['hmus_'+k]!=null?musDraft['hmus_'+k]:v)}">${e?`<p class="sm ${e.src?'good':'bad'}" style="margin:4px 0 0">${e.src?e.s+' link saved. '+(e.s==='YouTube'?'It starts by itself if that window has been clicked once.':'Press play in the player on the big screen. Sign in to '+e.s+' in that browser for full tracks.'):'This is not a music link I can show as a player.'} <a href="${esc(v)}" target="_blank" rel="noopener" style="color:inherit">Open ↗</a></p>`:''}`}).join('')}
   <div class="row" style="margin-top:10px"><button class="btn" data-h="music">Save music links</button></div></div>
@@ -2593,7 +2616,7 @@ function hostClick(e){
     if(h==='join')cmd({c:'join',v:$('hjoin').value.trim()});
     if(h==='sndtest'){wake();cmd({c:'sndtest'})}
     if(h==='narr')cmd({c:'narr'});
-    if(h==='narrtest'&&SS){try{SS.cancel()}catch(x){}narrSay('This is the voice that will tell the story of Bonneville Energy Center.',true)}
+    if(h==='narrtest'){const say=()=>{if(SS){try{SS.cancel()}catch(x){}narrSay('This is the voice that will tell the story of Bonneville Energy Center.',true)}};if(TTS())say();else{voxStop();voxPlay('s08b',1,()=>0).catch(say)}}
     if(h==='evset'){const d=$('hevd').value,t=$('hevt').value;delete musDraft.hevd;delete musDraft.hevt;cmd({c:'evset',d,t})}
     if(h==='music'){const a=$('hmus_arrive').value,bb=$('hmus_break').value;delete musDraft.hmus_arrive;delete musDraft.hmus_break;cmd({c:'music',a,b:bb})}
     if(h==='reset'){if(b.dataset.sure){cmd({c:'reset'});$('host').scrollTop=0}else{b.dataset.sure=1;b.textContent='Tap again to erase everything';return}}

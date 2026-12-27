@@ -57,11 +57,14 @@ Test facilitator features with the real buttons, starting from **Go** in the run
 
 ## Narrator (`NARR` in `index.html`, recordings in `voice/`)
 
-- Each cue is `[start ms, file, words, gain]`. The words must match the recording: the browser voice reads them when the file is missing or cannot play. To add a recording, save it as `voice/<file>.mp3`; no code change.
+- Each cue is `[start ms, file, words, length s]`. The words must match the recording: the browser voice reads them when the file is missing or cannot play. To add a recording, save it as `voice/<file>.mp3`; then update its length.
 - Cues follow the scene clock (`scEl`): pause stops the voice, resume and reload pick the sentence up where it should be. Only the screen that has the sound speaks, and it keeps all the recordings in memory in case the connection drops.
 - Scene 6 starts at 0.3, 4.35, 8.25 and 14.2 s so the cues do not overlap. Check start + length against the next cue and against `SD` when a recording changes.
 - Scene 12: `s12c` starts at 20.6 s so "nothing happens" is heard as the title appears (23.8 s). Move it if the title moves.
-- All recordings are leveled to about -18 LUFS, peak under -1.5 dB. Level a new one the same way instead of using `gain`.
+- All recordings are leveled to about -18 LUFS, peak under -1.5 dB. Level a new one the same way.
+- One voice at a time. A late backup voice is read only if it ends before the next cue; otherwise the cue is skipped. A recording that starts silences the browser voice.
+- `narrHome` names the one screen that tells the story. Only it downloads the recordings (compressed; each scene is decoded when it starts) and reports to the console through `narrator`. Participant phones download nothing.
+- "Hear this voice" plays on the console and is disabled while the opening runs or is paused.
 - The voice is AI-generated (Runway catalog); the console says so.
 
 ## Plant output

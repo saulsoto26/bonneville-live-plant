@@ -90,6 +90,7 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 .ktab td{padding:9px 8px;border-bottom:1px solid var(--line);color:var(--ink)}
 .ktab td.n{font:700 20px Lora,serif}
 .ktab tr.win td{background:rgba(200,50,44,.14)}
+.vxr{margin:10px 0 4px;font-size:14px}.vxr b{margin-right:8px}.vxr span{display:block;margin-top:3px}
 .good{color:#7FCB9B}.bad{color:#FF7A72}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mu);padding:6px 14px;border-top:1px solid var(--line);background:var(--c1)}
 .legend i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
@@ -778,7 +779,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b109';
+const BUILD='b110';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -896,7 +897,7 @@ const refRpn=a=>r1(cScore(a.ref.c)*a.ref.p);
 const revGate=(w,aid)=>{const a=AS[aid];if(!a||araDone(w))return null;const all=evIdx(a,'te').concat(evIdx(a,'op')),n=all.filter(i=>evOn(w,a,i)&&(w.rev||[]).includes(i)).length;return n<all.length?[n,all.length]:null};
 const araDone=w=>w.ara&&w.ara.p&&CAT.every(([k])=>w.ara.c&&w.ara.c[k]);
 const crewRpn=w=>araDone(w)?r1(cScore(w.ara.c)*w.ara.p):null;
-const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fin:0,fun:true,cameo:null,narr:false,nvoice:'',sndT:0,evd:'2027-01-18',evt:'13:00',mus:{arrive:'',break:''},bots:{},play:false,pz:false,sT:null,sP:0,sK:-1,sN:0,hold:'',seg:1,segT:null,segLog:{},ag:null,t0:null,tshow:true,joinUrl:''});
+const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fin:0,fun:true,cameo:null,narr:false,nvoice:'',narrR:0,sndT:0,evd:'2027-01-18',evt:'13:00',mus:{arrive:'',break:''},bots:{},play:false,pz:false,sT:null,sP:0,sK:-1,sN:0,hold:'',seg:1,segT:null,segLog:{},ag:null,t0:null,tshow:true,joinUrl:''});
 let S=blank();
 const active=()=>ASSETS.slice(0,S.nCrews);
 
@@ -1202,7 +1203,7 @@ if(!PID){PID=Math.random().toString(36).slice(2,10);try{localStorage.setItem('rr
 let fbOn=false,iLead=false,leadRec=null;const BORN=Date.now();
 const canLead=()=>view==='stage'||view==='host',myId=()=>PID+':'+view;
 function isLeader(){return fbOn?(canLead()&&iLead):(view==='stage'||(view==='host'&&!stageSeen))}
-const NAV=['fin','v','phase','scene','intro','deb','spot','spotRe','weekRun','breakin','reveal','learn','qr','fun','cameo','narr','nvoice','sndT','evd','evt','mus','play','pz','sT','sP','sK','sN','hold','seg','segT','segLog','ag','t0','tshow','timer'];
+const NAV=['fin','v','phase','scene','intro','deb','spot','spotRe','weekRun','breakin','reveal','learn','qr','fun','cameo','narr','nvoice','narrR','sndT','evd','evt','mus','play','pz','sT','sP','sK','sN','hold','seg','segT','segLog','ag','t0','tshow','timer'];
 let leaderSeen=false,lastNav=0,navV=0;
 function sendNav(){if(room&&isLeader()){const n={};NAV.forEach(k=>n[k]=S[k]);room.emit('st',n).catch(()=>{})}}
 function commit(){ // leader changed state
@@ -1395,6 +1396,7 @@ function runCmd(c){
   else if(c.c==='qr'){S.qr=c.v==null?((S.qr|0)+1)%3:Math.max(0,Math.min(2,c.v|0))}
   else if(c.c==='sndtest'){S.sndT=Date.now()}
   else if(c.c==='narr'){S.narr=!S.narr}
+  else if(c.c==='narrtry'){S.narrR=Date.now()}
   else if(c.c==='nvoice'){S.nvoice=String(c.v||'').slice(0,120)}
   else if(c.c==='evset'){if(/^\d{4}-\d{2}-\d{2}$/.test(c.d||''))S.evd=c.d;if(/^\d{2}:\d{2}$/.test(c.t||''))S.evt=c.t}
   else if(c.c==='music'){S.mus={arrive:String(c.a||'').trim().slice(0,400),break:String(c.b||'').trim().slice(0,400)}}
@@ -1507,6 +1509,7 @@ function fbConnect(){
   const key=PID+view,beat=()=>fbPut('screens/'+key,{view,t:Date.now(),born:BORN});beat();setInterval(beat,5000);
   fbListen('screens',(p,d)=>{const now=Date.now();if(p==='/'){Object.keys(d||{}).forEach(k=>{fbScreens[k]=d[k];fbSeen[k]=Math.abs(now-((d[k]||{}).t||0))<20000?now:0})}else{const k=p.split('/')[1];if(d==null)delete fbScreens[k];else{if(p.split('/').length===2)fbScreens[k]=d;fbSeen[k]=now}}fbCalc()});
   setInterval(fbCalc,4000);
+  let nf=true;fbListen('narrator',(p,d)=>{const old=nf&&Math.abs(Date.now()-(+(d||{}).t||0))>60000;nf=false;if(p==='/'&&d&&typeof d==='object'&&!old)narrGot=Object.assign({},d,{r:Date.now()})});
   fbListen('leader',(p,d)=>{if(p!=='/')return;leadRec=d;leadKnown=true;leadCalc()});
   setInterval(()=>{if(iLead&&canLead())claim()},8000);
   let first=true;fbListen('cmd',(p,d)=>{if(first){first=false;try{doneCmd.add(JSON.parse(d).id)}catch(e){}return}if(typeof d==='string'&&isLeader()){try{takeCmd(JSON.parse(d))}catch(e){}}});
@@ -1709,36 +1712,52 @@ let actx=null;window.__actx=()=>actx;
 const wake=()=>{if(!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume().catch(()=>{});Amb.apply()};addEventListener('pointerdown',wake);addEventListener('keydown',wake);
 let showSeen=false;
 // ---- narrator for the opening story: the browser's own voice reads each scene on the screen that has the sound ----
-// Narrator: [start in ms from the scene, recording in voice/, words, gain]. The words are read by the browser voice when the recording is missing or cannot play.
+// Narrator: [start in ms from the scene, recording in voice/, words, length of the recording in s]. The words are read by the browser voice when the recording is missing or cannot play.
 const NARR=[
- [[1500,'s01',"Before dawn, half a million homes across the Salt Lake Valley are about to wake up. Outside, it's eight degrees below zero. The coldest morning in nine years. Inside, they trust the heat will be there."]],
- [[1200,'s02','Six A M. Every furnace switches on at once. In under two hours, the demand on a single plant climbs from 430 to 742 megawatts.']],
- [[1200,'s03','Across the valley, one plant carries an extraordinary responsibility. Welcome to Bonneville Energy Center. 750 megawatts. Two gas turbines. One steam turbine. Every asset is a link in the chain.']],
- [[1200,'s04','Follow the energy. Fuel becomes fire. Fire becomes steam. Steam becomes power. Every machine depends on the one before it.']],
- [[1200,'s05','Break one link, and the whole chain stops. 742 megawatts. Every hour. All week. From a plant that can produce 750. The margin is just 8 megawatts. Bonneville cannot afford to lose a single asset.']],
- [[300,'s06a','February third. 3 17 A M. G T Two.'],[4350,'s06b','Tripped. 250 megawatts gone.'],[8250,'s06c','Steam production falls. Output settles near 375 megawatts.'],[14200,'s06d','Thirty-one hours to restore. And an estimated two point four million dollars in replacement power.']],
- [[1200,'s07','The investigation found something worse than the failure. The warning had been there for three weeks. The data was in the historian. Nobody owned the risk.']],
- [[1000,'s08a',"The problem isn't effort. It's direction. People work hard. But their decisions don't connect around the same risk."],[9000,'s08b','Risk-Driven Reliability. Understanding risk is essential to delivery protection.']],
- [[1200,'s09','It starts with Asset Risk Analysis. Where is the risk? Consequence, times probability. Four assets can stop the delivery. Which one comes first? That will be your first job.']],
- [[1200,'s10','Then, Reliability-Centered Maintenance. What is worth doing about it? For every failure mode, the right task: watch it, replace it, test it, or let it run.']],
- [[1200,'s11','And then, Planning and Scheduling. Is the work ready? And will it be done on time? Ready work, scheduled by risk, with the crew you actually have.']],
- [[900,'s12a','Thirty-one hours. One cracked liner. What if we could go back?'],[11500,'s12b','January thirteenth. Same plant. Same failure. Different decisions. This time, the crew sees it coming.'],[20600,'s12c','And on February third, at 3 17 in the morning, nothing happens. That is what delivery protection looks like.']],
- [[1200,'s13','This is what changes. Fewer forced outages. Less reactive work. A schedule you can trust. From firefighting, to delivery protection.']]
+ [[1500,'s01',"Before dawn, half a million homes across the Salt Lake Valley are about to wake up. Outside, it's eight degrees below zero. The coldest morning in nine years. Inside, they trust the heat will be there.",14.03]],
+ [[1200,'s02','Six A M. Every furnace switches on at once. In under two hours, the demand on a single plant climbs from 430 to 742 megawatts.',11.00]],
+ [[1200,'s03','Across the valley, one plant carries an extraordinary responsibility. Welcome to Bonneville Energy Center. 750 megawatts. Two gas turbines. One steam turbine. Every asset is a link in the chain.',14.84]],
+ [[1200,'s04','Follow the energy. Fuel becomes fire. Fire becomes steam. Steam becomes power. Every machine depends on the one before it.',10.45]],
+ [[1200,'s05','Break one link, and the whole chain stops. 742 megawatts. Every hour. All week. From a plant that can produce 750. The margin is just 8 megawatts. Bonneville cannot afford to lose a single asset.',17.01]],
+ [[300,'s06a','February third. 3 17 A M. G T Two.',3.97],[4350,'s06b','Tripped. 250 megawatts gone.',3.79],[8250,'s06c','Steam production falls. Output settles near 375 megawatts.',5.56],[14200,'s06d','Thirty-one hours to restore. And an estimated two point four million dollars in replacement power.',6.92]],
+ [[1200,'s07','The investigation found something worse than the failure. The warning had been there for three weeks. The data was in the historian. Nobody owned the risk.',9.95]],
+ [[1000,'s08a',"The problem isn't effort. It's direction. People work hard. But their decisions don't connect around the same risk.",7.89],[9000,'s08b','Risk-Driven Reliability. Understanding risk is essential to delivery protection.',5.64]],
+ [[1200,'s09','It starts with Asset Risk Analysis. Where is the risk? Consequence, times probability. Four assets can stop the delivery. Which one comes first? That will be your first job.',11.89]],
+ [[1200,'s10','Then, Reliability-Centered Maintenance. What is worth doing about it? For every failure mode, the right task: watch it, replace it, test it, or let it run.',11.47]],
+ [[1200,'s11','And then, Planning and Scheduling. Is the work ready? And will it be done on time? Ready work, scheduled by risk, with the crew you actually have.',9.56]],
+ [[900,'s12a','Thirty-one hours. One cracked liner. What if we could go back?',5.41],[11500,'s12b','January thirteenth. Same plant. Same failure. Different decisions. This time, the crew sees it coming.',8.28],[20600,'s12c','And on February third, at 3 17 in the morning, nothing happens. That is what delivery protection looks like.',7.97]],
+ [[1200,'s13','This is what changes. Fewer forced outages. Less reactive work. A schedule you can trust. From firefighting, to delivery protection.',10.53]]
 ];
 const SS=window.speechSynthesis||null;let narrKey='',narrT=[],narrWas=false;
 const TTS=()=>/^tts:/.test(S.nvoice||''); // a browser voice was chosen; otherwise the recordings play
-const voxRaw={};let voxOn=[],voxTok=0;
+const VOX=NARR.flat().map(c=>c[1]),voxRaw={},voxSt={}; // voxSt: load, ok, bad (did not download), nodec (downloaded, does not play)
+let voxOn=[],voxTok=0,voxBusy=false,voxLast=0;
 const duck=on=>{if(!!window.__narrating!==on){window.__narrating=on;try{Amb.apply()}catch(e){}}};
-function voxGet(n){return voxRaw[n]||(voxRaw[n]=fetch('voice/'+n+'.mp3').then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).catch(e=>{setTimeout(()=>delete voxRaw[n],15000);throw e}))}
+// a failed recording answers at once, so its backup voice can start on time; only the loader asks for it again
+function voxGet(n,again){
+  if(voxRaw[n])return voxRaw[n];if(!again&&(voxSt[n]==='bad'||voxSt[n]==='nodec'))return Promise.reject(voxSt[n]);
+  if(again!=='quiet')voxSt[n]='load';const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),25000);
+  const p=fetch('voice/'+n+'.mp3',{signal:ab.signal,cache:again?'reload':'default'}).then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>{
+    const h=new Uint8Array(b,0,Math.min(3,b.byteLength));if(b.byteLength<2000||!((h[0]===73&&h[1]===68)||(h[0]===255&&(h[1]&224)===224)))throw 0; // a hotel sign-in page is not a recording
+    clearTimeout(tm);voxSt[n]='ok';voxRaw[n]=Promise.resolve(b);return b}).catch(e=>{clearTimeout(tm);if(voxRaw[n]===p||!voxRaw[n]){delete voxRaw[n];voxSt[n]='bad'}throw e});
+  if(again!=='quiet')voxRaw[n]=p;return p}
+async function voxLoad(again){ // compressed files only: each one is decoded when its scene starts
+  if(voxBusy)return;const q=VOX.filter(n=>again?voxSt[n]!=='ok':!voxSt[n]);if(!q.length)return;voxBusy=true;voxLast=Date.now();
+  if(again===true)q.forEach(n=>{if(!voxRaw[n])voxSt[n]='load'});
+  const w=async()=>{while(q.length&&narrLoads()){const n=q.shift();try{await voxGet(n,again)}catch(e){}}};
+  await Promise.all(PHONE?[w()]:[w(),w(),w()]);q.forEach(n=>{if(voxSt[n]==='load'&&!voxRaw[n])delete voxSt[n]});voxBusy=false;voxLast=Date.now()}
 const voxDec=b=>new Promise((o,n)=>{const p=actx.decodeAudioData(b.slice(0),o,n);if(p&&p.catch)p.catch(n)});
 function voxStop(){voxTok++;voxOn.splice(0).forEach(({src,g})=>{src.onended=null;try{const t=actx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.03);src.stop(t+.15)}catch(e){}});duck(false)}
-// wait() is the time left in ms, negative when late, so a screen that joins, reloads or resumes picks the sentence up where it should be
-async function voxPlay(n,gain,wait){
-  const tok=voxTok;wake();if(!actx)throw 0;const b=await voxDec(await voxGet(n));if(tok!==voxTok)return;while(actx.state!=='running'){await new Promise(o=>setTimeout(o,200));if(tok!==voxTok)return} // the browser waits for the first tap: start then, at the right word
-  const d=wait()/1000;if(-d>=b.duration-.05)return;
-  const src=actx.createBufferSource(),g=actx.createGain(),t=actx.currentTime,o={src,g};src.buffer=b;src.connect(g);g.connect(actx.destination);g.gain.value=gain||1;src.start(t+Math.max(0,d),Math.max(0,-d));voxOn.push(o);
-  narrT.push(setTimeout(()=>{if(tok===voxTok)duck(true)},Math.max(0,d*1000-150)));
-  src.onended=()=>{voxOn=voxOn.filter(x=>x!==o);if(!voxOn.some(x=>x.g&&x.live))duck(false)};setTimeout(()=>{o.live=true},Math.max(0,d*1000));
+// wait() is the time left in ms, negative when late, so a screen that joins, reloads or resumes picks the sentence up where it should be. take() says whether this cue is still free: one voice per cue
+async function voxPlay(n,wait,take){
+  const tok=voxTok;wake();if(!actx)throw 0;const raw=await voxGet(n);if(tok!==voxTok)return;let b;
+  try{b=await voxDec(raw)}catch(e){voxSt[n]='nodec';delete voxRaw[n];throw e}
+  const slow=-wait(); // ms after its start when the file was ready to play
+  while(tok===voxTok&&actx.state!=='running')await new Promise(o=>setTimeout(o,200)); // the browser waits for the first tap: start then, at the right word
+  let d=wait()/1000;if(d<0&&d>-.1)d=0;if(tok!==voxTok||-d>=b.duration-.6||(take&&!take(slow)))return;
+  const src=actx.createBufferSource(),g=actx.createGain(),t=actx.currentTime,o={src,g};src.buffer=b;src.connect(g);g.connect(actx.destination);src.start(t+Math.max(0,d),Math.max(0,-d));voxOn.push(o);
+  narrT.push(setTimeout(()=>{if(tok!==voxTok)return;o.live=true;if(SS&&(SS.speaking||SS.pending))try{SS.cancel()}catch(e){}duck(true)},Math.max(0,d*1000-100))); // a recording never shares the air with the browser voice
+  src.onended=()=>{voxOn=voxOn.filter(x=>x!==o);if(!voxOn.some(x=>x.live))duck(false)};
 }
 function narrVoice(){if(!SS)return null;const vs=SS.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return null;
   const pick=n=>vs.find(v=>v.name===n);const w=TTS()&&pick(S.nvoice.slice(4));if(w)return w;
@@ -1747,23 +1766,70 @@ function narrVoice(){if(!SS)return null;const vs=SS.getVoices().filter(v=>/^en/i
 function narrStop(){voxStop();narrT.forEach(clearTimeout);narrT=[];if(SS){try{SS.cancel()}catch(e){}}if(window.__narrating){window.__narrating=false;try{Amb.apply()}catch(e){}}}
 function narrSay(text,local){if(!SS)return;const parts=text.match(/[^.!?:]+[.!?:]+|[^.!?:]+$/g)||[text],v=narrVoice();
   parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t.trim());if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';u.rate=.93;u.pitch=.9;u.volume=1;
-    if(!local){if(i===0)u.onstart=()=>{window.__narrating=true;try{Amb.apply()}catch(e){}};if(i===parts.length-1)u.onend=u.onerror=()=>{window.__narrating=false;try{Amb.apply()}catch(e){}}}
+    if(!local){if(i===0)u.onstart=()=>{window.__narrating=true;try{Amb.apply()}catch(e){}};if(i===parts.length-1)u.onend=u.onerror=()=>{if(!voxOn.some(x=>x.live))duck(false)}}
     try{SS.speak(u)}catch(e){}})}
+const narrSaid=new Set(); // cues the browser voice already read in this scene
 function narrCues(sc,fresh){
-  NARR[sc].forEach(([ms,n,t,gain])=>{const tok=voxTok,say=()=>{const w=ms-scEl();if(SS&&tok===voxTok&&(w>=0||(fresh&&scEl()<6000)))narrT.push(setTimeout(()=>narrSay(t),Math.max(0,w)))};
-    if(TTS())say();else voxPlay(n,gain,()=>ms-scEl()).catch(say)})}
+  const L=NARR[sc],tok=voxTok,el0=scEl(),at=(f,ms)=>narrT.push(setTimeout(f,Math.max(0,ms)));
+  // the screen may hear of a new scene a moment late: start the first sentence whole and move the next ones only if they would touch it
+  const st=L.map(c=>c[0]),lag=el0+200-st[0];if(fresh&&lag>0&&lag<700)st[0]+=lag;for(let i=1;i<L.length;i++)if(st[i-1]>L[i-1][0])st[i]=Math.max(st[i],st[i-1]+L[i-1][3]*1000+40);
+  L.forEach(([,n,t,len],i)=>{
+    const ms=st[i],id=narrKey+'|'+i,end=i+1<L.length?st[i+1]:sdur(sc);let taken=false;if(narrSaid.has(id))return;const here=voxSt[n]==='ok';
+    const say=()=>{ // backup voice: on time, or late only when it still ends before the next cue; otherwise the cue is skipped
+      if(taken||!SS||tok!==voxTok)return;const late=scEl()-ms;if(late<0){at(say,-late);return}
+      if(late>(fresh?6000:1500)||(late>350&&scEl()+len*1000+200>end)||voxOn.some(x=>x.live))return;
+      taken=true;narrSaid.add(id);narrSay(t)};
+    if(TTS()){say();return}
+    voxPlay(n,()=>ms-scEl(),slow=>taken||(SS&&!here&&el0<=ms&&slow>800)?false:(taken=true)).catch(say); // a file that arrives late does not start in the middle of a sentence
+    at(()=>{if(voxSt[n]!=='ok'&&actx&&actx.state==='running')say()},ms-scEl()+1200)})} // no answer yet: do not wait for the network any longer
+const narrBusy=()=>PH[S.phase][0]==='intro'&&!S.hold&&S.sT!=null; // the opening is running or paused
+// the one screen that tells the story: the presentation window, else the main screen, else the console in charge
+const seenLive=v=>Object.keys(fbScreens).some(k=>k!==PID+view&&(fbScreens[k]||{}).view===v&&Date.now()-(fbSeen[k]||0)<13000);
+const narrHome=()=>view==='show'||(view==='stage'&&!(showOpen()||showSeen))||(view==='host'&&isLeader()&&!(showOpen()||showSeen||seenLive('stage')));
+const narrLoads=()=>S.narr&&!TTS()&&SND&&narrHome()&&(!PHONE||PH[S.phase][0]==='intro');
+let narrHomeT=0,narrTest=false,narrRs=null;
 function narrTick(){
   if(!(view==='stage'||view==='host'||view==='show'))return;
-  const on=S.narr&&audible()&&PH[S.phase][0]==='intro'&&!S.hold&&S.sT!=null&&!!NARR[S.scene],key=on?S.scene+'|'+(S.sN|0)+'|'+(S.nvoice||''):'';
-  if(key!==narrKey){narrKey=key;narrStop();if(SS&&!S.pz)try{SS.resume()}catch(e){}if(on&&!S.pz)narrCues(S.scene,true)} // cancel() leaves a paused voice paused
+  if(narrTest&&narrBusy()){narrTest=false;narrStop()}
+  const on=S.narr&&audible()&&narrHome()&&narrBusy()&&!!NARR[S.scene],key=on?S.scene+'|'+(S.sN|0)+'|'+(S.nvoice||''):'';
+  if(key!==narrKey){narrKey=key;narrSaid.clear();if(!narrTest)narrStop();if(SS&&!S.pz)try{SS.resume()}catch(e){}if(on&&!S.pz)narrCues(S.scene,true)} // cancel() leaves a paused voice paused
   else if(on&&!!S.pz!==narrWas){
     if(S.pz){voxStop();narrT.forEach(clearTimeout);narrT=[];if(SS)try{SS.pause()}catch(e){}}
     else{if(SS)try{SS.resume()}catch(e){}narrCues(S.scene,false)}}
   narrWas=!!S.pz;
-  if(on&&!TTS()&&!narrPre){narrPre=true;(async()=>{for(const c of NARR.flat())try{await voxGet(c[1])}catch(e){}})()} // keep them all here: the opening must survive a lost connection
+  // keep every recording here, compressed: the opening must survive a lost connection. A screen waits 4 s to be sure the story is its job
+  const now=Date.now();if(!narrHome())narrHomeT=0;else if(!narrHomeT)narrHomeT=now;
+  if(narrRs===null)narrRs=S.narrR||0;const ask=(S.narrR||0)!==narrRs;
+  if(narrLoads()&&(on||now-narrHomeT>4000)){
+    if(ask&&!voxBusy){narrRs=S.narrR;voxLoad(true)}
+    else if(VOX.some(n=>!voxSt[n]))voxLoad();
+    else if(VOX.some(n=>voxSt[n]==='bad')&&now-voxLast>20000)voxLoad('quiet')}
+  else if(!narrHomeT){narrRs=S.narrR||0;if(PHONE&&!narrTest)VOX.forEach(n=>{delete voxRaw[n];delete voxSt[n]})}
+  narrReport();
 }
-let narrPre=false;
-setInterval(()=>{try{narrTick()}catch(e){}},400);if(SS){try{SS.getVoices();SS.onvoiceschanged=()=>{if(view==='host')renderHost()}}catch(e){}}
+// readiness: the screen that tells the story reports what it really has; the console shows it
+let narrRec=null,narrGot=null,narrSent='',narrSentT=0,narrRepT=0;
+function narrReport(){
+  const now=Date.now(),c=k=>VOX.filter(n=>voxSt[n]===k).length;if(now-narrRepT<600)return;narrRepT=now;
+  if(!narrHome()){narrRec=null;narrSent='';return}
+  narrRec={id:PID+view,view,ok:c('ok'),load:c('load'),bad:c('bad'),nd:c('nodec'),tot:VOX.length,tts:SS&&SS.getVoices().length?1:0,snd:!SND?'off':actx&&actx.state==='running'?'on':'tap'};
+  const x=JSON.stringify(narrRec);if((x!==narrSent&&now-narrSentT>700)||now-narrSentT>5000){narrSent=x;narrSentT=now;try{localStorage.setItem('rrnarr',JSON.stringify(Object.assign({t:now},narrRec)))}catch(e){}if(fbOn)fbPut('narrator',Object.assign({t:now},narrRec))}}
+function narrState(){
+  if(!S.narr)return {k:'',h:'Narration is off'};
+  let q=narrRec;if(!q){const now=Date.now();let l=null;try{l=JSON.parse(localStorage.getItem('rrnarr')||'null')}catch(e){}
+    const a=[l&&now-l.t<13000?l:null,narrGot&&now-narrGot.r<13000?narrGot:null].filter(Boolean);q=a.sort((x,y)=>y.t-x.t)[0]}
+  if(!q)return {k:'',h:'Narration: waiting for the screen that plays it',p:'Open the presentation window, or run the game from this screen.'};
+  const w=q===narrRec?'this screen':{show:'the presentation window',stage:'the main screen',host:'the console that runs the game'}[q.view]||'another screen',n=`${q.ok}/${q.tot}`,left=q.tot-q.ok-q.bad-q.nd,
+    bk=q.tts?'The browser voice covers a recording that is missing.':'No browser voice there: a missing recording stays silent.',snd=q.snd==='off'?' Sound is off on that screen.':q.snd==='tap'?' That screen needs one click or tap to turn the sound on.':'';
+  if(TTS())return {k:q.tts?'good':'bad',h:q.tts?'Browser voice selected':'No browser voice available',p:`Plays on ${w}. The recordings are not used.${snd}`};
+  if(q.ok===q.tot)return {k:'good',h:`Narration ready — ${n}`,p:`Recorded narrator downloaded on ${w}. ${bk} Downloaded is not the same as heard: run the opening once before the audience arrives.${snd}`};
+  if(q.load||(left&&q.ok))return {k:'',h:`Loading narration — ${n}`,p:`On ${w}. ${bk}${snd}`};
+  if(!q.bad&&!q.nd)return {k:'',h:`Narration not loaded — ${n}`,p:`It loads on ${w} for the opening.${snd}`};
+  return {k:'bad',h:`Narration incomplete — ${n}`,p:`On ${w}: ${[q.bad?q.bad+' did not download':'',q.nd?q.nd+' did not play':''].filter(Boolean).join(', ')}. ${bk}${snd}`,b:1}}
+const narrHTML=short=>{const x=narrState();return `<b class="${x.k}">${x.h}</b>${x.b?' <button class="btn" data-h="narrtry">Try again</button>':''}${x.p&&!short?`<span class="sm">${x.p}</span>`:''}`};
+setInterval(()=>{if(view!=='host'&&!hostOpen)return;document.querySelectorAll('.vxr').forEach(e=>{const h=narrHTML(e.classList.contains('s'));if(e._h!==h){e._h=h;e.innerHTML=h}})},700);
+addEventListener('online',()=>{voxLast=0});
+setInterval(()=>{try{narrTick()}catch(e){}},150);if(SS){try{SS.getVoices();SS.onvoiceschanged=()=>{if(view==='host')renderHost()}}catch(e){}}
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='hnv')cmd({c:'nvoice',v:e.target.value})});
 // why this screen is or is not making sound, in plain words
 function sndState(){
@@ -2543,7 +2609,8 @@ function renderHost(){
   <div class="agl">${(()=>{let t=evStart();return AG.map((x,i)=>{const st=t;t+=agMin(i)*60000;const lg=(S.segLog||{})[i],cur=S.segT!=null&&i===S.seg;return `<div class="agr${cur?' cur':lg?' done':''}"><span class="agt">${clk(st)}</span><b>${x[0]}</b><span class="agm"><button data-h="agm" data-i="${i}" data-d="-1" aria-label="One minute less">−</button>${agMin(i)}′<button data-h="agm" data-i="${i}" data-d="1" aria-label="One minute more">+</button></span><span class="aga">${cur?'now':lg?mmss(lg):''}</span><button class="btn ${cur?'p':''}" data-h="seg" data-v="${i}">Go</button></div>`}).join('')})()}</div>
   <div class="row" style="margin-top:8px"><span class="sm">Timer on the big screen</span><button class="btn ${S.tshow!==false?'p':'g'}" data-h="tshow">${S.tshow!==false?'On':'Off'}</button><button class="btn g" data-h="clock0">Restart the clock here</button></div></div>
   <div class="hsec"><h3>Sound effects</h3><p id="sndl" class="sm" style="margin:0 0 8px">${sndState().why}</p><div class="row"><button class="btn ${SND?'p':'g'}" data-h="sound">${SND?'Sound on':'Sound off'}</button><button class="btn" data-h="sndtest">Play a test sound</button></div><p class="sm" style="margin-top:8px">The test plays on whichever screen has the sound. On an iPhone or iPad, the side switch must not be on silent.</p>
-  <p class="sm" style="margin:12px 0 4px;color:var(--ink)">Narrator for the opening story</p><div class="row"><button class="btn ${S.narr?'p':'g'}" data-h="narr">${S.narr?'Narration on':'Narration off'}</button><button class="btn" data-h="narrtest">Hear this voice</button></div>
+  <p class="sm" style="margin:12px 0 4px;color:var(--ink)">Narrator for the opening story</p><div class="row"><button class="btn ${S.narr?'p':'g'}" data-h="narr">${S.narr?'Narration on':'Narration off'}</button><button class="btn" data-h="narrtest" ${narrBusy()?'disabled':''}>Hear this voice</button></div>${narrBusy()?'<p class="sm" style="margin-top:6px">You can test the voice outside the opening: on the welcome screen or during the rounds. It plays on this console only.</p>':''}
+  <div class="vxr" role="status">${narrHTML()}</div>
   <select id="hnv" aria-label="Narrator voice" style="margin-top:8px"><option value="">Recorded narrator</option>${SS?SS.getVoices().filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="tts:${esc(v.name)}" ${S.nvoice==='tts:'+v.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join(''):''}</select>
   <p class="sm" style="margin-top:6px">It tells the 13 story scenes on the screen that has the sound. The recorded narrator is an AI-generated voice; the others are voices installed in this browser.</p></div>
   <div class="hsec"><h3>Music · arrival and break</h3><p class="sm">Paste a playlist link from YouTube, Spotify, Apple Music or Amazon Music. The player appears on the big screen during that session.</p>
@@ -2551,6 +2618,7 @@ function renderHost(){
   <div class="row" style="margin-top:10px"><button class="btn" data-h="music">Save music links</button></div></div>
   <!--DK--><div class="dkh"><button class="btn ng" data-h="reset" title="Erases all players, answers, messages and scores, and restarts at the opening">New game</button><span class="sm">${showOpen()?'<span class="good">Presentation window is open.</span>':'Drag the presentation window to the projector and press Full screen.'}</span><a class="btn p" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc((S.joinUrl||DEFAULT_JOIN).split('#')[0])}#show" target="_blank" rel="noopener">Open presentation window ↗</a></div>
   <div class="hsec dkp"><div class="row" style="margin-bottom:10px"><button class="btn ${S.fin?'p':''}" data-h="fin">${S.fin?'■ Stop the closing film':'▶ Closing film · One job. Done right.'}</button>${S.fin?`<span class="sm" id="finc"></span>`:'<span class="sm">3D finale, 1 min 57 s. Play it after the podium.</span>'}</div><h3>Presentation · opening</h3>${ph!=='intro'?'<div class="row"><button class="btn" data-h="toopen">Go to opening</button></div>':S.hold?'<p class="sm" style="margin:0">The opening starts when you leave the welcome screen.</p>':''}
+  ${ph==='intro'?`<div class="vxr s">${narrHTML(1)}</div>`:''}
   ${ph==='intro'&&!S.hold?`<div class="vt"><button class="btn g" data-h="scene" data-v="${S.scene-1}" aria-label="Previous scene" ${S.scene?'':'disabled'}>⏮</button><button class="btn p" data-h="pz">${S.pz?'▶ Resume':'❚❚ Pause'}</button><button class="btn g" data-h="scene" data-v="${S.scene+1}" aria-label="Next scene" ${S.scene<SCENES.length-1?'':'disabled'}>⏭</button><b id="vtt">0:00</b><span class="sm" style="margin-left:auto">Auto-advance</span><button class="btn ${S.play?'p':'g'}" data-h="play">${S.play?'On':'Off'}</button></div>
   <div class="vbar">${SD.map((x,i)=>`<button data-h="scene" data-v="${i}" style="flex:${x}" class="${i<S.scene?'dn':i===S.scene?'cu':''}" title="Scene ${i+1}" aria-label="Go to scene ${i+1}">${i===S.scene?'<u id="vfill"></u>':''}</button>`).join('')}</div>
   <div class="vlab">${[['Opening story',0,13],['Who we are',13,16],['The method',16,17],['How we play',17,20]].map(g=>`<span style="flex:${SD.slice(g[1],g[2]).reduce((a,x)=>a+x,0)}">${g[0]}</span>`).join('')}</div>`:''}</div>
@@ -2616,7 +2684,8 @@ function hostClick(e){
     if(h==='join')cmd({c:'join',v:$('hjoin').value.trim()});
     if(h==='sndtest'){wake();cmd({c:'sndtest'})}
     if(h==='narr')cmd({c:'narr'});
-    if(h==='narrtest'){const say=()=>{if(SS){try{SS.cancel()}catch(x){}narrSay('This is the voice that will tell the story of Bonneville Energy Center.',true)}};if(TTS())say();else{voxStop();voxPlay('s08b',1,()=>0).catch(say)}}
+    if(h==='narrtest'&&!narrBusy()){narrStop();narrTest=true;const tk=voxTok,say=()=>{if(SS&&tk===voxTok&&!narrBusy())narrSay('This is the voice that will tell the story of Bonneville Energy Center.',true)};if(TTS())say();else voxPlay('s08b',()=>0,()=>!narrBusy()).catch(say)}
+    if(h==='narrtry')cmd({c:'narrtry'});
     if(h==='evset'){const d=$('hevd').value,t=$('hevt').value;delete musDraft.hevd;delete musDraft.hevt;cmd({c:'evset',d,t})}
     if(h==='music'){const a=$('hmus_arrive').value,bb=$('hmus_break').value;delete musDraft.hmus_arrive;delete musDraft.hmus_break;cmd({c:'music',a,b:bb})}
     if(h==='reset'){if(b.dataset.sure){cmd({c:'reset'});$('host').scrollTop=0}else{b.dataset.sure=1;b.textContent='Tap again to erase everything';return}}
@@ -2727,6 +2796,7 @@ function stageFun(){
 }
 setInterval(()=>{try{if(view!=='cards')stageFun()}catch(e){}},2000);
 function render(){
+  setTimeout(()=>{try{narrTick()}catch(e){}},0); // a new scene starts its first sentence now, not at the next check
   applyTheme();renderJQ();stageFun();
   if(view==='show'){renderShow();return}
   if(view==='cards'){renderCards();return}

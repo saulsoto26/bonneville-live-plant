@@ -60,6 +60,8 @@ Test facilitator features with the real buttons, starting from **Go** in the run
 - Each cue is `[start ms, file, words, gain]`. The words must match the recording: the browser voice reads them when the file is missing or cannot play. To add a recording, save it as `voice/<file>.mp3`; no code change.
 - Cues follow the scene clock (`scEl`): pause stops the voice, resume and reload pick the sentence up where it should be. Only the screen that has the sound speaks, and it keeps all the recordings in memory in case the connection drops.
 - Scene 6 starts at 0.3, 4.35, 8.25 and 14.2 s so the cues do not overlap. Check start + length against the next cue and against `SD` when a recording changes.
+- Scene 12: `s12c` starts at 20.6 s so "nothing happens" is heard as the title appears (23.8 s). Move it if the title moves.
+- All recordings are leveled to about -18 LUFS, peak under -1.5 dB. Level a new one the same way instead of using `gain`.
 - The voice is AI-generated (Runway catalog); the console says so.
 
 ## Plant output

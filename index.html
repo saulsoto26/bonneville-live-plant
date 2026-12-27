@@ -1734,7 +1734,7 @@ const voxDec=b=>new Promise((o,n)=>{const p=actx.decodeAudioData(b.slice(0),o,n)
 function voxStop(){voxTok++;voxOn.splice(0).forEach(({src,g})=>{src.onended=null;try{const t=actx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.03);src.stop(t+.15)}catch(e){}});duck(false)}
 // wait() is the time left in ms, negative when late, so a screen that joins, reloads or resumes picks the sentence up where it should be
 async function voxPlay(n,gain,wait){
-  const tok=voxTok;wake();if(!actx)throw 0;const b=await voxDec(await voxGet(n));if(tok!==voxTok)return;if(actx.state!=='running'){await Promise.race([actx.resume(),new Promise(o=>setTimeout(o,400))]);if(tok!==voxTok)return;if(actx.state!=='running')return}
+  const tok=voxTok;wake();if(!actx)throw 0;const b=await voxDec(await voxGet(n));if(tok!==voxTok)return;while(actx.state!=='running'){await new Promise(o=>setTimeout(o,200));if(tok!==voxTok)return} // the browser waits for the first tap: start then, at the right word
   const d=wait()/1000;if(-d>=b.duration-.05)return;
   const src=actx.createBufferSource(),g=actx.createGain(),t=actx.currentTime,o={src,g};src.buffer=b;src.connect(g);g.connect(actx.destination);g.gain.value=gain||1;src.start(t+Math.max(0,d),Math.max(0,-d));voxOn.push(o);
   narrT.push(setTimeout(()=>{if(tok===voxTok)duck(true)},Math.max(0,d*1000-150)));
@@ -1750,7 +1750,7 @@ function narrSay(text,local){if(!SS)return;const parts=text.match(/[^.!?:]+[.!?:
     if(!local){if(i===0)u.onstart=()=>{window.__narrating=true;try{Amb.apply()}catch(e){}};if(i===parts.length-1)u.onend=u.onerror=()=>{window.__narrating=false;try{Amb.apply()}catch(e){}}}
     try{SS.speak(u)}catch(e){}})}
 function narrCues(sc,fresh){
-  NARR[sc].forEach(([ms,n,t,gain])=>{const tok=voxTok,say=()=>{const w=ms-scEl();if(SS&&tok===voxTok&&(fresh?scEl()<6000:w>=0))narrT.push(setTimeout(()=>narrSay(t),Math.max(0,w)))};
+  NARR[sc].forEach(([ms,n,t,gain])=>{const tok=voxTok,say=()=>{const w=ms-scEl();if(SS&&tok===voxTok&&(w>=0||(fresh&&scEl()<6000)))narrT.push(setTimeout(()=>narrSay(t),Math.max(0,w)))};
     if(TTS())say();else voxPlay(n,gain,()=>ms-scEl()).catch(say)})}
 function narrTick(){
   if(!(view==='stage'||view==='host'||view==='show'))return;

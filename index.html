@@ -1755,7 +1755,7 @@ function narrCues(sc,fresh){
 function narrTick(){
   if(!(view==='stage'||view==='host'||view==='show'))return;
   const on=S.narr&&audible()&&PH[S.phase][0]==='intro'&&!S.hold&&S.sT!=null&&!!NARR[S.scene],key=on?S.scene+'|'+(S.sN|0)+'|'+(S.nvoice||''):'';
-  if(key!==narrKey){narrKey=key;narrStop();if(on&&!S.pz)narrCues(S.scene,true)}
+  if(key!==narrKey){narrKey=key;narrStop();if(SS&&!S.pz)try{SS.resume()}catch(e){}if(on&&!S.pz)narrCues(S.scene,true)} // cancel() leaves a paused voice paused
   else if(on&&!!S.pz!==narrWas){
     if(S.pz){voxStop();narrT.forEach(clearTimeout);narrT=[];if(SS)try{SS.pause()}catch(e){}}
     else{if(SS)try{SS.resume()}catch(e){}narrCues(S.scene,false)}}

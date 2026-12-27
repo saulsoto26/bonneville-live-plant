@@ -56,6 +56,14 @@ Test facilitator features with the real buttons, starting from **Go** in the run
 - GT-2 trip in the opening: 750 MW, then 500 (GT-2 gone), then about 375 (ST-1 has less steam). Cost: 375 MW × 31 h × $210/MWh = $2,441,250, a gross scenario estimate; always label it as an estimate on screen. The round exercises still use their own figures; do not change them without Saúl.
 - Homes stay lit after the GT-2 trip: the story is lost generation and the cost of replacement power, not a blackout.
 
+## Closing film (`finale.js`)
+
+- Real images (`closing/`, plus the plant and control room from `opening/`) replace the drawn 3D, shot by shot (`PS`). Times, titles, screens, RPN, Job readiness and music are the same in both.
+- The 3D film stays as the backup: it plays if any image fails, on phones and in a copy opened from a folder. The change from 3D to images happens only at a cut; the first seconds stay black while the images load.
+- `*-map.png`: red = depth. In the control room, green = screens; the big screen shows the canvas `O.scr`. The work order and the permit are the same canvases the 3D film uses.
+- Job readiness moves to the left in the permits and tools shots, and leaves at 58.4 s so it does not cover the technician.
+- Check new class names against `index.html`: `.ph` was already in use and shortened the film.
+
 ## Narrator (`NARR` in `index.html`, recordings in `voice/`)
 
 - Each cue is `[start ms, file, words, length s]`. The words must match the recording: the browser voice reads them when the file is missing or cannot play. To add a recording, save it as `voice/<file>.mp3`; then update its length.

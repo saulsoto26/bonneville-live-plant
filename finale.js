@@ -111,8 +111,8 @@ function build(){
   const kl=ctex(256,128,(g,W,Hh)=>{g.fillStyle='#F5F3EF';g.fillRect(0,0,W,Hh);g.fillStyle='#141414';g.font='700 40px Poppins,Arial';g.fillText('KIT',20,52);g.font='600 30px Poppins,Arial';g.fillText('WO-B101',20,100)});const kp=mesh(new THREE.PlaneGeometry(.42,.2),new THREE.MeshBasicMaterial({map:kl}),0,-.02,.235,O.kit);kp.castShadow=false;
   // work package (hologram), permit board, barricade, lock, cart, tablet, new bearing
   O.pkgT=ctex(768,1000,(g,W,Hh,n)=>{g.fillStyle='rgba(245,243,239,.97)';g.fillRect(0,0,W,Hh);g.fillStyle='#A11116';g.fillRect(0,0,W,16);g.fillStyle='#A11116';g.font='700 26px Poppins,Arial';g.fillText('WORK ORDER · WO-B101 · PRIORITY INDEX 91.4',44,74);g.fillStyle='#141414';g.font='700 50px Georgia,serif';g.fillText('Replace thrust bearing',44,142);g.fillText('BFP-1A outboard end',44,202);
-    g.font='500 28px Poppins,Arial';g.fillStyle='#6F7073';g.fillText('Failure mode: bearing wear · condition-based task',44,256);
-    ['Isolate, drain and lock out the pump','Remove coupling guard and bearing cover','Pull the bearing, inspect shaft and housing','Fit the new bearing, set the clearance','Realign, close up and test run'].forEach((s,i)=>{const y=340+i*92,d=i<(n|0);g.fillStyle=d?'#3E6B4F':'#E5E3DF';g.beginPath();g.arc(74,y-10,24,0,7);g.fill();g.fillStyle=d?'#fff':'#343436';g.font='700 28px Poppins,Arial';g.textAlign='center';g.fillText(d?'✓':String(i+1),74,y);g.textAlign='left';g.fillStyle='#141414';g.font='500 31px Poppins,Arial';g.fillText(s,120,y)});
+    g.font='500 26px Poppins,Arial';g.fillStyle='#6F7073';g.fillText('Failure mode: bearing wear · condition-based task',44,256);
+    ['Isolate, drain and lock out the pump','Remove coupling guard and bearing cover','Pull the bearing, inspect shaft and housing','Fit the new bearing, set the clearance','Realign, close up and test run'].forEach((s,i)=>{const y=340+i*92,d=i<(n|0);g.fillStyle=d?'#3E6B4F':'#E5E3DF';g.beginPath();g.arc(74,y-10,24,0,7);g.fill();g.fillStyle=d?'#fff':'#343436';g.font='700 28px Poppins,Arial';g.textAlign='center';g.fillText(d?'✓':String(i+1),74,y);g.textAlign='left';g.fillStyle='#141414';g.font='500 28px Poppins,Arial';g.fillText(s,120,y)});
     g.fillStyle='#F3F2F0';g.fillRect(44,800,W-88,150);g.fillStyle='#141414';g.font='700 30px Poppins,Arial';g.fillText('6 h · 1 Mechanic + 1 helper',70,856);g.font='500 27px Poppins,Arial';g.fillStyle='#343436';g.fillText('Hazards: stored pressure, hot surfaces, lifting',70,906)},0);
   O.pkg=mesh(new THREE.PlaneGeometry(1.9,2.47),new THREE.MeshBasicMaterial({map:O.pkgT,transparent:true,side:THREE.DoubleSide}),-2.5,1.95,3.5);O.pkg.castShadow=false;O.pkg.rotation.y=.3;O.pkgH=halo(0xffffff,5,-2.5,1.95,3.3);
   O.perT=ctex(512,640,(g,W,Hh,n)=>{g.fillStyle='#F5F3EF';g.fillRect(0,0,W,Hh);g.fillStyle='#141414';g.fillRect(0,0,W,96);g.fillStyle='#F5F3EF';g.font='700 40px Poppins,Arial';g.fillText('PERMIT TO WORK',28,62);
@@ -194,6 +194,39 @@ function techAt(t){ // x,z,facing,walking
   if(t<79.5){const k=eio(cl((t-76.5)/3));return [lerp(TE_W[0],3.2,k),lerp(TE_W[1],4.1,k),lerp(Math.PI,Math.PI*1.0-.5,k),k<1?1:0]}
   return [3.2,4.1,Math.PI-.5,0]}
 
+/* ---------- photo layer ---------- */
+// Real images (closing/ and opening/) in place of the drawn 3D, shot by shot, with the same times, titles and screens.
+// All of them must be loaded; otherwise, and on phones, the 3D film plays. The change happens only at a cut.
+const IMG={plant:'opening/plant',room:'opening/control-room',pump:'closing/pump',bearing:'closing/bearing',secured:'closing/secured',parts:'closing/parts',tools:'closing/tools',work:'closing/work',city:'closing/city'};
+const PS={ // shot: image, view center and zoom at start and end, depth
+ 0:['plant',[.5,.42],1.02,[.5,.42],1.16,.05],1:['pump',[.5,.5],1.02,[.6,.5],1.24,.1],2:['room',[.53,.42],1.42,[.53,.4],1.62,.05],3:['bearing',[.57,.5],1.16,[.6,.5],1.26,.08],
+ 4:['secured',[.52,.5],1.05,[.57,.52],1.17,.12],5:['parts',[.46,.55],1.08,[.44,.57],1.2,.1],6:['tools',[.55,.56],1.08,[.58,.58],1.2,.12],7:['work',[.5,.5],1.03,[.58,.5],1.24,.1],
+ 8:['bearing',[.58,.5],1.1,[.6,.5],1.2,.08],9:['pump',[.58,.5],1.26,[.5,.5],1.03,.1],99:['room',[.36,.4],1.45,[.36,.38],1.58,.04],10:['plant',[.5,.42],1.2,[.5,.44],1.02,.05],11:['city',[.52,.5],1.2,[.5,.5],1.02,.05]};
+const P={tex:{},n:0,bad:false,on:false,mat:null},NOPH=location.protocol==='file:'||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600);
+function photoLoad(){
+  if(NOPH||P.mat)return;const L=new THREE.TextureLoader(),flat=t=>{t.encoding=THREE.LinearEncoding;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter};
+  const one=(k,u)=>{P.n++;P.tex[k]=L.load(u,t=>{flat(t);P.n--},undefined,()=>{P.bad=true})};
+  Object.keys(IMG).forEach(k=>{one(k,IMG[k]+'.webp');one(k+'M',IMG[k]+'-map.png')});
+  P.scr=new THREE.CanvasTexture(O.scr.image);flat(P.scr);
+  P.mat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{im:{value:null},mp:{value:null},sc:{value:P.scr},c:{value:new THREE.Vector2(.5,.5)},z:{value:1},par:{value:0},cov:{value:new THREE.Vector2(1,1)},ex:{value:1},tint:{value:new THREE.Vector3(1,1,1)},scr:{value:0},glow:{value:new THREE.Vector4(0,0,0,0)}},
+    vertexShader:'varying vec2 v;void main(){v=vec2(uv.x,1.-uv.y);gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`varying vec2 v;uniform sampler2D im,mp,sc;uniform vec2 c,cov;uniform float z,par,ex,scr;uniform vec3 tint;uniform vec4 glow;
+vec2 f(vec2 u){return vec2(u.x,1.-u.y);}
+void main(){vec2 q=(v-.5)*cov/z,u=c+q;float d=texture2D(mp,f(clamp(u,0.,1.))).r;u=clamp(c+q/(1.+par*d),.001,.999);vec3 k=texture2D(im,f(u)).rgb;
+if(scr>.5){vec2 w=(u-vec2(.4125,.272))/vec2(.2625,.231);if(w.x>0.&&w.x<1.&&w.y>0.&&w.y<1.){float m=smoothstep(.25,.6,texture2D(mp,f(u)).g);k=mix(k,texture2D(sc,f(w)).rgb*1.05,m);}}
+vec2 g=(u-glow.xy)*vec2(1.78,1.);k=k*tint*ex;k+=vec3(1.,.72,.42)*glow.z*exp(-dot(g,g)*glow.w);gl_FragColor=vec4(k,1.);}`});
+  P.scene=new THREE.Scene();P.scene.add(Object.assign(new THREE.Mesh(new THREE.PlaneGeometry(2,2),P.mat),{frustumCulled:false}));P.cam=new THREE.Camera()}
+const photoReady=()=>!!P.mat&&!P.bad&&P.n===0;
+function photoDraw(si,k,tt,ap){
+  const s=PS[si],u=P.mat.uniforms,e=k*.7+k*k*(3-2*k)*.3,z=lerp(s[2],s[4],e),A=camera.aspect/(16/9),cv=A>1?[1,1/A]:[A,1],hx=.5*cv[0]/z,hy=.5*cv[1]/z;
+  u.im.value=P.tex[s[0]];u.mp.value=P.tex[s[0]+'M'];u.cov.value.set(cv[0],cv[1]);u.z.value=z;u.par.value=s[5]*(.35+.65*(s[4]>s[2]?e:1-e));
+  u.c.value.set(cl(lerp(s[1][0],s[3][0],e),hx,1-hx),cl(lerp(s[1][1],s[3][1],e),hy,1-hy));u.scr.value=s[0]==='room'?1:0;
+  let ex=1,tn=[1,1,1],gl=[0,0,0,1];
+  if(si===0){ex=.72;tn=[.8,.9,1.08]}
+  else if(si===10){const d=sm(84.5,90.5,tt);ex=lerp(.8,1.18,d);tn=[lerp(.86,1.16,d),lerp(.93,1,d),lerp(1.06,.9,d)]}
+  else if(si===11){const d=sm(90.5,96.5,tt),q=sm(97.2,99.5,tt);ex=lerp(.5,1,d)*lerp(1,.6,q);tn=[lerp(.72,1.02,d),lerp(.86,1,d),lerp(1.15,.98,d)];gl=[.735,.265,.34*d*lerp(1,.55,q),9]}
+  u.ex.value=ex;u.tint.value.set(...tn);u.glow.value.set(...gl);renderer.render(P.scene,P.cam)}
+
 /* ---------- one frame ---------- */
 const tmpA=()=>V(0,0,0);let camP,camL;
 function frame(tr,rt){
@@ -207,7 +240,7 @@ function frame(tr,rt){
   if(tt<19)setBeacon(O.A,0xff2a1f,pulse);else if(tt<78)setBeacon(O.A,0xffa51f,.45);else setBeacon(O.A,0x30e070,.7+.3*Math.sin(rt*2));
   if(tt<19)setBeacon(O.B,0x3a8bff,.25);else if(tt<79)setBeacon(O.B,0x30e070,.8);else setBeacon(O.B,0x3a8bff,.3);
   // control room screen, package, permits
-  const sOk=ap>=3.85?'a1':ap>=0?'a0':tt>=19;if(O._s!==sOk){O._s=sOk;O.scr.redraw(sOk)}
+  const sOk=ap>=3.85?'a1':ap>=0?'a0':tt>=19;if(O._s!==sOk){O._s=sOk;O.scr.redraw(sOk);if(P.scr)P.scr.needsUpdate=true}
   O.re.visible=ap>=0;if(ap>=0){O.re.armR.rotation.x=-1.9+Math.sin(rt*2)*.06;O.re.armL.rotation.x=-.5}
   const pk=sm(23.6,24.6,tt)*(1-sm(30,30.6,tt));O.pkg.visible=O.pkgH.visible=pk>.01;O.pkg.scale.setScalar(.5+.32*pk);O.pkg.material.opacity=pk;O.pkg.position.y=1.95+Math.sin(rt*1.4)*.03;O.pkgH.material.opacity=pk*.16;
   const pn=tt<24.6?0:Math.min(5,Math.floor((tt-24.6)/.85)+1);if(O._p!==pn){O._p=pn;O.pkgT.redraw(tt<56?pn:5)}
@@ -267,7 +300,10 @@ function frame(tr,rt){
   camP.x+=Math.sin(rt*.9)*.035;camP.y+=Math.sin(rt*1.3+1)*.028;
   camera.position.copy(camP);camera.fov=ap>=0?lerp(35,31,ap/INS):lerp(s[6],s[7],e);camera.updateProjectionMatrix();camera.lookAt(camL);
   O.key.intensity=lerp(1.9,1.0,d);
-  renderer.render(scene,camera);
+  const sh=ap>=0?99:si,wait=sh===0&&tt<5&&!!P.mat&&!P.bad&&P.n>0;   // the title may start on black while the images arrive
+  if(P.shot!==sh||P.wait){P.shot=sh;P.wait=wait;P.on=photoReady();H.fin.classList.toggle('fph',P.on);H.fin.dataset.s=sh}
+  if(P.on)photoDraw(sh,ap>=0?ap/INS:k,tt,ap);else if(wait)renderer.clear();else renderer.render(scene,camera);
+  show(H.wo,P.on&&pk>.3,true);show(H.pw,P.on&&sh===4&&tt>31,true);
   hudAt(tt,si,k,rt,ap,tr);
   return {si:ap>=0?99:si,t,ap}}
 
@@ -357,25 +393,30 @@ function hudBuild(){
 #fin .fadv{margin-top:.6em;background:#fff;border:1px solid #d9dde3;border-left:.35em solid #C8322C;border-radius:.7em;padding:.5em .7em;transition:border-color .4s}#fin .fadv.g{border-left-color:#3fbf7a}#fin .fadv b{display:block;font-size:.86em;margin:.15em 0 .3em}#fin .fadv em{display:inline-block;font-style:normal;font-size:.66em;font-weight:700;letter-spacing:.06em;color:#fff;background:#C8322C;border-radius:.4em;padding:.25em .55em;transition:background .4s}#fin .fadv.g em{background:#1f8a55}
 #fin .ffr{margin-top:.6em;background:#16212c;color:#fff;border-radius:.7em;padding:.55em .7em;transition:opacity .5s,transform .5s}#fin .ffr.o0{transform:translateX(1.5em)}#fin .ffr small{color:#8fb4d6}#fin .ffr span{display:block;font-size:.78em;line-height:1.4;margin-top:.2em;font-weight:500}
 #fin .fap footer{font-size:.58em;color:#8a94a0;text-align:center;padding:0 0 .6em}
+#fin .fvs{grid-template-columns:repeat(3,minmax(0,1fr))}#fin .fvs b.fv3{font-size:1.02em;line-height:1.47}
+#fin .fpap{display:none;position:absolute;left:4.2%;top:15.5%;border-radius:.5em;overflow:hidden;box-shadow:0 1.2em 3em rgba(0,0,0,.6);transition:opacity .45s,transform .45s}#fin .fpap canvas{display:block;width:100%;height:auto}#fin.fph .fpap{display:block}
+#fin .fwo{width:19.8em}#fin .fpw{width:16.5em;left:26%;top:31%}
+#fin.fph[data-s="4"] .frd,#fin.fph[data-s="6"] .frd{right:auto;left:4.2%}#fin.fph .fcap small,#fin.fph .feye{color:#FF6A5F;text-shadow:0 0 .5em #000,0 1px 4px #000,0 0 1.2em #000}#fin.fph[data-s="5"] .fdev{left:49.5%}
+#fin.fph .fend{background:radial-gradient(ellipse at 50% 50%,rgba(4,8,16,.62),rgba(4,8,16,.12) 75%)}
 #fin .o0{opacity:0}#fin .dn{transform:translateY(14px)}
 </style><div id="fin"><canvas class="gl"></canvas><div class="fvg"></div><div class="fgr"></div><div class="fcut"></div>
 <div class="fu"><div class="feye o0">Bonneville Energy Center <b>· HP boiler feed pump BFP-1A · window 22:00–06:00</b></div>
 <div class="frk o0"><b>–</b><div><small>ASSET RISK · RPN</small><em></em><u><s></s></u></div></div>
 <div class="frd o0"><h5>JOB READINESS</h5><div class="fpc">0%</div>${RL.map(l=>`<div class="frow"><i>✓</i>${l}</div>`).join('')}</div>
 <div class="fap o0 dn"><header><img alt="Octave" src="logos/octave.png"><b>APM · Asset health</b><span>BFP-1A · HP boiler feed pump</span></header><div class="fapb"><div><div class="fapc"><small>VIBRATION · OUTBOARD BEARING · in/s</small><svg viewBox="0 0 400 130" preserveAspectRatio="none"><line x1="0" y1="62" x2="400" y2="62" stroke="#C8322C" stroke-width="1.500" stroke-dasharray="6 5"/><text x="4" y="57" font-size="10" fill="#C8322C" font-family="Poppins,Arial" font-weight="600">Alert 0.30</text><g class="fmk" opacity="0"><line x1="260" y1="6" x2="260" y2="124" stroke="#16212c" stroke-width="1.500"/><text x="266" y="16" font-size="10" fill="#16212c" font-family="Poppins,Arial" font-weight="700">WO-B101 closed</text></g><path class="ftr" pathLength="1" d="${APTH}"/></svg></div><div class="fvs"><div><small>VIBRATION</small><b class="fv1">0.32 in/s</b></div><div><small>BEARING TEMP</small><b class="fv2">190 °F</b></div><div><small>LUBE OIL</small><b class="fv3">Contaminated</b></div></div></div><div><div class="fring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="${(2*Math.PI*42).toFixed(1)}" transform="rotate(-90 50 50)"/></svg><div><small>ASSET HEALTH</small><b>61</b></div></div><div class="fadv"><small>ADVISORY</small><b>Bearing wear · outboard end</b><em>OPEN · HIGH</em></div><div class="ffr o0"><small>FAILURE RECORD · FROM THE WO-B101 CLOSE-OUT</small><span>Bearing wear · Lubricant contamination · Replaced · 6 h · 2 photos, 1 video</span></div></div></div><footer>Simulated screen for this workshop</footer></div>
-<div class="fclk o0"></div><div class="fdev o0 dn"><header><img alt="Octave" src="logos/octave.png"><b>Attune EAM · Digital Work</b><span>WO-B101</span></header><div class="fdb"></div><div class="fdsim">Simulated screen for this workshop</div></div>
+<div class="fpap fwo o0 dn"></div><div class="fpap fpw o0 dn"></div><div class="fclk o0"></div><div class="fdev o0 dn"><header><img alt="Octave" src="logos/octave.png"><b>Attune EAM · Digital Work</b><span>WO-B101</span></header><div class="fdb"></div><div class="fdsim">Simulated screen for this workshop</div></div>
 <div class="fcap o0"><small></small><span></span></div>
 <div class="fttl o0"><h1>One job. Done right.</h1><p>What your six rounds were building toward</p><p class="fl">Later, after BFP-1B has returned to service</p></div>
 <div class="fend o0"><h2>Understanding risk is essential to <i>delivery protection.</i></h2><div class="fmth"><span>ARA</span>+<span>RCM</span>+<span>PLANNING &amp; SCHEDULING</span>=<span class="r">RISK-DRIVEN RELIABILITY EXECUTION</span></div><img alt="VisualK" src="${D.logo||'logo.png'}"><div class="fmw">UNIT LOAD HELD AT 750 MW · ZERO MEGAWATTS LOST</div></div></div>
 <div class="fbar t"></div><div class="fbar b"></div></div>`;
-  const q=s=>root.querySelector(s);H={ap:q('.fap'),fin:q('#fin'),cut:q('.fcut'),eye:q('.feye'),rk:q('.frk'),rkb:q('.frk b'),rke:q('.frk em'),rks:q('.frk u s'),rd:q('.frd'),pc:q('.frd .fpc'),rows:[...root.querySelectorAll('.frd .frow')],cap:q('.fcap'),cs:q('.fcap small'),ct:q('.fcap span'),ttl:q('.fttl'),end:q('.fend'),u:q('.fu'),dev:q('.fdev'),devb:q('.fdb'),clk:q('.fclk')};canvas=q('canvas.gl')}
+  const q=s=>root.querySelector(s);H={ap:q('.fap'),fin:q('#fin'),cut:q('.fcut'),eye:q('.feye'),rk:q('.frk'),rkb:q('.frk b'),rke:q('.frk em'),rks:q('.frk u s'),rd:q('.frd'),pc:q('.frd .fpc'),rows:[...root.querySelectorAll('.frd .frow')],cap:q('.fcap'),cs:q('.fcap small'),ct:q('.fcap span'),ttl:q('.fttl'),end:q('.fend'),u:q('.fu'),dev:q('.fdev'),devb:q('.fdb'),clk:q('.fclk'),wo:q('.fwo'),pw:q('.fpw')};canvas=q('canvas.gl')}
 const show=(el,v,dn)=>{el.classList.toggle('o0',!v);if(dn)el.classList.toggle('dn',!v)};
 function hudAt(t,si,k,rt,ap,tr){
   const s=SH[si],edge=Math.min(t-s[0],s[1]-t),cut=si===0&&t<1.2?1-t/1.2:(si<11&&s[1]-t<.28?1-(s[1]-t)/.28:(si>0&&t-s[0]<.32?1-(t-s[0])/.32:0));H.cut.style.opacity=cl(ap>=0?(ap<.32?1-ap/.32:INS-ap<.28?1-(INS-ap)/.28:0):cut);
   show(H.ttl,t>1.6&&t<7.4);show(H.eye,t>8.8&&t<84);show(H.rk,t>10.2&&t<85.5);
   const capOn=ap>=0?(ap>.9&&INS-ap>.55):(si>0&&si<10&&t-s[0]>.9&&s[1]-t>.55)||(si===11&&t>91.3&&t<97.1&&!(t>94.2&&t<94.6)),ck=ap>=0?'apm':si===11?(t<94.4?'c1':'c2'):si;if(H._c!==ck&&capOn){H._c=ck;H.cs.textContent=ap>=0?'RELIABILITY · OCTAVE APM':si===11?'06:00 · THE CITY':CH[si][0];H.ct.textContent=ap>=0?'Good data closes the loop. The Reliability Engineer sees the condition restored.':ck==='c1'?'The city wakes up. Nobody noticed a thing.':ck==='c2'?'750 MW delivered. Zero interruptions. A good day.':CH[si][1]}show(H.cap,capOn,true);
   // readiness panel
-  const n=TK.filter(x=>t>=x).length;show(H.rd,t>16.5&&t<84);if(H._n!==n){H._n=n;H.rows.forEach((r,i)=>r.classList.toggle('on',i<n));H.pc.textContent=Math.round(n/5*100)+'%';H.pc.style.color=n===5?'#5fd08a':'#F5F3EF'}
+  const n=TK.filter(x=>t>=x).length;show(H.rd,t>16.5&&t<(P.on?58.4:84));if(H._n!==n){H._n=n;H.rows.forEach((r,i)=>r.classList.toggle('on',i<n));H.pc.textContent=Math.round(n/5*100)+'%';H.pc.style.color=n===5?'#5fd08a':'#F5F3EF'}
   // risk: before -> after
   const r0=D.rpn0||19.4,r1=D.rpn1||4.9,m=ap>=0?sm(5.6,8.2,ap):tr>=T_INS?1:0,v=lerp(r0,r1,m),col=v>=15?'#C8322C':v>=7?'#D9A23B':'#3E9B62';H.rkb.textContent=v.toFixed(1);H.rkb.style.color=col;H.rke.textContent=v>=15?'HIGH':v>=7?'MEDIUM':'LOW';H.rke.style.background=col;H.rke.style.color=v>=7&&v<15?'#111':'#fff';H.rks.style.width=(v/25*100)+'%';H.rks.style.background=col;
   show(H.end,t>97.8);devAt(t,rt);apmAt(ap)}
@@ -413,8 +454,8 @@ window.Finale={DUR:DUR+INS,get on(){return on},
     if(!root){root=document.createElement('div');root.id='finroot';root.style.cssText='position:'+(o.fixed===false?'absolute':'fixed')+';inset:0;z-index:60'}
     if(root.parentElement!==parent)parent.appendChild(root);root.style.position=o.fixed===false?'absolute':'fixed';
     if(!renderer){hudBuild();try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}catch(e){root.innerHTML='<div style="position:absolute;inset:0;background:#000;color:#F5F3EF;display:flex;align-items:center;justify-content:center;font:600 22px Poppins,Arial">This screen cannot draw 3D. Play the closing film on the presentation window.</div>';return false}
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mini?(root.clientWidth<800?2:1):1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;build();addEventListener('resize',size)}
-    root.style.display='';t0=o.start||Date.now();heldT=o.at!=null?o.at:null;quiet();H._c=H._n=H._d=null;size();if(!on){on=true;loop()}return true},
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mini?(root.clientWidth<800?2:1):1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;build();H.wo.appendChild(O.pkgT.image);H.pw.appendChild(O.perT.image);photoLoad();addEventListener('resize',size)}
+    root.style.display='';t0=o.start||Date.now();heldT=o.at!=null?o.at:null;quiet();H._c=H._n=H._d=null;P.shot=null;size();if(!on){on=true;loop()}return true},
   hide(){on=false;cancelAnimationFrame(raf);quiet();if(root)root.style.display='none'},
   _at(t){heldT=t},_time(){return heldT!=null?heldT:(Date.now()-t0)/1000}};
 })();

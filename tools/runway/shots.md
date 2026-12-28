@@ -312,7 +312,7 @@ Times are seconds of the finished film (2:10). "Max" is the room each line has b
 | `c01` | Reliability Engineer | 9.1 | 5.9 | B F P One A is above its vibration alert. We need to replace that bearing before it fails. |
 | `c02` | Operator, radio | 16.2 | 6.8 | Operations confirms the window. Ten P M to six A M. B F P One B carries the load. |
 | `c03` | Planner | 24.0 | 3.7 | Storeroom, maintenance: are parts and tools ready for tonight? |
-| `c04` | Storekeeper, radio | 27.8 | 2.4 | Storeroom here. Bearing kit is reserved. |
+| `c04` | Storekeeper, radio | 27.6 | 2.7 | Storeroom here. Bearing kit is reserved. |
 | `c05` | Operator, radio | 31.2 | 3.0 | Pump is isolated, drained and locked out. |
 | `c06` | Technician | 34.4 | 3.8 | My lock is on. Zero energy verified. Area secured. |
 | `c07` | Storekeeper | 39.2 | 3.6 | Here it is. One thrust bearing kit, ready for you. |

@@ -301,6 +301,60 @@ Exactly one hand, five fingers. No face, no laser beam, no text, no barcodes, no
 
 Check: two blank labels, flat and complete · four corners of the screen visible and straight · nothing over the screen · same orange box, closed.
 
+## Closing film: voices of the crew
+
+Twelve short lines, five voices, one file per line. The code plays them on the film clock and lowers the music. Runway makes only the voices: no video, no music, no effects. The radio sound on some lines is added afterwards. The narrator (Kendrick) keeps the ending to himself, from 98.5 s.
+
+Times are seconds of the finished film (2:10). "Max" is the room each line has before the next line or cut.
+
+| File | Voice | Starts | Max | Line |
+|---|---|---|---|---|
+| `c01` | Reliability Engineer | 9.1 | 5.9 | B F P One A is above its vibration alert. We need to replace that bearing before it fails. |
+| `c02` | Operator, radio | 16.2 | 6.8 | Operations confirms the window. Ten P M to six A M. B F P One B carries the load. |
+| `c03` | Planner | 24.0 | 3.7 | Storeroom, maintenance: are parts and tools ready for tonight? |
+| `c04` | Storekeeper, radio | 27.6 | 2.7 | Storeroom here. Bearing kit is reserved. |
+| `c05` | Operator, radio | 31.2 | 3.0 | Pump is isolated, drained and locked out. |
+| `c06` | Technician | 34.4 | 3.8 | My lock is on. Zero energy verified. Area secured. |
+| `c07` | Storekeeper | 39.2 | 3.6 | Here it is. One thrust bearing kit, ready for you. |
+| `c08` | Technician | 47.2 | 2.6 | Part scanned. Issued to the job. |
+| `c09` | Technician | 53.2 | 3.6 | Tools are staged. We're ready to start. |
+| `c10` | Technician | 73.6 | 4.5 | New bearing fitted. Photos and findings recorded. Work complete. |
+| `c11` | Operator, radio | 81.0 | 6.0 | Locks removed. B F P One A is running normally. The system is back up. |
+| `c12` | Reliability Engineer | 93.0 | 5.0 | Vibration is back to normal. The risk on B F P One A is mitigated. |
+
+```
+Create speech audio only. Do not generate any video, image, music or sound effects.
+Before you generate, tell me the credit cost and wait for my approval.
+
+I need 12 separate audio files, one per line, with 5 different voices from your voice catalog. English, natural American accent. These are professionals talking to each other at work during a night shift in a power plant. Calm, confident, brief. Not actors, not announcers, no drama. Close microphone, clean and dry: no echo, no room noise, no background, no breaths at the start.
+
+Voices. Use the same voice for every line of the same character. Do not use Kendrick, he is the narrator.
+- RELIABILITY ENGINEER: woman, about 40, clear, thoughtful, steady.
+- OPERATOR: man, about 50, deep, calm, used to talking on a radio.
+- PLANNER: woman, about 35, brisk, friendly, organized.
+- STOREKEEPER: man, about 60, warm, helpful.
+- TECHNICIAN: man, about 30, direct, practical.
+
+Lines. Say exactly these words. Say the letters B F P one by one, then "One A" or "One B".
+c01 RELIABILITY ENGINEER, concerned but calm, under 5.5 seconds: "B F P One A is above its vibration alert. We need to replace that bearing before it fails."
+c02 OPERATOR, confirming, under 6.5 seconds: "Operations confirms the window. Ten P M to six A M. B F P One B carries the load."
+c03 PLANNER, asking, under 3.6 seconds: "Storeroom, maintenance: are parts and tools ready for tonight?"
+c04 STOREKEEPER, answering at once, under 2.3 seconds: "Storeroom here. Bearing kit is reserved."
+c05 OPERATOR, factual, under 2.9 seconds: "Pump is isolated, drained and locked out."
+c06 TECHNICIAN, careful, under 3.7 seconds: "My lock is on. Zero energy verified. Area secured."
+c07 STOREKEEPER, friendly, under 3.5 seconds: "Here it is. One thrust bearing kit, ready for you."
+c08 TECHNICIAN, brief, under 2.5 seconds: "Part scanned. Issued to the job."
+c09 TECHNICIAN, ready, under 3.5 seconds: "Tools are staged. We're ready to start."
+c10 TECHNICIAN, satisfied, under 4.4 seconds: "New bearing fitted. Photos and findings recorded. Work complete."
+c11 OPERATOR, relieved but professional, under 5.8 seconds: "Locks removed. B F P One A is running normally. The system is back up."
+c12 RELIABILITY ENGINEER, quietly proud, under 4.8 seconds: "Vibration is back to normal. The risk on B F P One A is mitigated."
+
+First make only one short sample per character (c01, c02, c03, c04 and c06) so I can approve the 5 voices. After I approve, make the other 7 with the same voices.
+Give me each line as its own file, WAV or MP3, named c01 to c12. Do not join them.
+```
+
+Check: exact words · same voice for the same character · one file per line, no music · each line under its limit · letters B F P clear.
+
 ## Video prompt for all shots
 
 Replace TARGET: shot 2 "the combustor lit in amber", shot 3 "the pipe bends lit in amber", shot 4 "the oil-sampling valve lit in amber".

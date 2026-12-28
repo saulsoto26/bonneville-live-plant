@@ -36,8 +36,10 @@ function initGL(){
   ['im','mp','sc','fo','D','z','t','a','lit','ex','al','sn','room','asp','ba'].forEach(k=>U[k]=gl.getUniformLocation(prog,k));gl.uniform1i(U.im,0);gl.uniform1i(U.mp,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   // lost: the graphics card was reset (a TV connected, a change of mode). The drawing stands in while the images are loaded again
   const mine=cv;mine.addEventListener('webglcontextlost',e=>{e.preventDefault();if(mine!==cv)return;dead=true;F.lost++;try{paint()}catch(x){}
-    if(F.lost<=3)setTimeout(()=>{try{KEYS.forEach(k=>{IMG[k].ok=IMG[k].bad=false});mine.remove();initGL();dead=false;KEYS.forEach(load)}catch(x){dead=true}},1200)});
+    if(F.lost<=3)setTimeout(()=>again(1),1200)});
 }
+// the card may need a while to come back: try for about a minute
+function again(n){KEYS.forEach(k=>{IMG[k].ok=IMG[k].bad=false});if(cv)cv.remove();try{initGL();dead=false;KEYS.forEach(load)}catch(x){dead=true;if(n<12)setTimeout(()=>again(n+1),Math.min(6000,1200*n))}}
 function mk(){const c=document.createElement('canvas');c.id='film';wrap.prepend(c);return c}
 function tex(img){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(x=>gl.texParameteri(gl.TEXTURE_2D,x[0],x[1]));return t}
 /* opened from a folder (file://) the browser does not let WebGL read images: draw them flat instead */

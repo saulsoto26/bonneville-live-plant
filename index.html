@@ -451,7 +451,7 @@ b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color
 #mon.ph>#cine,#mon.ph>#finroot{inset:0 auto auto 0!important;width:400px;height:225px;transform:scale(4);--q:.25;transform-origin:0 0}
 #mon.ph>#cine{font-size:4px}#mon.ph>#cine .kick{font-size:3.75px}#mon.ph>#cine :is(.sm,.note,.pin){font-size:3.5px;margin-top:2px}#mon.ph>#cine .stats{gap:3px;margin-top:0}#mon.ph>#cine .stats div{border-radius:3px;padding:4.5px;border-top-width:1px}#mon.ph>#cine .stats b{font-size:11px}#mon.ph>#cine .stats div>span{display:block;font-size:3.5px}
 #mon.ph:has(>#cine:not(.hide)) #stage,#mon.ph:has(>#finroot:not([style*="none"])) #stage{visibility:hidden}
-#hmcap{position:fixed;left:50%;bottom:5.2vh;transform:translateX(-50%);z-index:40;max-width:64vw;text-align:center;font:500 clamp(13px,1.05vw,30px) Poppins,sans-serif;color:#F5F3EF;text-shadow:0 1px 6px #000;opacity:0;transition:opacity .35s;pointer-events:none}#hmcap.on{opacity:.92}#hmcap b{color:#FFD27A;font-weight:600;margin-right:.5em}
+#hmcap{position:fixed;left:50%;bottom:5.2vh;transform:translateX(-50%);z-index:40;width:max-content;max-width:76vw;text-align:center;font:500 clamp(13px,1.05vw,30px) Poppins,sans-serif;color:#F5F3EF;text-shadow:0 1px 6px #000;opacity:0;transition:opacity .35s;pointer-events:none}#hmcap.on{opacity:.92}#hmcap b{color:#FFD27A;font-weight:600;margin-right:.5em}
 #calmp{position:absolute;inset:0;z-index:16;background:#141414;color:#F5F3EF;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 90px;font-family:Poppins,sans-serif}#calmp.hide{display:none}#calmp span{font-size:38px;color:#A9A9AD}#calmp b{font:700 84px Lora,serif}#calmp p{font-size:38px;color:#D9D9DB;margin:0}
 body>#calmp{position:fixed;padding:0 28px;gap:10px}body>#calmp span,body>#calmp p{font-size:16px}body>#calmp b{font-size:32px}
 #calm{position:absolute;right:24px;top:24px;z-index:40;background:#242426;color:#F5F3EF;border:2px solid #D9A23B;border-radius:18px;padding:18px 26px;font:600 34px Poppins,sans-serif}body>#calm{position:fixed;right:12px;top:auto;bottom:70px;padding:12px 16px;border-radius:12px;font-size:14px}
@@ -1876,9 +1876,11 @@ async function hmCues(sc){
   const get=async n=>{if(B[n]||(B[n]=n==='h1'&&hmBed))return;try{const raw=await voxGet(n);try{B[n]=await voxDec(raw);if(n==='h1')hmBed=B[n]}catch(e){voxSt[n]='nodec';delete voxRaw[n]}}catch(e){}}; // a missing sound is skipped
   const at=(ms,f)=>hmT.push(setTimeout(()=>{if(ok())f()},Math.max(0,ms-scEl()-250)));
   L.filter(c=>c[2]!=='vox').forEach(async([ms,n,bus,o])=>{await get(n);if(ok()&&B[n])at(ms,()=>hmStart(n,bus,B[n],ms,o,tok))});
-  if(TTS())return;const V=L.filter(c=>c[2]==='vox');await Promise.all(V.map(c=>get(c[1])));if(!ok())return;
-  let end=0;V.forEach(([ms,n,bus,o])=>{const b=B[n];if(!b)return;const st=Math.max(ms,end+(end?200:0)),fin=st+b.duration*1000;if(n!=='l03'&&fin>o.to+150)return;end=n==='l03'?ms+5600:fin; // after the class only its music goes on
-    at(st,()=>{if(voxOn.some(x=>x.live)||(SS&&SS.speaking))return;hmStart(n,bus,b,st,o,tok)})})}
+  if(TTS())return;const V=L.filter(c=>c[2]==='vox').sort((x,y)=>x[0]-y[0]);let free=0; // free: when the last voice ends, in ms of the scene
+  V.forEach(async([ms,n,bus,o],i)=>{await get(n);const b=B[n];if(!ok()||!b)return; // each line on its own: a slow or missing file does not silence the others
+    const len=n==='l03'?5600:b.duration*1000,next=V[i+1]?V[i+1][0]:1e9,now=scEl(),st=ms0<=ms&&now>ms?now+260:ms; // after the class only its music goes on. A file that arrives late plays whole, or not at all
+    if(st>ms&&st+len>Math.min(next,o.to+150))return;
+    const go=t=>at(t,()=>{if(free>t){if(free+200+len<=o.to+150)go(free+200);return}if(t+len>o.to+150&&n!=='l03'||voxOn.some(x=>x.live)||(SS&&SS.speaking))return;free=t+len;hmStart(n,bus,b,t,o,tok)});go(st)})}
 async function hmLoad(){ // after the narrator, two at a time
   if(hmBusy)return;const q=HMF.filter(n=>voxSt[n]!=='ok'&&voxSt[n]!=='nodec');if(!q.length)return;hmBusy=true;hmTry++;const again=hmTry>1?'quiet':undefined;
   const w=async()=>{while(q.length&&narrLoads()){const n=q.shift();try{await voxGet(n,again)}catch(e){}}};await Promise.all([w(),w()]);hmBusy=false;hmLast=Date.now()}

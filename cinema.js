@@ -417,22 +417,34 @@ const film=k=>!!(window.Film&&window.Film.ok(k)); // can the photographic layer 
 const whenFilm=(k,fn,n=0)=>{if(film(k))fn();else if(n<24&&window.Film&&window.Film.loading(k))later(250,()=>whenFilm(k,fn,n+1))}; // first scene: the image may still be loading
 // tour of the plant (scene 4): one silent clip that follows the film clock. Not on phones; without it the drawn tour plays
 const TPHONE=navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
-const tour={v:null,box:null,ok:false,bad:false,on:false,t0:0,slow:0,blob:null,
+const tour={v:null,box:null,ok:false,bad:false,on:false,want:false,t0:0,slow:0,back:0,tries:0,good:0,last:-1,seekT:0,why:'',blob:null,
   // asked for as soon as a big screen opens, long before scene 4
   get(){return this.blob=this.blob||fetch('opening/tour.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).catch(e=>{this.blob=null;throw e})},
   load(){if(this.box||TPHONE)return;const b=this.box=document.createElement('div'),v=this.v=document.createElement('video');b.id='tour';v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
     const g=document.createElement('i'),t=document.createElement('span');t.textContent='Simulated scenario · AI-generated video';b.append(v,g,t);(root.querySelector('#filmw')||svg).after(b);
-    v.addEventListener('canplaythrough',()=>{this.ok=true});v.addEventListener('error',()=>{this.ok=false;this.bad=true;this.hide(0)});
+    v.addEventListener('canplaythrough',()=>{this.ok=true});v.addEventListener('error',()=>{this.ok=false;this.bad=true;this.hide(0)});document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.sync()});
     this.get().then(x=>{v.src=URL.createObjectURL(x)}).catch(()=>{v.src='opening/tour.mp4'}); // kept whole in memory: it must survive a lost connection
     setInterval(()=>this.sync(),200)},
   ready(){return this.ok&&!!this.v&&this.v.readyState>=3},
-  // still on its way: it can join the scene late
-  coming(){return !!this.box&&!this.bad&&!this.ready()},
-  play(from){this.t0=from||clk();this.on=true;this.slow=0;root.classList.add('touring');try{this.v.currentTime=Math.max(0,(clk()-this.t0)/1000)}catch(e){}this.box.style.transitionDuration='.7s';this.box.classList.add('on');this.sync()},
-  hide(ms){if(!this.box)return;this.on=false;root.classList.remove('touring');this.box.style.transitionDuration=ms/1000+'s';this.box.classList.remove('on');setTimeout(()=>{if(!this.on)try{this.v.pause()}catch(e){}},ms)},
-  sync(){const v=this.v;if(!this.on)return;const t=(clk()-this.t0)/1000;if(cPaused){if(!v.paused)v.pause();return}
-    if(t>=v.duration)return;const bad=v.readyState<3||v.seeking||Math.abs(v.currentTime-t)>.6;this.slow=Math.max(0,this.slow+(bad?1:-1));if(this.slow>7){this.hide(300);return} // frozen for about 1.5 s
-    if(v.readyState>=2&&Math.abs(v.currentTime-t)>.35&&!v.seeking)v.currentTime=Math.max(0,t);if(v.paused)v.play().catch(()=>this.hide(0))}};
+  // want: scene 4 is on. on: the clip is what people see. When it cannot be shown (still loading, paused by the browser in a covered window,
+  // stalled) the drawing stands in, and the clip comes back by itself at the second where it should be
+  start(from){this.want=true;this.t0=from;this.back=0;this.tries=0;this.good=0;this.last=-1;this.sync()},
+  enter(){this.on=true;this.slow=0;this.seekT=0;this.why='';callouts(null);root.classList.add('touring');const n=Math.max(0,(clk()-this.t0)/1000);if(Math.abs(this.v.currentTime-n)>.3)try{this.v.currentTime=n}catch(e){}this.box.style.transitionDuration='.7s';this.box.classList.add('on')},
+  leave(ms,wait,why){this.on=false;this.why=why||'';this.back=performance.now()+(wait||0);root.classList.remove('touring');this.box.style.transitionDuration=ms/1000+'s';this.box.classList.remove('on');setTimeout(()=>{if(!this.on)try{this.v.pause()}catch(e){}},ms)},
+  hide(ms){this.want=false;if(this.box)this.leave(ms)},
+  play(){const p=this.v.play();if(p&&p.catch)p.catch(e=>{if(!this.want||!this.on||cPaused||document.hidden)return;this.leave(0,600,(e&&e.name)||'play')})}, // a refusal is not for good: browsers hold silent clips in covered windows
+  sync(){const v=this.v;if(!this.want||this.bad)return;const t=(clk()-this.t0)/1000,now=performance.now();if(cPaused){if(!v.paused)v.pause();return}
+    if(document.hidden||t>=v.duration)return;
+    if(!this.on){if(!this.ready()){if(this.v.readyState<1)this.why='loading';return}if(t>14.5||now<this.back||this.tries>3)return;
+      if(this.tries){ // after a stall it must prove, out of sight, that it runs again
+        const c=v.currentTime,ok=!v.seeking&&!v.paused&&c!==this.last&&Math.abs(t-c)<.4;this.last=c;this.good=ok?this.good+1:0;if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}
+        if(Math.abs(t-c)>.5&&!v.seeking&&now-this.seekT>900){this.seekT=now;v.currentTime=t}
+        if(this.good<4)return}
+      this.enter()}
+    const d=t-v.currentTime,bad=v.readyState<3||v.seeking||Math.abs(d)>.6;this.slow=Math.max(0,this.slow+(bad?1:-1));if(this.slow>7){this.tries++;this.good=0;this.leave(300,600,'stalled');return} // frozen for about 1.5 s
+    if(v.readyState>=2&&!v.seeking){if(Math.abs(d)>.5&&now-this.seekT>900){this.seekT=now;v.currentTime=Math.max(0,t)}else v.playbackRate=1+Math.max(-.12,Math.min(.12,d*.4))} // small drift: a touch faster or slower, no jump
+    if(v.paused)this.play()},
+  state(){return TPHONE?'':this.bad?'bad':this.ok?(this.want&&!this.on&&this.why?'draw:'+this.why:'ok'):'load'}};
 const later=(ms,fn)=>{const o={fn,at:performance.now()+ms,id:0,done:false};o.id=setTimeout(()=>{o.done=true;fn()},ms);pend.push(o);timers.push(o.id)};
 function clearAll(){run++;timers.forEach(clearTimeout);timers=[];pend=[];cancelAnimationFrame(peopleRaf);if(cPaused){pOff+=performance.now()-pAt;cPaused=false;if(root)root.classList.remove('paused');try{svg.unpauseAnimations()}catch(e){}}}
 function setPaused(v){v=!!v;if(!built||v===cPaused)return;const now=performance.now();if(v)pAt=now;else pOff+=now-pAt;cPaused=v;root.classList.toggle('paused',v);
@@ -515,9 +527,8 @@ const SC=[
    amb({plant:.6,hum:.15});
    const stops=[['gt1',{x:2030,y:380,w:920},'Fuel gas burns at 2,500°F. Two turbines, 250 MW each.','GT-1 · gas turbine'],['hrsg',{x:2230,y:250,w:960},'Their exhaust is still 1,100°F. The HRSG turns it into steam.','HRSG-1 · heat recovery steam generator'],['st',{x:2560,y:360,w:920},'That steam spins a third turbine: 250 MW more from free heat.','ST-1 · steam turbine'],['bfp',{x:2440,y:430,w:820},'The feed pump pushes water back into the boilers at 2,000 psi.','BFP-1A · boiler feed pump'],['gsu',{x:1880,y:420,w:860},'The step-up transformer sends it all to the grid.','GSU-2 · generator step-up transformer']];
    caption('Inside the plant','One fuel. Two cycles. Every asset is a link.','',300);
-   if(tour.ready()||tour.coming()){ // the real plant: one clip, cut to the narrator (fire, steam, power); names and functions stay here
-     const at=[2450,4900,7500,10800,14200],NEAR={x:1950,y:230,w:1620},T0=clk();setCam(NEAR);
-     if(tour.ready())tour.play();else{const join=()=>{if(clk()-T0>14500||tour.bad)return;if(tour.ready()){callouts(null);tour.play(T0)}else later(250,join)};later(250,join)} // late: it comes in at the second where it should be
+   if(tour.box&&!tour.bad){ // the real plant: one clip, cut to the narrator (fire, steam, power); names and functions stay here
+     const at=[2450,4900,7500,10800,14200],NEAR={x:1950,y:230,w:1620},T0=clk();setCam(NEAR);tour.start(T0);
      stops.forEach((s,i)=>later(at[i],()=>{if(!tour.on){camTo(s[1],1500);callouts(s[0])}sfx('tick');caption(s[3],s[2],'',60,3)})); // drawn, if the clip stops
      later(17500,()=>{callouts(null);if(tour.on)setCam(NEAR);tour.hide(1000);camTo(WIDE,3600);caption('Inside the plant','Break one link and the whole chain stops.','',500)});
      return}
@@ -718,7 +729,7 @@ function neoFit(){const e=ovr&&ovr.querySelector('.neoi');if(!e)return;const k=M
 function neo(h){ovr.innerHTML='<div class="neo"><div class="neoi">'+h+'</div></div>';neoFit();if(!neo.ro&&window.ResizeObserver){neo.ro=new ResizeObserver(neoFit);neo.ro.observe(root)}}
 function tripAsset(k){const m={A:'gt1rot',B:'bfprot'}[k];if(m){const e=svg.querySelector('#'+m);e.classList.add('off','alarm')}if(k==='C')svg.querySelector('#pl1').style.display='none';svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'))}
 function glow(k,c){const r=svg.querySelector('#rg-'+k);if(r){r.style.stroke=c;r.classList.add('on')}}
-window.Cine={n:SC.length,
+window.Cine={n:SC.length,tour:()=>tour.state(),
   preload(){if(TPHONE)return;tour.get().catch(()=>{});['neighborhood','control-room','plant'].forEach(k=>{new Image().src='opening/'+k+'.webp'})},
   _reset(){clearAll();base()},
   get _r(){return {root,ovr,setCam,camTo,lights,hud:setHud,chapter,caption,title,shake,sparks,tripAsset,glow,dawn:v=>svg.querySelector('#dawn').setAttribute('opacity',v),dim:v=>$h('cdim').classList.toggle('on',v)}},

@@ -670,8 +670,8 @@ body.th-funny input,body.th-funny select{background:rgba(20,8,50,.7)}
 
 <script src="qrcode.min.js"></script>
 <script>window.QRCode||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>')</script>
-<script src="film.js"></script>
-<script src="cinema.js"></script>
+<script src="film.js?v=b116"></script>
+<script src="cinema.js?v=b116"></script>
 <script>
 {
 /* ======================= GAME DATA ======================= */
@@ -779,7 +779,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b115';
+const BUILD='b116';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1304,7 +1304,7 @@ setInterval(()=>{try{
 
 // ---- closing film (3D): loaded only on the big screens, only when asked for ----
 let finShown=0,finLoad=0;
-let finPre=0;function finScripts(){if(finLoad)return;finLoad=1;const add=(src,cb)=>{const e=document.createElement('script');e.src=src;e.onload=cb;e.onerror=()=>{finLoad=0};document.head.appendChild(e)};add('three.min.js',()=>add('finale.js',()=>{}))}
+let finPre=0;function finScripts(){if(finLoad)return;finLoad=1;const add=(src,cb)=>{const e=document.createElement('script');e.src=src;e.onload=cb;e.onerror=()=>{finLoad=0};document.head.appendChild(e)};add('three.min.js',()=>add('finale.js?v='+BUILD,()=>{}))}
 function finTick(){
   const big=view==='stage'||view==='show'||view==='host';if(!big)return;
   const c=$('finc');if(c&&S.fin){const t=Math.max(0,Math.floor((Date.now()-S.fin)/1000));c.textContent=t<130?`Playing · ${Math.floor(t/60)}:${String(t%60).padStart(2,'0')} of 2:10`:'Ended on the closing title. Press Next or Stop to leave it.'}
@@ -1817,7 +1817,7 @@ let narrRec=null,narrGot=null,narrSent='',narrSentT=0,narrRepT=0;
 function narrReport(){
   const now=Date.now(),c=k=>VOX.filter(n=>voxSt[n]===k).length;if(now-narrRepT<600)return;narrRepT=now;
   if(!narrHome()){narrRec=null;narrSent='';return}
-  narrRec={id:PID+view,view,ok:c('ok'),load:c('load'),bad:c('bad'),nd:c('nodec'),tot:VOX.length,tts:SS&&SS.getVoices().length?1:0,snd:!SND?'off':actx&&actx.state==='running'?'on':'tap'};
+  narrRec={id:PID+view,view,ok:c('ok'),load:c('load'),bad:c('bad'),nd:c('nodec'),tot:VOX.length,tts:SS&&SS.getVoices().length?1:0,snd:!SND?'off':actx&&actx.state==='running'?'on':'tap',tv:(!CALM&&window.Cine&&window.Cine.tour&&window.Cine.tour())||'',b:BUILD};
   const x=JSON.stringify(narrRec);if((x!==narrSent&&now-narrSentT>700)||now-narrSentT>5000){narrSent=x;narrSentT=now;try{localStorage.setItem('rrnarr',JSON.stringify(Object.assign({t:now},narrRec)))}catch(e){}if(fbOn)fbPut('narrator',Object.assign({t:now},narrRec))}}
 function narrState(){
   if(!S.narr)return {k:'',h:'Narration is off'};
@@ -1831,7 +1831,12 @@ function narrState(){
   if(q.load||(left&&q.ok))return {k:'',h:`Loading narration — ${n}`,p:`On ${w}. ${bk}${snd}`};
   if(!q.bad&&!q.nd)return {k:'',h:`Narration not loaded — ${n}`,p:`It loads on ${w} for the opening.${snd}`};
   return {k:'bad',h:`Narration incomplete — ${n}`,p:`On ${w}: ${[q.bad?q.bad+' did not download':'',q.nd?q.nd+' did not play':''].filter(Boolean).join(', ')}. ${bk}${snd}`,b:1}}
-const narrHTML=short=>{const x=narrState();return `<b class="${x.k}">${x.h}</b>${x.b?' <button class="btn" data-h="narrtry">Try again</button>':''}${x.p&&!short?`<span class="sm">${x.p}</span>`:''}`};
+// the clip of scene 4 on the screen that tells the story
+function tourState(){let q=narrRec;if(!q){const now=Date.now();let l=null;try{l=JSON.parse(localStorage.getItem('rrnarr')||'null')}catch(e){}q=[l&&now-l.t<13000?l:null,narrGot&&now-narrGot.r<13000?narrGot:null].filter(Boolean).sort((x,y)=>y.t-x.t)[0]}
+  if(!q||!q.tv)return '';const w=q===narrRec?'this screen':{show:'the presentation window',stage:'the main screen',host:'the console that runs the game'}[q.view]||'another screen',o=q.b&&q.b!==BUILD?` That screen runs ${esc(q.b)} and this one ${BUILD}: reload it.`:'';
+  const [k,h,p]=q.tv==='ok'?['good','Plant video ready',`On ${w}.`]:q.tv==='load'?['','Plant video loading',`On ${w}. Scene 4 shows the drawing until it arrives.`]:q.tv==='bad'?['bad','Plant video not available',`On ${w}: it did not download. Reload that screen; scene 4 shows the drawing.`]:['bad','Plant video on hold',`On ${w}: the browser is holding it (${esc(q.tv.slice(5))}). Keep that window in front.`];
+  return `<br><b class="${k}">${h}</b><span class="sm">${p}${o}</span>`}
+const narrHTML=short=>{const x=narrState();return `<b class="${x.k}">${x.h}</b>${x.b?' <button class="btn" data-h="narrtry">Try again</button>':''}${x.p&&!short?`<span class="sm">${x.p}</span>`:''}${PH[S.phase][0]==='intro'||!short?tourState():''}`};
 setInterval(()=>{if(view!=='host'&&!hostOpen)return;document.querySelectorAll('.vxr').forEach(e=>{const h=narrHTML(e.classList.contains('s'));if(e._h!==h){e._h=h;e.innerHTML=h}})},700);
 addEventListener('online',()=>{voxLast=0});
 setInterval(()=>{try{narrTick()}catch(e){}},150);if(SS){try{SS.getVoices();SS.onvoiceschanged=()=>{if(view==='host')renderHost()}}catch(e){}}

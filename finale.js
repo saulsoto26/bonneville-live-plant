@@ -236,7 +236,7 @@ function photoDraw(si,k,tt,ap){
 /* ---------- one frame ---------- */
 const tmpA=()=>V(0,0,0);let camP,camL;
 function frame(tr,rt){
-  tr=warp(tr);const ep=tr>=EPI?tr-EPI:-1;
+  linesAt(tr);tr=warp(tr);const ep=tr>=EPI?tr-EPI:-1;
   // in the ending the world stays on the city at dawn: it is what the 3D film shows behind the titles
   const ap=tr>=T_INS&&tr<EPI?tr-T_INS:-1,t=tr<T_INS?tr:ap>=0?T_INS-.001:90.6+Math.min(ep*.55,15.3),tt=Math.min(t,DUR);
   // sky and light
@@ -361,17 +361,33 @@ function endAt(ep,ec,k){
   H.crew.style.display=n==='ep'?'':'none';H.fin2.style.display=n==='end'?'':'none';if(n==='end'){show(H.f2h,ep>24.35);show(H.f2p,ep>26.2);show(H.f2l,ep>26.8)}
   // without the voice, its words are written on the screen
   const w=voiceOk()?'':(SAY.filter(x=>ep>=x[0]).pop()||[0,''])[1];if(H._w!==w){H._w=w;H.say.textContent=w}show(H.say,!!w)}
-let vBuf=null,vSt='',vSrc=null;
-const vMine=()=>{try{return !!(window.__audible&&window.__audible()&&(!window.__finVoice||window.__finVoice()))}catch(e){return false}},voiceOk=()=>!!vSrc;
-function voiceLoad(){if(vSt==='load'||vSt==='ok')return;vSt='load';fetch('voice/closing.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{vBuf=b;vSt='ok'}).catch(()=>{vSt='bad'})}
-function voiceStop(){if(vSrc&&vSrc.src){try{vSrc.src.onended=null;vSrc.g.gain.setTargetAtTime(0,window.__actx().currentTime,.05);vSrc.src.stop(window.__actx().currentTime+.3)}catch(e){}}vSrc=null}
+// the crew speaks during the job: [start, length, file, who, words], in seconds of the finished film. The words are also written in the lower bar
+const LINES=[[9.1,6,'c01','Reliability Engineer','BFP-1A is above its vibration alert. We need to replace that bearing before it fails.'],
+ [16.2,6.4,'c02','Operator','Operations confirms the window. 10 PM to 6 AM. BFP-1B carries the load.'],
+ [24,3.6,'c03','Planner','Storeroom, maintenance: are parts and tools ready for tonight?'],
+ [27.8,2.4,'c04','Storekeeper','Storeroom here. Bearing kit is reserved.'],
+ [31.2,2.9,'c05','Operator','Pump is isolated, drained and locked out.'],
+ [34.4,3.6,'c06','Technician','My lock is on. Zero energy verified. Area secured.'],
+ [39.2,3.5,'c07','Storekeeper','Here it is. One thrust bearing kit, ready for you.'],
+ [47.2,2.3,'c08','Technician','Part scanned. Issued to the job.'],
+ [53.2,2.5,'c09','Technician','Tools are staged. We’re ready to start.'],
+ [73.6,3.9,'c10','Technician','New bearing fitted. Photos and findings recorded. Work complete.'],
+ [81,5.2,'c11','Operator','Locks removed. BFP-1A is running normally. The system is back up.'],
+ [93,4.4,'c12','Reliability Engineer','Vibration is back to normal. The risk on BFP-1A is mitigated.']];
+const CUES=[...LINES.map(l=>[l[0],l[1],l[2]]),[EPI+SLOW+VO,25,'closing']],vo={};let duck=1; // vo: file -> {st, buf, dec, on}
+function linesAt(x){const l=LINES.find(q=>x>=q[0]-.05&&x<q[0]+q[1]+.35),n=l?l[2]:'';if(H._l===n)return;H._l=n;H.lin.innerHTML=l?`<b>${l[3]}</b>${l[4]}`:'';show(H.lin,!!l)}
+const vMine=()=>{try{return !!(window.__audible&&window.__audible()&&(!window.__finVoice||window.__finVoice()))}catch(e){return false}},voiceOk=()=>!!(vo.closing&&vo.closing.on);
+function voiceLoad(){CUES.forEach(([, ,f])=>{const v=vo[f]=vo[f]||{st:''};if(v.st==='load'||v.st==='ok')return;v.st='load';fetch('voice/'+f+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{v.buf=b;v.st='ok'}).catch(()=>{v.st='bad'})})}
+function voiceStop(){Object.values(vo).forEach(v=>{const n=v.on;v.on=null;if(n&&n.src)try{const t=window.__actx().currentTime;n.g.gain.setTargetAtTime(0,t,.05);n.src.stop(t+.3)}catch(e){}});duck=1}
 // only the screen that has the sound speaks; a screen that joins or reloads picks the sentence up where it should be
-function voiceAt(ep){
-  const ac=window.__actx&&window.__actx();if(ep<0||ep>27||!ac||!vMine()){if(vSrc)voiceStop();return}
-  if(ac.state!=='running'||vSrc||vSt!=='ok')return;const tk=vSrc={};
-  const play=b=>{vDec=b;if(vSrc!==tk||!on)return;const w=EPI+SLOW+VO-Finale._time(),src=ac.createBufferSource(),g=ac.createGain();if(-w>=b.duration)return;src.buffer=b;src.connect(g).connect(ac.destination);g.gain.value=1;src.start(ac.currentTime+Math.max(0,w),Math.max(0,-w));tk.src=src;tk.g=g};
-  if(vDec)play(vDec);else{const p=ac.decodeAudioData(vBuf.slice(0),play,()=>{vSt='nodec';vSrc=null});if(p&&p.catch)p.catch(()=>{})}}
-let vDec=null;
+function voiceAt(){
+  const ac=window.__actx&&window.__actx();if(!ac||!vMine()){if(Object.values(vo).some(v=>v.on))voiceStop();return}
+  const x=Finale._time();duck=LINES.some(l=>x>l[0]-.35&&x<l[0]+l[1]&&vo[l[2]].on)?.4:1;
+  CUES.forEach(([at,len,f])=>{const v=vo[f];if(!v)return;const due=x>=at-.6&&x<at+len;
+    if(!due){if(v.on&&(x<at-.6||x>at+len+1))v.on=null;return}
+    if(v.on||v.st!=='ok'||ac.state!=='running')return;const tk=v.on={};
+    const play=b=>{v.dec=b;if(v.on!==tk||!on)return;const w=at-Finale._time(),src=ac.createBufferSource(),g=ac.createGain();if(-w>=b.duration)return;src.buffer=b;src.connect(g).connect(ac.destination);src.start(ac.currentTime+Math.max(0,w),Math.max(0,-w));tk.src=src;tk.g=g};
+    if(v.dec)play(v.dec);else{const bad=()=>{v.st='nodec';if(v.on===tk)v.on=null},p=ac.decodeAudioData(v.buf.slice(0),play,bad);if(p&&p.catch)p.catch(()=>{})}})}
 const CH=[['',''],['THE ASSET','BFP-1A feeds the boiler. If it stops, the megawatts stop.'],['01 · OPERATING WINDOW','Operations confirms the window. BFP-1B, back from its rebuild, carries the load.'],['02 · THE TASK','One clear scope. Five steps. Six hours. No surprises.'],['03 · PERMITS AND AREA','Permit signed. Energy isolated and locked. Area secured.'],['04 · PARTS','Reserved before the job. Scanned, issued and charged to the work order.'],['05 · TOOLS','Tools staged at the job before the first bolt turns.'],['EXECUTION','Start is tapped at the job. The clock measures work, not searching.'],['CLOSE-OUT','Photos, comments and closing codes, captured at the job.'],['RETURN TO SERVICE','Lock off. Area cleared. BFP-1A is back in service.'],['','']];
 const TK=[19.4,26.2,35.8,46.3,52.9],RL=['Operating window','Task defined','Permits · area secured','Parts kitted','Tools staged'];
 function hudBuild(){
@@ -461,6 +477,7 @@ function hudBuild(){
 #fin .fecr{position:absolute;inset:0;background:rgba(5,8,13,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2em}#fin .fecr h2{margin:0;font:700 3.5em/1 Lora,Georgia,serif}#fin .fer{display:flex;gap:1.3em;width:86%;justify-content:center}#fin .fer>div{flex:1;max-width:24em;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-top:.4em solid var(--c);border-radius:.8em;padding:1.1em 1.3em 1.2em;min-width:0}#fin .fer b{display:block;font-size:1.8em;line-height:1.2}#fin .fer i{font-style:normal;font-size:1.2em;color:#FFD9A8}#fin .fer p{margin:.7em 0 0;font-size:1.4em;line-height:1.5}#fin .fer p.tw{display:grid;grid-template-columns:1fr 1fr;gap:0 .7em;font-size:1.15em}#fin .fer span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fin .fes{display:flex;gap:1em;font-weight:600;font-size:1.5em}#fin .fes span{border:.1em solid #FF7A6E;border-radius:2em;padding:.4em 1.2em}
 #fin .fef2{position:absolute;inset:0;background:#02050a url(closing/end.webp) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center}#fin .fef2 h2{margin:0;font:700 6em/1.1 Lora,Georgia,serif;transition:opacity .7s}#fin .fef2 h2 i{font-style:normal;color:#FF7A6E}#fin .fef2 p{margin:1.1em 0 0;font-weight:500;font-size:1.7em;color:#D9D9DB;transition:opacity .8s}#fin .fef2 img{position:absolute;top:69%;height:4.2em;filter:brightness(0) invert(.95);transition:opacity .9s}
 #fin .fesy{position:absolute;left:10%;right:10%;bottom:11.5%;text-align:center;font-weight:600;font-size:1.7em;text-shadow:0 0 .4em #000,0 2px 6px #000}
+#fin .flin{position:absolute;left:4.2%;right:4.2%;bottom:0;height:9.2%;z-index:4;display:flex;align-items:center;justify-content:center;gap:.8em;font-weight:500;font-size:calc(var(--u)*1.55px);color:#F5F3EF;transition:opacity .25s}#fin .flin b{flex:none;font-weight:700;font-size:.8em;letter-spacing:.08em;text-transform:uppercase;color:#FFC98A}
 #fin .o0{opacity:0}#fin .dn{transform:translateY(14px)}
 </style><div id="fin"><canvas class="gl"></canvas><div class="fvg"></div><div class="fgr"></div><div class="fcut"></div>
 <div class="fu"><div class="feye o0">Bonneville Energy Center <b>· HP boiler feed pump BFP-1A · window 22:00–06:00</b></div>
@@ -474,8 +491,8 @@ function hudBuild(){
 <div class="fevb"><header><b>BFP-1A · Outboard bearing vibration</b><span>in/s · simulated data</span></header><svg viewBox="0 0 1000 410"><g stroke="#e3e6ea" stroke-width="1.500"><path d="M60 380H960M60 295H960M60 210H960M60 40H960"/></g><g fill="#5C6067" font-size="17" text-anchor="end"><text x="50" y="386">0.0</text><text x="50" y="301">0.1</text><text x="50" y="216">0.2</text><text x="50" y="46">0.4</text></g><path d="M60 125H960" stroke="#C8322C" stroke-width="2" stroke-dasharray="8 6"/><text x="68" y="116" font-size="19" font-weight="600" fill="#C8322C">Alert 0.30</text><path class="fvl" pathLength="1" d="${VPATH}"/><g class="fva"><circle cx="586" cy="108" r="8" fill="#C8322C"/><text x="570" y="90" font-size="26" font-weight="700" text-anchor="end" fill="#C8322C">0.32 in/s</text></g><g class="fvw"><path d="M665 24V380" stroke="#1F8A5B" stroke-width="3"/><text x="677" y="42" font-size="23" font-weight="700" fill="#1F8A5B">WO-B101 completed</text></g><text class="fvz" x="960" y="296" font-size="38" font-weight="700" text-anchor="end" fill="#1F8A5B">0.07 in/s</text></svg></div>
 <div class="fecr"></div><div class="fef2"><h2 class="o0">Start with one <i>job.</i></h2><p class="o0">Understanding risk is essential to delivery protection.</p><img class="o0" alt="VisualK" src="${D.logo||'logo.png'}"></div><div class="fesy o0"></div></div>
 <div class="fend o0" style="display:none"><h2>Understanding risk is essential to <i>delivery protection.</i></h2><div class="fmth"><span>ARA</span>+<span>RCM</span>+<span>PLANNING &amp; SCHEDULING</span>=<span class="r">RISK-DRIVEN RELIABILITY EXECUTION</span></div><img alt="VisualK" src="${D.logo||'logo.png'}"><div class="fmw">UNIT LOAD HELD AT 750 MW · ZERO MEGAWATTS LOST</div></div></div>
-<div class="fbar t"></div><div class="fbar b"></div></div>`;
-  const q=s=>root.querySelector(s);H={ap:q('.fap'),fin:q('#fin'),cut:q('.fcut'),eye:q('.feye'),rk:q('.frk'),rkb:q('.frk b'),rke:q('.frk em'),rks:q('.frk u s'),rd:q('.frd'),pc:q('.frd .fpc'),rows:[...root.querySelectorAll('.frd .frow')],cap:q('.fcap'),cs:q('.fcap small'),ct:q('.fcap span'),epi:q('.fepx'),mw:q('.femw'),zi:q('.fezi'),stp:q('.fest'),vib:q('.fevb'),crew:q('.fecr'),fin2:q('.fef2'),f2h:q('.fef2 h2'),f2l:q('.fef2 img'),f2p:q('.fef2 p'),say:q('.fesy'),devh:q('.fdev header b'),ttl:q('.fttl'),end:q('.fend'),u:q('.fu'),dev:q('.fdev'),devb:q('.fdb'),clk:q('.fclk'),wo:q('.fwo'),pw:q('.fpw')};canvas=q('canvas.gl')}
+<div class="fbar t"></div><div class="fbar b"></div><div class="flin o0"></div></div>`;
+  const q=s=>root.querySelector(s);H={ap:q('.fap'),fin:q('#fin'),cut:q('.fcut'),eye:q('.feye'),rk:q('.frk'),rkb:q('.frk b'),rke:q('.frk em'),rks:q('.frk u s'),rd:q('.frd'),pc:q('.frd .fpc'),rows:[...root.querySelectorAll('.frd .frow')],cap:q('.fcap'),cs:q('.fcap small'),ct:q('.fcap span'),epi:q('.fepx'),mw:q('.femw'),zi:q('.fezi'),stp:q('.fest'),vib:q('.fevb'),crew:q('.fecr'),fin2:q('.fef2'),f2h:q('.fef2 h2'),f2l:q('.fef2 img'),f2p:q('.fef2 p'),say:q('.fesy'),lin:q('.flin'),devh:q('.fdev header b'),ttl:q('.fttl'),end:q('.fend'),u:q('.fu'),dev:q('.fdev'),devb:q('.fdb'),clk:q('.fclk'),wo:q('.fwo'),pw:q('.fpw')};canvas=q('canvas.gl')}
 const show=(el,v,dn)=>{el.classList.toggle('o0',!v);if(dn)el.classList.toggle('dn',!v)};
 function hudAt(t,si,k,rt,ap,tr){
   const s=SH[si],edge=Math.min(t-s[0],s[1]-t),cut=si===0&&t<1.2?1-t/1.2:(si<11&&s[1]-t<.28?1-(s[1]-t)/.28:(si>0&&t-s[0]<.32?1-(t-s[0])/.32:0));H.cut.style.opacity=cl(ap>=0?(ap<.32?1-ap/.32:INS-ap<.28?1-(INS-ap)/.28:0):cut);
@@ -500,12 +517,12 @@ function apmAt(ap){
 
 /* ---------- score ---------- */
 function music(t,si,tr,ap,ep){
-  voiceAt(ep);
+  voiceAt();
   const ac=window.__actx&&window.__actx(),ok=ac&&window.__audible&&window.__audible();
   if(!ok){if(score){try{score.g.gain.setTargetAtTime(0,ac?ac.currentTime:0,.2)}catch(e){}}return}
   if(!score){const g=ac.createGain();g.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=240;f.Q.value=.7;f.connect(g).connect(ac.destination);const os=[73.42,73.9,110,36.71].map((fr,i)=>{const o=ac.createOscillator();o.type=i===3?'sine':'sawtooth';o.frequency.value=fr;const og=ac.createGain();og.gain.value=i===3?.5:.16;o.connect(og).connect(f);o.start();return o});score={g,f,os}}
-  const now=ac.currentTime;score.g.gain.setTargetAtTime(ep>EPL+3?0:ep>=0?(ep>25.6?.09:.03):lerp(.05,.11,sm(8,60,t)),now,.4);score.f.frequency.setTargetAtTime(lerp(220,1500,sm(15,86,t)),now,.6);
-  const note=(fr,dur,vol,type='triangle',at=.01)=>{try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(vol,now+at);g.gain.exponentialRampToValueAtTime(.0008,now+dur);o.connect(g).connect(ac.destination);o.start(now);o.stop(now+dur+.05)}catch(e){}};
+  const now=ac.currentTime;score.g.gain.setTargetAtTime(ep>EPL+3?0:ep>=0?(ep>25.6?.09:.03):lerp(.05,.11,sm(8,60,t))*duck,now,duck<1?.12:.4);score.f.frequency.setTargetAtTime(lerp(220,1500,sm(15,86,t)),now,.6);
+  const note=(fr,dur,vol,type='triangle',at=.01)=>{try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(vol*duck,now+at);g.gain.exponentialRampToValueAtTime(.0008,now+dur);o.connect(g).connect(ac.destination);o.start(now);o.stop(now+dur+.05)}catch(e){}};
   const beat=Math.floor(tr/.5);if(beat!==lastBeat&&t>15.5&&ep<0){lastBeat=beat;const seq=[146.83,220,146.83,174.61,146.83,220,196,174.61],v=lerp(.012,.05,sm(15.5,66,t));note(seq[beat%8],.32,v);if(beat%4===0)note(73.42,.5,v*1.6,'sine');if(t>54&&beat%2===1)note(seq[beat%8]*2,.2,v*.55)}
   if(si!==lastCut){lastCut=si;if(si>0)sfx('whoosh');if(si===0)sfx('boom');if(si===10&&ep<4)[146.83,220,293.66].forEach((fr,i)=>note(fr,14,.022,'sine',2.4+i*.25))}
   if(ep>=25.6&&ep<26.4&&!lastTick.end){lastTick.end=1;[146.83,220,293.66,369.99,440,587.33].forEach((fr,i)=>note(fr,9,.06,i<2?'sine':'triangle',.5+i*.12));sfx('boom')}
@@ -515,15 +532,15 @@ function music(t,si,tr,ap,ep){
 function quiet(){voiceStop();if(score){try{const ac=window.__actx();score.g.gain.setTargetAtTime(0,ac.currentTime,.15);const s=score;setTimeout(()=>{try{s.os.forEach(o=>o.stop())}catch(e){}},900)}catch(e){}score=null}lastBeat=-1;lastTick={};lastCut=-1}
 
 /* ---------- lifecycle ---------- */
-function size(){if(!renderer||!H.fin)return;const w=H.fin.clientWidth,h=H.fin.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();H.u.style.setProperty('--u',(w/100).toFixed(2))}
+function size(){if(!renderer||!H.fin)return;const w=H.fin.clientWidth,h=H.fin.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();H.fin.style.setProperty('--u',(w/100).toFixed(2))}
 function loop(){if(!on)return;raf=requestAnimationFrame(loop);const now=performance.now()/1000,t=heldT!=null?heldT:(Date.now()-t0)/1000;try{const f=frame(Math.max(0,t),now);if(heldT==null)music(f.t,f.si,Math.max(0,t),f.ap,f.ep)}catch(e){console.error(e);on=false}}
 window.Finale={DUR:TOTAL,get on(){return on},
   show(parent,o={}){THREE=window.THREE;if(!THREE)return false;D=o.data||{};mini=!!o.mini;
     if(!root){root=document.createElement('div');root.id='finroot';root.style.cssText='position:'+(o.fixed===false?'absolute':'fixed')+';inset:0;z-index:60'}
     if(root.parentElement!==parent)parent.appendChild(root);root.style.position=o.fixed===false?'absolute':'fixed';
     if(!renderer){hudBuild();try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}catch(e){root.innerHTML='<div style="position:absolute;inset:0;background:#000;color:#F5F3EF;display:flex;align-items:center;justify-content:center;font:600 22px Poppins,Arial">This screen cannot draw 3D. Play the closing film on the presentation window.</div>';return false}
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mini?(root.clientWidth<800?2:1):1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;build();H.wo.appendChild(O.pkgT.image);H.pw.appendChild(O.perT.image);photoLoad();voiceLoad();addEventListener('resize',size)}
-    root.style.display='';t0=o.start||Date.now();heldT=o.at!=null?o.at:null;quiet();H._c=H._n=H._d=H._h=H._e=H._s=H._w=null;P.shot=null;if(vSt==='bad')voiceLoad();size();if(!on){on=true;loop()}return true},
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mini?(root.clientWidth<800?2:1):1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;build();H.wo.appendChild(O.pkgT.image);H.pw.appendChild(O.perT.image);photoLoad();addEventListener('resize',size)}
+    root.style.display='';t0=o.start||Date.now();heldT=o.at!=null?o.at:null;quiet();H._c=H._n=H._d=H._h=H._e=H._s=H._w=H._l=null;P.shot=null;voiceLoad();size();if(!on){on=true;loop()}return true},
   hide(){on=false;cancelAnimationFrame(raf);quiet();if(root)root.style.display='none'},
   _at(t){heldT=t},_time(){return heldT!=null?heldT:(Date.now()-t0)/1000}};
 })();

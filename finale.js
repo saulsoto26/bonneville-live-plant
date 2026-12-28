@@ -534,7 +534,8 @@ function quiet(){voiceStop();if(score){try{const ac=window.__actx();score.g.gain
 /* ---------- lifecycle ---------- */
 function size(){if(!renderer||!H.fin)return;const w=H.fin.clientWidth,h=H.fin.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();H.fin.style.setProperty('--u',(w/100).toFixed(2))}
 function loop(){if(!on)return;raf=requestAnimationFrame(loop);const now=performance.now()/1000,t=heldT!=null?heldT:(Date.now()-t0)/1000;try{const f=frame(Math.max(0,t),now);if(heldT==null)music(f.t,f.si,Math.max(0,t),f.ap,f.ep)}catch(e){console.error(e);on=false}}
-window.Finale={DUR:TOTAL,get on(){return on},
+window.Finale={DUR:TOTAL,
+  preload(){voiceLoad();if(!NOPH)Object.values(IMG).forEach(u=>['.webp','-map.png'].forEach(x=>{new Image().src=u+x}))},get on(){return on},
   show(parent,o={}){THREE=window.THREE;if(!THREE)return false;D=o.data||{};mini=!!o.mini;
     if(!root){root=document.createElement('div');root.id='finroot';root.style.cssText='position:'+(o.fixed===false?'absolute':'fixed')+';inset:0;z-index:60'}
     if(root.parentElement!==parent)parent.appendChild(root);root.style.position=o.fixed===false?'absolute':'fixed';

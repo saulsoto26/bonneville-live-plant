@@ -6,7 +6,7 @@ const IMG={city:{src:'neighborhood',f:[.6,.56],d:[.2,.2]},room:{src:'control-roo
   plant:{src:'plant',f:[.5,.515],d:[.1,.1],b:1,ar:16/9}};   // fitted to the drawn plant: at z 0 every building sits on its drawing
 const KEYS=Object.keys(IMG),far=k=>IMG[k].b||1.03;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,LITE=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<1100,
-  PHONE=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600; // phones keep the drawn opening: Safari closes the page when it runs out of memory
+  PHONE=navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600; // phones keep the drawn opening: Safari closes the page when it runs out of memory
 let root,svg,cv,gl,g2,prog,U={},wrap,scr={},tag,dead=false,run=false,clk=()=>performance.now();
 const L={city:{a:tw(0),z:tw(0),lit:tw(1),exp:tw(1),snow:tw(1)},room:{a:tw(0),z:tw(0),alarm:tw(0),exp:tw(1)},plant:{a:tw(0),z:tw(0),lit:tw(1),exp:tw(1),snow:tw(1)}};
 function tw(v){return {v,to:v,from:v,t0:0,d:0,e:0}}

@@ -416,15 +416,19 @@ const clk=()=>(cPaused?pAt:performance.now())-pOff; // film time: stands still w
 const film=k=>!!(window.Film&&window.Film.ok(k)); // can the photographic layer show this image?
 const whenFilm=(k,fn,n=0)=>{if(film(k))fn();else if(n<24&&window.Film&&window.Film.loading(k))later(250,()=>whenFilm(k,fn,n+1))}; // first scene: the image may still be loading
 // tour of the plant (scene 4): one silent clip that follows the film clock. Not on phones; without it the drawn tour plays
-const TPHONE=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<600;
-const tour={v:null,box:null,ok:false,on:false,t0:0,slow:0,
+const TPHONE=navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
+const tour={v:null,box:null,ok:false,bad:false,on:false,t0:0,slow:0,blob:null,
+  // asked for as soon as a big screen opens, long before scene 4
+  get(){return this.blob=this.blob||fetch('opening/tour.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).catch(e=>{this.blob=null;throw e})},
   load(){if(this.box||TPHONE)return;const b=this.box=document.createElement('div'),v=this.v=document.createElement('video');b.id='tour';v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
     const g=document.createElement('i'),t=document.createElement('span');t.textContent='Simulated scenario · AI-generated video';b.append(v,g,t);(root.querySelector('#filmw')||svg).after(b);
-    v.addEventListener('canplaythrough',()=>{this.ok=true});v.addEventListener('error',()=>{this.ok=false;this.hide(0)});
-    fetch('opening/tour.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(x=>{v.src=URL.createObjectURL(x)}).catch(()=>{v.src='opening/tour.mp4'}); // kept whole in memory: it must survive a lost connection
+    v.addEventListener('canplaythrough',()=>{this.ok=true});v.addEventListener('error',()=>{this.ok=false;this.bad=true;this.hide(0)});
+    this.get().then(x=>{v.src=URL.createObjectURL(x)}).catch(()=>{v.src='opening/tour.mp4'}); // kept whole in memory: it must survive a lost connection
     setInterval(()=>this.sync(),200)},
   ready(){return this.ok&&!!this.v&&this.v.readyState>=3},
-  play(){this.t0=clk();this.on=true;this.slow=0;root.classList.add('touring');try{this.v.currentTime=0}catch(e){}this.box.style.transitionDuration='.7s';this.box.classList.add('on');this.sync()},
+  // still on its way: it can join the scene late
+  coming(){return !!this.box&&!this.bad&&!this.ready()},
+  play(from){this.t0=from||clk();this.on=true;this.slow=0;root.classList.add('touring');try{this.v.currentTime=Math.max(0,(clk()-this.t0)/1000)}catch(e){}this.box.style.transitionDuration='.7s';this.box.classList.add('on');this.sync()},
   hide(ms){if(!this.box)return;this.on=false;root.classList.remove('touring');this.box.style.transitionDuration=ms/1000+'s';this.box.classList.remove('on');setTimeout(()=>{if(!this.on)try{this.v.pause()}catch(e){}},ms)},
   sync(){const v=this.v;if(!this.on)return;const t=(clk()-this.t0)/1000;if(cPaused){if(!v.paused)v.pause();return}
     if(t>=v.duration)return;const bad=v.readyState<3||v.seeking||Math.abs(v.currentTime-t)>.6;this.slow=Math.max(0,this.slow+(bad?1:-1));if(this.slow>7){this.hide(300);return} // frozen for about 1.5 s
@@ -511,8 +515,9 @@ const SC=[
    amb({plant:.6,hum:.15});
    const stops=[['gt1',{x:2030,y:380,w:920},'Fuel gas burns at 2,500°F. Two turbines, 250 MW each.','GT-1 · gas turbine'],['hrsg',{x:2230,y:250,w:960},'Their exhaust is still 1,100°F. The HRSG turns it into steam.','HRSG-1 · heat recovery steam generator'],['st',{x:2560,y:360,w:920},'That steam spins a third turbine: 250 MW more from free heat.','ST-1 · steam turbine'],['bfp',{x:2440,y:430,w:820},'The feed pump pushes water back into the boilers at 2,000 psi.','BFP-1A · boiler feed pump'],['gsu',{x:1880,y:420,w:860},'The step-up transformer sends it all to the grid.','GSU-2 · generator step-up transformer']];
    caption('Inside the plant','One fuel. Two cycles. Every asset is a link.','',300);
-   if(tour.ready()){ // the real plant: one clip, cut to the narrator (fire, steam, power); names and functions stay here
-     const at=[2450,4900,7500,10800,14200],NEAR={x:1950,y:230,w:1620};setCam(NEAR);tour.play();
+   if(tour.ready()||tour.coming()){ // the real plant: one clip, cut to the narrator (fire, steam, power); names and functions stay here
+     const at=[2450,4900,7500,10800,14200],NEAR={x:1950,y:230,w:1620},T0=clk();setCam(NEAR);
+     if(tour.ready())tour.play();else{const join=()=>{if(clk()-T0>14500||tour.bad)return;if(tour.ready()){callouts(null);tour.play(T0)}else later(250,join)};later(250,join)} // late: it comes in at the second where it should be
      stops.forEach((s,i)=>later(at[i],()=>{if(!tour.on){camTo(s[1],1500);callouts(s[0])}sfx('tick');caption(s[3],s[2],'',60,3)})); // drawn, if the clip stops
      later(17500,()=>{callouts(null);if(tour.on)setCam(NEAR);tour.hide(1000);camTo(WIDE,3600);caption('Inside the plant','Break one link and the whole chain stops.','',500)});
      return}
@@ -714,6 +719,7 @@ function neo(h){ovr.innerHTML='<div class="neo"><div class="neoi">'+h+'</div></d
 function tripAsset(k){const m={A:'gt1rot',B:'bfprot'}[k];if(m){const e=svg.querySelector('#'+m);e.classList.add('off','alarm')}if(k==='C')svg.querySelector('#pl1').style.display='none';svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'))}
 function glow(k,c){const r=svg.querySelector('#rg-'+k);if(r){r.style.stroke=c;r.classList.add('on')}}
 window.Cine={n:SC.length,
+  preload(){if(TPHONE)return;tour.get().catch(()=>{});['neighborhood','control-room','plant'].forEach(k=>{new Image().src='opening/'+k+'.webp'})},
   _reset(){clearAll();base()},
   get _r(){return {root,ovr,setCam,camTo,lights,hud:setHud,chapter,caption,title,shake,sparks,tripAsset,glow,dawn:v=>svg.querySelector('#dawn').setAttribute('opacity',v),dim:v=>$h('cdim').classList.toggle('on',v)}},
   show(i){if(tour.on||tour.box)tour.hide(0);if(!built){build();if(window.Film)window.Film.init(root,svg,clk)}if(i<4)tour.load();root.classList.remove('hide');if(!raf)snowLoop();if(window.Film)window.Film.start();clearAll();i=Math.max(0,Math.min(SC.length-1,i));root.querySelector('#chint').textContent=`${i+1} / ${SC.length} · press → or click to continue`;try{SC[i]()}catch(e){console.error(e)}},

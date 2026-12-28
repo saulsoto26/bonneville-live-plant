@@ -2,7 +2,10 @@
    Everything on screen is a pure function of the film time t (seconds), so it can be synced, paused and tested. */
 (function(){
 'use strict';
-const DUR=106,T_INS=84.5,INS=11,CX=-60,CZ=-430;   // world time runs 0..DUR; the reliability scene is spliced in at T_INS for INS seconds
+const DUR=106,T_INS=84.5,INS=11,SLOW=3,EPI=T_INS+INS,EPL=31.5,CX=-60,CZ=-430;   // world time runs 0..DUR; the reliability scene is spliced in at T_INS for INS seconds; the narrated ending starts at EPI and lasts EPL
+// the storeroom (38.5 to 47) plays SLOW seconds longer: real seconds -> film seconds
+const warp=x=>x<38.5?x:x<47+SLOW?38.5+(x-38.5)*8.5/(8.5+SLOW):x-SLOW;
+const TOTAL=EPI+SLOW+EPL
 let THREE,root,canvas,renderer,scene,camera,O={},H={},on=false,raf=0,t0=0,heldT=null,D={},mini=false,lastBeat=-1,lastTick={},score=null,lastCut=-1;
 const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lerp=(a,b,k)=>a+(b-a)*k;
 const sm=(a,b,t)=>{const k=cl((t-a)/(b-a));return k*k*(3-2*k)};          // smoothstep between two times
@@ -111,8 +114,8 @@ function build(){
   const kl=ctex(256,128,(g,W,Hh)=>{g.fillStyle='#F5F3EF';g.fillRect(0,0,W,Hh);g.fillStyle='#141414';g.font='700 40px Poppins,Arial';g.fillText('KIT',20,52);g.font='600 30px Poppins,Arial';g.fillText('WO-B101',20,100)});const kp=mesh(new THREE.PlaneGeometry(.42,.2),new THREE.MeshBasicMaterial({map:kl}),0,-.02,.235,O.kit);kp.castShadow=false;
   // work package (hologram), permit board, barricade, lock, cart, tablet, new bearing
   O.pkgT=ctex(768,1000,(g,W,Hh,n)=>{g.fillStyle='rgba(245,243,239,.97)';g.fillRect(0,0,W,Hh);g.fillStyle='#A11116';g.fillRect(0,0,W,16);g.fillStyle='#A11116';g.font='700 26px Poppins,Arial';g.fillText('WORK ORDER · WO-B101 · PRIORITY INDEX 91.4',44,74);g.fillStyle='#141414';g.font='700 50px Georgia,serif';g.fillText('Replace thrust bearing',44,142);g.fillText('BFP-1A outboard end',44,202);
-    g.font='500 28px Poppins,Arial';g.fillStyle='#6F7073';g.fillText('Failure mode: bearing wear · condition-based task',44,256);
-    ['Isolate, drain and lock out the pump','Remove coupling guard and bearing cover','Pull the bearing, inspect shaft and housing','Fit the new bearing, set the clearance','Realign, close up and test run'].forEach((s,i)=>{const y=340+i*92,d=i<(n|0);g.fillStyle=d?'#3E6B4F':'#E5E3DF';g.beginPath();g.arc(74,y-10,24,0,7);g.fill();g.fillStyle=d?'#fff':'#343436';g.font='700 28px Poppins,Arial';g.textAlign='center';g.fillText(d?'✓':String(i+1),74,y);g.textAlign='left';g.fillStyle='#141414';g.font='500 31px Poppins,Arial';g.fillText(s,120,y)});
+    g.font='500 26px Poppins,Arial';g.fillStyle='#6F7073';g.fillText('Failure mode: bearing wear · condition-based task',44,256);
+    ['Isolate, drain and lock out the pump','Remove coupling guard and bearing cover','Pull the bearing, inspect shaft and housing','Fit the new bearing, set the clearance','Realign, close up and test run'].forEach((s,i)=>{const y=340+i*92,d=i<(n|0);g.fillStyle=d?'#3E6B4F':'#E5E3DF';g.beginPath();g.arc(74,y-10,24,0,7);g.fill();g.fillStyle=d?'#fff':'#343436';g.font='700 28px Poppins,Arial';g.textAlign='center';g.fillText(d?'✓':String(i+1),74,y);g.textAlign='left';g.fillStyle='#141414';g.font='500 28px Poppins,Arial';g.fillText(s,120,y)});
     g.fillStyle='#F3F2F0';g.fillRect(44,800,W-88,150);g.fillStyle='#141414';g.font='700 30px Poppins,Arial';g.fillText('6 h · 1 Mechanic + 1 helper',70,856);g.font='500 27px Poppins,Arial';g.fillStyle='#343436';g.fillText('Hazards: stored pressure, hot surfaces, lifting',70,906)},0);
   O.pkg=mesh(new THREE.PlaneGeometry(1.9,2.47),new THREE.MeshBasicMaterial({map:O.pkgT,transparent:true,side:THREE.DoubleSide}),-2.5,1.95,3.5);O.pkg.castShadow=false;O.pkg.rotation.y=.3;O.pkgH=halo(0xffffff,5,-2.5,1.95,3.3);
   O.perT=ctex(512,640,(g,W,Hh,n)=>{g.fillStyle='#F5F3EF';g.fillRect(0,0,W,Hh);g.fillStyle='#141414';g.fillRect(0,0,W,96);g.fillStyle='#F5F3EF';g.font='700 40px Poppins,Arial';g.fillText('PERMIT TO WORK',28,62);
@@ -194,10 +197,48 @@ function techAt(t){ // x,z,facing,walking
   if(t<79.5){const k=eio(cl((t-76.5)/3));return [lerp(TE_W[0],3.2,k),lerp(TE_W[1],4.1,k),lerp(Math.PI,Math.PI*1.0-.5,k),k<1?1:0]}
   return [3.2,4.1,Math.PI-.5,0]}
 
+/* ---------- photo layer ---------- */
+// Real images (closing/ and opening/) in place of the drawn 3D, shot by shot, with the same times, titles and screens.
+// All of them must be loaded; otherwise, and on phones, the 3D film plays. The change happens only at a cut.
+const IMG={plant:'opening/plant',room:'opening/control-room',pump:'closing/pump',bearing:'closing/bearing',secured:'closing/secured',parts:'closing/parts',tools:'closing/tools',work:'closing/work',city:'closing/city',window:'closing/window',handover:'closing/handover',scan:'closing/scan',old:'closing/old',fitted:'closing/new',closed:'closing/closed'};
+const PS={ // shot: image, view center and zoom at start and end, depth
+ 0:['plant',[.5,.42],1.02,[.5,.42],1.16,.05],1:['pump',[.5,.5],1.02,[.6,.5],1.24,.1],2:['room',[.53,.42],1.42,[.53,.4],1.62,.05],3:['bearing',[.57,.5],1.16,[.6,.5],1.26,.08],
+ 4:['secured',[.52,.5],1.05,[.57,.52],1.17,.12],5:['parts',[.46,.55],1.08,[.44,.57],1.2,.1],6:['tools',[.55,.56],1.08,[.58,.58],1.2,.12],7:['work',[.5,.5],1.03,[.58,.5],1.24,.1],
+ 8:['bearing',[.58,.5],1.1,[.6,.5],1.2,.08],9:['pump',[.58,.5],1.26,[.5,.5],1.03,.1],'5a':['handover',[.5,.58],1.06,[.42,.62],1.22,.08],'5b':['scan',[.583,.583],1.2,[.6,.59],1.25,.06],'7b':['old',[.5,.62],1.35,[.5,.66],1.6,.04],'7c':['fitted',[.52,.5],1.04,[.58,.5],1.14,.08],
+ // the narrated ending
+ ew:['window',[.56,.5],1.02,[.68,.56],1.5,.08],ec:['city',[.52,.5],1.2,[.5,.5],1.02,.05],eo:['old',[.52,.6],1.6,[.52,.59],1.95,.03],eh:['handover',[.4,.62],1.24,[.36,.64],1.42,.08],en:['fitted',[.56,.5],1.08,[.6,.5],1.2,.08],ed:['closed',[.46,.47],1.09,[.45,.46],1.15,.05],ep:['plant',[.5,.42],1.12,[.5,.42],1.04,.05],
+ 99:['room',[.36,.4],1.45,[.36,.38],1.58,.04]};
+const P={tex:{},n:0,bad:false,on:false,mat:null},NOPH=location.protocol==='file:'||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600);
+function photoLoad(){
+  if(NOPH||P.mat)return;const L=new THREE.TextureLoader(),flat=t=>{t.encoding=THREE.LinearEncoding;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter};
+  const one=(k,u)=>{P.n++;P.tex[k]=L.load(u,t=>{flat(t);P.n--},undefined,()=>{P.bad=true})};
+  Object.keys(IMG).forEach(k=>{one(k,IMG[k]+'.webp');one(k+'M',IMG[k]+'-map.png')});
+  P.scr=new THREE.CanvasTexture(O.scr.image);flat(P.scr);
+  P.mat=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{im:{value:null},mp:{value:null},sc:{value:P.scr},c:{value:new THREE.Vector2(.5,.5)},z:{value:1},par:{value:0},cov:{value:new THREE.Vector2(1,1)},ex:{value:1},tint:{value:new THREE.Vector3(1,1,1)},scr:{value:0},glow:{value:new THREE.Vector4(0,0,0,0)}},
+    vertexShader:'varying vec2 v;void main(){v=vec2(uv.x,1.-uv.y);gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader:`varying vec2 v;uniform sampler2D im,mp,sc;uniform vec2 c,cov;uniform float z,par,ex,scr;uniform vec3 tint;uniform vec4 glow;
+vec2 f(vec2 u){return vec2(u.x,1.-u.y);}
+void main(){vec2 q=(v-.5)*cov/z,u=c+q;float d=texture2D(mp,f(clamp(u,0.,1.))).r;u=clamp(c+q/(1.+par*d),.001,.999);vec3 k=texture2D(im,f(u)).rgb;
+if(scr>.5){vec2 w=(u-vec2(.4125,.272))/vec2(.2625,.231);if(w.x>0.&&w.x<1.&&w.y>0.&&w.y<1.){float m=smoothstep(.25,.6,texture2D(mp,f(u)).g);k=mix(k,texture2D(sc,f(w)).rgb*1.05,m);}}
+vec2 g=(u-glow.xy)*vec2(1.78,1.);k=k*tint*ex;k+=vec3(1.,.72,.42)*glow.z*exp(-dot(g,g)*glow.w);gl_FragColor=vec4(k,1.);}`});
+  P.scene=new THREE.Scene();P.scene.add(Object.assign(new THREE.Mesh(new THREE.PlaneGeometry(2,2),P.mat),{frustumCulled:false}));P.cam=new THREE.Camera()}
+const photoReady=()=>!!P.mat&&!P.bad&&P.n===0;
+function photoDraw(si,k,tt,ap){
+  const s=PS[si],u=P.mat.uniforms,e=k*.7+k*k*(3-2*k)*.3,z=lerp(s[2],s[4],e),A=camera.aspect/(16/9),cv=A>1?[1,1/A]:[A,1],hx=.5*cv[0]/z,hy=.5*cv[1]/z;
+  u.im.value=P.tex[s[0]];u.mp.value=P.tex[s[0]+'M'];u.cov.value.set(cv[0],cv[1]);u.z.value=z;u.par.value=s[5]*(.35+.65*(s[4]>s[2]?e:1-e));
+  u.c.value.set(cl(lerp(s[1][0],s[3][0],e),hx,1-hx),cl(lerp(s[1][1],s[3][1],e),hy,1-hy));u.scr.value=s[0]==='room'?1:0;
+  let ex=1,tn=[1,1,1],gl=[0,0,0,1];
+  if(si===0){ex=.72;tn=[.8,.9,1.08]}
+  else if(si==='ec'){const d=sm(0,.8,k);ex=lerp(.5,1.02,d);tn=[lerp(.72,1.02,d),lerp(.86,1,d),lerp(1.15,.98,d)];gl=[.735,.265,.34*d,9]}
+  else if(si==='ep'){ex=.55;tn=[.8,.95,1.12]}else if(si==='eh'||si==='5a')ex=1.2
+  u.ex.value=ex;u.tint.value.set(...tn);u.glow.value.set(...gl);renderer.render(P.scene,P.cam)}
+
 /* ---------- one frame ---------- */
 const tmpA=()=>V(0,0,0);let camP,camL;
 function frame(tr,rt){
-  const ap=tr>=T_INS&&tr<T_INS+INS?tr-T_INS:-1,t=tr<T_INS?tr:ap>=0?T_INS-.001:tr-INS,tt=Math.min(t,DUR);
+  tr=warp(tr);const ep=tr>=EPI?tr-EPI:-1;
+  // in the ending the world stays on the city at dawn: it is what the 3D film shows behind the titles
+  const ap=tr>=T_INS&&tr<EPI?tr-T_INS:-1,t=tr<T_INS?tr:ap>=0?T_INS-.001:90.6+Math.min(ep*.55,15.3),tt=Math.min(t,DUR);
   // sky and light
   const d=sm(81,99,tt),bg=new THREE.Color(0x070b12).lerp(new THREE.Color(0x3c4a68),d);scene.background.copy(bg);scene.fog.color.copy(bg);scene.fog.density=lerp(.0105,.0062,d);
   O.hemi.intensity=lerp(.42,.78,d);O.sun.intensity=d*2.1;O.moon.intensity=lerp(.5,.25,d);O.stars.material.opacity=1-d;O.dawn.material.opacity=d*.62;O.dawn2.material.opacity=d*.2;O.av.material.opacity=.5+.5*Math.sin(rt*3);
@@ -207,7 +248,7 @@ function frame(tr,rt){
   if(tt<19)setBeacon(O.A,0xff2a1f,pulse);else if(tt<78)setBeacon(O.A,0xffa51f,.45);else setBeacon(O.A,0x30e070,.7+.3*Math.sin(rt*2));
   if(tt<19)setBeacon(O.B,0x3a8bff,.25);else if(tt<79)setBeacon(O.B,0x30e070,.8);else setBeacon(O.B,0x3a8bff,.3);
   // control room screen, package, permits
-  const sOk=ap>=3.85?'a1':ap>=0?'a0':tt>=19;if(O._s!==sOk){O._s=sOk;O.scr.redraw(sOk)}
+  const sOk=ap>=3.85?'a1':ap>=0?'a0':tt>=19;if(O._s!==sOk){O._s=sOk;O.scr.redraw(sOk);if(P.scr)P.scr.needsUpdate=true}
   O.re.visible=ap>=0;if(ap>=0){O.re.armR.rotation.x=-1.9+Math.sin(rt*2)*.06;O.re.armL.rotation.x=-.5}
   const pk=sm(23.6,24.6,tt)*(1-sm(30,30.6,tt));O.pkg.visible=O.pkgH.visible=pk>.01;O.pkg.scale.setScalar(.5+.32*pk);O.pkg.material.opacity=pk;O.pkg.position.y=1.95+Math.sin(rt*1.4)*.03;O.pkgH.material.opacity=pk*.16;
   const pn=tt<24.6?0:Math.min(5,Math.floor((tt-24.6)/.85)+1);if(O._p!==pn){O._p=pn;O.pkgT.redraw(tt<56?pn:5)}
@@ -267,30 +308,71 @@ function frame(tr,rt){
   camP.x+=Math.sin(rt*.9)*.035;camP.y+=Math.sin(rt*1.3+1)*.028;
   camera.position.copy(camP);camera.fov=ap>=0?lerp(35,31,ap/INS):lerp(s[6],s[7],e);camera.updateProjectionMatrix();camera.lookAt(camL);
   O.key.intensity=lerp(1.9,1.0,d);
-  renderer.render(scene,camera);
-  hudAt(tt,si,k,rt,ap,tr);
-  return {si:ap>=0?99:si,t,ap}}
+  const er=ep>=0?EC.filter(c=>ep>=c[0]).length-1:-1,ec=er<0?null:EC[er],sh=ec?ec[1]:ap>=0?99:si===5?(tt<41?'5a':tt<45.1?'5b':5):si===7?(tt<62.6?7:tt<64.95?'7b':'7c'):si,wait=sh===0&&tt<5&&!!P.mat&&!P.bad&&P.n>0;   // the title may start on black while the images arrive
+  if(P.shot!==sh||P.wait){P.shot=sh;P.wait=wait;P.on=photoReady();H.fin.classList.toggle('fph',P.on);H.fin.dataset.s=ec?'e':ap>=0?99:si}
+  const SB={'5a':[38.5,41],'5b':[41,45.1],5:[45.1,47],7:[54.5,62.6],'7b':[62.6,64.95],'7c':[64.95,66.5]}[sh],kk=ec?cl((ep-ec[0])/((EC[er+1]||[EPL])[0]-ec[0])):SB?cl((tt-SB[0])/(SB[1]-SB[0])):ap>=0?ap/INS:k;
+  if(P.on&&PS[sh])photoDraw(sh,kk,tt,ap);else if(P.on)renderer.clear();else if(wait)renderer.clear();else renderer.render(scene,camera);
+  show(H.wo,P.on&&pk>.3,true);show(H.pw,P.on&&sh===4&&tt>31,true);
+  hudAt(ep>=0?90.4:tt,ep>=0?10:si,k,rt,ap,tr);endAt(ep,ec,kk);
+  return {si:ep>=0?10:ap>=0?99:si,t,ap,ep}}
 
 /* ---------- titles, captions, readiness and risk ---------- */
 const CMT='Outer race pitted. Oil sample sent to the lab. Recheck vibration in 30 days.';
-const T_START=56.2,T_STOP=73.7;
+const T_START=56.2,T_STOP=73.6;
 const hms=s=>{s=Math.max(0,Math.round(s));const p=n=>String(n).padStart(2,'0');return p(Math.floor(s/3600))+':'+p(Math.floor(s/60)%60)+':'+p(s%60)};
 function devAt(t,rt){
   const mode=t>=39.9&&t<47?'issue':t>=54.8&&t<58.6?'start':t>=62.8&&t<66.3?'photo':t>=66.9&&t<75.3?'close':'';
   show(H.dev,!!mode,true);
   const run=cl((t-T_START)/(T_STOP-T_START)),clk=hms(run*21600);
   show(H.clk,t>=T_START&&t<77.5);H.clk.innerHTML=t<T_STOP?`<i></i>TIME WORKED · ${clk}`:'<i class="d"></i>COMPLETED · 6 h 00 min worked';
-  if(!mode)return;let key=mode,b='';
-  if(mode==='issue'){const bin=t>=41.4,part=t>=44.5,q=t>=44.95,done=t>=45.3,scB=t>=40.4&&!bin,scP=t>=43.7&&!part;key+=[bin,part,q,done,scB,scP].map(x=>x?1:0).join('');
-    b=`<h6>Issue parts to work order</h6><div class="fdw">WO-B101 · BFP-1A · Replace thrust bearing</div><div class="fdi${scB?' sc':''}"><b>${bin?'✓ Bin A-14-03':'1 · Scan the bin'}</b><span>${bin?'Aisle A · rack 14 · level 03':'Storeroom location label'}</span><u></u></div><div class="fdi${scP?' sc':''}"><b>${part?'✓ Part 7316-BECBM':'2 · Scan the part ID'}</b><span>${part?'Thrust bearing kit · reserved for WO-B101':'Label on the item'}</span><u></u></div><div class="fdr"><span>3 · Quantity issued</span><b>${q?'1 EA':'–'}</b></div>`+(done?`<div class="fdok">✓ Issued to WO-B101</div><div class="fdr"><span>Stock on hand in A-14-03</span><b>2 → 1</b></div>`:`<div class="fdh">${scB?'Scanning the bin…':!bin?'Point the scanner at the bin label':scP?'Scanning the part ID…':!part?'Pick the item and scan its label':!q?'Enter the quantity':'Confirm the issue'}</div>`)}
-  else if(mode==='start'){const on=t>=T_START;key+=on?1:0;key+=on?clk:'';
-    b=`<h6>My work · tonight</h6><div class="fdw">WO-B101 · Priority Index 91.4</div><div class="fdi"><b>Replace thrust bearing</b><span>BFP-1A · planned 6 h · window 22:00–06:00</span></div><div class="fdr"><span>Permit · LOTO</span><b>✓</b></div><div class="fdr"><span>Parts · tools</span><b>✓</b></div>`+(on?`<div class="fdbtn on">In progress · ${clk}</div>`:`<div class="fdbtn${t>55.9?' pr':''}">▶ Start activity</div>`)}
-  else if(mode==='photo'){const n=t<63.85?0:t<65.1?1:2;key+=n;
-    b=`<h6>Add photo or video</h6><div class="fdcam${t>=63.7&&t<64.05?' sh':''}"><i></i><i></i><i></i><i></i><span>${n<1?'Old bearing · outer race':n<2?'Photo saved':'● REC 0:12'}</span></div><div class="fdth">${n>=1?'<div><b>Photo 1</b>Old bearing, pitted race</div>':''}${n>=2?'<div><b>Video 1</b>New bearing fitted</div>':''}</div>`;key+=t>=63.7&&t<64.05?'s':''}
-  else{const n=[67.7,68.8,69.9].filter(x=>t>=x).length,cm=CMT.slice(0,Math.floor(cl((t-70.7)/2.3)*CMT.length)),done=t>=T_STOP;key+=n+'|'+cm.length+'|'+(done?1:0)+(t>73.3?'p':'');
-    b=`<h6>Close out · WO-B101</h6>`+[['Failure','Bearing wear'],['Cause','Lubricant contamination'],['Action','Bearing replaced, oil flushed']].map((r,i)=>`<div class="fdr f${i<n?' on':''}"><span>${r[0]}</span><b>${i<n?r[1]+' ✓':'Select…'}</b></div>`).join('')+`<div class="fdcm"><small>Comment · 2 photos, 1 video attached</small>${cm||'&nbsp;'}${cm.length&&cm.length<CMT.length?'<em></em>':''}</div>`+(done?`<div class="fdok">■ Stopped · duration 6 h 00 min</div><div class="fdr"><span>Calculated by the system · planned 6 h</span><b>✓</b></div>`:`<div class="fdbtn stop${t>73.3?' pr':''}">■ Stop activity · ${clk}</div>`)}
+  if(!mode)return;let key=mode,b='',hd,gr=mode==='issue';
+  const f=(l,v,c='')=>`<div class="fzf ${c}"><i>${l}</i><b>${v}</b></div>`,bar=c=>`<div class="fzs"><div><u></u><b>${c}</b></div><s></s></div>`,ok='<em class="fzk">✓</em>';
+  if(gr){const st=t<41.1?0:t<42.6?1:t<43.8?2:t<45?3:4;key+=st+(t>40.8&&t<41.1?'p':'')+(t>=44.2?'q':'');hd=st?'Transaction':'Issue Transaction';
+    if(st===0)b=`<h6>Issue from</h6><div class="fzl"><p>Store<b>STR1</b></p><p>WO - Activity<b>WO-B101</b></p><p>Activity<b>10</b></p></div><div class="fzr">${ok}<span><b>Reserved and ready</b>Thrust bearing kit</span></div><div class="fzb bl${t>40.8?' pr':''}">Start Part Scan</div>`;
+    else if(st<4)b=(st<3?bar(st===1?'7316-BECBM':'A-14-03'):'<div class="fzs q"><div><b>Quantity</b></div></div>')+f('Part',st>1?'7316-BECBM':'&nbsp;',st===1?'on':'y')+f('Bin',st>2?'A-14-03':'&nbsp;',st===2?'on':st>2?'y':'')+f('Transaction Qty.',t>=44.2?'1':'&nbsp;',st===3?(t>=44.2?'y':'on'):'');
+    else b=`<div class="fzd">${ok}<b>Part issued</b><span>7316-BECBM · Thrust bearing kit</span></div><div class="fzn"><i>Stock on hand in A-14-03</i><b>2 <u>→</u> 1</b></div>`+f('Charged to','WO-B101 · BFP-1A ✓','g')}
+  else if(mode==='start'){const run2=t>=T_START;key+=run2?clk:t>55.9?'p':'';hd='WO-B101';
+    b=`<div class="fza"><img alt="" src="closing/pump.webp"><span><i>Asset</i><b>BFP-1A</b>HP boiler feed pump</span></div><div class="fzg">${f('Crew','1 Mechanic + 1 helper')}${f('Planned','6 h')}${f('Permit · LOTO','Complete ✓','g')}${f('Parts · tools','At the job ✓','g')}</div>`+(run2?`<div class="fzb on">In progress · ${clk}</div>`:`<div class="fzb gn${t>55.9?' pr':''}">▶ Start activity</div>`)}
+  else if(mode==='photo'){const n=t<64.95?0:1,sh=(t>=63.8&&t<64)||(t>=65.7&&t<65.9),sv=n?t>=65.9:t>=64;key+=n+(sh?'s':'')+(sv?'v':'');hd='Add photo · '+(n+1)+' of 2';
+    b=`<div class="fzc${sh?' sh':''}"><img alt="" src="closing/${n?'new':'old'}.webp"><i></i><i></i><i></i><i></i></div><p class="fzt">${n?'New bearing fitted':'Old bearing · pitted outer race'}</p><div class="fzo${sv?' ok':''}">${sv?'✓ Photo saved':'<u></u>'}</div>`}
+  else{const n=[70.4,71.1,71.8,72.5].filter(x=>t>=x).length,cm=CMT.slice(0,Math.floor(cl((t-67.3)/2.2)*CMT.length)),done=t>=T_STOP,tab=t<70;key+=n+'|'+cm.length+'|'+(done?1:0)+(t>73.3?'p':'')+(tab?'t':'');hd=done?'WO-B101 · Completed':'Record the work';gr=done;
+    const nav=`<nav><span>✓ Photos</span><span class="${tab?'on':''}">${tab?'':'✓ '}Comment</span><span class="${tab?'':'on'}">Closing codes</span></nav>`;
+    b=done?`<div class="fzd">${ok}<b>Work completed</b><span>BFP-1A · Replace thrust bearing</span></div><div class="fzg">${f('Actual','6 h 00 min')}${f('Planned','6 h')}</div>`+f('Photos · Comment · Closing codes','Recorded ✓','g')+'<div class="fze">Sent to the Reliability Engineer</div>'
+      :tab?nav+`<div class="fzm"><div><img alt="" src="closing/old.webp">Old bearing</div><div><img alt="" src="closing/new.webp">New bearing</div></div><div class="fzw"><i>Closing comment</i>${cm||'&nbsp;'}${cm.length<CMT.length?'<em></em>':''}</div>`
+      :nav+[['Problem','High vibration'],['Failure','Bearing wear'],['Cause','Lubricant contamination'],['Action','Bearing replaced, oil flushed']].map((r,i)=>f(r[0],i<n?r[1]+' ✓':'&nbsp;',i<n?'g':i===n?'on':'')).join('')+`<div class="fzb st${t>73.3?' pr':''}">■ Stop and complete</div>`}
+  if(H._h!==hd+gr){H._h=hd+gr;H.devh.textContent=hd;H.dev.classList.toggle('gr',!!gr)}
   if(H._d!==key){H._d=key;H.devb.innerHTML=b}}
-const CH=[['',''],['THE ASSET','BFP-1A feeds the boiler. If it stops, the megawatts stop.'],['01 · OPERATING WINDOW','Operations confirms the window. BFP-1B, back from its rebuild, carries the load.'],['02 · THE TASK','One clear scope. Five steps. Six hours. No surprises.'],['03 · PERMITS AND AREA','Permit signed. Energy isolated and locked. Area secured.'],['04 · PARTS','Bin, part ID and quantity: scanned and issued to the work order.'],['05 · TOOLS','Tools staged at the job before the first bolt turns.'],['EXECUTION','Start is tapped at the job. The clock measures work, not searching.'],['CLOSE-OUT','Failure, cause, action, photos and comments, captured at the job.'],['RETURN TO SERVICE','Lock off. Area cleared. BFP-1A is back in service.'],['','']];
+/* ---------- the narrated ending: it answers the opening ("eight degrees below zero... they trust the heat will be there") ---------- */
+// one recording (voice/closing.mp3) starts at VO. EC, CUE and SAY follow its words: move them together
+const VO=1,EC=[[0,'ew'],[5.3,'ec'],[13.35,'chart'],[16.2,'eo'],[17.75,'eh'],[18.62,'en'],[19.75,'ed'],[21.25,'ep'],[24.2,'end']];
+const STEP={eo:['ASSET RISK · RCM','Know the risk.'],eh:['PLAN · SCHEDULE','Ready the work.'],en:['EXECUTE','Do it right.'],ed:['CLOSE OUT · CONTROL','Close the loop.']};
+const SAY=[[1.4,'Eight below zero outside. Inside, the heat is on.'],[5.5,'The city wakes up. Nobody noticed a thing.'],[8.4,'750 megawatts delivered. Zero interruptions. A good day.'],[13.5,'It wasn’t luck. It was a sequence.'],[16.3,''],[21.3,'Everything you practiced today can run in your plant.'],[24.2,'']];
+const VPATH=(()=>{let d='';for(let i=0;i<=200;i++){const u=i/200,v=(u<.2?.07:u<.58?.07+.25*Math.pow((u-.2)/.38,1.7):u<.62?.32:.32-.25*Math.min(1,(u-.62)/.05))+.005*Math.sin(i*1.8)*(.5+.5*Math.sin(i*.46));d+=(i?'L':'M')+(60+u*900).toFixed(1)+' '+(380-v*850).toFixed(1)}return d})();
+const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function crews(){let l=[];try{l=D.crews?D.crews():[]}catch(e){}
+  H.crew.innerHTML='<h2>What you practiced today</h2><div class="fer">'+l.map(c=>{const n=c.names.slice(0,8),m=c.names.length-n.length;return `<div style="--c:${c.color}"><b>Crew ${c.id}</b><i>${esc(c.tag)}</i><p${n.length>5?' class="tw"':''}>${n.map(x=>`<span>${esc(x)}</span>`).join('')}${m>0?`<span>+${m} more</span>`:''}</p></div>`}).join('')+'</div><div class="fes"><span>Know the risk</span><span>Ready the work</span><span>Do it right</span><span>Close the loop</span></div>'}
+function endAt(ep,ec,k){
+  const on2=ep>=0;if(H._e!==on2){H._e=on2;H.epi.style.display=on2?'':'none';H.fin.classList.toggle('fepi',on2);if(on2)crews()}
+  if(!on2)return;const n=ec[1],st=STEP[n],a=EC.findIndex(c=>c===ec),fade=[0,1,2,3,7,8].includes(a)?.3:0,q=(ep-ec[0]);
+  H.cut.style.opacity=a===0?cl(1-ep/.8):fade&&q<fade?1-q/fade:a+1<EC.length&&[1,2,3,7,8].includes(a+1)&&EC[a+1][0]-ep<.18?1-(EC[a+1][0]-ep)/.18:ep>EPL+4?0:0;
+  show(H.mw,n==='ec'&&ep>8.4&&ep<13.2);show(H.zi,n==='ec'&&ep>10.85&&ep<13.2);
+  if(st&&H._s!==n){H._s=n;H.stp.innerHTML=`<small>${st[0]}</small><b>${st[1]}</b>`}H.stp.style.display=st?'':'none';
+  H.vib.style.display=n==='chart'?'':'none';if(n==='chart'){const p=cl(k*1.15),g=s=>H.vib.querySelector(s).style;g('.fvl').strokeDashoffset=1-p;g('.fva').opacity=p>.585?1:0;g('.fvw').opacity=p>.67?1:0;g('.fvz').opacity=p>.9?1:0}
+  H.crew.style.display=n==='ep'?'':'none';H.fin2.style.display=n==='end'?'':'none';if(n==='end'){show(H.f2h,ep>24.35);show(H.f2p,ep>26.2);show(H.f2l,ep>26.8)}
+  // without the voice, its words are written on the screen
+  const w=voiceOk()?'':(SAY.filter(x=>ep>=x[0]).pop()||[0,''])[1];if(H._w!==w){H._w=w;H.say.textContent=w}show(H.say,!!w)}
+let vBuf=null,vSt='',vSrc=null;
+const vMine=()=>{try{return !!(window.__audible&&window.__audible()&&(!window.__finVoice||window.__finVoice()))}catch(e){return false}},voiceOk=()=>!!vSrc;
+function voiceLoad(){if(vSt==='load'||vSt==='ok')return;vSt='load';fetch('voice/closing.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{vBuf=b;vSt='ok'}).catch(()=>{vSt='bad'})}
+function voiceStop(){if(vSrc&&vSrc.src){try{vSrc.src.onended=null;vSrc.g.gain.setTargetAtTime(0,window.__actx().currentTime,.05);vSrc.src.stop(window.__actx().currentTime+.3)}catch(e){}}vSrc=null}
+// only the screen that has the sound speaks; a screen that joins or reloads picks the sentence up where it should be
+function voiceAt(ep){
+  const ac=window.__actx&&window.__actx();if(ep<0||ep>27||!ac||!vMine()){if(vSrc)voiceStop();return}
+  if(ac.state!=='running'||vSrc||vSt!=='ok')return;const tk=vSrc={};
+  const play=b=>{vDec=b;if(vSrc!==tk||!on)return;const w=EPI+SLOW+VO-Finale._time(),src=ac.createBufferSource(),g=ac.createGain();if(-w>=b.duration)return;src.buffer=b;src.connect(g).connect(ac.destination);g.gain.value=1;src.start(ac.currentTime+Math.max(0,w),Math.max(0,-w));tk.src=src;tk.g=g};
+  if(vDec)play(vDec);else{const p=ac.decodeAudioData(vBuf.slice(0),play,()=>{vSt='nodec';vSrc=null});if(p&&p.catch)p.catch(()=>{})}}
+let vDec=null;
+const CH=[['',''],['THE ASSET','BFP-1A feeds the boiler. If it stops, the megawatts stop.'],['01 · OPERATING WINDOW','Operations confirms the window. BFP-1B, back from its rebuild, carries the load.'],['02 · THE TASK','One clear scope. Five steps. Six hours. No surprises.'],['03 · PERMITS AND AREA','Permit signed. Energy isolated and locked. Area secured.'],['04 · PARTS','Reserved before the job. Scanned, issued and charged to the work order.'],['05 · TOOLS','Tools staged at the job before the first bolt turns.'],['EXECUTION','Start is tapped at the job. The clock measures work, not searching.'],['CLOSE-OUT','Photos, comments and closing codes, captured at the job.'],['RETURN TO SERVICE','Lock off. Area cleared. BFP-1A is back in service.'],['','']];
 const TK=[19.4,26.2,35.8,46.3,52.9],RL=['Operating window','Task defined','Permits · area secured','Parts kitted','Tools staged'];
 function hudBuild(){
   root.innerHTML=`<style>
@@ -357,25 +439,50 @@ function hudBuild(){
 #fin .fadv{margin-top:.6em;background:#fff;border:1px solid #d9dde3;border-left:.35em solid #C8322C;border-radius:.7em;padding:.5em .7em;transition:border-color .4s}#fin .fadv.g{border-left-color:#3fbf7a}#fin .fadv b{display:block;font-size:.86em;margin:.15em 0 .3em}#fin .fadv em{display:inline-block;font-style:normal;font-size:.66em;font-weight:700;letter-spacing:.06em;color:#fff;background:#C8322C;border-radius:.4em;padding:.25em .55em;transition:background .4s}#fin .fadv.g em{background:#1f8a55}
 #fin .ffr{margin-top:.6em;background:#16212c;color:#fff;border-radius:.7em;padding:.55em .7em;transition:opacity .5s,transform .5s}#fin .ffr.o0{transform:translateX(1.5em)}#fin .ffr small{color:#8fb4d6}#fin .ffr span{display:block;font-size:.78em;line-height:1.4;margin-top:.2em;font-weight:500}
 #fin .fap footer{font-size:.58em;color:#8a94a0;text-align:center;padding:0 0 .6em}
+#fin .fvs{grid-template-columns:repeat(3,minmax(0,1fr))}#fin .fvs b.fv3{font-size:1.02em;line-height:1.47}
+#fin .fpap{display:none;position:absolute;left:4.2%;top:15.5%;border-radius:.5em;overflow:hidden;box-shadow:0 1.2em 3em rgba(0,0,0,.6);transition:opacity .45s,transform .45s}#fin .fpap canvas{display:block;width:100%;height:auto}#fin.fph .fpap{display:block}
+#fin .fwo{width:19.8em}#fin .fpw{width:16.5em;left:26%;top:31%}
+#fin.fph[data-s="4"] .frd,#fin.fph[data-s="6"] .frd{right:auto;left:4.2%}#fin.fph .fcap small,#fin.fph .feye{color:#FF6A5F;text-shadow:0 0 .5em #000,0 1px 4px #000,0 0 1.2em #000}#fin.fph[data-s="5"] .fdev{left:49.5%}
+#fin.fph .fend{background:radial-gradient(ellipse at 50% 50%,rgba(4,8,16,.62),rgba(4,8,16,.12) 75%)}
+#fin .fdev{background:#1c1e22}#fin .fdev header{background:#2A6FC4;color:#fff;padding:.72em 1em}#fin .fdev header b{font-size:1.02em}#fin .fdev.gr header{background:#1E8E56}#fin .fdb{background:#EEF0F2;color:#1B1D21;padding:.7em .8em .8em;min-height:17.2em;display:flex;flex-direction:column;gap:.48em}#fin .fdb h6{color:#5C6067;margin:0}#fin .fdb i{font-style:normal}#fin .fdsim{display:flex;align-items:center;justify-content:center;gap:.7em;background:#EEF0F2;color:#5C6067;text-transform:none;letter-spacing:.02em;font-size:.6em;padding:.1em 0 .8em}#fin .fdsim img{height:1.5em}
+#fin .fzf{background:#fff;border:.12em solid #fff;border-radius:.5em;padding:.32em .7em .4em}#fin .fzf i{display:block;font-size:.66em;color:#5C6067}#fin .fzf b{display:block;font-size:.95em;font-weight:600}#fin .fzf.on{border-color:#D6453C}#fin .fzf.y{border-color:#1F8A5B}#fin .fzf.y b,#fin .fzf.g b{color:#14633F}
+#fin .fzl{background:#fff;border-radius:.5em}#fin .fzl p{margin:0;display:flex;justify-content:space-between;padding:.62em .8em;border-left:.22em solid #D6453C;border-bottom:1px solid #e3e5e8;font-size:.92em}#fin .fzl b{font-weight:600}
+#fin .fzk{flex:none;display:flex;align-items:center;justify-content:center;width:1.7em;height:1.7em;border-radius:50%;background:#1F8A5B;color:#fff;font-style:normal;font-weight:700}#fin .fzr{display:flex;gap:.7em;align-items:center;background:#E2F3EA;border:.12em solid #1F8A5B;border-radius:.5em;padding:.55em .7em}#fin .fzr span{font-size:.8em}#fin .fzr span b{display:block;font-size:1.25em;color:#14633F}
+#fin .fzb{margin-top:auto;border-radius:.6em;padding:.62em;text-align:center;font-weight:700;color:#fff;transition:transform .15s,filter .15s;font-variant-numeric:tabular-nums}#fin .fzb.bl{background:#0A6BD8}#fin .fzb.gn{background:#1F8A5B}#fin .fzb.st{background:#C8302B}#fin .fzb.on{background:#fff;color:#14633F;border:.12em solid #1F8A5B}#fin .fzb.pr{transform:scale(.94);filter:brightness(1.3)}
+#fin .fzs{position:relative;background:#1B1D21;border-radius:.6em;height:6em;display:flex;align-items:center;justify-content:center;overflow:hidden}#fin .fzs div{background:#fff;border-radius:.35em;padding:.5em .9em .2em;text-align:center}#fin .fzs u{display:block;width:11em;height:2.8em;background:repeating-linear-gradient(90deg,#111 0 .12em,#fff .12em .26em,#111 .26em .5em,#fff .5em .6em,#111 .6em .68em,#fff .68em .9em)}#fin .fzs b{font-size:.92em;font-weight:600}#fin .fzs.q div{background:none;color:#fff}#fin .fzs.q b{font-size:1.4em}#fin .fzs s{position:absolute;left:6%;right:6%;height:.16em;background:#ff3b30;box-shadow:0 0 .8em .2em #ff3b30;animation:fdsc .7s ease-in-out infinite alternate}
+#fin .fzd{text-align:center;padding:.3em 0 .1em}#fin .fzd .fzk{margin:0 auto .15em;font-size:1.75em;animation:fdpop .4s cubic-bezier(.2,1.6,.4,1)}#fin .fzd b{display:block;font-size:1.4em}#fin .fzd span{font-size:.76em;color:#3b3f46}#fin .fzn{background:#fff;border-radius:.5em;text-align:center;padding:.4em}#fin .fzn i{font-size:.72em;color:#5C6067}#fin .fzn b{display:block;font-size:2.5em;line-height:1.1}#fin .fzn u{text-decoration:none;color:#1F8A5B}
+#fin .fza{display:flex;gap:.7em;align-items:center;background:#fff;border-radius:.5em;padding:.5em;font-size:.95em}#fin .fza img{width:8em;height:4.6em;object-fit:cover;object-position:80% 50%;border-radius:.35em}#fin .fza span{font-size:.76em}#fin .fza i{color:#5C6067}#fin .fza b{display:block;font-size:1.9em;line-height:1.15;color:#8A5200}#fin .fzg{display:grid;grid-template-columns:1fr 1fr;gap:.48em}
+#fin .fzc{position:relative;height:10.6em;margin:-.7em -.8em 0;overflow:hidden;background:#000}#fin .fzc img{width:100%;height:100%;object-fit:cover}#fin .fzc i{position:absolute;width:1.5em;height:1.5em;border:.14em solid #fff}#fin .fzc i:nth-of-type(1){left:1.6em;top:1.2em;border-right:0;border-bottom:0}#fin .fzc i:nth-of-type(2){right:1.6em;top:1.2em;border-left:0;border-bottom:0}#fin .fzc i:nth-of-type(3){left:1.6em;bottom:1.2em;border-right:0;border-top:0}#fin .fzc i:nth-of-type(4){right:1.6em;bottom:1.2em;border-left:0;border-top:0}#fin .fzc.sh:after{content:"";position:absolute;inset:0;background:#fff}#fin .fzt{margin:0;text-align:center;font-weight:600;font-size:.98em}#fin .fzo{margin:auto;height:3em;display:flex;align-items:center;font-weight:700;color:#14633F}#fin .fzo u{width:2.8em;height:2.8em;border-radius:50%;background:#1B1D21;border:.28em solid #fff;box-shadow:0 0 0 .16em #1B1D21}
+#fin .fdb nav{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:.35em}#fin .fdb nav span{background:#fff;border-radius:.45em;padding:.45em .1em;text-align:center;font-size:.72em;font-weight:600;color:#14633F;white-space:nowrap}#fin .fdb nav .on{background:#1D3F66;color:#fff}#fin .fzm{display:grid;grid-template-columns:1fr 1fr;gap:.48em}#fin .fzm div{background:#fff;border-radius:.45em;overflow:hidden;font-size:.76em;padding-bottom:.3em;text-indent:.6em}#fin .fzm img{display:block;width:100%;height:6.2em;object-fit:cover;margin-bottom:.25em}#fin .fzw{flex:1;background:#fff;border:.12em solid #2A6FC4;border-radius:.5em;padding:.5em .8em;font-size:1.02em;line-height:1.4}#fin .fzw i{display:block;font-size:.68em;color:#5C6067}#fin .fzw em{display:inline-block;width:.12em;height:1.1em;background:#2A6FC4;vertical-align:-.18em;margin-left:.1em}#fin .fze{text-align:center;font-weight:700;font-size:.94em;color:#1D5FB0;margin-top:auto}
+#fin.fph[data-s="5"] .fdev{left:auto;right:3.6%;top:25%;transform-origin:100% 50%;transform:perspective(60em) rotateY(-7deg) rotateX(2deg)}#fin.fph[data-s="5"] .frd{opacity:0}#fin[data-s="7"] .fcap,#fin[data-s="8"] .fcap{left:34.5%;max-width:46%}#fin.fph .fvg{background:linear-gradient(0deg,rgba(0,0,0,.72) 9%,transparent 36%),radial-gradient(ellipse at 50% 50%,transparent 52%,rgba(0,0,0,.62) 100%)}#fin.fepi .fvg{background:none}
+#fin .fepx{position:absolute;inset:0;z-index:1}#fin .femw{position:absolute;left:0;right:0;top:9.2%;padding:3.2% 0 12%;text-align:center;font:700 5.6em/1 Lora,Georgia,serif;background:linear-gradient(rgba(6,12,24,.72),rgba(6,12,24,0));transition:opacity .4s}#fin .fezi{position:absolute;left:0;right:0;top:26.5%;text-align:center;font:600 2.9em/1 Lora,Georgia,serif;text-shadow:0 2px 14px #000;transition:opacity .4s}
+#fin .fest{position:absolute;left:0;right:0;bottom:9.2%;padding:9em 4.2% 2.6em;background:linear-gradient(0deg,rgba(0,0,0,.82),rgba(0,0,0,0))}#fin .fest small{display:block;font-weight:700;font-size:1.25em;letter-spacing:.2em;color:#FF7A6E}#fin .fest b{display:block;font:700 5.4em/1.12 Lora,Georgia,serif}
+#fin .fevb{position:absolute;left:14%;right:14%;top:14%;background:#fff;color:#1B1D21;border-radius:.9em;overflow:hidden}#fin .fevb header{display:flex;justify-content:space-between;align-items:center;background:#16191e;color:#fff;padding:.75em 1.4em}#fin .fevb header b{font-size:1.35em}#fin .fevb header span{font-size:1em;color:#c9ccd1}#fin .fevb svg{display:block;width:100%;font-family:Poppins,Arial}#fin .fvl{fill:none;stroke:#1D5FB0;stroke-width:5;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}#fin .fevb g,#fin .fvz{transition:opacity .25s}
+#fin .fecr{position:absolute;inset:0;background:rgba(5,8,13,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2em}#fin .fecr h2{margin:0;font:700 3.5em/1 Lora,Georgia,serif}#fin .fer{display:flex;gap:1.3em;width:86%;justify-content:center}#fin .fer>div{flex:1;max-width:24em;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-top:.4em solid var(--c);border-radius:.8em;padding:1.1em 1.3em 1.2em;min-width:0}#fin .fer b{display:block;font-size:1.8em;line-height:1.2}#fin .fer i{font-style:normal;font-size:1.2em;color:#FFD9A8}#fin .fer p{margin:.7em 0 0;font-size:1.4em;line-height:1.5}#fin .fer p.tw{display:grid;grid-template-columns:1fr 1fr;gap:0 .7em;font-size:1.15em}#fin .fer span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fin .fes{display:flex;gap:1em;font-weight:600;font-size:1.5em}#fin .fes span{border:.1em solid #FF7A6E;border-radius:2em;padding:.4em 1.2em}
+#fin .fef2{position:absolute;inset:0;background:#02050a url(closing/end.webp) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center}#fin .fef2 h2{margin:0;font:700 6em/1.1 Lora,Georgia,serif;transition:opacity .7s}#fin .fef2 h2 i{font-style:normal;color:#FF7A6E}#fin .fef2 p{margin:1.1em 0 0;font-weight:500;font-size:1.7em;color:#D9D9DB;transition:opacity .8s}#fin .fef2 img{position:absolute;top:69%;height:4.2em;filter:brightness(0) invert(.95);transition:opacity .9s}
+#fin .fesy{position:absolute;left:10%;right:10%;bottom:11.5%;text-align:center;font-weight:600;font-size:1.7em;text-shadow:0 0 .4em #000,0 2px 6px #000}
 #fin .o0{opacity:0}#fin .dn{transform:translateY(14px)}
 </style><div id="fin"><canvas class="gl"></canvas><div class="fvg"></div><div class="fgr"></div><div class="fcut"></div>
 <div class="fu"><div class="feye o0">Bonneville Energy Center <b>· HP boiler feed pump BFP-1A · window 22:00–06:00</b></div>
 <div class="frk o0"><b>–</b><div><small>ASSET RISK · RPN</small><em></em><u><s></s></u></div></div>
 <div class="frd o0"><h5>JOB READINESS</h5><div class="fpc">0%</div>${RL.map(l=>`<div class="frow"><i>✓</i>${l}</div>`).join('')}</div>
-<div class="fap o0 dn"><header><img alt="Octave" src="logos/octave.png"><b>APM · Asset health</b><span>BFP-1A · HP boiler feed pump</span></header><div class="fapb"><div><div class="fapc"><small>VIBRATION · OUTBOARD BEARING · in/s</small><svg viewBox="0 0 400 130" preserveAspectRatio="none"><line x1="0" y1="62" x2="400" y2="62" stroke="#C8322C" stroke-width="1.500" stroke-dasharray="6 5"/><text x="4" y="57" font-size="10" fill="#C8322C" font-family="Poppins,Arial" font-weight="600">Alert 0.30</text><g class="fmk" opacity="0"><line x1="260" y1="6" x2="260" y2="124" stroke="#16212c" stroke-width="1.500"/><text x="266" y="16" font-size="10" fill="#16212c" font-family="Poppins,Arial" font-weight="700">WO-B101 closed</text></g><path class="ftr" pathLength="1" d="${APTH}"/></svg></div><div class="fvs"><div><small>VIBRATION</small><b class="fv1">0.32 in/s</b></div><div><small>BEARING TEMP</small><b class="fv2">190 °F</b></div><div><small>LUBE OIL</small><b class="fv3">Contaminated</b></div></div></div><div><div class="fring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="${(2*Math.PI*42).toFixed(1)}" transform="rotate(-90 50 50)"/></svg><div><small>ASSET HEALTH</small><b>61</b></div></div><div class="fadv"><small>ADVISORY</small><b>Bearing wear · outboard end</b><em>OPEN · HIGH</em></div><div class="ffr o0"><small>FAILURE RECORD · FROM THE WO-B101 CLOSE-OUT</small><span>Bearing wear · Lubricant contamination · Replaced · 6 h · 2 photos, 1 video</span></div></div></div><footer>Simulated screen for this workshop</footer></div>
-<div class="fclk o0"></div><div class="fdev o0 dn"><header><img alt="Octave" src="logos/octave.png"><b>Attune EAM · Digital Work</b><span>WO-B101</span></header><div class="fdb"></div><div class="fdsim">Simulated screen for this workshop</div></div>
+<div class="fap o0 dn"><header><img alt="Octave" src="logos/octave.png"><b>APM · Asset health</b><span>BFP-1A · HP boiler feed pump</span></header><div class="fapb"><div><div class="fapc"><small>VIBRATION · OUTBOARD BEARING · in/s</small><svg viewBox="0 0 400 130" preserveAspectRatio="none"><line x1="0" y1="62" x2="400" y2="62" stroke="#C8322C" stroke-width="1.500" stroke-dasharray="6 5"/><text x="4" y="57" font-size="10" fill="#C8322C" font-family="Poppins,Arial" font-weight="600">Alert 0.30</text><g class="fmk" opacity="0"><line x1="260" y1="6" x2="260" y2="124" stroke="#16212c" stroke-width="1.500"/><text x="266" y="16" font-size="10" fill="#16212c" font-family="Poppins,Arial" font-weight="700">WO-B101 closed</text></g><path class="ftr" pathLength="1" d="${APTH}"/></svg></div><div class="fvs"><div><small>VIBRATION</small><b class="fv1">0.32 in/s</b></div><div><small>BEARING TEMP</small><b class="fv2">190 °F</b></div><div><small>LUBE OIL</small><b class="fv3">Contaminated</b></div></div></div><div><div class="fring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="${(2*Math.PI*42).toFixed(1)}" transform="rotate(-90 50 50)"/></svg><div><small>ASSET HEALTH</small><b>61</b></div></div><div class="fadv"><small>ADVISORY</small><b>Bearing wear · outboard end</b><em>OPEN · HIGH</em></div><div class="ffr o0"><small>FAILURE RECORD · FROM THE WO-B101 CLOSE-OUT</small><span>Bearing wear · Lubricant contamination · Replaced · 6 h · 2 photos</span></div></div></div><footer>Simulated screen for this workshop</footer></div>
+<div class="fpap fwo o0 dn"></div><div class="fpap fpw o0 dn"></div><div class="fclk o0"></div><div class="fdev o0 dn"><header><b></b></header><div class="fdb"></div><div class="fdsim"><img alt="Octave" src="logos/octave.png">Attune EAM · simulated screen for this workshop</div></div>
 <div class="fcap o0"><small></small><span></span></div>
 <div class="fttl o0"><h1>One job. Done right.</h1><p>What your six rounds were building toward</p><p class="fl">Later, after BFP-1B has returned to service</p></div>
-<div class="fend o0"><h2>Understanding risk is essential to <i>delivery protection.</i></h2><div class="fmth"><span>ARA</span>+<span>RCM</span>+<span>PLANNING &amp; SCHEDULING</span>=<span class="r">RISK-DRIVEN RELIABILITY EXECUTION</span></div><img alt="VisualK" src="${D.logo||'logo.png'}"><div class="fmw">UNIT LOAD HELD AT 750 MW · ZERO MEGAWATTS LOST</div></div></div>
+<div class="fepx" style="display:none"><div class="femw o0">750 MW delivered</div><div class="fezi o0">Zero interruptions</div><div class="fest"></div>
+<div class="fevb"><header><b>BFP-1A · Outboard bearing vibration</b><span>in/s · simulated data</span></header><svg viewBox="0 0 1000 410"><g stroke="#e3e6ea" stroke-width="1.500"><path d="M60 380H960M60 295H960M60 210H960M60 40H960"/></g><g fill="#5C6067" font-size="17" text-anchor="end"><text x="50" y="386">0.0</text><text x="50" y="301">0.1</text><text x="50" y="216">0.2</text><text x="50" y="46">0.4</text></g><path d="M60 125H960" stroke="#C8322C" stroke-width="2" stroke-dasharray="8 6"/><text x="68" y="116" font-size="19" font-weight="600" fill="#C8322C">Alert 0.30</text><path class="fvl" pathLength="1" d="${VPATH}"/><g class="fva"><circle cx="586" cy="108" r="8" fill="#C8322C"/><text x="570" y="90" font-size="26" font-weight="700" text-anchor="end" fill="#C8322C">0.32 in/s</text></g><g class="fvw"><path d="M665 24V380" stroke="#1F8A5B" stroke-width="3"/><text x="677" y="42" font-size="23" font-weight="700" fill="#1F8A5B">WO-B101 completed</text></g><text class="fvz" x="960" y="296" font-size="38" font-weight="700" text-anchor="end" fill="#1F8A5B">0.07 in/s</text></svg></div>
+<div class="fecr"></div><div class="fef2"><h2 class="o0">Start with one <i>job.</i></h2><p class="o0">Understanding risk is essential to delivery protection.</p><img class="o0" alt="VisualK" src="${D.logo||'logo.png'}"></div><div class="fesy o0"></div></div>
+<div class="fend o0" style="display:none"><h2>Understanding risk is essential to <i>delivery protection.</i></h2><div class="fmth"><span>ARA</span>+<span>RCM</span>+<span>PLANNING &amp; SCHEDULING</span>=<span class="r">RISK-DRIVEN RELIABILITY EXECUTION</span></div><img alt="VisualK" src="${D.logo||'logo.png'}"><div class="fmw">UNIT LOAD HELD AT 750 MW · ZERO MEGAWATTS LOST</div></div></div>
 <div class="fbar t"></div><div class="fbar b"></div></div>`;
-  const q=s=>root.querySelector(s);H={ap:q('.fap'),fin:q('#fin'),cut:q('.fcut'),eye:q('.feye'),rk:q('.frk'),rkb:q('.frk b'),rke:q('.frk em'),rks:q('.frk u s'),rd:q('.frd'),pc:q('.frd .fpc'),rows:[...root.querySelectorAll('.frd .frow')],cap:q('.fcap'),cs:q('.fcap small'),ct:q('.fcap span'),ttl:q('.fttl'),end:q('.fend'),u:q('.fu'),dev:q('.fdev'),devb:q('.fdb'),clk:q('.fclk')};canvas=q('canvas.gl')}
+  const q=s=>root.querySelector(s);H={ap:q('.fap'),fin:q('#fin'),cut:q('.fcut'),eye:q('.feye'),rk:q('.frk'),rkb:q('.frk b'),rke:q('.frk em'),rks:q('.frk u s'),rd:q('.frd'),pc:q('.frd .fpc'),rows:[...root.querySelectorAll('.frd .frow')],cap:q('.fcap'),cs:q('.fcap small'),ct:q('.fcap span'),epi:q('.fepx'),mw:q('.femw'),zi:q('.fezi'),stp:q('.fest'),vib:q('.fevb'),crew:q('.fecr'),fin2:q('.fef2'),f2h:q('.fef2 h2'),f2l:q('.fef2 img'),f2p:q('.fef2 p'),say:q('.fesy'),devh:q('.fdev header b'),ttl:q('.fttl'),end:q('.fend'),u:q('.fu'),dev:q('.fdev'),devb:q('.fdb'),clk:q('.fclk'),wo:q('.fwo'),pw:q('.fpw')};canvas=q('canvas.gl')}
 const show=(el,v,dn)=>{el.classList.toggle('o0',!v);if(dn)el.classList.toggle('dn',!v)};
 function hudAt(t,si,k,rt,ap,tr){
   const s=SH[si],edge=Math.min(t-s[0],s[1]-t),cut=si===0&&t<1.2?1-t/1.2:(si<11&&s[1]-t<.28?1-(s[1]-t)/.28:(si>0&&t-s[0]<.32?1-(t-s[0])/.32:0));H.cut.style.opacity=cl(ap>=0?(ap<.32?1-ap/.32:INS-ap<.28?1-(INS-ap)/.28:0):cut);
   show(H.ttl,t>1.6&&t<7.4);show(H.eye,t>8.8&&t<84);show(H.rk,t>10.2&&t<85.5);
   const capOn=ap>=0?(ap>.9&&INS-ap>.55):(si>0&&si<10&&t-s[0]>.9&&s[1]-t>.55)||(si===11&&t>91.3&&t<97.1&&!(t>94.2&&t<94.6)),ck=ap>=0?'apm':si===11?(t<94.4?'c1':'c2'):si;if(H._c!==ck&&capOn){H._c=ck;H.cs.textContent=ap>=0?'RELIABILITY · OCTAVE APM':si===11?'06:00 · THE CITY':CH[si][0];H.ct.textContent=ap>=0?'Good data closes the loop. The Reliability Engineer sees the condition restored.':ck==='c1'?'The city wakes up. Nobody noticed a thing.':ck==='c2'?'750 MW delivered. Zero interruptions. A good day.':CH[si][1]}show(H.cap,capOn,true);
   // readiness panel
-  const n=TK.filter(x=>t>=x).length;show(H.rd,t>16.5&&t<84);if(H._n!==n){H._n=n;H.rows.forEach((r,i)=>r.classList.toggle('on',i<n));H.pc.textContent=Math.round(n/5*100)+'%';H.pc.style.color=n===5?'#5fd08a':'#F5F3EF'}
+  const n=TK.filter(x=>t>=x).length;show(H.rd,t>16.5&&t<(P.on?58.4:84));if(H._n!==n){H._n=n;H.rows.forEach((r,i)=>r.classList.toggle('on',i<n));H.pc.textContent=Math.round(n/5*100)+'%';H.pc.style.color=n===5?'#5fd08a':'#F5F3EF'}
   // risk: before -> after
   const r0=D.rpn0||19.4,r1=D.rpn1||4.9,m=ap>=0?sm(5.6,8.2,ap):tr>=T_INS?1:0,v=lerp(r0,r1,m),col=v>=15?'#C8322C':v>=7?'#D9A23B':'#3E9B62';H.rkb.textContent=v.toFixed(1);H.rkb.style.color=col;H.rke.textContent=v>=15?'HIGH':v>=7?'MEDIUM':'LOW';H.rke.style.background=col;H.rke.style.color=v>=7&&v<15?'#111':'#fff';H.rks.style.width=(v/25*100)+'%';H.rks.style.background=col;
   show(H.end,t>97.8);devAt(t,rt);apmAt(ap)}
@@ -392,29 +499,31 @@ function apmAt(ap){
   const h=Math.round(lerp(61,94,sm(5.4,7.8,ap))),C=2*Math.PI*42;q('.fring b').textContent=h;q('.fring .fg').style.strokeDashoffset=C*(1-h/100);q('.fring .fg').style.stroke=h>=85?'#3fbf7a':h>=70?'#D9A23B':'#ff6a5a'}
 
 /* ---------- score ---------- */
-function music(t,si,tr,ap){
+function music(t,si,tr,ap,ep){
+  voiceAt(ep);
   const ac=window.__actx&&window.__actx(),ok=ac&&window.__audible&&window.__audible();
   if(!ok){if(score){try{score.g.gain.setTargetAtTime(0,ac?ac.currentTime:0,.2)}catch(e){}}return}
   if(!score){const g=ac.createGain();g.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=240;f.Q.value=.7;f.connect(g).connect(ac.destination);const os=[73.42,73.9,110,36.71].map((fr,i)=>{const o=ac.createOscillator();o.type=i===3?'sine':'sawtooth';o.frequency.value=fr;const og=ac.createGain();og.gain.value=i===3?.5:.16;o.connect(og).connect(f);o.start();return o});score={g,f,os}}
-  const now=ac.currentTime;score.g.gain.setTargetAtTime(t>DUR+6?0:lerp(.05,.11,sm(8,60,t))*(1-sm(101,DUR+5,t)*.6),now,.4);score.f.frequency.setTargetAtTime(lerp(220,1500,sm(15,86,t)),now,.6);
+  const now=ac.currentTime;score.g.gain.setTargetAtTime(ep>EPL+3?0:ep>=0?(ep>25.6?.09:.03):lerp(.05,.11,sm(8,60,t)),now,.4);score.f.frequency.setTargetAtTime(lerp(220,1500,sm(15,86,t)),now,.6);
   const note=(fr,dur,vol,type='triangle',at=.01)=>{try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(vol,now+at);g.gain.exponentialRampToValueAtTime(.0008,now+dur);o.connect(g).connect(ac.destination);o.start(now);o.stop(now+dur+.05)}catch(e){}};
-  const beat=Math.floor(tr/.5);if(beat!==lastBeat&&t>15.5&&(t<84||ap>=0)){lastBeat=beat;const seq=[146.83,220,146.83,174.61,146.83,220,196,174.61],v=lerp(.012,.05,sm(15.5,66,t));note(seq[beat%8],.32,v);if(beat%4===0)note(73.42,.5,v*1.6,'sine');if(t>54&&beat%2===1)note(seq[beat%8]*2,.2,v*.55)}
-  if(si!==lastCut){lastCut=si;if(si>0)sfx('whoosh');if(si===0)sfx('boom');if(si===10){[146.83,220,293.66,369.99,440,587.33].forEach((fr,i)=>note(fr,22,.05,i<2?'sine':'triangle',2.4+i*.25));sfx('boom')}}
-  [[41.4,1760,'s1'],[44.5,1760,'s2'],[45.3,1320,'s3'],[T_START,988,'g'],[63.85,2400,'p'],[T_STOP,1318,'e']].forEach(a=>{if(t>=a[0]&&t<a[0]+.4&&!lastTick[a[2]]){lastTick[a[2]]=1;note(a[1],.16,.07,'square');if(a[2]!=='p')setTimeout(()=>sfx('tick'),120)}});
+  const beat=Math.floor(tr/.5);if(beat!==lastBeat&&t>15.5&&ep<0){lastBeat=beat;const seq=[146.83,220,146.83,174.61,146.83,220,196,174.61],v=lerp(.012,.05,sm(15.5,66,t));note(seq[beat%8],.32,v);if(beat%4===0)note(73.42,.5,v*1.6,'sine');if(t>54&&beat%2===1)note(seq[beat%8]*2,.2,v*.55)}
+  if(si!==lastCut){lastCut=si;if(si>0)sfx('whoosh');if(si===0)sfx('boom');if(si===10&&ep<4)[146.83,220,293.66].forEach((fr,i)=>note(fr,14,.022,'sine',2.4+i*.25))}
+  if(ep>=25.6&&ep<26.4&&!lastTick.end){lastTick.end=1;[146.83,220,293.66,369.99,440,587.33].forEach((fr,i)=>note(fr,9,.06,i<2?'sine':'triangle',.5+i*.12));sfx('boom')}
+  [[42.5,1760,'s1'],[43.7,1760,'s2'],[45,1320,'s3'],[T_START,988,'g'],[63.8,2400,'p'],[65.7,2400,'p2'],[T_STOP,1318,'e']].forEach(a=>{if(t>=a[0]&&t<a[0]+.4&&!lastTick[a[2]]){lastTick[a[2]]=1;note(a[1],.16,.07,'square');if(a[2][0]!=='p')setTimeout(()=>sfx('tick'),120)}});
   TK.forEach((x,i)=>{if(t>=x&&t<x+.5&&!lastTick[i]){lastTick[i]=1;note(880,.5,.06,'sine');note(1320,.7,.045,'sine')}});
   if(ap>=7.7&&!lastTick.r){lastTick.r=1;[523.25,659.25,783.99,1046.5].forEach((fr,i)=>setTimeout(()=>{const n2=ac.currentTime;try{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=fr;g.gain.setValueAtTime(.07,n2);g.gain.exponentialRampToValueAtTime(.001,n2+.9);o.connect(g).connect(ac.destination);o.start(n2);o.stop(n2+1)}catch(e){}},i*130))}}
-function quiet(){if(score){try{const ac=window.__actx();score.g.gain.setTargetAtTime(0,ac.currentTime,.15);const s=score;setTimeout(()=>{try{s.os.forEach(o=>o.stop())}catch(e){}},900)}catch(e){}score=null}lastBeat=-1;lastTick={};lastCut=-1}
+function quiet(){voiceStop();if(score){try{const ac=window.__actx();score.g.gain.setTargetAtTime(0,ac.currentTime,.15);const s=score;setTimeout(()=>{try{s.os.forEach(o=>o.stop())}catch(e){}},900)}catch(e){}score=null}lastBeat=-1;lastTick={};lastCut=-1}
 
 /* ---------- lifecycle ---------- */
 function size(){if(!renderer||!H.fin)return;const w=H.fin.clientWidth,h=H.fin.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();H.u.style.setProperty('--u',(w/100).toFixed(2))}
-function loop(){if(!on)return;raf=requestAnimationFrame(loop);const now=performance.now()/1000,t=heldT!=null?heldT:(Date.now()-t0)/1000;try{const f=frame(Math.max(0,t),now);if(heldT==null)music(f.t,f.si,Math.max(0,t),f.ap)}catch(e){console.error(e);on=false}}
-window.Finale={DUR:DUR+INS,get on(){return on},
+function loop(){if(!on)return;raf=requestAnimationFrame(loop);const now=performance.now()/1000,t=heldT!=null?heldT:(Date.now()-t0)/1000;try{const f=frame(Math.max(0,t),now);if(heldT==null)music(f.t,f.si,Math.max(0,t),f.ap,f.ep)}catch(e){console.error(e);on=false}}
+window.Finale={DUR:TOTAL,get on(){return on},
   show(parent,o={}){THREE=window.THREE;if(!THREE)return false;D=o.data||{};mini=!!o.mini;
     if(!root){root=document.createElement('div');root.id='finroot';root.style.cssText='position:'+(o.fixed===false?'absolute':'fixed')+';inset:0;z-index:60'}
     if(root.parentElement!==parent)parent.appendChild(root);root.style.position=o.fixed===false?'absolute':'fixed';
     if(!renderer){hudBuild();try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})}catch(e){root.innerHTML='<div style="position:absolute;inset:0;background:#000;color:#F5F3EF;display:flex;align-items:center;justify-content:center;font:600 22px Poppins,Arial">This screen cannot draw 3D. Play the closing film on the presentation window.</div>';return false}
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mini?(root.clientWidth<800?2:1):1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;build();addEventListener('resize',size)}
-    root.style.display='';t0=o.start||Date.now();heldT=o.at!=null?o.at:null;quiet();H._c=H._n=H._d=null;size();if(!on){on=true;loop()}return true},
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mini?(root.clientWidth<800?2:1):1.6));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;build();H.wo.appendChild(O.pkgT.image);H.pw.appendChild(O.perT.image);photoLoad();voiceLoad();addEventListener('resize',size)}
+    root.style.display='';t0=o.start||Date.now();heldT=o.at!=null?o.at:null;quiet();H._c=H._n=H._d=H._h=H._e=H._s=H._w=null;P.shot=null;if(vSt==='bad')voiceLoad();size();if(!on){on=true;loop()}return true},
   hide(){on=false;cancelAnimationFrame(raf);quiet();if(root)root.style.display='none'},
   _at(t){heldT=t},_time(){return heldT!=null?heldT:(Date.now()-t0)/1000}};
 })();

@@ -355,6 +355,102 @@ Give me each line as its own file, WAV or MP3, named c01 to c12. Do not join the
 
 Check: exact words · same voice for the same character · one file per line, no music · each line under its limit · letters B F P clear.
 
+## Opening film: the sound of the homes
+
+Proposal, nothing is in the game yet. Goal: the audience hears people who depend on electricity before they hear about the plant, so the trip in scene 6 has something to lose. It should feel like the first minutes of a thriller series: few sounds, close to the ear, and silence used on purpose.
+
+**One idea holds it together: a breath.** An oxygen concentrator beside a bed is the first sound of the film, alone, over black. It comes back in the trip, when everything else goes quiet, and in "Nothing happens". Nobody explains it. The audience understands that it needs power.
+
+Rules:
+
+- Kendrick's recordings, their times and the scene lengths do not change. Voices are heard only in his pauses. Under his voice there are only effects, very low.
+- Homes stay lit and the concentrator never stops, not even in the trip. The story is lost generation and replacement power, not a blackout.
+- No medical alarm, no person in distress. Some people in the room live with these machines.
+- All voices, stations and music are invented. No real broadcaster, song or brand.
+- Heard only on the one screen that has the sound (`narrHome`). It follows `scEl()`: Pause stops it, Resume and reload pick it up. If a file is missing, that sound is skipped and the scene plays as today. Phones download nothing.
+- The words of each line also show small on the screen, with their source ("On the radio").
+
+Times are seconds inside each scene. Kendrick speaks from 1.5 to 15.5 in scene 1, from 1.2 to 12.2 in scene 2, from 0.3 to 21.1 in scene 6, and until 28.6 in scene 12.
+
+| Scene | Second | Sound | What it does |
+|---|---|---|---|
+| 1 · The cold, 5:42 AM | 0.0 | `h1` breath of the concentrator, alone; then very low under the scene | The first sound is a life that needs power |
+| 1 | 4.2 | `h2` a furnace lights | Together with the first windows |
+| 1 | 16.0 | `h3` coffee maker | The first home wakes up |
+| 1 | 17.0 | `l01` radio host | |
+| 1 | 24.0 | `l02` daughter; `h1` rises under her | We learn whose breath it is |
+| 2 · 6:00 to 7:00 AM | 12.6 | `h4` soft exercise music on a TV | |
+| 2 | 13.0 | `l03` exercise instructor | "Breathe in" answers the concentrator |
+| 2 | 18.3 | `l04` TV news anchor | |
+| 2 | 23.0 | `h5` busy kitchen, builds with the others | The whole valley at once |
+| 2 | 25.6 | `l05` mother | |
+| 2 | 29.5 | All homes stop in half a second. Only the hum of the lines and "8 MW" on the screen | All of that hangs on 8 MW |
+| 6 · The night it broke, 3:17 AM | 2.95 | The trip, as today | |
+| 6 | 11.0 | Alarm and machines gone. `h1` alone, low, under Kendrick | Someone is asleep and does not know |
+| 6 | 22.5 | `l06` radio host, night voice | |
+| 12 · "Nothing happens" | 28.8 | `h1` and `h2`, calm, to the end of the scene | The same breath. This time nobody noticed anything |
+
+### Voices (six lines, five voices)
+
+| File | Voice | Max s | Line |
+|---|---|---|---|
+| `l01` | Radio host | 6.0 | Good morning, Salt Lake Valley. It's five forty-two, and eight below zero. Stay in, stay warm. |
+| `l02` | Daughter | 4.5 | Morning, Dad. Your machine ran all night. Good. |
+| `l03` | Exercise instructor | 4.5 | Arms up. Breathe in. And let it go. |
+| `l04` | News anchor | 6.5 | Seven A M. Schools are open, roads are icy, and power demand is near its winter peak. |
+| `l05` | Mother | 3.0 | Cocoa's ready! Grab your coat! |
+| `l06` | Radio host, night | 6.5 | Half of a local power plant is down tonight. The utility is buying power to keep homes warm. |
+
+```
+Create speech audio only. Do not generate any video, image, music or sound effects.
+Before you generate, tell me the credit cost and wait for my approval.
+
+I need 6 separate audio files, one per line, with 5 different voices from your voice catalog. English, natural American accent. These are ordinary people and local broadcasters early on a very cold winter morning. Real and understated, not a commercial, no exaggerated acting. Close microphone, clean and dry: no echo, no room noise, no background.
+
+Voices. Do not use Kendrick, he is the narrator. Do not imitate any real person or station.
+- RADIO HOST: man, about 50, warm, relaxed, local radio. Same voice for l01 and l06.
+- DAUGHTER: woman, about 40, soft, close, speaking to her father who is just waking up.
+- INSTRUCTOR: woman, about 30, calm and encouraging, exercise class on TV.
+- ANCHOR: woman, about 45, clear, brisk, local TV news.
+- MOTHER: woman, about 35, cheerful, in a hurry, calling to the next room.
+
+Lines. Say exactly these words.
+l01 RADIO HOST, easy morning energy, under 6 seconds: "Good morning, Salt Lake Valley. It's five forty-two, and eight below zero. Stay in, stay warm."
+l02 DAUGHTER, almost a whisper, relieved, under 4.5 seconds: "Morning, Dad. Your machine ran all night. Good."
+l03 INSTRUCTOR, slow, following a breath, under 4.5 seconds: "Arms up. Breathe in. And let it go."
+l04 ANCHOR, factual, under 6.5 seconds: "Seven A M. Schools are open, roads are icy, and power demand is near its winter peak."
+l05 MOTHER, calling out, under 3 seconds: "Cocoa's ready! Grab your coat!"
+l06 RADIO HOST, middle of the night, lower and more serious, not alarmed, under 6.5 seconds: "Half of a local power plant is down tonight. The utility is buying power to keep homes warm."
+
+First make l01 and l02 so I can approve the tone. After I approve, make the other four.
+Give me each line as its own file, WAV or MP3, named l01 to l06. Do not join them.
+```
+
+Check: exact words · each line under its limit · l01 and l06 sound like the same man · no music or room behind. The radio and TV sound is added afterwards, without credits.
+
+### Effects (five files)
+
+```
+Create sound effects only. No speech, no singing, no video, no image.
+Before you generate, tell me the credit cost and wait for my approval.
+
+I need 5 separate audio files. Realistic, recorded close, inside a quiet home early on a winter morning. No music except in h4. No voices.
+h1, 20 seconds, can loop: a home oxygen concentrator beside a bed. A soft low motor and a gentle, slow, regular puff of air every 4 seconds. Peaceful, someone is asleep. No beeps, no alarm, no coughing.
+h2, 6 seconds: a home gas furnace starts. One click, a soft ignition, then warm air begins to flow through a vent.
+h3, 8 seconds: a drip coffee maker finishing. Gurgles, a little steam, then coffee poured into a mug.
+h4, 10 seconds: calm, simple, original music for a morning exercise class, heard from a television in the next room. Not similar to any known song.
+h5, 8 seconds: a busy family kitchen. Toaster pops, microwave hums, water runs, plates, quick footsteps. No voices.
+
+First make only h1 so I can approve it. After I approve, make the other four.
+Give me each sound as its own file, WAV or MP3, named h1 to h5. Do not join them.
+```
+
+Check: no words in the background · h1 calm and regular, with no alarm · h4 original.
+
+### Second step, only if the sound works: what we see
+
+Today both pauses show the same street. In the first pause and the second one, four short close views could go with the sounds: the concentrator light beside a bed, coffee falling into a mug, the TV light on an exercise mat, a warm vent under a frosted window. Four still images, moved by code like the street and the control room, so no video credits. No faces and nothing readable in them. Prompts will be written after the sound is approved.
+
 ## Video prompt for all shots
 
 Replace TARGET: shot 2 "the combustor lit in amber", shot 3 "the pipe bends lit in amber", shot 4 "the oil-sampling valve lit in amber".

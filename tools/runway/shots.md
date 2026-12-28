@@ -262,6 +262,45 @@ Exactly two hands, five fingers on each glove. No face, no text, no icons, no nu
 
 Check: four corners of the screen visible and straight · nothing over the screen · screen empty · two correct hands · pump closed, bearing end cover in place.
 
+### Storeroom issue (two more still images)
+
+The part was confirmed and reserved before the job, so it is ready when the technician arrives. The technician scans the bin and then the part; the EAM issues 1 EA to WO-B101, stock in bin A-14-03 goes from 2 to 1 and the part is charged to the work order. The screens, the codes on the labels and the red scan line are drawn by code. Order in the film: K, L, then E (the box open, part issued).
+
+| Image | Film scene | Attach as reference |
+|---|---|---|
+| K. The part is ready | Technician and storekeeper at the bin | E (parts kitted) |
+| L. Scan at the bin | Scan the bin, scan the part, issue | E (parts kitted) |
+
+### K · The part is ready (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Use the attached image as the exact reference for the storeroom, its steel shelves, mesh partition and light, and for the orange parts box. Keep the same box: same shape, same orange, same black handle.
+Photorealistic industrial film still, 16:9, night, inside the same storeroom. Two people stand at a tidy steel shelf, seen at chest height. The frame ends just above their shoulders, so no face is visible.
+On the left, a storekeeper in a plain navy blue work shirt, one hand resting on the orange parts box, which is closed and waiting alone in its own open shelf space at waist height. The other hand makes a calm, open gesture toward the box.
+On the right, seen from behind, a mechanic in an orange high-visibility jacket with plain reflective bands, holding one small rugged black handheld computer at the side, its screen turned away from the camera.
+On the shelf edge right under the box, one plain blank white label. The other shelf spaces hold plain closed boxes, in order.
+Cool overhead light, one warm amber lamp on the orange box, which is the center of attention. Calm, prepared, friendly mood.
+Exactly two people, two hands each, five fingers on each hand. No faces, no text, no barcodes, no numbers, no logos, no readable screens.
+```
+
+Check: same orange box as E, closed · no faces · two correct people and hands · one blank label under the box.
+
+### L · Scan at the bin (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Use the attached image as the exact reference for the storeroom, its steel shelves and light, and for the orange parts box. Keep the same box: same shape, same orange, same black handle.
+Photorealistic industrial film still, 16:9, night, inside the same storeroom. Close view of one open shelf space with the orange parts box, closed, seen from the front, in the left half of the image.
+Two plain blank white rectangular labels, flat, clean and facing the camera: one on the steel shelf edge right under the box, and one on the front of the box. Both are fully visible.
+On the right, in the sharp foreground, one gloved hand of a mechanic with an orange high-visibility sleeve holds one rugged black handheld computer in portrait position. Its screen faces the camera almost straight on, with all four corners visible. The top edge of the device points toward the labels.
+The screen has a tall 9:16 shape and is completely blank: one flat, even, light gray surface, lit from inside, with no icons, no reflections and no gradient. The hand holds the device by its sides and back; no finger or thumb covers the screen.
+Cool overhead light, one warm amber lamp on the orange box. Box, labels and device are all in focus; the shelves behind are soft.
+Exactly one hand, five fingers. No face, no laser beam, no text, no barcodes, no icons, no numbers, no logos.
+```
+
+Check: two blank labels, flat and complete · four corners of the screen visible and straight · nothing over the screen · same orange box, closed.
+
 ## Video prompt for all shots
 
 Replace TARGET: shot 2 "the combustor lit in amber", shot 3 "the pipe bends lit in amber", shot 4 "the oil-sampling valve lit in amber".

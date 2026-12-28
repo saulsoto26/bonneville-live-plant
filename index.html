@@ -1843,7 +1843,7 @@ function narrReport(){
   const now=Date.now(),c=k=>VOX.filter(n=>voxSt[n]===k).length;if(now-narrRepT<600)return;narrRepT=now;
   if(!narrHome()){narrRec=null;narrSent='';return}
   narrRec={id:PID+view,view,ok:c('ok'),load:c('load'),bad:c('bad'),nd:c('nodec'),tot:VOX.length,tts:SS&&SS.getVoices().length?1:0,snd:!SND?'off':actx&&actx.state==='running'?'on':'tap',tv:(!CALM&&window.Cine&&window.Cine.tour&&window.Cine.tour())||'',b:BUILD};
-  if(narrRec.tv&&window.Cine.screen){const z=window.Cine.screen();narrRec.px=z.px;narrRec.fps=Math.min(60,Math.round(z.fps/5)*5)}
+  if(narrRec.tv&&window.Cine.screen){const z=window.Cine.screen();narrRec.px=z.px;narrRec.fps=Math.min(60,Math.round(z.fps/5)*5);narrRec.nt=window.Cine.note()}
   const x=JSON.stringify(narrRec);if((x!==narrSent&&now-narrSentT>700)||now-narrSentT>5000){narrSent=x;narrSentT=now;try{localStorage.setItem('rrnarr',JSON.stringify(Object.assign({t:now},narrRec)))}catch(e){}if(fbOn)fbPut('narrator',Object.assign({t:now},narrRec))}}
 function narrState(){
   if(!S.narr)return {k:'',h:'Narration is off'};
@@ -1862,7 +1862,7 @@ function tourState(){let q=narrRec;if(!q){const now=Date.now();let l=null;try{l=
   if(!q||!q.tv)return '';const w=q===narrRec?'this screen':{show:'the presentation window',stage:'the main screen',host:'the console that runs the game'}[q.view]||'another screen',o=q.b&&q.b!==BUILD?` That screen runs ${esc(q.b)} and this one ${BUILD}: reload it.`:'';
   const [k,h,p]=q.tv==='ok'?['good','Plant video ready',`On ${w}.`]:q.tv==='load'?['','Plant video loading',`On ${w}. Scene 4 shows the drawing until it arrives.`]:q.tv==='bad'?['bad','Plant video not available',`On ${w}: it did not download. Reload that screen; scene 4 shows the drawing.`]:['bad','Plant video on hold',`On ${w}: the browser is holding it (${esc(q.tv.slice(5))}). Keep that window in front.`];
   const slow=q.fps&&q.fps<20?`<br><b class="bad">Slow screen</b><span class="sm">${esc(q.px)}, about ${+q.fps} frames per second. Set the TV to 1920 × 1080 at 60 Hz and close other windows.</span>`:'';
-  return `<br><b class="${k}">${h}</b><span class="sm">${p}${q.px&&!slow?` ${esc(q.px)}${q.fps?`, about ${+q.fps} frames per second`:''}.`:''}${o}</span>${slow}`}
+  return `<br><b class="${k}">${h}</b><span class="sm">${p}${q.px&&!slow?` ${esc(q.px)}${q.fps?`, about ${+q.fps} frames per second`:''}.`:''}${q.nt?` Last incident: ${esc(q.nt)}.`:''}${o}</span>${slow}`}
 const narrHTML=short=>{const x=narrState();return `<b class="${x.k}">${x.h}</b>${x.b?' <button class="btn" data-h="narrtry">Try again</button>':''}${x.p&&!short?`<span class="sm">${x.p}</span>`:''}${PH[S.phase][0]==='intro'||!short?tourState():''}`};
 setInterval(()=>{if(view!=='host'&&!hostOpen)return;document.querySelectorAll('.vxr').forEach(e=>{const h=narrHTML(e.classList.contains('s'));if(e._h!==h){e._h=h;e.innerHTML=h}})},700);
 addEventListener('online',()=>{voxLast=0});

@@ -46,7 +46,7 @@ function build(){
 #cine.flash .vig{animation:redv 1s infinite}
 @keyframes redv{50%{box-shadow:inset 0 0 calc(160px*var(--q,1)) rgba(200,30,30,.65)}}
 #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#cine.touring #snow{opacity:0}#snow{transition:opacity .7s}
+#cine.touring #snow{opacity:0}#cine.touring #cw{visibility:hidden!important;transition:filter 1.2s,visibility 0s .8s}#snow{transition:opacity .7s}
 #tour{position:absolute;inset:0;opacity:0;transition:opacity .7s;pointer-events:none;background:#05070d}#tour.on{opacity:1}#tour video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #tour i{position:absolute;inset:0;background:radial-gradient(ellipse 62% 58% at 8% 92%,rgba(3,5,10,.86) 30%,transparent),linear-gradient(transparent 58%,rgba(3,5,10,.6) 90%)}#tour span{position:absolute;right:3cqw;bottom:calc(7cqh + 10px*var(--q,1));font:500 clamp(10px*var(--q,1),.75cqw,13px*var(--q,1)) Poppins,sans-serif;color:rgba(245,243,239,.72);text-shadow:0 1px 6px #000}
 #cine .bars{position:absolute;left:0;right:0;height:7cqh;background:#000;z-index:3;transition:height 1s}
@@ -422,32 +422,36 @@ const film=k=>!!(window.Film&&window.Film.ok(k)); // can the photographic layer 
 const whenFilm=(k,fn,n=0)=>{if(film(k))fn();else if(n<24&&window.Film&&window.Film.loading(k))later(250,()=>whenFilm(k,fn,n+1))}; // first scene: the image may still be loading
 // tour of the plant (scene 4): one silent clip that follows the film clock. Not on phones; without it the drawn tour plays
 const TPHONE=navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
-const tour={v:null,box:null,ok:false,bad:false,on:false,want:false,t0:0,slow:0,back:0,tries:0,good:0,last:-1,seekT:0,why:'',blob:null,
+const tour={v:null,box:null,ok:false,bad:false,on:false,want:false,t0:0,slow:0,back:0,tries:0,good:0,last:-1,seekT:0,why:'',note:'',errs:0,blob:null,
   // asked for as soon as a big screen opens, long before scene 4
   get(){return this.blob=this.blob||fetch('opening/tour.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).catch(e=>{this.blob=null;throw e})},
   load(){if(this.box||TPHONE)return;const b=this.box=document.createElement('div'),v=this.v=document.createElement('video');b.id='tour';v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
     const g=document.createElement('i'),t=document.createElement('span');t.textContent='Simulated scenario · AI-generated video';b.append(v,g,t);(root.querySelector('#filmw')||svg).after(b);
-    v.addEventListener('canplaythrough',()=>{this.ok=true});v.addEventListener('error',()=>{this.ok=false;this.bad=true;this.hide(0)});document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.sync()});
+    v.addEventListener('canplaythrough',()=>{this.ok=true});
+    // the graphics card can reset when a TV is connected or changes mode: the clip fails once, so load it again before giving up
+    v.addEventListener('error',()=>{const n=v.error?v.error.code:0;this.ok=false;this.note='error '+n;if(this.on)this.leave(0,900,'error '+n);if(++this.errs>3||!this.get){this.bad=true;return}
+      setTimeout(()=>{const s=v.src;v.removeAttribute('src');v.src=s;v.load()},700)});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.sync()});
     this.get().then(x=>{v.src=URL.createObjectURL(x)}).catch(()=>{v.src='opening/tour.mp4'}); // kept whole in memory: it must survive a lost connection
     setInterval(()=>this.sync(),200)},
   ready(){return this.ok&&!!this.v&&this.v.readyState>=3},
   // want: scene 4 is on. on: the clip is what people see. When it cannot be shown (still loading, paused by the browser in a covered window,
   // stalled) the drawing stands in, and the clip comes back by itself at the second where it should be
-  start(from){this.want=true;this.t0=from;this.back=0;this.tries=0;this.good=0;this.last=-1;this.sync()},
+  start(from){this.want=true;this.note='';this.t0=from;this.back=0;this.tries=0;this.good=0;this.last=-1;this.sync()},
   enter(){this.on=true;this.slow=0;this.seekT=0;this.why='';callouts(null);root.classList.add('touring');const n=Math.max(0,(clk()-this.t0)/1000);if(Math.abs(this.v.currentTime-n)>.3)try{this.v.currentTime=n}catch(e){}this.box.style.transitionDuration='.7s';this.box.classList.add('on')},
-  leave(ms,wait,why){this.on=false;this.why=why||'';this.back=performance.now()+(wait||0);root.classList.remove('touring');this.box.style.transitionDuration=ms/1000+'s';this.box.classList.remove('on');setTimeout(()=>{if(!this.on)try{this.v.pause()}catch(e){}},ms)},
+  leave(ms,wait,why){this.on=false;this.why=why||'';if(why)this.note=why;this.back=performance.now()+(wait||0);root.classList.remove('touring');this.box.style.transitionDuration=ms/1000+'s';this.box.classList.remove('on');setTimeout(()=>{if(!this.on)try{this.v.pause()}catch(e){}},ms)},
   hide(ms){this.want=false;if(this.box)this.leave(ms)},
   play(){const p=this.v.play();if(p&&p.catch)p.catch(e=>{if(!this.want||!this.on||cPaused||document.hidden)return;this.leave(0,600,(e&&e.name)||'play')})}, // a refusal is not for good: browsers hold silent clips in covered windows
   sync(){const v=this.v;if(!this.want||this.bad)return;const t=(clk()-this.t0)/1000,now=performance.now();if(cPaused){if(!v.paused)v.pause();return}
     if(document.hidden||t>=v.duration)return;
-    if(!this.on){if(!this.ready()){if(this.v.readyState<1)this.why='loading';return}if(t>14.5||now<this.back||this.tries>1)return;
+    if(!this.on){if(!this.ready()){if(this.v.readyState<1){this.why='loading';this.note=this.note||'still loading'}return}if(t>14.5||now<this.back||this.tries>1)return;
       if(this.tries){ // after a stall it must prove, out of sight, that it runs again
         const c=v.currentTime,ok=!v.seeking&&!v.paused&&c!==this.last&&Math.abs(t-c)<.4;this.last=c;this.good=ok?this.good+1:0;if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}
         if(Math.abs(t-c)>.5&&!v.seeking&&now-this.seekT>900){this.seekT=now;v.currentTime=t}
         if(this.good<4)return}
       this.enter()}
     const d=t-v.currentTime,bad=v.readyState<3||v.seeking||Math.abs(d)>1.2;this.slow=Math.max(0,this.slow+(bad?1:-1));if(this.slow>7){this.tries++;this.good=0;this.leave(300,600,'stalled');return} // frozen for about 1.5 s
-    if(v.readyState>=2&&!v.seeking){if(Math.abs(d)>1&&now-this.seekT>900){this.seekT=now;v.currentTime=Math.max(0,t)}else v.playbackRate=1+Math.max(-.2,Math.min(.2,d*.5))} // small drift: a touch faster or slower, no jump
+    if(v.readyState>=2&&!v.seeking){if(Math.abs(d)>1&&now-this.seekT>3000){this.seekT=now;v.currentTime=Math.max(0,t)}else v.playbackRate=1+Math.max(-.2,Math.min(.2,d*.5))} // small drift: a touch faster or slower, no jump
     if(v.paused)this.play()},
   state(){return TPHONE?'':this.bad?'bad':this.ok?(this.want&&!this.on&&this.why?'draw:'+this.why:'ok'):'load'}};
 const later=(ms,fn)=>{const o={fn,at:performance.now()+ms,id:0,done:false};o.id=setTimeout(()=>{o.done=true;fn()},ms);pend.push(o);timers.push(o.id)};
@@ -734,7 +738,7 @@ function neoFit(){const e=ovr&&ovr.querySelector('.neoi');if(!e)return;const k=M
 function neo(h){ovr.innerHTML='<div class="neo"><div class="neoi">'+h+'</div></div>';neoFit();if(!neo.ro&&window.ResizeObserver){neo.ro=new ResizeObserver(neoFit);neo.ro.observe(root)}}
 function tripAsset(k){const m={A:'gt1rot',B:'bfprot'}[k];if(m){const e=svg.querySelector('#'+m);e.classList.add('off','alarm')}if(k==='C')svg.querySelector('#pl1').style.display='none';svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'))}
 function glow(k,c){const r=svg.querySelector('#rg-'+k);if(r){r.style.stroke=c;r.classList.add('on')}}
-window.Cine={n:SC.length,tour:()=>tour.state(),screen:()=>({px:Math.round(innerWidth*devicePixelRatio)+' × '+Math.round(innerHeight*devicePixelRatio),fps}),
+window.Cine={n:SC.length,tour:()=>tour.state(),note:()=>[tour.note&&'clip: '+tour.note,window.Film&&window.Film.lost?'graphics reset ×'+window.Film.lost:''].filter(Boolean).join(', '),screen:()=>({px:Math.round(innerWidth*devicePixelRatio)+' × '+Math.round(innerHeight*devicePixelRatio),fps}),
   preload(){if(TPHONE)return;tour.get().catch(()=>{});['neighborhood','control-room','plant'].forEach(k=>{new Image().src='opening/'+k+'.webp'})},
   _reset(){clearAll();base()},
   get _r(){return {root,ovr,setCam,camTo,lights,hud:setHud,chapter,caption,title,shake,sparks,tripAsset,glow,dawn:v=>svg.querySelector('#dawn').setAttribute('opacity',v),dim:v=>$h('cdim').classList.toggle('on',v)}},

@@ -34,7 +34,9 @@ function initGL(){
   prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw new Error('link');
   gl.useProgram(prog);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
   ['im','mp','sc','fo','D','z','t','a','lit','ex','al','sn','room','asp','ba'].forEach(k=>U[k]=gl.getUniformLocation(prog,k));gl.uniform1i(U.im,0);gl.uniform1i(U.mp,1);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  cv.addEventListener('webglcontextlost',e=>{e.preventDefault();dead=true;paint()});
+  // lost: the graphics card was reset (a TV connected, a change of mode). The drawing stands in while the images are loaded again
+  const mine=cv;mine.addEventListener('webglcontextlost',e=>{e.preventDefault();if(mine!==cv)return;dead=true;F.lost++;try{paint()}catch(x){}
+    if(F.lost<=3)setTimeout(()=>{try{KEYS.forEach(k=>{IMG[k].ok=IMG[k].bad=false});mine.remove();initGL();dead=false;KEYS.forEach(load)}catch(x){dead=true}},1200)});
 }
 function mk(){const c=document.createElement('canvas');c.id='film';wrap.prepend(c);return c}
 function tex(img){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]].forEach(x=>gl.texParameteri(gl.TEXTURE_2D,x[0],x[1]));return t}
@@ -105,7 +107,7 @@ function paint(){
 const wire=tw(0);
 const loop=()=>{if(!run)return;try{paint()}catch(e){dead=true;try{wrap.style.visibility='hidden';svg.style.visibility='visible'}catch(x){}}requestAnimationFrame(loop)};
 let mw=null;
-const F={order:KEYS.slice(),snows:false,
+const F={order:KEYS.slice(),snows:false,lost:0,
   init(r,s,clock){if(root||PHONE)return;root=r;svg=s;clk=clock||clk;
     const st=document.createElement('style');st.textContent=CSS;root.appendChild(st);
     wrap=document.createElement('div');wrap.id='filmw';wrap.style.visibility='hidden';wrap.innerHTML=screens();svg.after(wrap);

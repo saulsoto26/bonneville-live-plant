@@ -126,6 +126,181 @@ All equipment stays completely still and rigid. Keep every bolt, pipe and flange
 All surfaces dry. No people, no text, no logos, no smoke, no steam, no fire, no sparks, no leaks.
 ```
 
+## Closing film ("One job. Done right.")
+
+Five new still images replace the drawn 3D scenes of the job on BFP-1A. The plant at night, the pump and the control room reuse approved material. Titles, work order, permits, EAM and APM screens, RPN and Job readiness stay in code, so the images carry no readable text. The current 3D film stays as the backup and on phones. Movement is added afterwards, without credits; a video is decided shot by shot later.
+
+The job, as the film tells it: work order WO-B101, replace the thrust bearing at the outboard end of BFP-1A, 1 mechanic and 1 helper, 6 h, inside a night window from 22:00 to 06:00. The old bearing is a rolling bearing (outer race pitted), so the new one is too.
+
+| Image | Film scene | Attach as reference |
+|---|---|---|
+| D. Area secured | Permits, lock out, barricade | Pump, wide view |
+| E. Parts kitted | Storeroom | None |
+| F. Tools staged | Tools beside the pump | Pump, wide view |
+| G. The work | Start and execution | Pump, bearing end |
+| H. The city at dawn | "The city wakes up." | None |
+
+References: first and last frame of the approved BFP-1A video. Order: D first. If the pump is not the same machine in D, stop and correct the prompt before making F and G.
+
+### D · Area secured (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Use the attached image as the exact reference for the pump, motor, baseplate, pipes and hall. Keep the same machine: same shapes, same flanges, same bolts, same dark blue baseplate.
+Photorealistic industrial film still, 16:9, night, inside the same plant hall. The pump train is stopped and secured for maintenance, seen in the middle distance and slightly out of focus.
+In the sharp foreground, on the right third: the handwheel of one closed isolation valve on a pipe, held by a steel chain with one red safety padlock and one plain red blank tag. The chain passes through the handwheel and around the valve yoke, so the wheel cannot turn.
+Around the pump, a complete barrier: orange posts with white bands and black bases, joined by one continuous yellow and black striped tape at waist height, with clear walking space between the tape and the pump.
+Clean, dry concrete floor. Cool overhead industrial light, one warm amber accent on the padlock.
+Leave the left third calm and darker, for titles added later.
+No people, no text, no letters, no numbers, no logos, no screens, no smoke, no steam, no fire, no sparks, no leaks.
+```
+
+**Correction (D2).** In the first still the pump is right, but the chain only goes around the hub of the wheel, so the valve could still be opened; it also comes out of the bottom of the padlock, and the barrier is open on the left. A closed lockout cover is simpler to draw and correct. Attach the first still D:
+
+```
+Edit the attached image. Create one still image only. Do not generate a video.
+Keep the pump, motor, baseplate, pipes, hall, camera, focus and lighting exactly as they are. Change only these three things:
+1. Remove the chain, the padlock and the tag completely, including the piece of chain hanging below. In their place, enclose the whole handwheel in one closed round red plastic valve lockout cover: two matching half shells, joined by a hinge, that hide the full wheel, its spokes and its rim, with only the valve stem passing through the back toward the valve. The two halves are held shut by one red safety padlock through the hasp at the lower edge. One plain blank red tag hangs from the padlock shackle.
+2. Complete the barrier on the left: from the first orange post on the left, the same yellow and black striped tape continues backward to one more orange post behind the pump, at the same height, so the left side is closed.
+3. Soft, even amber light on the cover and the padlock. No bright spark, flare or star.
+No people, no text, no letters, no numbers, no logos.
+```
+
+Check: no part of the wheel can be reached · one padlock with one shackle, really through the hasp · no chain left · left side of the barrier closed · the pump has not changed.
+
+First still D: same pump as the reference · the lock is on the isolation valve, not on the pump casing · the chain really blocks the wheel · tape continuous from post to post, not crossing the pump · tag blank.
+
+### E · Parts kitted (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Photorealistic industrial film still, 16:9, inside the clean spare parts storeroom of a power plant at night. A steel counter in the foreground with one open orange parts box, lined with dark foam.
+Inside the box, neatly separated: one new large angular contact ball bearing, about 25 centimeters across, bright clean steel, with an outer ring, an inner ring, one row of evenly spaced balls and a brass cage; one new shaft oil seal; two new O-rings; and one folded lint-free cloth. The bearing is the hero of the image, lying flat and complete.
+Behind the counter, tidy steel shelves with plain closed boxes, out of focus, and a steel mesh partition.
+Cool overhead light, one warm amber lamp on the bearing. Shallow depth of field. Everything clean, dry and organized.
+Leave the right third calm and darker, for a screen added later.
+No people, no hands, no text, no labels, no barcodes, no numbers, no logos, no screens.
+```
+
+Check: one bearing, round, with even balls and two complete rings · not a gear or a roller chain · new, no rust · boxes without labels.
+
+### F · Tools staged (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Use the attached image as the exact reference for the pump, motor, baseplate, pipes and hall. Keep the same machine: same shapes, same flanges, same bolts, same dark blue baseplate.
+Photorealistic industrial film still, 16:9, night, inside the same plant hall. The pump is stopped, closed and complete. Beside its bearing end, on the free floor in the foreground, stands one red steel tool cart with four wheels and closed drawers.
+On top of the cart, laid out in order on a dark mat: three combination wrenches from large to small, one long torque wrench, one three-jaw bearing puller and one dial indicator on a magnetic stand. On the lower shelf, one closed orange parts box.
+Nothing touches the pump. No loose tools on the floor or on the baseplate. Clean, dry concrete floor.
+Cool overhead industrial light, one warm amber accent on the tools. The cart is sharp, the pump slightly out of focus behind it.
+Leave the left third calm and darker, for titles added later.
+No people, no text, no numbers, no readable dial, no logos, no screens, no smoke, no steam, no fire, no sparks, no leaks.
+```
+
+Check: same pump as the reference · pump still closed · tools whole and recognizable, not merged · four wheels on the floor · no numbers on the dial.
+
+### G · The work (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Use the attached image as the exact reference for the bearing end of the pump and the hall. Keep the same machine, pipes and dark blue baseplate.
+Photorealistic industrial film still, 16:9, night, inside the same plant hall. The pump is stopped for maintenance and the round end cover of the bearing housing has been removed, showing one stationary steel shaft end, centered in the open round housing.
+One mechanic kneels beside the pump, seen from behind over the shoulder, face not visible: yellow hard hat, safety glasses strap, ear protection, orange high-visibility jacket with plain reflective bands, dark work trousers, cut-resistant gloves. With both hands the mechanic guides one new bright steel ball bearing straight onto the end of the shaft. The bearing is concentric with the shaft and its size matches the housing.
+The removed round cover and its bolts lie in order on a clean dark mat on the floor. The small oil lines next to the housing are disconnected and closed with plain caps.
+All surfaces clean and dry. Calm, precise, controlled mood. Cool overhead industrial light, one warm amber work lamp on the hands and the bearing.
+Exactly one person, two hands, five fingers on each glove. No face, no text, no numbers, no logos, no screens, no smoke, no steam, no fire, no sparks, no leaks.
+```
+
+Check: one person, face not visible · two correct hands, away from any pinch point between bearing and housing · bearing in line with the shaft · open end is the free end of the pump, not the coupling side · hard hat, glasses, ear protection and gloves on.
+
+### H · The city at dawn (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Photorealistic cinematic film still, 16:9, a wide, high view over the Salt Lake Valley in Utah at dawn in winter, looking east. A broad flat valley of low houses and tree-lined streets in a regular grid, light snow on the roofs, a small group of mid-rise downtown buildings on the left, and the long snow-covered Wasatch mountain range across the whole background.
+The sun is just about to rise behind the mountains: a warm gold line of light along the ridge, soft pink and blue sky above, the valley still in cool blue shade.
+Thousands of warm lights on in homes and streets, in every neighborhood, without dark areas. A few cars with headlights on one long straight avenue. Calm, ordinary, peaceful morning.
+Leave the upper third as clear sky, for a title added later.
+No people in close view, no recognizable landmark in the foreground, no power plant, no smoke, no fog covering the city, no text, no signs, no numbers, no logos.
+```
+
+Check: lights on everywhere, no dark district · sunrise behind the mountains, not in front of them · streets form a believable grid · calm sky for the title.
+
+### Technician's record (two more still images)
+
+The technician's screens (my work, start, photo, comment, closing codes, completed) are drawn by code in the style of a field work app, with the data of WO-B101 and labeled as simulated. Runway never makes a screen with text. It makes two images: the photo the technician takes, and the hands that hold the tablet. The code places the live screens on the tablet and the photo inside the camera screen.
+
+| Image | Film scene | Attach as reference |
+|---|---|---|
+| I. The old bearing | Photo taken by the technician | None |
+| J. Tablet at the pump | Photo, comment, closing codes, completed | Pump, bearing end |
+
+### I · The old bearing (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Photorealistic close-up photo, 4:3, as if taken by a mechanic with a work tablet at the job, at night. On a clean dark rubber mat lies one used outer ring of a large ball bearing, about 25 centimeters across, separated from its balls and inner ring. The ring is tilted toward the camera so the curved inner raceway is clearly visible.
+On the raceway, in the lower center of the image, one localized area of fatigue pitting: a cluster of small irregular craters with rough edges in the polished running track, about the length of a thumb. The rest of the raceway is smooth, with a dull wear band and a thin film of dark, dirty oil.
+Beside the ring, slightly out of focus, a few used steel balls and one folded cloth with dark oil stains.
+Direct white flashlight from above, so the pits cast small shadows. Sharp focus on the damaged area. Realistic, honest maintenance photo.
+The ring is complete and round, not cracked or broken in two. No red rust, no fire marks, no hands, no people, no text, no numbers, no logos.
+```
+
+Check: the pits are on the inner raceway of the outer ring, where the balls run · one localized area, not the whole ring · ring complete · no rust.
+
+### J · Tablet at the pump (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Use the attached image as the exact reference for the pump, pipes and hall in the background. Keep the same machine and light.
+Photorealistic industrial film still, 16:9, night. Over-the-shoulder view of one mechanic standing in front of the closed pump, holding one rugged black work tablet in portrait position with both hands. The tablet is large in the frame, on the right half of the image, sharp, facing the camera almost straight on, with all four corners of the screen visible.
+The screen has a 3:4 shape and is completely blank: one flat, even, light gray surface, lit from inside, with no icons, no reflections and no gradient. It gives a soft light on the gloves.
+The mechanic wears cut-resistant gloves and an orange high-visibility jacket with plain reflective bands. The hands hold the tablet only by its left and right edges; no finger or thumb covers the screen.
+The pump behind is closed, complete and slightly out of focus. Cool overhead industrial light, one warm amber accent on the pump. Leave the left third calm and darker, for titles added later.
+Exactly two hands, five fingers on each glove. No face, no text, no icons, no numbers, no logos, no smoke, no steam, no fire, no sparks, no leaks.
+```
+
+Check: four corners of the screen visible and straight · nothing over the screen · screen empty · two correct hands · pump closed, bearing end cover in place.
+
+### Storeroom issue (two more still images)
+
+The part was confirmed and reserved before the job, so it is ready when the technician arrives. The technician follows the Issue Transaction of Digital Work: work order, scan the part, scan the bin, quantity, save. The EAM issues 1 EA to WO-B101, stock in bin A-14-03 goes from 2 to 1 and the part is charged to the work order. The screens, the codes on the labels and the red scan line are drawn by code. Order in the film: K, L, then E (the box open, part issued).
+
+| Image | Film scene | Attach as reference |
+|---|---|---|
+| K. The part is ready | Technician and storekeeper at the bin | E (parts kitted) |
+| L. Scan at the bin | Scan the part, scan the bin, issue | E (parts kitted) |
+
+### K · The part is ready (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Use the attached image as the exact reference for the storeroom, its steel shelves, mesh partition and light, and for the orange parts box. Keep the same box: same shape, same orange, same black handle.
+Photorealistic industrial film still, 16:9, night, inside the same storeroom. Two people stand at a tidy steel shelf, seen at chest height. The frame ends just above their shoulders, so no face is visible.
+On the left, a storekeeper in a plain navy blue work shirt, one hand resting on the orange parts box, which is closed and waiting alone in its own open shelf space at waist height. The other hand makes a calm, open gesture toward the box.
+On the right, seen from behind, a mechanic in an orange high-visibility jacket with plain reflective bands, holding one small rugged black handheld computer at the side, its screen turned away from the camera.
+On the shelf edge right under the box, one plain blank white label. The other shelf spaces hold plain closed boxes, in order.
+Cool overhead light, one warm amber lamp on the orange box, which is the center of attention. Calm, prepared, friendly mood.
+Exactly two people, two hands each, five fingers on each hand. No faces, no text, no barcodes, no numbers, no logos, no readable screens.
+```
+
+Check: same orange box as E, closed · no faces · two correct people and hands · one blank label under the box.
+
+### L · Scan at the bin (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Use the attached image as the exact reference for the storeroom, its steel shelves and light, and for the orange parts box. Keep the same box: same shape, same orange, same black handle.
+Photorealistic industrial film still, 16:9, night, inside the same storeroom. Close view of one open shelf space with the orange parts box, closed, seen from the front, in the left half of the image.
+Two plain blank white rectangular labels, flat, clean and facing the camera: one on the steel shelf edge right under the box, and one on the front of the box. Both are fully visible.
+On the right, in the sharp foreground, one gloved hand of a mechanic with an orange high-visibility sleeve holds one rugged black handheld computer in portrait position. Its screen faces the camera almost straight on, with all four corners visible. The top edge of the device points toward the labels.
+The screen has a tall 9:16 shape and is completely blank: one flat, even, light gray surface, lit from inside, with no icons, no reflections and no gradient. The hand holds the device by its sides and back; no finger or thumb covers the screen.
+Cool overhead light, one warm amber lamp on the orange box. Box, labels and device are all in focus; the shelves behind are soft.
+Exactly one hand, five fingers. No face, no laser beam, no text, no barcodes, no icons, no numbers, no logos.
+```
+
+Check: two blank labels, flat and complete · four corners of the screen visible and straight · nothing over the screen · same orange box, closed.
+
 ## Video prompt for all shots
 
 Replace TARGET: shot 2 "the combustor lit in amber", shot 3 "the pipe bends lit in amber", shot 4 "the oil-sampling valve lit in amber".

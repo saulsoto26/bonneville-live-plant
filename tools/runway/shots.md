@@ -264,12 +264,12 @@ Check: four corners of the screen visible and straight · nothing over the scree
 
 ### Storeroom issue (two more still images)
 
-The part was confirmed and reserved before the job, so it is ready when the technician arrives. The technician scans the bin and then the part; the EAM issues 1 EA to WO-B101, stock in bin A-14-03 goes from 2 to 1 and the part is charged to the work order. The screens, the codes on the labels and the red scan line are drawn by code. Order in the film: K, L, then E (the box open, part issued).
+The part was confirmed and reserved before the job, so it is ready when the technician arrives. The technician follows the Issue Transaction of Digital Work: work order, scan the part, scan the bin, quantity, save. The EAM issues 1 EA to WO-B101, stock in bin A-14-03 goes from 2 to 1 and the part is charged to the work order. The screens, the codes on the labels and the red scan line are drawn by code. Order in the film: K, L, then E (the box open, part issued).
 
 | Image | Film scene | Attach as reference |
 |---|---|---|
 | K. The part is ready | Technician and storekeeper at the bin | E (parts kitted) |
-| L. Scan at the bin | Scan the bin, scan the part, issue | E (parts kitted) |
+| L. Scan at the bin | Scan the part, scan the bin, issue | E (parts kitted) |
 
 ### K · The part is ready (still image only)
 

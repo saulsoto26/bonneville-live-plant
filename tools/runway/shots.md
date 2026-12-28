@@ -226,6 +226,42 @@ No people in close view, no recognizable landmark in the foreground, no power pl
 
 Check: lights on everywhere, no dark district · sunrise behind the mountains, not in front of them · streets form a believable grid · calm sky for the title.
 
+### Technician's record (two more still images)
+
+The technician's screens (my work, start, photo, comment, closing codes, completed) are drawn by code in the style of a field work app, with the data of WO-B101 and labeled as simulated. Runway never makes a screen with text. It makes two images: the photo the technician takes, and the hands that hold the tablet. The code places the live screens on the tablet and the photo inside the camera screen.
+
+| Image | Film scene | Attach as reference |
+|---|---|---|
+| I. The old bearing | Photo taken by the technician | None |
+| J. Tablet at the pump | Photo, comment, closing codes, completed | Pump, bearing end |
+
+### I · The old bearing (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Photorealistic close-up photo, 4:3, as if taken by a mechanic with a work tablet at the job, at night. On a clean dark rubber mat lies one used outer ring of a large ball bearing, about 25 centimeters across, separated from its balls and inner ring. The ring is tilted toward the camera so the curved inner raceway is clearly visible.
+On the raceway, in the lower center of the image, one localized area of fatigue pitting: a cluster of small irregular craters with rough edges in the polished running track, about the length of a thumb. The rest of the raceway is smooth, with a dull wear band and a thin film of dark, dirty oil.
+Beside the ring, slightly out of focus, a few used steel balls and one folded cloth with dark oil stains.
+Direct white flashlight from above, so the pits cast small shadows. Sharp focus on the damaged area. Realistic, honest maintenance photo.
+The ring is complete and round, not cracked or broken in two. No red rust, no fire marks, no hands, no people, no text, no numbers, no logos.
+```
+
+Check: the pits are on the inner raceway of the outer ring, where the balls run · one localized area, not the whole ring · ring complete · no rust.
+
+### J · Tablet at the pump (still image only)
+
+```
+Create one still image only. Do not generate a video.
+Use the attached image as the exact reference for the pump, pipes and hall in the background. Keep the same machine and light.
+Photorealistic industrial film still, 16:9, night. Over-the-shoulder view of one mechanic standing in front of the closed pump, holding one rugged black work tablet in portrait position with both hands. The tablet is large in the frame, on the right half of the image, sharp, facing the camera almost straight on, with all four corners of the screen visible.
+The screen has a 3:4 shape and is completely blank: one flat, even, light gray surface, lit from inside, with no icons, no reflections and no gradient. It gives a soft light on the gloves.
+The mechanic wears cut-resistant gloves and an orange high-visibility jacket with plain reflective bands. The hands hold the tablet only by its left and right edges; no finger or thumb covers the screen.
+The pump behind is closed, complete and slightly out of focus. Cool overhead industrial light, one warm amber accent on the pump. Leave the left third calm and darker, for titles added later.
+Exactly two hands, five fingers on each glove. No face, no text, no icons, no numbers, no logos, no smoke, no steam, no fire, no sparks, no leaks.
+```
+
+Check: four corners of the screen visible and straight · nothing over the screen · screen empty · two correct hands · pump closed, bearing end cover in place.
+
 ## Video prompt for all shots
 
 Replace TARGET: shot 2 "the combustor lit in amber", shot 3 "the pipe bends lit in amber", shot 4 "the oil-sampling valve lit in amber".

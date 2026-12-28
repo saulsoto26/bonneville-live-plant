@@ -497,6 +497,15 @@ body>#calmp{position:fixed;padding:0 28px;gap:10px}body>#calmp span,body>#calmp 
 .bt-m{animation:btml 2.8s ease-in infinite}@keyframes btml{0%{transform:translate(0,0) scale(.4);opacity:0}20%{opacity:1}100%{transform:translate(62px,-62px) scale(1);opacity:0}}.bt-m{transform-origin:150px 104px}
 .bt-d{animation:btsp 3.6s ease-in-out infinite}@keyframes btsp{0%,48%{opacity:1}54%,94%{opacity:.12}100%{opacity:1}}
 .bt-p{display:flex;align-items:center;justify-content:space-between;gap:10px}
+/* crew up on the player screens: the characters wait at Human Resources until someone picks them */
+.hq{padding:12px;text-align:center}.hq svg{display:block;width:100%;max-height:62vh}.hq h3{margin:10px 0 2px;font-size:21px}.hq p{margin:0;font-size:15px;min-height:23px}.hq p b{color:var(--ink)}
+.hq-b{animation:hqb 1.7s ease-in-out infinite}@keyframes hqb{50%{transform:translateY(-2.5px)}}
+.hq-j{animation:hqj .7s ease-in-out infinite}@keyframes hqj{50%{transform:translateY(-8px)}}
+.hq-s{animation:btin .3s ease-out both}
+.hq-o{animation:hqo 2.4s ease-in-out both}@keyframes hqo{0%,40%{transform:none;opacity:1}12%{transform:translateY(-12px)}24%{transform:none}92%{opacity:1}100%{transform:translateX(var(--x));opacity:0}}
+.hq-i{animation:hqi 1.7s ease-out 2.2s both}@keyframes hqi{0%{transform:translateX(var(--x));opacity:0}15%{opacity:1}100%{transform:none;opacity:1}}
+.hq-k .bt-f{animation:btfo .34s ease-in-out infinite alternate;transform-box:view-box;transform-origin:120px 146px}.hq-k .bt-f+.bt-f{animation-direction:alternate-reverse}
+.hq-l{animation:hql 1.6s steps(1) infinite}@keyframes hql{50%{opacity:.25}}
 @media(max-width:350px){#play{zoom:.88}}
 @media(min-width:700px){#play{max-width:780px;zoom:1.12}}
 @media(min-width:960px){#play{max-width:1240px;zoom:1.05}#play .wz{max-width:780px;margin:0 auto}
@@ -686,8 +695,8 @@ body.th-funny input,body.th-funny select{background:rgba(20,8,50,.7)}
 
 <script src="qrcode.min.js"></script>
 <script>window.QRCode||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>')</script>
-<script src="film.js?v=b118"></script>
-<script src="cinema.js?v=b118"></script>
+<script src="film.js?v=b119"></script>
+<script src="cinema.js?v=b119"></script>
 <script>
 {
 /* ======================= GAME DATA ======================= */
@@ -795,7 +804,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b118';
+const BUILD='b119';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -2557,7 +2566,7 @@ function applyTheme(){document.body.classList.toggle('th-light',view==='play'&&T
 const BT=[['🙆','Stretch','Stand up and roll your shoulders.'],['💧','Get some water','Fill your glass. The next rounds are long.'],['🚻','Restroom','Go now. Round 3 starts on time.'],['☕','Grab a coffee','You earned it.'],['📞','Make a quick call','Say hello. Keep it short.'],['✉️','Check your email','Answer the urgent one. The rest can wait.'],['💬','Talk with your crew','']];
 const btMsg=()=>{const l=((S.work[me.crew]||{}).chat||[]).filter(m=>m.f!==PID&&!m.g&&(!m.to||m.to===PID)).pop();return l?l.f+':'+l.n:''};
 let btM='',btOff=false,btK='',btI=0,btT=0,btBuzz=false;
-function btFig(role,cc,arms,o={}){const h=ROLES[role].hat,sk='#E9C9A8',x=o.x||0,leg=o.walk?'<g class="bt-f"><path d="M120 146V186"/></g><g class="bt-f"><path d="M120 146V186"/></g>':'<path d="M112 146L108 188M128 146L132 188"/>';
+function btFig(role,cc,arms,o={}){const h=ROLES[role].hat,sk='#E9C9A8',x=o.x||0,leg=o.legs?`<path d="${o.legs}"/>`:o.walk?'<g class="bt-f"><path d="M120 146V186"/></g><g class="bt-f"><path d="M120 146V186"/></g>':'<path d="M112 146L108 188M128 146L132 188"/>';
   return `<g transform="translate(${x} ${o.y||0})${o.k?` scale(${o.k})`:''}"><g fill="none" stroke="#3E4C57" stroke-width="13" stroke-linecap="round">${leg}</g><g class="${o.c||''}"><g fill="none" stroke="${cc}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">${arms}</g><rect x="99" y="86" width="42" height="64" rx="13" fill="${cc}"/><rect x="116" y="86" width="8" height="64" fill="#F5F3EF" opacity=".5"/>${o.over||''}<circle cx="120" cy="64" r="17" fill="${sk}"/><circle cx="114" cy="66" r="1.9" fill="#3a2a20"/><circle cx="126" cy="66" r="1.9" fill="#3a2a20"/><path d="M114 73q6 5 12 0" fill="none" stroke="#3a2a20" stroke-width="1.8" stroke-linecap="round"/><path d="M98 59a22 20 0 0 1 44 0z" fill="${h}"/><rect x="93" y="56" width="54" height="6.500" rx="3.200" fill="${h}"/></g></g>`}
 function btArt(i,role,cc){
   const hand=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#E9C9A8" stroke="none"/>`,floor='<ellipse cx="120" cy="193" rx="92" ry="7" fill="currentColor" opacity=".12"/>',L='M105 96L90 122L96 142',ink='#8FA9BD';let b='';
@@ -2594,6 +2603,45 @@ function btTick(){
   if(Date.now()-btT>5200&&btArg)btIdea((btI+1)%BT.length,...btArg)}
 setInterval(()=>{try{btTick()}catch(e){console.error(e)}},500);
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bt],[data-btoff]');if(!b)return;if(b.dataset.btoff!==undefined){btOff=b.dataset.btoff==='1';if(!btOff)localPh=null;btK='';renderPlay();scrollTo(0,0);return}btIdea(+b.dataset.bt,...btArg);btT=Date.now()+6000});
+/* ---------- crew up: who is still waiting to be picked. Above, Human Resources; below, the area the crew will run ---------- */
+const HQL={re:['Pick me!','I speak fluent risk.','Vibration is my music.'],te:['My tools are ready.','Is it my turn?','I know that noise.'],op:['I see it first.','Pick me, I’m on shift.','Anyone there?'],pl:['I have a plan.','85% ready. Almost.','Hello? Clipboard here.'],su:['Who’s on my crew?','I can start Monday.','I brought a schedule.']};
+const HQN={re:'Reliability',te:'Technician',op:'Operator',pl:'Planner',su:'Supervisor'},HQT=4100,hq0=Date.now();
+let hqW='',hqH={},hqL=null,hqK='';
+const hqOn=()=>view==='play'&&synced()&&!localPh&&(PH[S.phase][0]==='lobby'&&!S.hold||S.hold==='arrive');
+const hqWho=k=>Object.entries(S.players).filter(([,q])=>q.c===me.crew&&q.r===k&&!q.aw).sort(([a],[b])=>(b===PID)-(a===PID));
+const hqAuto=k=>!!((S.work[me.crew]||{}).ap&&S.work[me.crew].ap[k])||isBot(me.crew,k);
+function hqSync(){const w=S.ep+'|'+me.crew,t=Date.now(),first=w!==hqW;if(first){hqW=w;hqH={};hqL=null}
+  RK.forEach(k=>{const q=hqWho(k),mine=q.length&&q[0][0]===PID,in_=q.length||hqAuto(k);
+    if(!in_)delete hqH[k];else if(hqH[k]==null){hqH[k]=first&&!mine?0:t;if(!first&&!mine&&q.length)hqL={k,t}}})}
+const hqKey=()=>{const t=Date.now();return Math.floor((t-hq0)/3400)+'|'+RK.map(k=>hqH[k]==null?'-':t-hqH[k]<2400?'o':t-hqH[k]<HQT?'m':'h').join('')+'|'+(hqL&&t-hqL.t<6000?hqL.k:'')};
+function hqArt(){
+  const a=AS[me.crew],t=Date.now(),cc=a.cc,K=.46,out=[],hand=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="#E9C9A8" stroke="none"/>`,lag=o=>`animation-delay:-${((t-hq0)/1000+o).toFixed(2)}s`;
+  const wait=RK.filter(k=>hqH[k]==null),done=!wait.length,n=Math.floor((t-hq0)/3400),sp=wait.length&&!RK.some(k=>hqH[k]!=null&&t-hqH[k]<2400)?wait[n%wait.length]:'',X=i=>112+i*45,Y=i=>38+i*71;
+  const at=(x,y,g)=>`<g transform="translate(${x} ${y})">${g}</g>`,fig=(k,arms,o)=>btFig(k,cc,arms,Object.assign({x:-120*K,y:-188*K,k:K},o));
+  const down=`<path d="M105 96L92 122L97 142M135 96L148 122L143 142"/>${hand(97,144)}${hand(143,144)}`,lap=`<path d="M105 98L94 122L110 134M135 98L146 122L130 134"/>`,up=`<path d="M105 98L94 122L110 134M135 96L152 66L146 34"/>${hand(146,30)}`,cheer=`<path d="M105 96L88 64L94 34M135 96L152 64L146 34"/>${hand(94,30)}${hand(146,30)}`;
+  const prop={re:'<rect x="104" y="112" width="32" height="24" rx="3" fill="#1d252c" stroke="#8FA9BD" stroke-width="2"/><path d="M108 126l6-6 5 5 5-9 7 8" fill="none" stroke="#5E9E78" stroke-width="2.500"/>',te:'<rect x="100" y="118" width="40" height="20" rx="3" fill="#C8322C"/><path d="M112 118v-6h16v6" fill="none" stroke="#8FA9BD" stroke-width="3"/><rect x="117" y="124" width="6" height="5" fill="#F5F3EF"/>',op:'<rect x="112" y="108" width="15" height="28" rx="3" fill="#1d252c" stroke="#8FA9BD" stroke-width="2"/><path d="M116 108v-13" stroke="#8FA9BD" stroke-width="3"/><circle cx="119.500" cy="117" r="3" fill="#5E9E78"/>',pl:'<rect x="105" y="104" width="30" height="34" rx="3" fill="#D9A23B"/><rect x="109" y="110" width="22" height="25" fill="#F5F3EF"/><path d="M112 116h16M112 122h16M112 128h10" stroke="#3E4C57" stroke-width="2"/>',su:'<rect x="102" y="110" width="36" height="27" rx="3" fill="#F5F3EF" stroke="#8FA9BD" stroke-width="2"/><path d="M102 118h36M114 110v27M126 110v27M102 127h36" stroke="#8FA9BD" stroke-width="1.500"/><rect x="115" y="119" width="10" height="7" fill="#C8322C"/>'};
+  let b='';
+  RK.forEach((k,i)=>{ // chairs, and who sits on them
+    b+=at(X(i),140,`<rect x="-15" y="-46" width="30" height="30" rx="5" fill="#5b6c79"/><path d="M-13 -14V0M13 -14V0" stroke="#5b6c79" stroke-width="3"/><rect x="-17" y="-18" width="34" height="6" rx="3" fill="#6d8090"/>`);
+    if(hqH[k]==null)b+=at(X(i),140,`<g class="hq-b" style="${lag(i*.37)}">${fig(k,k===sp?up:lap,{y:-170*K,legs:'M111 146V170M129 146V170',over:k===sp?'':prop[k]+hand(108,136)+hand(132,136)})}</g>`);
+    else{const e=(t-hqH[k])/1000;if(e<2.4)out.push(at(X(i),140,`<g class="hq-o hq-k" style="--x:${338-X(i)}px;animation-delay:-${e.toFixed(2)}s">${fig(k,cheer,{walk:1})}<g transform="translate(0 -84) rotate(-7)"><rect x="-27" y="-10" width="54" height="19" rx="4" fill="#2F8F5B" stroke="#fff" stroke-width="1.500"/><text y="4" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">HIRED</text></g></g>`))}
+  });
+  b+=out.join('');
+  if(sp){const x=X(RK.indexOf(sp)),L=HQL[sp][Math.floor(n/wait.length)%3],w=L.length*6.3+18,l=Math.max(84,Math.min(352-w,x-w/2));b+=`<g class="hq-s" style="animation-delay:-${((t-hq0)%3400/1000).toFixed(2)}s"><path d="M${x-5} 58l5 8l5-8z" fill="#F5F3EF"/><rect x="${l}" y="37" width="${w}" height="22" rx="8" fill="#F5F3EF"/><text x="${l+w/2}" y="52" text-anchor="middle" font-size="12" font-weight="600" fill="#141414">${L}</text></g>`}
+  const hr=`<path d="M0 12q0-12 12-12h336q12 0 12 12v142H0z" fill="#33404a"/><path d="M0 140h360v14H0z" fill="#26303a"/><rect x="10" y="9" width="126" height="20" rx="4" fill="#F5F3EF"/><text x="73" y="23" text-anchor="middle" font-size="11.500" font-weight="700" fill="#141414">HUMAN RESOURCES</text><rect x="322" y="70" width="32" height="70" rx="2" fill="#0f1418"/><path d="M322 70h32v70h-32z" fill="none" stroke="#8A6A42" stroke-width="4"/>
+   ${done?'<g class="hq-s"><rect x="138" y="58" width="150" height="26" rx="5" fill="#2F8F5B"/><text x="213" y="75" text-anchor="middle" font-size="12.500" font-weight="700" fill="#fff">ALL POSITIONS FILLED</text></g>':''}
+   <g transform="translate(44 118)"><g class="hq-b" style="${lag(.6)}"><rect x="-13" y="-22" width="26" height="34" rx="8" fill="#7A5C8E"/><path d="M-4 -22l4 8l4-8z" fill="#fff"/><circle cy="-33" r="9" fill="#C99B77"/><path d="M-10 -31q-2-14 10-14t10 14q-3-8-10-8t-10 8z" fill="#3a2a20"/><circle cx="-3" cy="-32" r="1.100" fill="#2a1c14"/><circle cx="3" cy="-32" r="1.100" fill="#2a1c14"/><path d="M-3 -28q3 2.500 6 0" fill="none" stroke="#2a1c14" stroke-width="1.100" stroke-linecap="round"/></g></g>
+   <rect x="8" y="110" width="74" height="8" rx="2" fill="#A67C4E"/><path d="M12 118h66v22H12z" fill="#8A6A42"/><rect x="51" y="95" width="24" height="15" rx="2" fill="#1d252c" stroke="#8FA9BD"/><rect x="14" y="104" width="22" height="3" fill="#F5F3EF"/><rect x="15" y="101" width="22" height="3" fill="#D9D9DB"/>`;
+  let c=`<rect y="164" width="360" height="176" rx="12" fill="#22303a"/><path d="M0 306h360v22q0 12-12 12H12q-12 0-12-12z" fill="#18222a"/><path d="M0 190H120M240 190H360M0 200H104M256 200H360" stroke="#3E4C57" stroke-width="5"/><svg x="132" y="170" width="96" height="66" viewBox="0 0 64 48" fill="none" stroke="${cc}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round">${ASSET_ICON[me.crew].replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><rect x="10" y="172" width="${a.tag.length*7+66}" height="19" rx="4" fill="${cc}"/><text x="${10+(a.tag.length*7+66)/2}" y="185.500" text-anchor="middle" font-size="11.500" font-weight="700" fill="#141414">${esc(a.tag)} · Crew ${me.crew}</text>${[0,1,2].map(q=>`<circle class="hq-l" style="${lag(q*.5)}" cx="${316+q*13}" cy="181" r="4" fill="${['#5E9E78','#D9A23B','#5E9E78'][q]}"/>`).join('')}`;
+  RK.forEach((k,i)=>{const q=hqWho(k),mine=q.length&&q[0][0]===PID,e=hqH[k]==null?0:(t-hqH[k])/1000,mv=hqH[k]!=null&&e<3.9;let nm=mine?'You':q.length?String(q[0][1].n||'No name'):hqH[k]!=null?'Auto-play':'Open seat';if(nm.length>9)nm=nm.slice(0,8)+'…';if(q.length>1)nm+=' +'+(q.length-1);
+    c+=at(Y(i),310,(hqH[k]==null?`<g fill="none" stroke="#8FA9BD" stroke-width="1.600" stroke-dasharray="4 4" opacity=".7"><circle cy="-57" r="9"/><rect x="-11" y="-46" width="22" height="30" rx="6"/><path d="M-5 -16V-2M5 -16V-2"/></g><text y="-26" text-anchor="middle" font-size="15" font-weight="700" fill="#8FA9BD">?</text>`:`<g class="${mv?'hq-i hq-k':''}" style="${mv?`--x:${372-Y(i)}px;animation-delay:${(2.2-e).toFixed(2)}s`:''}"><g class="${mv?'':done?'hq-j':'hq-b'}" style="${lag(i*.29)}">${fig(k,done&&!mv?cheer:down,mv?{walk:1}:{})}</g></g>`)
+      +`<text y="13" text-anchor="middle" font-size="12.500" font-weight="700" fill="${mine?'#FFD27A':hqH[k]==null?'#8FA9BD':'#fff'}">${esc(nm)}</text><text y="25" text-anchor="middle" font-size="10" fill="#B9C6D0">${HQN[k]}</text>`)});
+  return `<svg viewBox="0 0 360 340" role="img" aria-label="${wait.length?'Waiting at Human Resources: '+wait.map(k=>ROLES[k].n).join(', '):'The whole crew is at '+esc(a.tag)}" font-family="Poppins,sans-serif">${hr}${b}${c}</svg>`}
+function hqHTML(){hqSync();hqK=hqKey();
+  const w=RK.filter(k=>hqH[k]==null),nw=hqL&&Date.now()-hqL.t<6000&&hqWho(hqL.k)[0];
+  return hqArt()+`<h3>${w.length?`Waiting for ${w.length} teammate${w.length>1?'s':''}`:'Your crew is complete'}</h3><p>${nw?`<b>${esc(nw[1].n||'Someone')}</b> is your new ${hqL.k==='re'?ROLES.re.n:HQN[hqL.k]}!`:w.length?'They are ready. Who picks them?':S.hold==='arrive'?'The opening story starts soon.':'Round 1 starts soon.'}</p>`}
+const hqCard=()=>`<div class="card hq" id="hqs">${hqHTML()}</div>`;
+setInterval(()=>{try{const e=$('hqs');if(!e||!hqOn()||document.hidden)return;hqSync();if(hqKey()!==hqK)e.innerHTML=hqHTML()}catch(x){console.error(x)}},300);
 function renderPlay(){
   applyTheme();
   const P=$('play');P.classList.remove('hide');
@@ -2645,7 +2693,7 @@ function renderPlay(){
   const role=asg&&asg.c===me.crew?asg.r:me.role;
   const bump=asg&&asg.r==='ad'&&me.role!=='ad';
   const ph=localPh||PH[S.phase][0];
-  if(ph==='intro'&&live){P.innerHTML=head+offB()+`<div class="card" style="text-align:center;padding:30px 16px"><span class="phase">Opening</span><h1 style="font-size:32px;margin-top:12px">${PLANT}</h1><p>750 MW · demand 742 MW this week.<br>Eyes on the big screen.</p></div>`+crewPanel(0,myW(),'intro')+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p>`;return}
+  if(ph==='intro'&&live){P.innerHTML=head+offB()+(hqOn()?`<span class="phase">Arrival</span>`+hqCard():`<div class="card" style="text-align:center;padding:30px 16px"><span class="phase">Opening</span><h1 style="font-size:32px;margin-top:12px">${PLANT}</h1><p>750 MW · demand 742 MW this week.<br>Eyes on the big screen.</p></div>`)+crewPanel(0,myW(),'intro')+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p>`;return}
   if(btOn()&&($('btidea')||!btBusy())){btRender(P,head,role);return}
   let tabs='';
   if(!live)tabs=`<div class="tabs">${PH.map(p=>`<button data-ph="${p[0]}" class="${p[0]===ph?'on':''}">${p[1]}</button>`).join('')}</div><p class="note">Not connected to the big screen: follow the facilitator and pick the round here. Show your result to the facilitator.</p>`;
@@ -2654,7 +2702,7 @@ function renderPlay(){
   const wsN=workspace(me.crew,role,ph,wN);gestureTick(S.work[me.crew]||{},ph,role);
   const late=live&&localPh&&localPh!==PH[S.phase][0]?`<div class="card" style="border:2px solid var(--amb)"><b style="color:var(--ink)">You are completing an earlier round: ${PH.find(p=>p[0]===ph)[1]}</b><p class="note" style="margin:4px 0 8px">The facilitator is on “${PH[S.phase][1]}”.</p><button class="btn" data-ph="">Back to the current round</button></div>`:'';
   const subN=!stN.T?'':stN.s==='done'?`<div class="card subm ok"><div><b>Submitted ✓</b><span>Your crew can see your answers.</span></div><button class="btn g" data-a="done" data-k="${ph}" data-v="0">Edit my answers</button></div>`:`<div class="card subm"><div><b>${stN.n[0]} of ${stN.n[1]} done</b><span>${stN.s==='wait'?'Waiting for your crewmate first.':stN.can?'Ready? Submit so your crew knows you finished.':ph==='ara'&&role==='re'&&revGate(wN,me.crew)?'Review all the evidence to start scoring.':'Finish your part to submit.'}</span></div><button class="btn p" data-a="done" data-k="${ph}" data-v="1" ${stN.can&&stN.s!=='wait'?'':'disabled'}>Submit</button></div>`;
-  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}<span id="pseg"></span></span>${tabs}`+(live&&S.hold==='break'?`<div class="card bt-p"><b style="color:var(--ink)">Break · <span id="btp"></span></b><button class="btn" data-btoff="0">Back to the break</button></div>`:'')+late+(S.learn&&LR[ph]?`<div class="plrn"><small>What you just learned</small><b>${LR[ph].h}</b><ul>${LR[ph].p.map(x=>`<li>${x}</li>`).join('')}</ul><p><em>Back at your plant:</em> ${LR[ph].d}</p></div>`:'')+'<div class="pgrid"><div class="pl">'+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+(showSummary(PH[S.phase][0])&&!localPh?summaryCard():'')+crewPanel(1,wN,ph,role)+`${rc?`<div class="card rcq" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+'</div><div class="pr">'+roleAnim(ph,role)+helpCard(me.crew,role,wN)+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wizard(wsN,ph+':'+role+':'+me.crew,me.crew))+subN+'</div><div class="pb">'+crewPanel(2,wN,ph)+'</div></div>'+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
+  P.innerHTML=head+offB()+`<span class="phase">Round: ${PH.find(p=>p[0]===ph)[1]}<span id="pseg"></span></span>${tabs}`+(live&&S.hold==='break'?`<div class="card bt-p"><b style="color:var(--ink)">Break · <span id="btp"></span></b><button class="btn" data-btoff="0">Back to the break</button></div>`:'')+late+(S.learn&&LR[ph]?`<div class="plrn"><small>What you just learned</small><b>${LR[ph].h}</b><ul>${LR[ph].p.map(x=>`<li>${x}</li>`).join('')}</ul><p><em>Back at your plant:</em> ${LR[ph].d}</p></div>`:'')+'<div class="pgrid"><div class="pl">'+(hqOn()?hqCard():'')+(allDone(me.crew)?congrats():statusBanner(me.crew,role,ph,wN,stN))+(showSummary(PH[S.phase][0])&&!localPh?summaryCard():'')+crewPanel(1,wN,ph,role)+`${rc?`<div class="card rcq" style="border-left:4px solid var(--red)"><h3>${rc.q}</h3><p class="note" style="margin:0">Your output feeds ${rc.feeds}</p></div>`:''}`+(bump?`<div class="card" style="border-left:4px solid var(--amb)"><h3>The ${ROLES[me.role].n} seat was taken</h3><p class="note" style="margin:0">You are a Crew Advisor for Crew ${esc(me.crew)}: coach the crew from here.</p></div>`:'')+'</div><div class="pr">'+roleAnim(ph,role)+helpCard(me.crew,role,wN)+(stN.s==='done'?`<div class="locked">${wsN}</div>`:wizard(wsN,ph+':'+role+':'+me.crew,me.crew))+subN+'</div><div class="pb">'+crewPanel(2,wN,ph)+'</div></div>'+`<p class="note" style="margin-top:20px"><button class="btn g" id="switch">Change character</button></p><p class="note" style="opacity:.5">${BUILD}</p>`;
   playFocus(stN.s);
 }
 

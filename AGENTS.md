@@ -58,11 +58,14 @@ Test facilitator features with the real buttons, starting from **Go** in the run
 
 ## Closing film (`finale.js`)
 
-- Real images (`closing/`, plus the plant and control room from `opening/`) replace the drawn 3D, shot by shot (`PS`). Times, titles, screens, RPN, Job readiness and music are the same in both.
-- The 3D film stays as the backup: it plays if any image fails, on phones and in a copy opened from a folder. The change from 3D to images happens only at a cut; the first seconds stay black while the images load.
+- 2:10 in total: the job on BFP-1A, the APM scene, then a narrated ending of 31.5 s (`EPI`, `EPL`). `warp` gives the storeroom 3 s more than its film time.
+- Real images (`closing/`, plus the plant and control room from `opening/`) replace the drawn 3D, shot by shot (`PS`). The 3D film stays as the backup: it plays if any image fails, on phones and in a copy opened from a folder. The titles, screens and ending are the same on both. The change from 3D to images happens only at a cut; the first seconds stay black while the images load.
 - `*-map.png`: red = depth. In the control room, green = screens; the big screen shows the canvas `O.scr`. The work order and the permit are the same canvases the 3D film uses.
-- Job readiness moves to the left in the permits and tools shots, and leaves at 58.4 s so it does not cover the technician.
-- Check new class names against `index.html`: `.ph` was already in use and shortened the film.
+- Technician's screens are code (`devAt`), in the order of the real app: Issue Transaction, part, bin, quantity; then start, photos, comment, closing codes, completed. All labeled as simulated. The labels and the phone screen in `scan.webp` and `closed.webp` were drawn onto the image: change the data there too.
+- The ending answers the opening ("eight degrees below zero", "they trust the heat will be there"). One recording, `voice/closing.mp3`, starts 1 s into it; `EC` (cuts), `SAY` (words) and the title times in `endAt` follow its words: move them together. It always plays with the film, on the one screen that has the sound (`narrHome`). Without it, its words are written on the screen.
+- "What you practiced today" shows the crews and the names the players typed (up to 8 per crew, then "+N more").
+- Job readiness moves to the left in the permits and tools shots, is hidden in the storeroom and leaves at 58.4 s so it does not cover the technician.
+- Check new class names against `index.html`: `.ph`, `.fxa` and others were already in use.
 
 ## Narrator (`NARR` in `index.html`, recordings in `voice/`)
 

@@ -640,11 +640,11 @@ const SC=[
      ['#e5262e','Substations','GSU transformers · breakers','<rect x="16" y="30" width="32" height="22" rx="2"/><path d="M22 30V18M32 30V18M42 30V18M19 18h6M29 18h6M39 18h6M22 14v-4M32 14v-4M42 14v-4M6 10h52"/><path d="M48 36h6v12h-6M22 38h20M22 44h20M12 56h40"/><path d="M31 22l-2 4h4l-2 4"/>']];
    neo(`<div class="nkb fu">WHO WE ARE <span>Your guides today</span></div><div class="nev fu" style="animation-delay:.2s">POWERGEN 2027<small>PGU201 · Room 250A</small></div>
    <img src="logo.png" alt="VisualK" class="fu" style="animation-delay:.3s;position:absolute;left:96px;top:156px;height:120px">
-   <div class="fu" style="animation-delay:.7s;position:absolute;left:560px;top:150px;display:flex;gap:56px">
+   <div class="fu" style="animation-delay:.7s;position:absolute;left:560px;top:132px;display:flex;gap:56px">
      <div><h2 style="margin:0;font-weight:800;font-size:104px;line-height:.9;color:#fff;text-shadow:0 0 22px rgba(98,214,255,.55)"><span data-n="23">0</span>+</h2><b class="C" style="font-size:30px;color:#b8cbdb">years of operation</b></div>
-     <div><h2 style="margin:0;font-weight:800;font-size:104px;line-height:.9;color:#f3a817;text-shadow:0 0 22px rgba(243,168,23,.6)"><span data-n="48">0</span>+</h2><b class="C" style="font-size:30px;color:#b8cbdb">power generation plants supported</b></div></div>
-   <p class="fu" style="animation-delay:1.1s;position:absolute;left:96px;top:316px;margin:0;font:500 30px Barlow,sans-serif;color:#eef3f7">Reliability and asset management for power generation: strategy, processes and solution implementation.</p>
-   <div class="nch cy fu" style="animation-delay:1.4s;position:absolute;left:96px;top:376px">${['RCM','EAM','CMMS','APM','MRO','Risk Analysis','Planning & Scheduling'].map(x=>`<b>${x}</b>`).join('')}</div>
+     <div><h2 style="margin:0;font-weight:800;font-size:104px;line-height:.9;color:#f3a817;text-shadow:0 0 22px rgba(243,168,23,.6)"><span data-n="98">0</span>+</h2><b class="C" style="font-size:30px;color:#b8cbdb">power plants supported</b><div class="C" style="font-weight:600;font-size:25px;line-height:1.1;color:#f3a817">Most of them in Central America and the Caribbean</div></div></div>
+   <p class="fu" style="animation-delay:1.1s;position:absolute;left:96px;top:326px;margin:0;font:500 30px Barlow,sans-serif;color:#eef3f7">Reliability and asset management for power generation: strategy, processes and solution implementation.</p>
+   <div class="nch cy fu" style="animation-delay:1.4s;position:absolute;left:96px;top:384px">${['RCM','EAM','CMMS','APM','MRO','Risk Analysis','Planning & Scheduling'].map(x=>`<b>${x}</b>`).join('')}</div>
    <div class="C fu" style="animation-delay:1.8s;position:absolute;left:96px;top:462px;font-weight:700;font-size:30px;color:#93a8bb">The assets we protect</div>
    <div class="nas" style="top:524px">${A.map((x,i)=>`<div class="fu" style="--k:${x[0]};animation-delay:${2+i*.18}s"><div class="rg"><svg viewBox="0 0 64 64">${x[3]}</svg></div><b>${x[1]}</b><span>${x[2]}</span></div>`).join('')}</div>
    <div class="ntk" style="top:838px;height:156px">

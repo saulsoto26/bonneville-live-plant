@@ -451,6 +451,7 @@ b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color
 #mon.ph>#cine,#mon.ph>#finroot{inset:0 auto auto 0!important;width:400px;height:225px;transform:scale(4);--q:.25;transform-origin:0 0}
 #mon.ph>#cine{font-size:4px}#mon.ph>#cine .kick{font-size:3.75px}#mon.ph>#cine :is(.sm,.note,.pin){font-size:3.5px;margin-top:2px}#mon.ph>#cine .stats{gap:3px;margin-top:0}#mon.ph>#cine .stats div{border-radius:3px;padding:4.5px;border-top-width:1px}#mon.ph>#cine .stats b{font-size:11px}#mon.ph>#cine .stats div>span{display:block;font-size:3.5px}
 #mon.ph:has(>#cine:not(.hide)) #stage,#mon.ph:has(>#finroot:not([style*="none"])) #stage{visibility:hidden}
+#hmcap{position:fixed;left:50%;bottom:5.2vh;transform:translateX(-50%);z-index:40;max-width:64vw;text-align:center;font:500 clamp(13px,1.05vw,30px) Poppins,sans-serif;color:#F5F3EF;text-shadow:0 1px 6px #000;opacity:0;transition:opacity .35s;pointer-events:none}#hmcap.on{opacity:.92}#hmcap b{color:#FFD27A;font-weight:600;margin-right:.5em}
 #calmp{position:absolute;inset:0;z-index:16;background:#141414;color:#F5F3EF;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 90px;font-family:Poppins,sans-serif}#calmp.hide{display:none}#calmp span{font-size:38px;color:#A9A9AD}#calmp b{font:700 84px Lora,serif}#calmp p{font-size:38px;color:#D9D9DB;margin:0}
 body>#calmp{position:fixed;padding:0 28px;gap:10px}body>#calmp span,body>#calmp p{font-size:16px}body>#calmp b{font-size:32px}
 #calm{position:absolute;right:24px;top:24px;z-index:40;background:#242426;color:#F5F3EF;border:2px solid #D9A23B;border-radius:18px;padding:18px 26px;font:600 34px Poppins,sans-serif}body>#calm{position:fixed;right:12px;top:auto;bottom:70px;padding:12px 16px;border-radius:12px;font-size:14px}
@@ -695,8 +696,8 @@ body.th-funny input,body.th-funny select{background:rgba(20,8,50,.7)}
 
 <script src="qrcode.min.js"></script>
 <script>window.QRCode||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>')</script>
-<script src="film.js?v=b120"></script>
-<script src="cinema.js?v=b120"></script>
+<script src="film.js?v=b121"></script>
+<script src="cinema.js?v=b121"></script>
 <script>
 {
 /* ======================= GAME DATA ======================= */
@@ -804,7 +805,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b120';
+const BUILD='b121';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1767,7 +1768,7 @@ const duck=on=>{if(!!window.__narrating!==on){window.__narrating=on;try{Amb.appl
 function voxGet(n,again){
   if(voxRaw[n])return voxRaw[n];if(!again&&(voxSt[n]==='bad'||voxSt[n]==='nodec'))return Promise.reject(voxSt[n]);
   if(again!=='quiet')voxSt[n]='load';const ab=new AbortController(),tm=setTimeout(()=>ab.abort(),25000);
-  const p=fetch('voice/'+n+'.mp3',{signal:ab.signal,cache:again?'reload':'default'}).then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>{
+  const p=fetch((HMF.includes(n)?'homes/':'voice/')+n+'.mp3',{signal:ab.signal,cache:again?'reload':'default'}).then(q=>{if(!q.ok)throw 0;return q.arrayBuffer()}).then(b=>{
     const h=new Uint8Array(b,0,Math.min(3,b.byteLength));if(b.byteLength<2000||!((h[0]===73&&h[1]===68)||(h[0]===255&&(h[1]&224)===224)))throw 0; // a hotel sign-in page is not a recording
     clearTimeout(tm);voxSt[n]='ok';voxRaw[n]=Promise.resolve(b);return b}).catch(e=>{clearTimeout(tm);if(voxRaw[n]===p||!voxRaw[n]){delete voxRaw[n];voxSt[n]='bad'}throw e});
   if(again!=='quiet')voxRaw[n]=p;return p}
@@ -1837,12 +1838,70 @@ function narrTick(){
   else if(!narrHomeT){narrRs=S.narrR||0;if(PHONE&&!narrTest)VOX.forEach(n=>{delete voxRaw[n];delete voxSt[n]})}
   narrReport();
 }
+// ---- the sound of the homes: radio, TV, heating and an oxygen concentrator around the narrator, only on the screen that tells the story ----
+// HOMES: scene -> [start ms, file in homes/, bus, options]. Buses: bed (loops, lv = [ms, level] points, ph = phase in s), fx and vox (people).
+// People never speak over the narrator or over each other: a line waits for the one before it and is skipped when it cannot end by its limit (to).
+const HOMES={
+ 0:[[0,'h1','bed',{ph:-.4,lv:[[0,1],[1500,1],[2400,.35],[15300,.35],[16400,.2],[23100,.25],[23700,1],[24350,.9],[24700,.35],[28400,.35],[28900,.8],[29900,.35]]}],
+   [4200,'h2','fx',{g:.5}],[15560,'x1','fx',{}],[15900,'h3','fx',{g:.6}],[16800,'l01','vox',{to:24400}],[24600,'l02','vox',{to:29900}]],
+ 1:[[0,'h1','bed',{ph:2.58,lv:[[0,.35],[1000,.22],[12200,.22],[31900,.22],[32200,1],[34400,1],[35000,.5]]}],
+   [12700,'l03','vox',{to:32000}],[20000,'l04','vox',{to:28500}],[23000,'h5','fx',{g:.7,to:32000}],[28600,'l05','vox',{to:32000}]],
+ 5:[[11000,'h1','bed',{ph:1.67,lv:[[11000,0],[12500,.28],[21100,.28],[21800,1.15],[40000,1.15],[44500,0]]}]],
+ 11:[[28800,'h1','bed',{ph:1.91,lv:[[28800,0],[29300,.9],[42000,.9],[44800,0]]}],[29000,'h2','fx',{g:.8}]]};
+// the machines and the wind of the scene step back while a home is the only thing to hear: [ms, share of their level]
+const HMAMB={0:[[0,.12],[1500,1],[16400,.5],[23300,.3]],1:[[12500,.6],[32000,.8]],5:[[21200,.12]],11:[[28800,.45]]};
+const HMN={h1:['Oxygen concentrator'],h2:['Heating'],h3:['Coffee maker'],h5:['Kitchen'],x1:['Alarm clock'],l01:['On the radio',"Good morning, Salt Lake Valley. It's five forty-two, and eight below zero. Stay in, stay warm."],l02:['A daughter','Morning, Dad. Your machine ran all night. Good.'],
+ l03:['Exercise class on TV','Arms up. Breathe in. And let it go.'],l04:['News on TV','Seven A M. Schools are open, roads are icy, and power demand is near its winter peak.'],l05:['A mother',"Cocoa's ready! Grab your coat!"]};
+const HMF=[...new Set(Object.values(HOMES).flat().map(c=>c[1]))];
+let hmKey='',hmWas=false,hmTok=0,hmOn=[],hmT=[],hmG=null,hmBusy=false,hmLast=0,hmTry=0,hmBed=null; // hmBed: the breath is kept ready to play, because it opens the film
+function hmBus(k){if(!hmG){hmG={};['bed','fx','vox'].forEach(n=>{const g=actx.createGain();g.gain.value=n==='bed'?.25:1;g.connect(actx.destination);hmG[n]=g})}return hmG[k]}
+const hmDuck=()=>{if(hmG)try{hmG.fx.gain.setTargetAtTime(window.__narrating?.45:1,actx.currentTime,.15)}catch(e){}}; // the beds follow their own points
+function hmAmb(v){if(window.__hmAmb!==v){window.__hmAmb=v;try{Amb.apply()}catch(e){}}}
+function hmTalk(v){if(!!window.__hmTalk!==v){window.__hmTalk=v;try{Amb.apply()}catch(e){}}}
+function hmSay(n){let e=$('hmcap');const x=n&&HMN[n];if(!x||!x[1]){if(e)e.className='';return}if(!e){e=document.createElement('div');e.id='hmcap';document.body.appendChild(e)}e.innerHTML=`<b>${x[0]}</b> ${x[1]}`;e.className='on'}
+function hmStop(ms=120){hmTok++;hmT.forEach(clearTimeout);hmT=[];hmOn.splice(0).forEach(({src,g})=>{src.onended=null;try{const t=actx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,ms/3000);src.stop(t+ms/1000+.1)}catch(e){}});hmSay('');hmTalk(false);hmAmb(1)}
+const hmLv=(P,ms)=>{if(ms<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(ms<P[i][0]){const [a,x]=P[i-1],[b,y]=P[i];return x+(y-x)*(ms-a)/(b-a)}return P[P.length-1][1]};
+function hmStart(n,bus,buf,at,o,tok){ // at: ms of the scene. It joins at the second where it should be
+  const late=(scEl()-at)/1000,bed=bus==='bed';if(!bed&&-late<-(buf.duration-.3))return;
+  const src=actx.createBufferSource(),g=actx.createGain(),t=actx.currentTime,x={src,g,n,bus};src.buffer=buf;src.connect(g);g.connect(hmBus(bus));
+  if(bed){const C=23.22,ms=scEl(),P=o.lv;src.loop=true;src.loopStart=3;src.loopEnd=3+C;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(hmLv(P,ms+60),t+.06);P.filter(p=>p[0]>ms+70).forEach(p=>g.gain.linearRampToValueAtTime(p[1],t+(p[0]-ms)/1000));
+    src.start(t,3+(((ms/1000+(o.ph||0)-3)%C)+C)%C)}
+  else{g.gain.setValueAtTime(o.g||1,t);src.start(t+Math.max(0,-late),Math.max(0,late));if(o.to){const e=t+(o.to-scEl())/1000;g.gain.setValueAtTime(o.g||1,Math.max(t,e-.1));g.gain.linearRampToValueAtTime(0,Math.max(t+.02,e))}}
+  hmOn.push(x);if(bus==='vox'){hmTalk(true);hmSay(n)}src.onended=()=>{hmOn=hmOn.filter(y=>y!==x);if(bus==='vox'&&!hmOn.some(y=>y.bus==='vox')){hmTalk(false);hmSay('')}}}
+async function hmCues(sc){
+  const L=HOMES[sc],tok=++hmTok,ok=()=>tok===hmTok,ms0=scEl();if(!L)return;wake();
+  (HMAMB[sc]||[]).forEach(([ms,v])=>{if(ms<=ms0)hmAmb(v);else hmT.push(setTimeout(()=>{if(ok())hmAmb(v)},ms-ms0))});
+  while(ok()&&(!actx||actx.state!=='running'))await new Promise(r=>setTimeout(r,200)); // held until the first click
+  if(!ok())return;const B={};
+  const get=async n=>{if(B[n]||(B[n]=n==='h1'&&hmBed))return;try{const raw=await voxGet(n);try{B[n]=await voxDec(raw);if(n==='h1')hmBed=B[n]}catch(e){voxSt[n]='nodec';delete voxRaw[n]}}catch(e){}}; // a missing sound is skipped
+  const at=(ms,f)=>hmT.push(setTimeout(()=>{if(ok())f()},Math.max(0,ms-scEl()-250)));
+  L.filter(c=>c[2]!=='vox').forEach(async([ms,n,bus,o])=>{await get(n);if(ok()&&B[n])at(ms,()=>hmStart(n,bus,B[n],ms,o,tok))});
+  if(TTS())return;const V=L.filter(c=>c[2]==='vox');await Promise.all(V.map(c=>get(c[1])));if(!ok())return;
+  let end=0;V.forEach(([ms,n,bus,o])=>{const b=B[n];if(!b)return;const st=Math.max(ms,end+(end?200:0)),fin=st+b.duration*1000;if(n!=='l03'&&fin>o.to+150)return;end=n==='l03'?ms+5600:fin; // after the class only its music goes on
+    at(st,()=>{if(voxOn.some(x=>x.live)||(SS&&SS.speaking))return;hmStart(n,bus,b,st,o,tok)})})}
+async function hmLoad(){ // after the narrator, two at a time
+  if(hmBusy)return;const q=HMF.filter(n=>voxSt[n]!=='ok'&&voxSt[n]!=='nodec');if(!q.length)return;hmBusy=true;hmTry++;const again=hmTry>1?'quiet':undefined;
+  const w=async()=>{while(q.length&&narrLoads()){const n=q.shift();try{await voxGet(n,again)}catch(e){}}};await Promise.all([w(),w()]);hmBusy=false;hmLast=Date.now()}
+function hmTick(){
+  if(!(view==='stage'||view==='host'||view==='show')||PHONE)return;
+  const on=S.narr&&audible()&&narrHome()&&narrBusy()&&!!HOMES[S.scene],key=on?S.scene+'|'+(S.sN|0)+'|'+(S.nvoice||''):'';
+  if(key!==hmKey){hmKey=key;hmStop(on?350:120);if(on&&!S.pz)hmCues(S.scene)}
+  else if(on&&!!S.pz!==hmWas){hmStop();if(!S.pz)hmCues(S.scene)}
+  hmWas=!!S.pz;hmDuck();
+  if(!hmBed&&hmBed!==0&&voxSt.h1==='ok'&&actx&&actx.state==='running'&&narrHome()){hmBed=0;voxGet('h1').then(voxDec).then(b=>{hmBed=b}).catch(()=>{hmBed=null;voxSt.h1='nodec'})}
+  if(narrLoads()&&VOX.every(n=>voxSt[n]&&voxSt[n]!=='load')&&(!hmTry||(hmTry<6&&Date.now()-hmLast>45000)))hmLoad();
+}
+setInterval(()=>{try{hmTick()}catch(e){}},100);
+const hmRep=()=>PHONE?null:{ok:HMF.filter(n=>voxSt[n]==='ok').length,tot:HMF.length,load:HMF.filter(n=>voxSt[n]==='load').length,bad:HMF.filter(n=>voxSt[n]==='bad'||voxSt[n]==='nodec').join(),now:[...new Set(hmOn.filter(x=>x.bus!=='bed'||(x.g.gain.value>.05)).map(x=>x.n))].join()};
+function homesState(){const q=narrSrc();if(!q||!q.hm||!S.narr)return '';const m=q.hm,nm=l=>String(l||'').split(',').filter(n=>HMN[n]).map(n=>HMN[n][0]+' ('+n+')').join(', '),w=narrWho(q),all=+m.ok===+m.tot;
+  const k=all?'good':m.bad?'bad':'',h=all?'Opening sounds ready':m.load||!m.bad?'Opening sounds loading':'Opening sounds incomplete';
+  return `<br><b class="${k}">${h} — ${+m.ok}/${+m.tot}</b><span class="sm">Downloaded on ${w}.${m.now?` Playing now: ${nm(m.now)}.`:' Not playing now.'}${m.bad?` Not available: ${nm(m.bad)}. The film goes on without them.`:''}${q.snd==='tap'?' That screen needs one click or tap to turn the sound on.':q.snd==='off'?' Sound is off on that screen.':''}</span>`}
 // readiness: the screen that tells the story reports what it really has; the console shows it
 let narrRec=null,narrGot=null,narrSent='',narrSentT=0,narrRepT=0;
 function narrReport(){
   const now=Date.now(),c=k=>VOX.filter(n=>voxSt[n]===k).length;if(now-narrRepT<600)return;narrRepT=now;
   if(!narrHome()){narrRec=null;narrSent='';return}
-  narrRec={id:PID+view,view,ok:c('ok'),load:c('load'),bad:c('bad'),nd:c('nodec'),tot:VOX.length,tts:SS&&SS.getVoices().length?1:0,snd:!SND?'off':actx&&actx.state==='running'?'on':'tap',tv:(!CALM&&window.Cine&&window.Cine.tour&&window.Cine.tour())||'',b:BUILD};
+  narrRec={id:PID+view,view,ok:c('ok'),load:c('load'),bad:c('bad'),nd:c('nodec'),tot:VOX.length,tts:SS&&SS.getVoices().length?1:0,snd:!SND?'off':actx&&actx.state==='running'?'on':'tap',tv:(!CALM&&window.Cine&&window.Cine.tour&&window.Cine.tour())||'',hm:hmRep(),b:BUILD};
   if(narrRec.tv&&window.Cine.screen){const z=window.Cine.screen();narrRec.px=z.px;narrRec.fps=Math.min(60,Math.round(z.fps/5)*5);narrRec.nt=window.Cine.note()}
   const x=JSON.stringify(narrRec);if((x!==narrSent&&now-narrSentT>700)||now-narrSentT>5000){narrSent=x;narrSentT=now;try{localStorage.setItem('rrnarr',JSON.stringify(Object.assign({t:now},narrRec)))}catch(e){}if(fbOn)fbPut('narrator',Object.assign({t:now},narrRec))}}
 function narrState(){
@@ -1858,12 +1917,13 @@ function narrState(){
   if(!q.bad&&!q.nd)return {k:'',h:`Narration not loaded — ${n}`,p:`It loads on ${w} for the opening.${snd}`};
   return {k:'bad',h:`Narration incomplete — ${n}`,p:`On ${w}: ${[q.bad?q.bad+' did not download':'',q.nd?q.nd+' did not play':''].filter(Boolean).join(', ')}. ${bk}${snd}`,b:1}}
 // the clip of scene 4 on the screen that tells the story
-function tourState(){let q=narrRec;if(!q){const now=Date.now();let l=null;try{l=JSON.parse(localStorage.getItem('rrnarr')||'null')}catch(e){}q=[l&&now-l.t<13000?l:null,narrGot&&now-narrGot.r<13000?narrGot:null].filter(Boolean).sort((x,y)=>y.t-x.t)[0]}
-  if(!q||!q.tv)return '';const w=q===narrRec?'this screen':{show:'the presentation window',stage:'the main screen',host:'the console that runs the game'}[q.view]||'another screen',o=q.b&&q.b!==BUILD?` That screen runs ${esc(q.b)} and this one ${BUILD}: reload it.`:'';
+const narrSrc=()=>{if(narrRec)return narrRec;const now=Date.now();let l=null;try{l=JSON.parse(localStorage.getItem('rrnarr')||'null')}catch(e){}return [l&&now-l.t<13000?l:null,narrGot&&now-narrGot.r<13000?narrGot:null].filter(Boolean).sort((x,y)=>y.t-x.t)[0]};
+const narrWho=q=>q===narrRec?'this screen':{show:'the presentation window',stage:'the main screen',host:'the console that runs the game'}[q.view]||'another screen';
+function tourState(){const q=narrSrc();if(!q||!q.tv)return '';const w=q===narrRec?'this screen':{show:'the presentation window',stage:'the main screen',host:'the console that runs the game'}[q.view]||'another screen',o=q.b&&q.b!==BUILD?` That screen runs ${esc(q.b)} and this one ${BUILD}: reload it.`:'';
   const [k,h,p]=q.tv==='ok'?['good','Plant video ready',`On ${w}.`]:q.tv==='load'?['','Plant video loading',`On ${w}. Scene 4 shows the drawing until it arrives.`]:q.tv==='bad'?['bad','Plant video not available',`On ${w}: it did not download. Reload that screen; scene 4 shows the drawing.`]:['bad','Plant video on hold',`On ${w}: the browser is holding it (${esc(q.tv.slice(5))}). Keep that window in front.`];
   const slow=q.fps&&q.fps<20?`<br><b class="bad">Slow screen</b><span class="sm">${esc(q.px)}, about ${+q.fps} frames per second. Set the TV to 1920 × 1080 at 60 Hz and close other windows.</span>`:'';
   return `<br><b class="${k}">${h}</b><span class="sm">${p}${q.px&&!slow?` ${esc(q.px)}${q.fps?`, about ${+q.fps} frames per second`:''}.`:''}${q.nt?` Last incident: ${esc(q.nt)}.`:''}${o}</span>${slow}`}
-const narrHTML=short=>{const x=narrState();return `<b class="${x.k}">${x.h}</b>${x.b?' <button class="btn" data-h="narrtry">Try again</button>':''}${x.p&&!short?`<span class="sm">${x.p}</span>`:''}${PH[S.phase][0]==='intro'||!short?tourState():''}`};
+const narrHTML=short=>{const x=narrState();return `<b class="${x.k}">${x.h}</b>${x.b?' <button class="btn" data-h="narrtry">Try again</button>':''}${x.p&&!short?`<span class="sm">${x.p}</span>`:''}${PH[S.phase][0]==='intro'||!short?homesState()+tourState():''}`};
 setInterval(()=>{if(view!=='host'&&!hostOpen)return;document.querySelectorAll('.vxr').forEach(e=>{const h=narrHTML(e.classList.contains('s'));if(e._h!==h){e._h=h;e.innerHTML=h}})},700);
 addEventListener('online',()=>{voxLast=0});
 setInterval(()=>{try{narrTick()}catch(e){}},150);if(SS){try{SS.getVoices();SS.onvoiceschanged=()=>{if(view==='host')renderHost()}}catch(e){}}
@@ -1905,10 +1965,10 @@ const Amb=(()=>{let built=false,g={},master,crack,target={};
     {const out=G('plant'),f=filt('lowpass',320,.5,out);osc('sawtooth',82,.12,f);osc('sine',41,.4,out);const w=osc('sine',2100,.012,out);lfo(.3,30,w.frequency);const st=c.createGain();st.gain.value=.12;st.connect(out);noise().connect(filt('bandpass',1800,.5,st))}
     {const out=G('tension'),f=filt('lowpass',240,2,out);osc('sawtooth',55,.3,f);osc('sawtooth',55.7,.3,f);lfo(.09,130,f.frequency);osc('sine',466,.025,out);osc('sine',494,.025,out)}
     setInterval(()=>{if(!(target.hum>0)||Math.random()>.5)return;const t=c.currentTime;crack.gain.setValueAtTime(.6,t);crack.gain.exponentialRampToValueAtTime(.001,t+.04+Math.random()*.08)},260);
-    setInterval(()=>{if(!target.heart||!audible())return;[0,.2].forEach(dl=>{const t=c.currentTime+dl,o=c.createOscillator(),x=c.createGain();o.frequency.setValueAtTime(72,t);o.frequency.exponentialRampToValueAtTime(38,t+.16);x.gain.setValueAtTime(.5,t);x.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(x).connect(c.destination);o.start(t);o.stop(t+.25)})},1000);
+    setInterval(()=>{if(!target.heart||!audible()||window.__hmAmb<.2)return;[0,.2].forEach(dl=>{const t=c.currentTime+dl,o=c.createOscillator(),x=c.createGain();o.frequency.setValueAtTime(72,t);o.frequency.exponentialRampToValueAtTime(38,t+.16);x.gain.setValueAtTime(.5,t);x.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(x).connect(c.destination);o.start(t);o.stop(t+.25)})},1000);
     setInterval(apply,1500);
   }
-  function apply(){build();if(!built)return;const t=actx.currentTime;master.gain.setTargetAtTime(audible()?(window.__narrating?.18:.5):0,t,.3);Object.keys(g).forEach(n=>g[n].gain.setTargetAtTime(target[n]||0,t,.5))}
+  function apply(){build();if(!built)return;const t=actx.currentTime;master.gain.setTargetAtTime(audible()?(window.__narrating?.18:window.__hmTalk?.2:.5)*(window.__hmAmb==null?1:window.__hmAmb):0,t,window.__hmAmb<.2?.12:.3);Object.keys(g).forEach(n=>g[n].gain.setTargetAtTime(target[n]||0,t,.5))}
   return {set(l){target=l||{};apply()},apply};
 })();
 window.__amb=l=>Amb.set(l);

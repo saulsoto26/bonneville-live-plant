@@ -357,7 +357,7 @@ Check: exact words · same voice for the same character · one file per line, no
 
 ## Opening film: the sound of the homes
 
-Plan approved by Saúl on December 28 after hearing a test mix of scenes 1 and 2. Nothing is in the game yet. Goal: the audience hears people who depend on electricity before they hear about the plant, so the trip in scene 6 has something to lose. It should feel like the first minutes of a thriller series: few sounds, close to the ear, and silence used on purpose.
+Plan approved by Saúl on December 28 after hearing a test mix of scenes 1 and 2. The game plays it since b121 (`HOMES` in `index.html`). Still to come: `h2`, `h3`, `h5`, `l04`, `l05`. Goal: the audience hears people who depend on electricity before they hear about the plant, so the trip in scene 6 has something to lose. It should feel like the first minutes of a thriller series: few sounds, close to the ear, and silence used on purpose.
 
 **One idea holds it together: a breath.** An oxygen concentrator beside a bed is the first sound of the film, alone, over black. It comes back in the trip, when everything else goes quiet, and in "Nothing happens". Nobody explains it. The audience understands that it needs power.
 
@@ -376,26 +376,24 @@ Times are seconds inside each scene. Kendrick speaks from 1.5 to 15.5 in scene 1
 |---|---|---|---|
 | 1 · The cold, 5:42 AM | 0.0 | `h1` breath of the concentrator, alone; then very low under the scene | The first sound is a life that needs power |
 | 1 | 4.2 | `h2` a furnace lights | Together with the first windows |
-| 1 | 15.4 | `x1` folk alarm clock, one second, switched off by hand | The first home wakes up |
+| 1 | 15.56 | `x1` folk alarm clock, one second, switched off by hand | The first home wakes up |
 | 1 | 15.9 | `h3` coffee maker, low, under the radio | |
 | 1 | 16.8 | `l01` radio host (the recording lasts 7 s) | |
 | 1 | 24.6 | `l02` daughter; one breath of `h1` just before her, then low | We learn whose breath it is |
 | 2 · 6:00 to 7:00 AM | 12.7 | `h4` exercise music on a TV | |
 | 2 | 13.8 | `l03` exercise instructor | "Breathe in" answers the concentrator |
-| 2 | 18.3 | `x2` runner to his voice assistant: "Hey, assistant. And what's the weather? I'm going for a run." | The only light moment, right before the blow |
-| 2 | 22.2 | `x3` assistant: "Dress warm, and have a good run." | |
-| 2 | 24.0 | `l04` TV news anchor, with `h5` busy kitchen behind | The homes begin to overlap |
-| 2 | 28.6 | `l05` mother, over the news | The whole valley at once |
-| 2 | 32.0 | All homes stop at once. About 2.5 s with one breath, the hum of the lines and "8 MW" on the screen | All of that hangs on 8 MW |
+| 2 | 20.0 | `l04` TV news anchor, with `h5` busy kitchen behind from 23.0 | The homes begin to overlap |
+| 2 | 28.6 | `l05` mother, after the news | The whole valley at once |
+| 2 | 32.0 | All homes stop at once. About 3 s with one breath, the hum of the lines and "8 MW" on the screen | All of that hangs on 8 MW |
 | 6 · The night it broke, 3:17 AM | 2.95 | The trip, as today | |
 | 6 | 11.0 | Alarm and machines gone. `h1` alone, low, under Kendrick | Someone is asleep and does not know |
-| 6 | 22.5 | `l06` radio host, night voice | |
+| 6 | 21.2 | The breath alone, closer. `l06` (night radio) is not used: it repeats what the narrator has just said | The silence does the work |
 | 12 · "Nothing happens" | 28.8 | `h1` and `h2`, calm, to the end of the scene | The same breath. This time nobody noticed anything |
 
 Notes from the test:
 
 - `h1` arrived as a steady motor without breaths. The motor stays, very low; the breath (one every 3.9 s) is made by code. Saúl approved how it sounds.
-- `x2` and `x3` were cut on purpose. The recordings also said "six fifteen", "eight degrees below zero" and "clear skies", but at that moment the screen shows 7:00 AM and −9°F, and it is snowing.
+- `x2` and `x3` (runner and voice assistant) are out, by decision of Saúl on December 28. The recordings also said "six fifteen", "eight degrees below zero" and "clear skies", but at that moment the screen shows 7:00 AM and −9°F, and it is snowing.
 - Not used in these scenes: the milk frother (the coffee maker already says it) and the choral alarm, which may be tried softly in "Nothing happens".
 
 ### Voices (six lines, five voices)

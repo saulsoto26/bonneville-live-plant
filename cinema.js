@@ -132,8 +132,7 @@ function build(){
 @keyframes arrsw{to{left:120%}}
 .arr span{font:400 1.7cqw Poppins,sans-serif;color:#D9D9DB;margin-top:1.4cqw;animation:fu .7s 1.1s both}
 .rwl{position:absolute;top:18cqh;left:5cqw;font:700 clamp(30px*var(--q,1),3cqw,48px*var(--q,1)) Poppins;color:#F5F3EF;letter-spacing:.06em;animation:cbl .5s infinite}
-.grain{position:absolute;inset:-50%;z-index:6;pointer-events:none;opacity:.07;background-image:url(grain.png);animation:grn .8s steps(4) infinite}
-@keyframes grn{25%{transform:translate(3%,-2%)}50%{transform:translate(-2%,3%)}75%{transform:translate(2%,2%)}}
+.grain{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:.06;background-image:url(grain.png)}
 .trend{position:absolute;right:4cqw;top:14cqh;width:min(46cqw,calc(700px*var(--q,1)));background:rgba(14,14,16,.88);border:calc(1px*var(--q,1)) solid #3A3A3E;border-radius:calc(14px*var(--q,1));padding:calc(18px*var(--q,1))}
 .board{position:absolute;right:4cqw;top:14cqh;width:min(40cqw,calc(560px*var(--q,1)));background:rgba(14,14,16,.9);border:calc(1px*var(--q,1)) solid #3A3A3E;border-radius:calc(14px*var(--q,1));padding:calc(18px*var(--q,1)) calc(20px*var(--q,1))}
 .board h4{margin:0 0 calc(10px*var(--q,1));font:600 calc(14px*var(--q,1)) Poppins;color:#A9A9AD}
@@ -394,7 +393,7 @@ function build(){
   // windows list
   wins=[...svg.querySelectorAll('#city .win')].sort(()=>rnd()-.5);
   built=true;
-  addEventListener('resize',sizeSnow);sizeSnow();
+  addEventListener('resize',fit);fit();
 }
 let wins=[];
 /* ---------------- camera ---------------- */
@@ -407,8 +406,14 @@ function camTo(to,dur=2600){
 }
 /* ---------------- snow ---------------- */
 let flakes=[],snowOn=true;
-function sizeSnow(){snowC.width=innerWidth;snowC.height=innerHeight;flakes=Array.from({length:Math.round(innerWidth/6)},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2.2+.5,v:Math.random()*.8+.4}))}
-function snowLoop(){if(root.classList.contains('hide')){raf=0;return}const g=snowC.getContext('2d');g.clearRect(0,0,snowC.width,snowC.height);if(snowOn&&!(window.Film&&window.Film.snows)){g.fillStyle='rgba(235,240,250,.8)';const wind=Math.sin(performance.now()/4000)*.6+.5;flakes.forEach(f=>{f.y+=f.v*1.4;f.x+=wind*f.v;if(f.y>snowC.height){f.y=-5;f.x=Math.random()*snowC.width}if(f.x>snowC.width)f.x=0;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()})}raf=requestAnimationFrame(snowLoop)}
+// above 1920 px wide (a 4K TV) the film keeps its 1920 layout and is enlarged: text stays readable from the back of the room. Not inside the console monitor
+function fit(){const w=innerWidth,k=w>1920&&root.parentElement===document.body?w/1920:1;root.style.cssText=k>1?`inset:0 auto auto 0;width:1920px;height:${innerHeight/k}px;transform:scale(${k});transform-origin:0 0`:'';sizeSnow()}
+function sizeSnow(){const w=Math.min(1920,innerWidth),h=Math.round(innerHeight*w/innerWidth);snowC.width=w;snowC.height=h;flakes=Array.from({length:Math.round(w/6)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.5,v:Math.random()*.8+.4}))}
+let fpsT=0,fpsN=0,fps=0; // frames per second while the film is on: the console shows it
+function snowLoop(){if(root.classList.contains('hide')){raf=0;fpsT=0;return}
+  const n=performance.now();if(document.hidden||!fpsT||n-fpsT>9000){fpsT=n;fpsN=0}else{fpsN++;if(n-fpsT>4000){fps=Math.round(fpsN*1000/(n-fpsT));fpsT=n;fpsN=0}}
+  const g=snowC.getContext('2d'),see=snowOn&&!(window.Film&&window.Film.snows)&&!root.classList.contains('touring');snowC.style.display=see?'':'none';
+  if(see){g.clearRect(0,0,snowC.width,snowC.height);g.fillStyle='rgba(235,240,250,.8)';const wind=Math.sin(n/4000)*.6+.5;flakes.forEach(f=>{f.y+=f.v*1.4;f.x+=wind*f.v;if(f.y>snowC.height){f.y=-5;f.x=Math.random()*snowC.width}if(f.x>snowC.width)f.x=0;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()})}raf=requestAnimationFrame(snowLoop)}
 /* ---------------- helpers ---------------- */
 const LITE=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<1100; // phones and tablets get the lighter effects
 let cPaused=false,pend=[],pAt=0,pOff=0;
@@ -435,14 +440,14 @@ const tour={v:null,box:null,ok:false,bad:false,on:false,want:false,t0:0,slow:0,b
   play(){const p=this.v.play();if(p&&p.catch)p.catch(e=>{if(!this.want||!this.on||cPaused||document.hidden)return;this.leave(0,600,(e&&e.name)||'play')})}, // a refusal is not for good: browsers hold silent clips in covered windows
   sync(){const v=this.v;if(!this.want||this.bad)return;const t=(clk()-this.t0)/1000,now=performance.now();if(cPaused){if(!v.paused)v.pause();return}
     if(document.hidden||t>=v.duration)return;
-    if(!this.on){if(!this.ready()){if(this.v.readyState<1)this.why='loading';return}if(t>14.5||now<this.back||this.tries>3)return;
+    if(!this.on){if(!this.ready()){if(this.v.readyState<1)this.why='loading';return}if(t>14.5||now<this.back||this.tries>1)return;
       if(this.tries){ // after a stall it must prove, out of sight, that it runs again
         const c=v.currentTime,ok=!v.seeking&&!v.paused&&c!==this.last&&Math.abs(t-c)<.4;this.last=c;this.good=ok?this.good+1:0;if(v.paused){const p=v.play();if(p&&p.catch)p.catch(()=>{})}
         if(Math.abs(t-c)>.5&&!v.seeking&&now-this.seekT>900){this.seekT=now;v.currentTime=t}
         if(this.good<4)return}
       this.enter()}
-    const d=t-v.currentTime,bad=v.readyState<3||v.seeking||Math.abs(d)>.6;this.slow=Math.max(0,this.slow+(bad?1:-1));if(this.slow>7){this.tries++;this.good=0;this.leave(300,600,'stalled');return} // frozen for about 1.5 s
-    if(v.readyState>=2&&!v.seeking){if(Math.abs(d)>.5&&now-this.seekT>900){this.seekT=now;v.currentTime=Math.max(0,t)}else v.playbackRate=1+Math.max(-.12,Math.min(.12,d*.4))} // small drift: a touch faster or slower, no jump
+    const d=t-v.currentTime,bad=v.readyState<3||v.seeking||Math.abs(d)>1.2;this.slow=Math.max(0,this.slow+(bad?1:-1));if(this.slow>7){this.tries++;this.good=0;this.leave(300,600,'stalled');return} // frozen for about 1.5 s
+    if(v.readyState>=2&&!v.seeking){if(Math.abs(d)>1&&now-this.seekT>900){this.seekT=now;v.currentTime=Math.max(0,t)}else v.playbackRate=1+Math.max(-.2,Math.min(.2,d*.5))} // small drift: a touch faster or slower, no jump
     if(v.paused)this.play()},
   state(){return TPHONE?'':this.bad?'bad':this.ok?(this.want&&!this.on&&this.why?'draw:'+this.why:'ok'):'load'}};
 const later=(ms,fn)=>{const o={fn,at:performance.now()+ms,id:0,done:false};o.id=setTimeout(()=>{o.done=true;fn()},ms);pend.push(o);timers.push(o.id)};
@@ -729,7 +734,7 @@ function neoFit(){const e=ovr&&ovr.querySelector('.neoi');if(!e)return;const k=M
 function neo(h){ovr.innerHTML='<div class="neo"><div class="neoi">'+h+'</div></div>';neoFit();if(!neo.ro&&window.ResizeObserver){neo.ro=new ResizeObserver(neoFit);neo.ro.observe(root)}}
 function tripAsset(k){const m={A:'gt1rot',B:'bfprot'}[k];if(m){const e=svg.querySelector('#'+m);e.classList.add('off','alarm')}if(k==='C')svg.querySelector('#pl1').style.display='none';svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'))}
 function glow(k,c){const r=svg.querySelector('#rg-'+k);if(r){r.style.stroke=c;r.classList.add('on')}}
-window.Cine={n:SC.length,tour:()=>tour.state(),
+window.Cine={n:SC.length,tour:()=>tour.state(),screen:()=>({px:Math.round(innerWidth*devicePixelRatio)+' × '+Math.round(innerHeight*devicePixelRatio),fps}),
   preload(){if(TPHONE)return;tour.get().catch(()=>{});['neighborhood','control-room','plant'].forEach(k=>{new Image().src='opening/'+k+'.webp'})},
   _reset(){clearAll();base()},
   get _r(){return {root,ovr,setCam,camTo,lights,hud:setHud,chapter,caption,title,shake,sparks,tripAsset,glow,dawn:v=>svg.querySelector('#dawn').setAttribute('opacity',v),dim:v=>$h('cdim').classList.toggle('on',v)}},

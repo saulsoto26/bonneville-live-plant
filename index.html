@@ -1898,10 +1898,10 @@ setInterval(()=>{try{hmTick()}catch(e){}},100);
 // Arrival: an original song from the local radio while people take their seats, soft, with a pause between plays. A music link in the console replaces it; "off" is silence
 let arS=null,arNext=0,arBusy=false;
 function arTick(){
-  const on=(view==='stage'||view==='host'||view==='show')&&!PHONE&&S.hold==='arrive'&&!((S.mus||{}).arrive)&&musicHere()&&audible();
+  const on=(view==='stage'||view==='host'||view==='show')&&!PHONE&&S.hold==='arrive'&&!((S.mus||{}).arrive)&&musicHere()&&audible()&&narrHome();
   if(!on){if(arS){const {src,g}=arS;arS=null;try{const t=actx.currentTime;g.gain.setTargetAtTime(0,t,.25);src.stop(t+1.4)}catch(e){}}arNext=0;return}
   if(arS||arBusy||Date.now()<arNext)return;if(!actx||actx.state!=='running'){wake();return}
-  arBusy=true;voxGet('m2').then(voxDec).then(b=>{arBusy=false;if(arS||S.hold!=='arrive'||(S.mus||{}).arrive||!musicHere()||!audible())return;const src=actx.createBufferSource(),g=actx.createGain();src.buffer=b;src.connect(g);g.connect(actx.destination);src.start();const me=arS={src,g};src.onended=()=>{if(arS===me){arS=null;arNext=Date.now()+45000}}}).catch(()=>{arBusy=false;arNext=Date.now()+20000})}
+  arBusy=true;voxGet('m2',voxSt.m2==='bad'?'quiet':undefined).then(voxDec).then(b=>{arBusy=false;if(arS||S.hold!=='arrive'||(S.mus||{}).arrive||!musicHere()||!audible()||!narrHome())return;const src=actx.createBufferSource(),g=actx.createGain();src.buffer=b;src.connect(g);g.connect(actx.destination);src.start();const me=arS={src,g};src.onended=()=>{if(arS===me){arS=null;arNext=Date.now()+45000}}}).catch(()=>{arBusy=false;arNext=Date.now()+20000})}
 setInterval(()=>{try{arTick()}catch(e){}},400);
 const hmRep=()=>PHONE?null:{ok:HMF.filter(n=>voxSt[n]==='ok').length,tot:HMF.length,load:HMF.filter(n=>voxSt[n]==='load').length,bad:HMF.filter(n=>voxSt[n]==='bad'||voxSt[n]==='nodec').join(),now:[...new Set(hmOn.filter(x=>x.bus!=='bed'||(x.g.gain.value>.05)).map(x=>x.n))].join()};
 function homesState(){const q=narrSrc();if(!q||!q.hm||!S.narr)return '';const m=q.hm,nm=l=>String(l||'').split(',').filter(n=>HMN[n]).map(n=>HMN[n][0]+' ('+n+')').join(', '),w=narrWho(q),all=+m.ok===+m.tot;

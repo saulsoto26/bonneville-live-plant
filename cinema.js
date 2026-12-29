@@ -48,7 +48,7 @@ function build(){
 #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #cine.touring #snow{opacity:0}#cine.touring #cw{visibility:hidden!important;transition:filter 1.2s,visibility 0s .8s}#snow{transition:opacity .7s}
 #tour{position:absolute;inset:0;opacity:0;transition:opacity .7s;pointer-events:none;background:#05070d}#tour.on{opacity:1}#tour video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#tour i{position:absolute;inset:0;background:radial-gradient(ellipse 62% 58% at 8% 92%,rgba(3,5,10,.86) 30%,transparent),linear-gradient(transparent 58%,rgba(3,5,10,.6) 90%)}#tour span{position:absolute;right:3cqw;bottom:calc(7cqh + 10px*var(--q,1));font:500 clamp(10px*var(--q,1),.75cqw,13px*var(--q,1)) Poppins,sans-serif;color:rgba(245,243,239,.72);text-shadow:0 1px 6px #000}
+#tour.st video{display:none}#tour img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s;transform-origin:var(--o,50% 50%)}#tour img.cur{opacity:1}#tour img.go{animation:tpush var(--d,3s) linear both}@keyframes tpush{to{transform:scale(var(--z,1.15))}}#tour i{position:absolute;inset:0;background:radial-gradient(ellipse 62% 58% at 8% 92%,rgba(3,5,10,.86) 30%,transparent),linear-gradient(transparent 58%,rgba(3,5,10,.6) 90%)}#tour span{position:absolute;right:3cqw;bottom:calc(7cqh + 10px*var(--q,1));font:500 clamp(10px*var(--q,1),.75cqw,13px*var(--q,1)) Poppins,sans-serif;color:rgba(245,243,239,.72);text-shadow:0 1px 6px #000}
 #cine .bars{position:absolute;left:0;right:0;height:7cqh;background:#000;z-index:3;transition:height 1s}
 #cine .bars.t{top:0}#cine .bars.b{bottom:0}
 #chud{position:absolute;top:9cqh;right:3cqw;z-index:4;display:grid;gap:calc(6px*var(--q,1));text-align:right;opacity:0;transition:opacity .8s}
@@ -409,9 +409,10 @@ let flakes=[],snowOn=true;
 // above 1920 px wide (a 4K TV) the film keeps its 1920 layout and is enlarged: text stays readable from the back of the room. Not inside the console monitor
 function fit(){const w=innerWidth,k=w>1920&&root.parentElement===document.body?w/1920:1;root.style.cssText=k>1?`inset:0 auto auto 0;width:1920px;height:${innerHeight/k}px;transform:scale(${k});transform-origin:0 0`:'';sizeSnow()}
 function sizeSnow(){const w=Math.min(1920,innerWidth),h=Math.round(innerHeight*w/innerWidth);snowC.width=w;snowC.height=h;flakes=Array.from({length:Math.round(w/6)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.5,v:Math.random()*.8+.4}))}
-let fpsT=0,fpsN=0,fps=0; // frames per second while the film is on: the console shows it
-function snowLoop(){if(root.classList.contains('hide')){raf=0;fpsT=0;return}
-  const n=performance.now();if(document.hidden||!fpsT||n-fpsT>9000){fpsT=n;fpsN=0}else{fpsN++;if(n-fpsT>4000){fps=Math.round(fpsN*1000/(n-fpsT));fpsT=n;fpsN=0}}
+let fpsT=0,fpsN=0,fps=0,gaps=0,gapAt=0,sizes=0,pxWas=''; // frames per second while the film is on: the console shows it
+function snowLoop(){if(root.classList.contains('hide')){raf=0;fpsT=0;gapAt=0;return}
+  const n=performance.now();if(gapAt&&n-gapAt>400&&n-gapAt<9000&&!document.hidden)gaps++;gapAt=document.hidden?0:n;{const px=innerWidth*devicePixelRatio+'x'+innerHeight*devicePixelRatio;if(pxWas&&px!==pxWas)sizes++;pxWas=px}
+  if(document.hidden||!fpsT||n-fpsT>9000){fpsT=n;fpsN=0}else{fpsN++;if(n-fpsT>4000){fps=Math.round(fpsN*1000/(n-fpsT));fpsT=n;fpsN=0}}
   const g=snowC.getContext('2d'),see=snowOn&&!(window.Film&&window.Film.snows)&&!root.classList.contains('touring');snowC.style.display=see?'':'none';
   if(see){g.clearRect(0,0,snowC.width,snowC.height);g.fillStyle='rgba(235,240,250,.8)';const wind=Math.sin(n/4000)*.6+.5;flakes.forEach(f=>{f.y+=f.v*1.4;f.x+=wind*f.v;if(f.y>snowC.height){f.y=-5;f.x=Math.random()*snowC.width}if(f.x>snowC.width)f.x=0;g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill()})}raf=requestAnimationFrame(snowLoop)}
 /* ---------------- helpers ---------------- */
@@ -422,14 +423,23 @@ const film=k=>!!(window.Film&&window.Film.ok(k)); // can the photographic layer 
 const whenFilm=(k,fn,n=0)=>{if(film(k))fn();else if(n<24&&window.Film&&window.Film.loading(k))later(250,()=>whenFilm(k,fn,n+1))}; // first scene: the image may still be loading
 // tour of the plant (scene 4): one silent clip that follows the film clock. Not on phones; without it the drawn tour plays
 const TPHONE=navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600;
-const tour={v:null,box:null,ok:false,bad:false,on:false,want:false,t0:0,slow:0,back:0,tries:0,good:0,last:-1,seekT:0,why:'',note:'',errs:0,blob:null,
+const tour={v:null,box:null,ok:false,bad:false,on:false,want:false,t0:0,slow:0,back:0,tries:0,good:0,last:-1,seekT:0,why:'',note:'',errs:0,blob:null,pics:[],shot:-1,still:false,
+  // the same shots as still pictures with a slow push-in: [start s, zoom, where it goes]. A 4K TV always uses them (on an 86-inch one the clip stalled), other screens when the clip fails
+  SHOTS:[[0,1.75,'51% 42%'],[2.5,1.14,'45% 55%'],[4.95,1.16,'46% 62%'],[7.55,1.1,'45% 58%'],[10.85,1.1,'52% 60%'],[14.3,1.3,'46% 60%'],[18.5]],
+  big:()=>innerWidth*devicePixelRatio>2600,
+  picsOk(){return this.pics.length>0&&this.pics.every(m=>m.complete&&m.naturalWidth>0)},
+  getPics(){if(!this.pics.length)this.pics=this.SHOTS.slice(0,-1).map((q,i)=>{const m=new Image();m.alt='';let n=0;m.onerror=()=>{if(++n<5)setTimeout(()=>{m.src='opening/tour-'+(i+1)+'.webp?r='+n},4000*n)};m.src='opening/tour-'+(i+1)+'.webp';return m});return this.pics},
+  toPics(){ // from the clip or the drawing to the pictures, at the second where the scene is
+    this.still=true;this.on=true;this.shot=-1;this.why='';callouts(null);try{this.v.pause()}catch(e){}root.classList.add('touring');this.box.style.transitionDuration='.5s';this.box.classList.add('on','st');this.pic()},
+  pic(){const t=(clk()-this.t0)/1000,S=this.SHOTS;let i=S.length-2;while(i>0&&t<S[i][0])i--;if(i===this.shot)return;this.shot=i;const m=this.pics[i],[a,z,o]=S[i],d=S[i+1][0]-a+.7;
+    this.pics.forEach(x=>x.classList.toggle('cur',x===m));m.classList.remove('go');m.style.setProperty('--z',z);m.style.setProperty('--o',o);m.style.setProperty('--d',d+'s');m.style.animationDelay=-Math.max(0,t-a)+'s';void m.offsetWidth;m.classList.add('go')},
   // asked for as soon as a big screen opens, long before scene 4
   get(){return this.blob=this.blob||fetch('opening/tour.mp4').then(r=>{if(!r.ok)throw 0;return r.blob()}).catch(e=>{this.blob=null;throw e})},
   load(){if(this.box||TPHONE)return;const b=this.box=document.createElement('div'),v=this.v=document.createElement('video');b.id='tour';v.muted=true;v.defaultMuted=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';
-    const g=document.createElement('i'),t=document.createElement('span');t.textContent='Simulated scenario · AI-generated video';b.append(v,g,t);(root.querySelector('#filmw')||svg).after(b);
+    const g=document.createElement('i'),t=document.createElement('span');t.textContent='Simulated scenario · AI-generated images';b.append(v,...this.getPics(),g,t);(root.querySelector('#filmw')||svg).after(b);
     v.addEventListener('canplaythrough',()=>{this.ok=true});
     // the graphics card can reset when a TV is connected or changes mode: the clip fails once, so load it again before giving up
-    v.addEventListener('error',()=>{const n=v.error?v.error.code:0;this.ok=false;this.note='error '+n;if(this.on)this.leave(0,900,'error '+n);if(++this.errs>3||!this.get){this.bad=true;return}
+    v.addEventListener('error',()=>{const n=v.error?v.error.code:0;this.ok=false;this.note='error '+n;if(this.on)this.leave(0,900,'error '+n);else if(this.want&&this.picsOk())this.toPics();if(++this.errs>3||!this.get){this.bad=true;return}
       setTimeout(()=>{const s=v.src;v.removeAttribute('src');v.src=s;v.load()},700)});
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)this.sync()});
     this.get().then(x=>{v.src=URL.createObjectURL(x)}).catch(()=>{v.src='opening/tour.mp4'}); // kept whole in memory: it must survive a lost connection
@@ -437,12 +447,12 @@ const tour={v:null,box:null,ok:false,bad:false,on:false,want:false,t0:0,slow:0,b
   ready(){return this.ok&&!!this.v&&this.v.readyState>=3},
   // want: scene 4 is on. on: the clip is what people see. When it cannot be shown (still loading, paused by the browser in a covered window,
   // stalled) the drawing stands in, and the clip comes back by itself at the second where it should be
-  start(from){this.want=true;this.note='';this.t0=from;this.back=0;this.tries=0;this.good=0;this.last=-1;this.sync()},
+  start(from){this.want=true;this.note='';this.t0=from;this.back=0;this.tries=0;this.good=0;this.last=-1;this.still=false;if(this.picsOk()&&(this.big()||this.bad||!this.ready())){if(!this.big())this.note=this.bad?'not available, pictures shown':'still loading, pictures shown';this.toPics();return}this.sync()},
   enter(){this.on=true;this.slow=0;this.seekT=0;this.why='';callouts(null);root.classList.add('touring');const n=Math.max(0,(clk()-this.t0)/1000);if(Math.abs(this.v.currentTime-n)>.3)try{this.v.currentTime=n}catch(e){}this.box.style.transitionDuration='.7s';this.box.classList.add('on')},
-  leave(ms,wait,why){this.on=false;this.why=why||'';if(why)this.note=why;this.back=performance.now()+(wait||0);root.classList.remove('touring');this.box.style.transitionDuration=ms/1000+'s';this.box.classList.remove('on');setTimeout(()=>{if(!this.on)try{this.v.pause()}catch(e){}},ms)},
+  leave(ms,wait,why){if(why&&this.want&&this.picsOk()){this.note=why+', pictures shown';this.toPics();return}this.on=false;this.still=false;this.why=why||'';if(why)this.note=why;this.back=performance.now()+(wait||0);root.classList.remove('touring');this.box.style.transitionDuration=ms/1000+'s';this.box.classList.remove('on');setTimeout(()=>{if(!this.on){try{this.v.pause()}catch(e){}this.box.classList.remove('st');this.pics.forEach(m=>m.classList.remove('cur','go'))}},ms)},
   hide(ms){this.want=false;if(this.box)this.leave(ms)},
   play(){const p=this.v.play();if(p&&p.catch)p.catch(e=>{if(!this.want||!this.on||cPaused||document.hidden)return;this.leave(0,600,(e&&e.name)||'play')})}, // a refusal is not for good: browsers hold silent clips in covered windows
-  sync(){const v=this.v;if(!this.want||this.bad)return;const t=(clk()-this.t0)/1000,now=performance.now();if(cPaused){if(!v.paused)v.pause();return}
+  sync(){const v=this.v;if(!this.want)return;if(this.still){if(!cPaused)this.pic();return}if(!this.on&&this.picsOk()&&(this.big()||this.bad)){this.toPics();return}if(this.bad)return;const t=(clk()-this.t0)/1000,now=performance.now();if(cPaused){if(!v.paused)v.pause();return}
     if(document.hidden||t>=v.duration)return;
     if(!this.on){if(!this.ready()){if(this.v.readyState<1){this.why='loading';this.note=this.note||'still loading'}return}if(t>14.5||now<this.back||this.tries>1)return;
       if(this.tries){ // after a stall it must prove, out of sight, that it runs again
@@ -450,10 +460,10 @@ const tour={v:null,box:null,ok:false,bad:false,on:false,want:false,t0:0,slow:0,b
         if(Math.abs(t-c)>.5&&!v.seeking&&now-this.seekT>900){this.seekT=now;v.currentTime=t}
         if(this.good<4)return}
       this.enter()}
-    const d=t-v.currentTime,bad=v.readyState<3||v.seeking||Math.abs(d)>1.2;this.slow=Math.max(0,this.slow+(bad?1:-1));if(this.slow>7){this.tries++;this.good=0;this.leave(300,600,'stalled');return} // frozen for about 1.5 s
+    const d=t-v.currentTime,bad=v.readyState<3||v.seeking||Math.abs(d)>1.2;this.slow=Math.max(0,this.slow+(bad?1:-1));if(this.slow>7){this.tries++;this.good=0;this.leave(300,600,'stalled (state '+v.readyState+(v.seeking?', seeking':'')+(v.paused?', paused':'')+', '+d.toFixed(1)+' s behind)');return} // frozen for about 1.5 s
     if(v.readyState>=2&&!v.seeking){if(Math.abs(d)>1&&now-this.seekT>3000){this.seekT=now;v.currentTime=Math.max(0,t)}else v.playbackRate=1+Math.max(-.2,Math.min(.2,d*.5))} // small drift: a touch faster or slower, no jump
     if(v.paused)this.play()},
-  state(){return TPHONE?'':this.bad?'bad':this.ok?(this.want&&!this.on&&this.why?'draw:'+this.why:'ok'):'load'}};
+  state(){return TPHONE?'':this.picsOk()&&(this.big()||this.bad)?'pics':this.bad?'bad':this.ok?(this.want&&!this.on&&this.why?'draw:'+this.why:'ok'):'load'}};
 const later=(ms,fn)=>{const o={fn,at:performance.now()+ms,id:0,done:false};o.id=setTimeout(()=>{o.done=true;fn()},ms);pend.push(o);timers.push(o.id)};
 function clearAll(){run++;timers.forEach(clearTimeout);timers=[];pend=[];cancelAnimationFrame(peopleRaf);if(cPaused){pOff+=performance.now()-pAt;cPaused=false;if(root)root.classList.remove('paused');try{svg.unpauseAnimations()}catch(e){}}}
 function setPaused(v){v=!!v;if(!built||v===cPaused)return;const now=performance.now();if(v)pAt=now;else pOff+=now-pAt;cPaused=v;root.classList.toggle('paused',v);
@@ -536,7 +546,7 @@ const SC=[
    amb({plant:.6,hum:.15});
    const stops=[['gt1',{x:2030,y:380,w:920},'Fuel gas burns at 2,500°F. Two turbines, 250 MW each.','GT-1 · gas turbine'],['hrsg',{x:2230,y:250,w:960},'Their exhaust is still 1,100°F. The HRSG turns it into steam.','HRSG-1 · heat recovery steam generator'],['st',{x:2560,y:360,w:920},'That steam spins a third turbine: 250 MW more from free heat.','ST-1 · steam turbine'],['bfp',{x:2440,y:430,w:820},'The feed pump pushes water back into the boilers at 2,000 psi.','BFP-1A · boiler feed pump'],['gsu',{x:1880,y:420,w:860},'The step-up transformer sends it all to the grid.','GSU-2 · generator step-up transformer']];
    caption('Inside the plant','One fuel. Two cycles. Every asset is a link.','',300);
-   if(tour.box&&!tour.bad){ // the real plant: one clip, cut to the narrator (fire, steam, power); names and functions stay here
+   if(tour.box&&(!tour.bad||tour.picsOk())){ // the real plant: one clip, cut to the narrator (fire, steam, power); names and functions stay here
      const at=[2450,4900,7500,10800,14200],NEAR={x:1950,y:230,w:1620},T0=clk();setCam(NEAR);tour.start(T0);
      stops.forEach((s,i)=>later(at[i],()=>{if(!tour.on){camTo(s[1],1500);callouts(s[0])}sfx('tick');caption(s[3],s[2],'',60,3)})); // drawn, if the clip stops
      later(17500,()=>{callouts(null);if(tour.on)setCam(NEAR);tour.hide(1000);camTo(WIDE,3600);caption('Inside the plant','Break one link and the whole chain stops.','',500)});
@@ -738,8 +748,8 @@ function neoFit(){const e=ovr&&ovr.querySelector('.neoi');if(!e)return;const k=M
 function neo(h){ovr.innerHTML='<div class="neo"><div class="neoi">'+h+'</div></div>';neoFit();if(!neo.ro&&window.ResizeObserver){neo.ro=new ResizeObserver(neoFit);neo.ro.observe(root)}}
 function tripAsset(k){const m={A:'gt1rot',B:'bfprot'}[k];if(m){const e=svg.querySelector('#'+m);e.classList.add('off','alarm')}if(k==='C')svg.querySelector('#pl1').style.display='none';svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'))}
 function glow(k,c){const r=svg.querySelector('#rg-'+k);if(r){r.style.stroke=c;r.classList.add('on')}}
-window.Cine={n:SC.length,tour:()=>tour.state(),note:()=>[tour.note&&'clip: '+tour.note,window.Film&&window.Film.lost?'graphics reset ×'+window.Film.lost:''].filter(Boolean).join(', '),screen:()=>({px:Math.round(innerWidth*devicePixelRatio)+' × '+Math.round(innerHeight*devicePixelRatio),fps}),
-  preload(){if(TPHONE)return;tour.get().catch(()=>{});['neighborhood','control-room','plant'].forEach(k=>{new Image().src='opening/'+k+'.webp'})},
+window.Cine={n:SC.length,tour:()=>tour.state(),note:()=>[tour.note&&'clip: '+tour.note,window.Film&&window.Film.lost?'graphics reset ×'+window.Film.lost:'',gaps?'picture stopped ×'+gaps:'',sizes?'screen changed ×'+sizes:''].filter(Boolean).join(', '),screen:()=>({px:Math.round(innerWidth*devicePixelRatio)+' × '+Math.round(innerHeight*devicePixelRatio),fps}),
+  preload(){if(TPHONE)return;tour.getPics();tour.get().catch(()=>{});['neighborhood','control-room','plant'].forEach(k=>{new Image().src='opening/'+k+'.webp'})},
   _reset(){clearAll();base()},
   get _r(){return {root,ovr,setCam,camTo,lights,hud:setHud,chapter,caption,title,shake,sparks,tripAsset,glow,dawn:v=>svg.querySelector('#dawn').setAttribute('opacity',v),dim:v=>$h('cdim').classList.toggle('on',v)}},
   show(i){if(tour.on||tour.box)tour.hide(0);if(!built){build();if(window.Film)window.Film.init(root,svg,clk)}if(i<4)tour.load();root.classList.remove('hide');if(!raf)snowLoop();if(window.Film)window.Film.start();clearAll();i=Math.max(0,Math.min(SC.length-1,i));root.querySelector('#chint').textContent=`${i+1} / ${SC.length} · press → or click to continue`;try{SC[i]()}catch(e){console.error(e)}},

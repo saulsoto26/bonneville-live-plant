@@ -464,7 +464,7 @@ const tour={v:null,box:null,ok:false,bad:false,on:false,want:false,t0:0,slow:0,b
     const d=t-v.currentTime,bad=v.readyState<3||v.seeking||Math.abs(d)>1.2;this.slow=Math.max(0,this.slow+(bad?1:-1));if(this.slow>7){this.tries++;this.good=0;this.leave(300,600,'stalled (state '+v.readyState+(v.seeking?', seeking':'')+(v.paused?', paused':'')+', '+d.toFixed(1)+' s behind)');return} // frozen for about 1.5 s
     if(v.readyState>=2&&!v.seeking){if(Math.abs(d)>1&&now-this.seekT>3000){this.seekT=now;v.currentTime=Math.max(0,t)}else v.playbackRate=1+Math.max(-.2,Math.min(.2,d*.5))} // small drift: a touch faster or slower, no jump
     if(v.paused)this.play()},
-  state(){return TPHONE?'':this.picsOk()&&(this.big()||this.bad)?'pics':this.bad?'bad':this.ok?(this.want&&!this.on&&this.why?'draw:'+this.why:'ok'):'load'}};
+  state(){return TPHONE?'':this.still||(this.picsOk()&&(this.big()||this.bad))?'pics':this.bad?'bad':this.ok?(this.want&&!this.on&&this.why?'draw:'+this.why:'ok'):'load'}};
 const later=(ms,fn)=>{const o={fn,at:performance.now()+ms,id:0,done:false};o.id=setTimeout(()=>{o.done=true;fn()},ms);pend.push(o);timers.push(o.id)};
 function clearAll(){run++;timers.forEach(clearTimeout);timers=[];pend=[];cancelAnimationFrame(peopleRaf);if(cPaused){pOff+=performance.now()-pAt;cPaused=false;if(root)root.classList.remove('paused');try{svg.unpauseAnimations()}catch(e){}}}
 function setPaused(v){v=!!v;if(!built||v===cPaused)return;const now=performance.now();if(v)pAt=now;else pOff+=now-pAt;cPaused=v;root.classList.toggle('paused',v);

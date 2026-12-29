@@ -84,12 +84,14 @@ Test facilitator features with the real buttons, starting from **Go** in the run
 
 ## Sound of the homes (`HOMES` in `index.html`, files in `homes/`)
 
-- Radio, TV, family, heating and an oxygen concentrator (`h1`) in scenes 1, 2, 6 and 12. The plan is in `tools/runway/shots.md`. The thread is the breath: it opens the film alone, stays when everything stops, and comes back in the trip and in "nothing happens".
+- Radio, TV, family, heating and an oxygen concentrator (`h1`) in scenes 1, 2, 5, 6 and 12. The plan is in `tools/runway/shots.md`. The thread is the breath: it opens the film alone, stays when everything stops, and comes back in the trip and in "nothing happens".
 - Same clock and same screen as the narrator (`scEl`, `narrHome`, `audible`). Pause, a new scene, Back and Restart stop everything; resume joins at the right second. Phones download nothing. It plays only when the narration is on.
 - Three buses: `bed` (loop, level points `lv` in ms), `fx`, `vox`. `HMAMB` lowers the machine and wind sounds of the scene. Kendrick's files, times and volume do not change.
 - People never speak over the narrator or over each other: a line waits for the one before it and is skipped if it cannot end by `to`.
 - `h1` is an exact cycle of 6 breaths (23.22 s); `ph` moves the breaths. Keep the length if the file changes.
 - Files are already mixed: radio and TV sound, room and level are baked in. A missing file is skipped. The console shows "Opening sounds ready — X/Y", what is missing and what is playing on that screen.
+- `m1` (start of the song, no lyrics, already lowered for the host) wakes the house in scene 1. `w1` (late for a call) ends scene 5: "Thank goodness for the power. I'm connected.", then silence, then the trip. Its recording was cut: "seven fifty" (the clock says 7:15) and the greeting at the end.
+- `m2` is the whole song in Arrival (`arTick`), 30 s and 45 s of pause. A music link in the console replaces it and `off` silences it. It does not need the narration.
 - Homes never lose power: no outage, no medical alarm, nobody in distress.
 
 ## Plant output

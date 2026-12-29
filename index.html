@@ -696,8 +696,8 @@ body.th-funny input,body.th-funny select{background:rgba(20,8,50,.7)}
 
 <script src="qrcode.min.js"></script>
 <script>window.QRCode||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>')</script>
-<script src="film.js?v=b121"></script>
-<script src="cinema.js?v=b121"></script>
+<script src="film.js?v=b122"></script>
+<script src="cinema.js?v=b122"></script>
 <script>
 {
 /* ======================= GAME DATA ======================= */
@@ -805,7 +805,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b121';
+const BUILD='b122';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1843,9 +1843,9 @@ function narrTick(){
 // People never speak over the narrator or over each other: a line waits for the one before it and is skipped when it cannot end by its limit (to).
 const HOMES={
  0:[[0,'h1','bed',{ph:-.4,lv:[[0,1],[1500,1],[2400,.35],[15300,.35],[16400,.2],[23100,.25],[23700,1],[24350,.9],[24700,.35],[28400,.35],[28900,.8],[29900,.35]]}],
-   [4200,'h2','fx',{g:.5}],[15560,'x1','fx',{}],[15900,'h3','fx',{g:.6}],[16800,'l01','vox',{to:24400}],[24600,'l02','vox',{to:29900}]],
+   [4200,'h2','fx',{g:1}],[15560,'x1','fx',{}],[15900,'h3','fx',{g:.42}],[16800,'l01','vox',{to:24400}],[24600,'l02','vox',{to:29900}]],
  1:[[0,'h1','bed',{ph:2.58,lv:[[0,.35],[1000,.22],[12200,.22],[31900,.22],[32200,1],[34400,1],[35000,.5]]}],
-   [12700,'l03','vox',{to:32000}],[20000,'l04','vox',{to:28500}],[23000,'h5','fx',{g:.7,to:32000}],[28600,'l05','vox',{to:32000}]],
+   [12700,'l03','vox',{to:32000}],[20000,'l04','vox',{g:.88,to:28500}],[26400,'h5','fx',{g:1.3,to:32000}],[28600,'l05','vox',{g:.68,to:32000}]],
  5:[[11000,'h1','bed',{ph:1.67,lv:[[11000,0],[12500,.28],[21100,.28],[21800,1.15],[40000,1.15],[44500,0]]}]],
  11:[[28800,'h1','bed',{ph:1.91,lv:[[28800,0],[29300,.9],[42000,.9],[44800,0]]}],[29000,'h2','fx',{g:.8}]]};
 // the machines and the wind of the scene step back while a home is the only thing to hear: [ms, share of their level]

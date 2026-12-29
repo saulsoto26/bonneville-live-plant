@@ -357,7 +357,7 @@ Check: exact words · same voice for the same character · one file per line, no
 
 ## Opening film: the sound of the homes
 
-Plan approved by Saúl on December 28 after hearing a test mix of scenes 1 and 2. The game plays it since b121 (`HOMES` in `index.html`). Still to come: `h2`, `h3`, `h5`, `l04`, `l05`. Goal: the audience hears people who depend on electricity before they hear about the plant, so the trip in scene 6 has something to lose. It should feel like the first minutes of a thriller series: few sounds, close to the ear, and silence used on purpose.
+Plan approved by Saúl on December 28 after hearing a test mix of scenes 1 and 2. The game plays it since b121 (`HOMES` in `index.html`). All ten sounds are in. Goal: the audience hears people who depend on electricity before they hear about the plant, so the trip in scene 6 has something to lose. It should feel like the first minutes of a thriller series: few sounds, close to the ear, and silence used on purpose.
 
 **One idea holds it together: a breath.** An oxygen concentrator beside a bed is the first sound of the film, alone, over black. It comes back in the trip, when everything else goes quiet, and in "Nothing happens". Nobody explains it. The audience understands that it needs power.
 
@@ -382,7 +382,8 @@ Times are seconds inside each scene. Kendrick speaks from 1.5 to 15.5 in scene 1
 | 1 | 24.6 | `l02` daughter; one breath of `h1` just before her, then low | We learn whose breath it is |
 | 2 · 6:00 to 7:00 AM | 12.7 | `h4` exercise music on a TV | |
 | 2 | 13.8 | `l03` exercise instructor | "Breathe in" answers the concentrator |
-| 2 | 20.0 | `l04` TV news anchor, with `h5` busy kitchen behind from 23.0 | The homes begin to overlap |
+| 2 | 20.0 | `l04` TV news anchor | The homes begin to overlap |
+| 2 | 26.4 | `h5` busy kitchen: toaster, then water and plates | It is what stops at 32.0 |
 | 2 | 28.6 | `l05` mother, after the news | The whole valley at once |
 | 2 | 32.0 | All homes stop at once. About 3 s with one breath, the hum of the lines and "8 MW" on the screen | All of that hangs on 8 MW |
 | 6 · The night it broke, 3:17 AM | 2.95 | The trip, as today | |

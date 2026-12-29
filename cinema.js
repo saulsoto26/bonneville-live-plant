@@ -401,8 +401,10 @@ function setCam(c){if(drift){drift=false;svg.classList.remove('drift')}cam=c;con
 function camTo(to,dur=2600){
   cancelAnimationFrame(camAnim);const from={...cam};if(RM||dur<=0){setCam(to);return}
   if(dur>=8000&&BIG()){ // a slow move on a 4K screen: the card moves the finished picture instead of drawing it again in every frame
-    const zin=to.w<=from.w,A=zin?from:to,B=zin?to:from,k=A.w/B.w,W=root.clientWidth,p=W/A.w*k,t=`translate(${((A.x+A.w/2-B.x-B.w/2)*p).toFixed(1)}px,${((A.y+A.w*9/32-B.y-B.w*9/32)*p).toFixed(1)}px) scale(${k.toFixed(4)})`;
-    setCam(A);svg.style.setProperty('--d0',zin?'none':t);svg.style.setProperty('--d1',zin?t:'none');svg.style.setProperty('--dd',dur+'ms');void svg.offsetWidth;svg.classList.add('drift');drift=true;cam=to;return}
+    // U holds both ends of the move, so no edge is ever empty; when they are far apart the picture would be soft, and it is drawn as usual
+    const r=9/16,x=Math.min(from.x,to.x),y=Math.min(from.y,to.y),w=Math.max(from.x+from.w,to.x+to.w)-x,h=Math.max(from.y+from.w*r,to.y+to.w*r)-y,U={x,y,w:Math.max(w,h/r)};
+    if(U.w/Math.min(from.w,to.w)<=1.25){const W=root.clientWidth,view=c=>{const k=U.w/c.w,p=W/c.w;return `translate(${((U.x+U.w/2-c.x-c.w/2)*p).toFixed(1)}px,${((U.y+U.w*r/2-c.y-c.w*r/2)*p).toFixed(1)}px) scale(${k.toFixed(4)})`};
+      setCam(U);svg.style.setProperty('--d0',view(from));svg.style.setProperty('--d1',view(to));svg.style.setProperty('--dd',dur+'ms');void svg.offsetWidth;svg.classList.add('drift');drift=true;cam=to;return}}
   const t0=clk();const e=k=>k<.5?4*k*k*k:1-(-2*k+2)**3/2;
   const st=()=>{const k=Math.min(1,(clk()-t0)/dur),q=e(k);setCam({x:from.x+(to.x-from.x)*q,y:from.y+(to.y-from.y)*q,w:from.w+(to.w-from.w)*q});if(k<1)camAnim=requestAnimationFrame(st)};camAnim=requestAnimationFrame(st);
 }

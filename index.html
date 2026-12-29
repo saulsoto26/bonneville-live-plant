@@ -118,7 +118,7 @@ input,select{font:16px Poppins,sans-serif;background:var(--c3);color:var(--ink);
 #speek.nudge.on .spkf{animation:pkjump .55s .5s 5}#speek.thanks.on .spkf{animation:pkbow 1.3s .5s 3}#speek.on .spkf i{animation:pkfx 1.5s .7s infinite}
 .spkb{background:#F5F3EF;color:#141414;border-radius:20px 20px 20px 6px;padding:12px 18px;font:600 24px/1.25 Poppins,sans-serif;max-width:420px;margin-bottom:150px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #speek.thanks .spkb{border-radius:20px 20px 6px 20px}.spkb small{display:block;font-size:13px;color:#6F7073}.spkb b{display:block;font-size:15px;color:#A11116}
-#sndb{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:70;background:#C8322C;color:#fff;font:600 15px Poppins,sans-serif;padding:9px 20px;border-radius:24px;box-shadow:0 6px 24px rgba(0,0,0,.6);animation:sndp 1.2s infinite;pointer-events:none}#sndb.hide{display:none}@keyframes sndp{50%{opacity:.6}}
+#sndb{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:70;background:#C8322C;color:#fff;font:600 15px Poppins,sans-serif;padding:9px 20px;border-radius:24px;box-shadow:0 6px 24px rgba(0,0,0,.6);animation:sndp 3.4s ease-in-out infinite;pointer-events:none}#sndb.hide{display:none}@keyframes sndp{50%{opacity:.6}}
 #segt{position:fixed;right:150px;bottom:14px;z-index:37;display:flex;align-items:center;gap:12px;background:rgba(20,20,22,.9);border:1.5px solid #3A3A3E;border-radius:22px;padding:6px 16px;font:500 15px Poppins,sans-serif;color:#D9D9DB;pointer-events:none}
 #segt.hide{display:none}#segt b{color:#F5F3EF;font-weight:600}#segt span{font-variant-numeric:tabular-nums;color:#F5F3EF}#segt em{font-style:normal;color:#A9A9AD}
 #segt i{display:block;width:90px;height:6px;border-radius:3px;background:#3A3A3E;overflow:hidden}#segt u{display:block;height:100%;background:#5E9E78;text-decoration:none}
@@ -451,6 +451,7 @@ b.just{animation:popin .45s cubic-bezier(.2,1.5,.4,1);display:inline-block;color
 #mon.ph>#cine,#mon.ph>#finroot{inset:0 auto auto 0!important;width:400px;height:225px;transform:scale(4);--q:.25;transform-origin:0 0}
 #mon.ph>#cine{font-size:4px}#mon.ph>#cine .kick{font-size:3.75px}#mon.ph>#cine :is(.sm,.note,.pin){font-size:3.5px;margin-top:2px}#mon.ph>#cine .stats{gap:3px;margin-top:0}#mon.ph>#cine .stats div{border-radius:3px;padding:4.5px;border-top-width:1px}#mon.ph>#cine .stats b{font-size:11px}#mon.ph>#cine .stats div>span{display:block;font-size:3.5px}
 #mon.ph:has(>#cine:not(.hide)) #stage,#mon.ph:has(>#finroot:not([style*="none"])) #stage{visibility:hidden}
+#oldv{position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);z-index:75;background:#D9A23B;color:#141414;font:600 clamp(16px,1.5vw,40px) Poppins,sans-serif;padding:.6em 1.4em;border:0;border-radius:2em;cursor:pointer}
 #hmcap{position:fixed;left:50%;bottom:5.2vh;transform:translateX(-50%);z-index:40;width:max-content;max-width:76vw;text-align:center;font:500 clamp(13px,1.05vw,30px) Poppins,sans-serif;color:#F5F3EF;text-shadow:0 1px 6px #000;opacity:0;transition:opacity .35s;pointer-events:none}#hmcap.on{opacity:.92}#hmcap b{color:#FFD27A;font-weight:600;margin-right:.5em}
 #calmp{position:absolute;inset:0;z-index:16;background:#141414;color:#F5F3EF;display:flex;flex-direction:column;justify-content:center;gap:18px;padding:0 90px;font-family:Poppins,sans-serif}#calmp.hide{display:none}#calmp span{font-size:38px;color:#A9A9AD}#calmp b{font:700 84px Lora,serif}#calmp p{font-size:38px;color:#D9D9DB;margin:0}
 body>#calmp{position:fixed;padding:0 28px;gap:10px}body>#calmp span,body>#calmp p{font-size:16px}body>#calmp b{font-size:32px}
@@ -696,8 +697,8 @@ body.th-funny input,body.th-funny select{background:rgba(20,8,50,.7)}
 
 <script src="qrcode.min.js"></script>
 <script>window.QRCode||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>')</script>
-<script src="film.js?v=b125"></script>
-<script src="cinema.js?v=b125"></script>
+<script src="film.js?v=b126"></script>
+<script src="cinema.js?v=b126"></script>
 <script>
 {
 /* ======================= GAME DATA ======================= */
@@ -805,7 +806,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b125';
+const BUILD='b126';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -923,7 +924,7 @@ const refRpn=a=>r1(cScore(a.ref.c)*a.ref.p);
 const revGate=(w,aid)=>{const a=AS[aid];if(!a||araDone(w))return null;const all=evIdx(a,'te').concat(evIdx(a,'op')),n=all.filter(i=>evOn(w,a,i)&&(w.rev||[]).includes(i)).length;return n<all.length?[n,all.length]:null};
 const araDone=w=>w.ara&&w.ara.p&&CAT.every(([k])=>w.ara.c&&w.ara.c[k]);
 const crewRpn=w=>araDone(w)?r1(cScore(w.ara.c)*w.ara.p):null;
-const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fin:0,fun:true,cameo:null,narr:false,nvoice:'',narrR:0,sndT:0,evd:'2027-01-18',evt:'13:00',mus:{arrive:'',break:''},bots:{},play:false,pz:false,sT:null,sP:0,sK:-1,sN:0,hold:'',seg:1,segT:null,segLog:{},ag:null,t0:null,tshow:true,joinUrl:''});
+const blank=()=>({spot:null,deb:null,seats:1,v:0,phase:0,scene:0,intro:false,timer:null,nCrews:4,players:{},work:{A:{},B:{},C:{},D:{}},feed:[],breakin:false,weekRun:false,reveal:false,learn:false,qr:0,fin:0,fun:true,cameo:null,narr:false,nvoice:'',narrR:0,sndT:0,evd:'2027-01-18',evt:'13:00',mus:{arrive:'',break:''},bots:{},play:false,pz:false,sT:null,sP:0,sK:-1,sN:0,hold:'',seg:1,segT:null,segLog:{},ag:null,agv:0,t0:null,tshow:true,joinUrl:'',bld:''});
 let S=blank();
 const active=()=>ASSETS.slice(0,S.nCrews);
 
@@ -1229,7 +1230,7 @@ if(!PID){PID=Math.random().toString(36).slice(2,10);try{localStorage.setItem('rr
 let fbOn=false,iLead=false,leadRec=null;const BORN=Date.now();
 const canLead=()=>view==='stage'||view==='host',myId=()=>PID+':'+view;
 function isLeader(){return fbOn?(canLead()&&iLead):(view==='stage'||(view==='host'&&!stageSeen))}
-const NAV=['fin','v','phase','scene','intro','deb','spot','spotRe','weekRun','breakin','reveal','learn','qr','fun','cameo','narr','nvoice','narrR','sndT','evd','evt','mus','play','pz','sT','sP','sK','sN','hold','seg','segT','segLog','ag','t0','tshow','timer'];
+const NAV=['fin','v','phase','scene','intro','deb','spot','spotRe','weekRun','breakin','reveal','learn','qr','fun','cameo','narr','nvoice','narrR','sndT','evd','evt','mus','play','pz','sT','sP','sK','sN','hold','seg','segT','segLog','ag','agv','bld','t0','tshow','timer'];
 let leaderSeen=false,lastNav=0,navV=0;
 function sendNav(){if(room&&isLeader()){const n={};NAV.forEach(k=>n[k]=S[k]);room.emit('st',n).catch(()=>{})}}
 function commit(){ // leader changed state
@@ -1350,22 +1351,22 @@ setInterval(()=>{try{finTick()}catch(e){console.error(e)}},400);
 setTimeout(()=>{try{if(!PHONE&&(view==='stage'||view==='show'||view==='host')&&window.Cine&&window.Cine.preload)window.Cine.preload()}catch(e){}},600);
 
 // ---- opening as a video: scene lengths (seconds), pause, auto-advance ----
-const SD=[30,35,35,40,35,45,40,40,45,45,45,45,40,90,45,75,120,60,75,45];
+const SD=[30,35,19,21,35,28,18,18,17,16,15,35,16,90,45,75,120,60,75,45];
 // the opening film (scenes 1 to 13) has a fixed length: it is cut to the narrator. The slides after it share the minutes given to their topic on the console
 const SGR=[[2,13,16],[3,16,17],[4,17,20]],FILM=()=>SD.slice(0,13).reduce((a,x)=>a+x,0)*1000;
 const sdur=i=>{const g=SGR.find(q=>i>=q[1]&&i<q[2]),b=SD[i]||40;if(!g)return b*1000;const tot=SD.slice(g[1],g[2]).reduce((a,x)=>a+x,0);return Math.round(b*Math.max(.6,agMin(g[0])*60/tot))*1000},scEl=()=>S.sT==null?0:S.pz?S.sP:Date.now()-S.sT;
 function scTrack(nav){if(PH[S.phase][0]==='intro'&&!S.hold){if(S.sT==null&&!nav)return;if(S.sK!==S.scene||S.sT==null){S.sK=S.scene;S.sT=Date.now();S.sP=0;S.pz=false;S.sN=(S.sN|0)+1}}else{S.sK=-1;S.sT=null;S.pz=false}}
 setInterval(()=>{try{if(isLeader()&&S.play&&!S.pz&&PH[S.phase][0]==='intro'&&!S.hold&&S.sT!=null&&scEl()>=sdur(S.scene)){if(S.scene<SCENES.length-1)cmd({c:'adv',d:1});else cmd({c:'play'})}}catch(e){}},500);
 // ---- run of show: 180 minutes ----
-const AG=[['Arrival and seating',10],['Opening story',12],['Who we are',5],['The method',5],['How we play',5],['Crew up',10],['Round 1 · Asset risk',20],['Round 2 · RCM strategy',20],['Break',10],['Round 3 · Operate',15],['Round 4 · Plan',18],['Round 5 · Schedule',10],['Round 6 · Execute and close out',10],['Results and KPIs',10],['Crew debriefs and podium',10],['Wrap-up and Q&A',10]];
-const agMin=i=>S.ag&&S.ag[i]!=null?S.ag[i]:AG[i][1];
+const AG=[['Arrival and seating',10],['Opening story',6],['Who we are',5],['The method',5],['How we play',5],['Crew up',11],['Round 1 · Asset risk',20],['Round 2 · RCM strategy',20],['Break',15],['Round 3 · Operate',15],['Round 4 · Plan',18],['Round 5 · Schedule',10],['Round 6 · Execute and close out',10],['Results and KPIs',10],['Crew debriefs and podium',10],['Wrap-up and Q&A',10]];
+const AGV=2,agOwn=()=>!!S.ag&&S.agv===AGV,agMin=i=>agOwn()&&S.ag[i]!=null?S.ag[i]:AG[i][1]; // raise AGV when AG changes
 function segOf(){const ph=PH[S.phase][0];
   if(S.hold==='arrive')return 0;if(S.hold==='break')return 8;if(S.hold==='wrap')return 15;
   if(ph==='intro')return S.scene<13?1:S.scene<16?2:S.scene<17?3:4;
   const m={lobby:5,ara:6,rcm:7,operate:9,plan:10,schedule:11,execute:12}[ph];return m!=null?m:(S.deb!=null?14:13)}
 function segGo(i){
   S.hold='';S.learn=false;S.reveal=false;S.timer=null;S.deb=null;S.intro=false;S.scene=0;
-  if(i<=4){S.phase=0;S.scene=[0,0,13,16,17][i];if(i===0)S.hold='arrive'}
+  if(i<=4){S.phase=0;if(i===1)S.play=true;S.scene=[0,0,13,16,17][i];if(i===0)S.hold='arrive'}
   else if(i===5)S.phase=1;
   else if(i===6||i===7){S.phase=i-4;S.intro=true}
   else if(i===8){S.phase=4;S.intro=true;S.hold='break'}
@@ -1421,7 +1422,8 @@ function runCmd(c){
   else if(c.c==='play'){S.play=!S.play;if(S.play&&S.pz){S.sT=Date.now()-S.sP;S.pz=false}}
   else if(c.c==='scene'){S.phase=0;S.hold='';S.intro=false;S.learn=false;S.scene=Math.max(0,Math.min(SCENES.length-1,c.v|0))}
   else if(c.c==='seg'){const i=c.v|0;if(i<0||i>=AG.length)return;segGo(i);closeRounds()}
-  else if(c.c==='agm'){const i=c.i|0;if(i<0||i>=AG.length)return;S.ag=S.ag||AG.map(x=>x[1]);S.ag[i]=Math.max(1,Math.min(90,(S.ag[i]|0)+(c.d>0?1:-1)))}
+  else if(c.c==='bld'){if(/^b\d+$/.test(String(c.v)))S.bld=c.v}
+  else if(c.c==='agm'){const i=c.i|0;if(i<0||i>=AG.length)return;if(!agOwn()){S.ag=AG.map(x=>x[1]);S.agv=AGV}S.ag[i]=Math.max(1,Math.min(90,(S.ag[i]|0)+(c.d>0?1:-1)))}
   else if(c.c==='tshow'){S.tshow=!(S.tshow!==false)}
   else if(c.c==='clock0'){S.segLog={};S.segT=Date.now();S.t0=Date.now()-0;S.seg=segOf()}
   else if(c.c==='fun'){S.fun=!(S.fun!==false)}
@@ -1434,7 +1436,7 @@ function runCmd(c){
   else if(c.c==='evset'){if(/^\d{4}-\d{2}-\d{2}$/.test(c.d||''))S.evd=c.d;if(/^\d{2}:\d{2}$/.test(c.t||''))S.evt=c.t}
   else if(c.c==='music'){S.mus={arrive:String(c.a||'').trim().slice(0,400),break:String(c.b||'').trim().slice(0,400)}}
   else if(c.c==='join'){S.joinUrl=String(c.v||'').slice(0,300)}
-  else if(c.c==='reset'){const j=S.joinUrl,n=S.nCrews,ag0=S.ag,ts0=S.tshow,mu0=S.mus,ed0=S.evd,et0=S.evt,na0=S.narr,nv0=S.nvoice;S=blank();S.narr=!!na0;S.nvoice=nv0||'';if(ed0)S.evd=ed0;if(et0)S.evt=et0;S.joinUrl=j;S.nCrews=n;S.ag=ag0;S.tshow=ts0;if(mu0)S.mus=mu0;seen={};try{localReset()}catch(e){}S.ep=Math.random().toString(36).slice(2,8);if(fbOn){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);fetch(FB+'players.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'screens.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'cmd.json',{method:'DELETE'}).catch(()=>{})}}
+  else if(c.c==='reset'){const j=S.joinUrl,n=S.nCrews,ag0=S.ag,av0=S.agv,ts0=S.tshow,mu0=S.mus,ed0=S.evd,et0=S.evt,na0=S.narr,nv0=S.nvoice;S=blank();S.narr=!!na0;S.nvoice=nv0||'';if(ed0)S.evd=ed0;if(et0)S.evt=et0;S.joinUrl=j;S.nCrews=n;S.ag=ag0;S.agv=av0;S.tshow=ts0;if(mu0)S.mus=mu0;seen={};try{localReset()}catch(e){}S.ep=Math.random().toString(36).slice(2,8);if(fbOn){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);fetch(FB+'players.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'screens.json',{method:'DELETE'}).catch(()=>{});fetch(FB+'cmd.json',{method:'DELETE'}).catch(()=>{})}}
   else if(c.c==='rand'){const list=c.a==='all'?active().filter(a=>!allDone(a.id)).map(a=>a.id):[c.a];if(!list.length||!list.every(x=>AS[x]))return;list.forEach(x=>{randFill(x);const w=S.work[x]||(S.work[x]={}),open=RK.filter(k=>!holders(x,k).length);w.ap=w.ap||{};(open.length?open:RK).forEach(k=>w.ap[k]=1)})}
   else if(c.c==='auto'){const ph=PH[S.phase][0];(c.r==='all'?RK:[c.r]).forEach(r=>(c.a==='all'?active().map(a=>a.id):[c.a]).forEach(a=>autoplay(a,r,ph)))}
   else if(c.c==='input'){applyInput(c.a,c.r,c.k,c.v,'Facilitator')}
@@ -1849,8 +1851,8 @@ const HOMES={
  1:[[0,'h1','bed',{ph:2.58,lv:[[0,.35],[1000,.22],[12200,.22],[31900,.22],[32200,1],[34400,1],[35000,.5]]}],
    [12700,'l03','vox',{to:32000}],[20000,'l04','vox',{g:.88,to:28500}],[26400,'h5','fx',{g:1.3,to:32000}],[28600,'l05','vox',{g:.68,to:32000}]],
  4:[[18900,'w1','vox',{to:34500}]],
- 5:[[11000,'h1','bed',{ph:1.67,lv:[[11000,0],[12500,.28],[21100,.28],[21800,1.15],[40000,1.15],[44500,0]]}]],
- 11:[[28800,'h1','bed',{ph:1.91,lv:[[28800,0],[29300,.9],[42000,.9],[44800,0]]}],[29000,'h2','fx',{g:.8}]]};
+ 5:[[11000,'h1','bed',{ph:1.67,lv:[[11000,0],[12500,.28],[21100,.28],[21800,1.15],[26600,1.15],[27800,0]]}]],
+ 11:[[28800,'h1','bed',{ph:1.91,lv:[[28800,0],[29300,.9],[33300,.9],[34800,0]]}],[29000,'h2','fx',{g:.8}]]};
 // the machines and the wind of the scene step back while a home is the only thing to hear: [ms, share of their level]
 const HMAMB={0:[[0,.12],[1500,1],[16400,.5],[23300,.3]],1:[[12500,.6],[32000,.8]],4:[[18700,.5],[33600,.12]],5:[[21200,.12]],11:[[28800,.45]]};
 const HMN={h1:['Oxygen concentrator'],h2:['Heating'],h3:['Coffee maker'],h5:['Kitchen'],m1:['Song on the radio'],m2:['Arrival song'],w1:['Late for a call',[[0,'I overslept! The call with the client overseas starts in ten minutes.'],[4400,''],[12200,'Thank goodness for the power. I’m connected.']]],l01:['On the radio',"Good morning, Salt Lake Valley. It's five forty-two, and eight below zero. Stay in, stay warm."],l02:['A daughter','Morning, Dad. Your machine ran all night. Good.'],
@@ -1897,6 +1899,10 @@ function hmTick(){
   if(narrLoads()&&VOX.every(n=>voxSt[n]&&voxSt[n]!=='load')&&(!hmTry||(hmTry<6&&Date.now()-hmLast>45000)))hmLoad();
 }
 setInterval(()=>{try{hmTick()}catch(e){}},100);
+// the console that runs the game writes its version; a big screen left open from before asks for one click to reload
+setInterval(()=>{try{const n=v=>+String(v||'').slice(1)||0;if((view==='host'||view==='stage')&&isLeader()&&n(S.bld)<n(BUILD)){cmd({c:'bld',v:BUILD});return}
+  if(view!=='show'&&view!=='stage')return;let e=$('oldv');if(n(S.bld)<=n(BUILD)){if(e)e.remove();return}
+  if(!e){e=document.createElement('button');e.id='oldv';e.onclick=ev=>{ev.stopPropagation();location.reload()};document.body.appendChild(e)}e.textContent='New version '+S.bld+'. This screen has '+BUILD+'. Click here to reload it'}catch(x){}},1500);
 // Arrival: an original song from the local radio while people take their seats, soft, with a pause between plays. A music link in the console replaces it; "off" is silence
 let arS=null,arNext=0,arBusy=false;
 function arTick(){

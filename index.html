@@ -696,8 +696,8 @@ body.th-funny input,body.th-funny select{background:rgba(20,8,50,.7)}
 
 <script src="qrcode.min.js"></script>
 <script>window.QRCode||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>')</script>
-<script src="film.js?v=b121"></script>
-<script src="cinema.js?v=b121"></script>
+<script src="film.js?v=b123"></script>
+<script src="cinema.js?v=b123"></script>
 <script>
 {
 /* ======================= GAME DATA ======================= */
@@ -805,7 +805,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b121';
+const BUILD='b123';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1843,22 +1843,23 @@ function narrTick(){
 // People never speak over the narrator or over each other: a line waits for the one before it and is skipped when it cannot end by its limit (to).
 const HOMES={
  0:[[0,'h1','bed',{ph:-.4,lv:[[0,1],[1500,1],[2400,.35],[15300,.35],[16400,.2],[23100,.25],[23700,1],[24350,.9],[24700,.35],[28400,.35],[28900,.8],[29900,.35]]}],
-   [4200,'h2','fx',{g:.5}],[15560,'x1','fx',{}],[15900,'h3','fx',{g:.6}],[16800,'l01','vox',{to:24400}],[24600,'l02','vox',{to:29900}]],
+   [4200,'h2','fx',{g:1}],[15600,'m1','fx',{to:24000}],[15900,'h3','fx',{g:.42}],[16800,'l01','vox',{to:24400}],[24600,'l02','vox',{to:29900}]],
  1:[[0,'h1','bed',{ph:2.58,lv:[[0,.35],[1000,.22],[12200,.22],[31900,.22],[32200,1],[34400,1],[35000,.5]]}],
-   [12700,'l03','vox',{to:32000}],[20000,'l04','vox',{to:28500}],[23000,'h5','fx',{g:.7,to:32000}],[28600,'l05','vox',{to:32000}]],
+   [12700,'l03','vox',{to:32000}],[20000,'l04','vox',{g:.88,to:28500}],[26400,'h5','fx',{g:1.3,to:32000}],[28600,'l05','vox',{g:.68,to:32000}]],
+ 4:[[18900,'w1','vox',{to:34500}]],
  5:[[11000,'h1','bed',{ph:1.67,lv:[[11000,0],[12500,.28],[21100,.28],[21800,1.15],[40000,1.15],[44500,0]]}]],
  11:[[28800,'h1','bed',{ph:1.91,lv:[[28800,0],[29300,.9],[42000,.9],[44800,0]]}],[29000,'h2','fx',{g:.8}]]};
 // the machines and the wind of the scene step back while a home is the only thing to hear: [ms, share of their level]
-const HMAMB={0:[[0,.12],[1500,1],[16400,.5],[23300,.3]],1:[[12500,.6],[32000,.8]],5:[[21200,.12]],11:[[28800,.45]]};
-const HMN={h1:['Oxygen concentrator'],h2:['Heating'],h3:['Coffee maker'],h5:['Kitchen'],x1:['Alarm clock'],l01:['On the radio',"Good morning, Salt Lake Valley. It's five forty-two, and eight below zero. Stay in, stay warm."],l02:['A daughter','Morning, Dad. Your machine ran all night. Good.'],
+const HMAMB={0:[[0,.12],[1500,1],[16400,.5],[23300,.3]],1:[[12500,.6],[32000,.8]],4:[[18700,.5],[33600,.12]],5:[[21200,.12]],11:[[28800,.45]]};
+const HMN={h1:['Oxygen concentrator'],h2:['Heating'],h3:['Coffee maker'],h5:['Kitchen'],m1:['Song on the radio'],m2:['Arrival song'],w1:['Late for a call',[[0,'I overslept! The call with the client overseas starts in ten minutes.'],[4400,''],[12200,'Thank goodness for the power. I’m connected.']]],l01:['On the radio',"Good morning, Salt Lake Valley. It's five forty-two, and eight below zero. Stay in, stay warm."],l02:['A daughter','Morning, Dad. Your machine ran all night. Good.'],
  l03:['Exercise class on TV','Arms up. Breathe in. And let it go.'],l04:['News on TV','Seven A M. Schools are open, roads are icy, and power demand is near its winter peak.'],l05:['A mother',"Cocoa's ready! Grab your coat!"]};
-const HMF=[...new Set(Object.values(HOMES).flat().map(c=>c[1]))];
+const HMF=[...new Set(Object.values(HOMES).flat().map(c=>c[1])),'m2'];
 let hmKey='',hmWas=false,hmTok=0,hmOn=[],hmT=[],hmG=null,hmBusy=false,hmLast=0,hmTry=0,hmBed=null; // hmBed: the breath is kept ready to play, because it opens the film
 function hmBus(k){if(!hmG){hmG={};['bed','fx','vox'].forEach(n=>{const g=actx.createGain();g.gain.value=n==='bed'?.25:1;g.connect(actx.destination);hmG[n]=g})}return hmG[k]}
 const hmDuck=()=>{if(hmG)try{hmG.fx.gain.setTargetAtTime(window.__narrating?.45:1,actx.currentTime,.15)}catch(e){}}; // the beds follow their own points
 function hmAmb(v){if(window.__hmAmb!==v){window.__hmAmb=v;try{Amb.apply()}catch(e){}}}
 function hmTalk(v){if(!!window.__hmTalk!==v){window.__hmTalk=v;try{Amb.apply()}catch(e){}}}
-function hmSay(n){let e=$('hmcap');const x=n&&HMN[n];if(!x||!x[1]){if(e)e.className='';return}if(!e){e=document.createElement('div');e.id='hmcap';document.body.appendChild(e)}e.innerHTML=`<b>${x[0]}</b> ${x[1]}`;e.className='on'}
+function hmSay(n,ms=0){let e=$('hmcap');let x=n&&HMN[n];if(x&&Array.isArray(x[1])){const L=x[1],tok=hmTok;L.forEach(([t])=>{if(t>ms)hmT.push(setTimeout(()=>{if(tok===hmTok&&hmOn.some(y=>y.n===n))hmSay(n,t)},t-ms))});x=[x[0],L.filter(q=>q[0]<=ms).pop()[1]]}if(!x||!x[1]){if(e)e.className='';return}if(!e){e=document.createElement('div');e.id='hmcap';document.body.appendChild(e)}e.innerHTML=`<b>${x[0]}</b> ${x[1]}`;e.className='on'}
 function hmStop(ms=120){hmTok++;hmT.forEach(clearTimeout);hmT=[];hmOn.splice(0).forEach(({src,g})=>{src.onended=null;try{const t=actx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,ms/3000);src.stop(t+ms/1000+.1)}catch(e){}});hmSay('');hmTalk(false);hmAmb(1)}
 const hmLv=(P,ms)=>{if(ms<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(ms<P[i][0]){const [a,x]=P[i-1],[b,y]=P[i];return x+(y-x)*(ms-a)/(b-a)}return P[P.length-1][1]};
 function hmStart(n,bus,buf,at,o,tok){ // at: ms of the scene. It joins at the second where it should be
@@ -1867,7 +1868,7 @@ function hmStart(n,bus,buf,at,o,tok){ // at: ms of the scene. It joins at the se
   if(bed){const C=23.22,ms=scEl(),P=o.lv;src.loop=true;src.loopStart=3;src.loopEnd=3+C;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(hmLv(P,ms+60),t+.06);P.filter(p=>p[0]>ms+70).forEach(p=>g.gain.linearRampToValueAtTime(p[1],t+(p[0]-ms)/1000));
     src.start(t,3+(((ms/1000+(o.ph||0)-3)%C)+C)%C)}
   else{g.gain.setValueAtTime(o.g||1,t);src.start(t+Math.max(0,-late),Math.max(0,late));if(o.to){const e=t+(o.to-scEl())/1000;g.gain.setValueAtTime(o.g||1,Math.max(t,e-.1));g.gain.linearRampToValueAtTime(0,Math.max(t+.02,e))}}
-  hmOn.push(x);if(bus==='vox'){hmTalk(true);hmSay(n)}src.onended=()=>{hmOn=hmOn.filter(y=>y!==x);if(bus==='vox'&&!hmOn.some(y=>y.bus==='vox')){hmTalk(false);hmSay('')}}}
+  hmOn.push(x);if(bus==='vox'){hmTalk(true);hmSay(n,Math.max(0,late*1000))}src.onended=()=>{hmOn=hmOn.filter(y=>y!==x);if(bus==='vox'&&!hmOn.some(y=>y.bus==='vox')){hmTalk(false);hmSay('')}}}
 async function hmCues(sc){
   const L=HOMES[sc],tok=++hmTok,ok=()=>tok===hmTok,ms0=scEl();if(!L)return;wake();
   (HMAMB[sc]||[]).forEach(([ms,v])=>{if(ms<=ms0)hmAmb(v);else hmT.push(setTimeout(()=>{if(ok())hmAmb(v)},ms-ms0))});
@@ -1894,6 +1895,14 @@ function hmTick(){
   if(narrLoads()&&VOX.every(n=>voxSt[n]&&voxSt[n]!=='load')&&(!hmTry||(hmTry<6&&Date.now()-hmLast>45000)))hmLoad();
 }
 setInterval(()=>{try{hmTick()}catch(e){}},100);
+// Arrival: an original song from the local radio while people take their seats, soft, with a pause between plays. A music link in the console replaces it; "off" is silence
+let arS=null,arNext=0,arBusy=false;
+function arTick(){
+  const on=(view==='stage'||view==='host'||view==='show')&&!PHONE&&S.hold==='arrive'&&!((S.mus||{}).arrive)&&musicHere()&&audible()&&narrHome();
+  if(!on){if(arS){const {src,g}=arS;arS=null;try{const t=actx.currentTime;g.gain.setTargetAtTime(0,t,.25);src.stop(t+1.4)}catch(e){}}arNext=0;return}
+  if(arS||arBusy||Date.now()<arNext)return;if(!actx||actx.state!=='running'){wake();return}
+  arBusy=true;voxGet('m2',voxSt.m2==='bad'?'quiet':undefined).then(voxDec).then(b=>{arBusy=false;if(arS||S.hold!=='arrive'||(S.mus||{}).arrive||!musicHere()||!audible()||!narrHome())return;const src=actx.createBufferSource(),g=actx.createGain();src.buffer=b;src.connect(g);g.connect(actx.destination);src.start();const me=arS={src,g};src.onended=()=>{if(arS===me){arS=null;arNext=Date.now()+45000}}}).catch(()=>{arBusy=false;arNext=Date.now()+20000})}
+setInterval(()=>{try{arTick()}catch(e){}},400);
 const hmRep=()=>PHONE?null:{ok:HMF.filter(n=>voxSt[n]==='ok').length,tot:HMF.length,load:HMF.filter(n=>voxSt[n]==='load').length,bad:HMF.filter(n=>voxSt[n]==='bad'||voxSt[n]==='nodec').join(),now:[...new Set(hmOn.filter(x=>x.bus!=='bed'||(x.g.gain.value>.05)).map(x=>x.n))].join()};
 function homesState(){const q=narrSrc();if(!q||!q.hm||!S.narr)return '';const m=q.hm,nm=l=>String(l||'').split(',').filter(n=>HMN[n]).map(n=>HMN[n][0]+' ('+n+')').join(', '),w=narrWho(q),all=+m.ok===+m.tot;
   const k=all?'good':m.bad?'bad':'',h=all?'Opening sounds ready':m.load||!m.bad?'Opening sounds loading':'Opening sounds incomplete';
@@ -2204,7 +2213,7 @@ function renderStage(){
   if(S.hold&&HOLD[S.hold]){
     if(window.Cine)window.Cine.hide();o.classList.remove('hide');
     const mu=(S.mus||{})[S.hold],me=musicEmbed(mu),mh=musicHere(),hk='hold'+S.hold+'|'+(mu||'')+'|'+mh+'|'+S.evd;
-    if(lastKey!==hk){lastKey=hk;const h=HOLD[S.hold];o.className='ovl cine';if(me&&me.src)try{Amb.set({})}catch(x){}
+    if(lastKey!==hk){lastKey=hk;const h=HOLD[S.hold];o.className='ovl cine';if((me&&me.src)||S.hold==='arrive')try{Amb.set({})}catch(x){}
       o.innerHTML=`<div class="hold"><img src="logo.png" alt="VisualK" class="fu"><div class="kick fu" ${d(200)}>${typeof h[0]==='function'?h[0]():h[0]}</div><div class="q fu" ${d(400)}>${h[1]}</div><p class="fu" ${d(700)}>${h[2]}</p><div class="hc fu" ${d(1000)}><span>${h[3]}</span><b id="holdc">–:––</b></div>${me&&me.src?(mh?`<div class="mus fu" ${d(1300)}><iframe src="${esc(me.src)}" title="Music" allow="autoplay; encrypted-media; clipboard-write; fullscreen; picture-in-picture" style="height:${me.h}px"></iframe><small>♪ ${me.s}${me.s==='YouTube'?'':' · press play in the player'}</small></div>`:`<p class="sm fu" ${d(1300)} style="margin-top:18px">♪ Music plays on the presentation window</p>`):''}</div>`;sfx.whoosh()}
     segTick();return;
   }
@@ -2793,8 +2802,8 @@ function renderHost(){
   <div class="vxr" role="status">${narrHTML()}</div>
   <select id="hnv" aria-label="Narrator voice" style="margin-top:8px"><option value="">Recorded narrator</option>${SS?SS.getVoices().filter(v=>/^en/i.test(v.lang)).map(v=>`<option value="tts:${esc(v.name)}" ${S.nvoice==='tts:'+v.name?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join(''):''}</select>
   <p class="sm" style="margin-top:6px">It tells the 13 story scenes on the screen that has the sound. The recorded narrator is an AI-generated voice; the others are voices installed in this browser.</p></div>
-  <div class="hsec"><h3>Music · arrival and break</h3><p class="sm">Paste a playlist link from YouTube, Spotify, Apple Music or Amazon Music. The player appears on the big screen during that session.</p>
-  ${[['arrive','Arrival and seating'],['break','Break']].map(([k,l])=>{const v=(S.mus||{})[k]||'',e=musicEmbed(v);return `<p class="sm" style="margin:10px 0 4px;color:var(--ink)">${l}</p><input id="hmus_${k}" placeholder="https://…" value="${esc(musDraft['hmus_'+k]!=null?musDraft['hmus_'+k]:v)}">${e?`<p class="sm ${e.src?'good':'bad'}" style="margin:4px 0 0">${e.src?e.s+' link saved. '+(e.s==='YouTube'?'It starts by itself if that window has been clicked once.':'Press play in the player on the big screen. Sign in to '+e.s+' in that browser for full tracks.'):'This is not a music link I can show as a player.'} <a href="${esc(v)}" target="_blank" rel="noopener" style="color:inherit">Open ↗</a></p>`:''}`}).join('')}
+  <div class="hsec"><h3>Music · arrival and break</h3><p class="sm">Paste a playlist link from YouTube, Spotify, Apple Music or Amazon Music. The player appears on the big screen during that session. Without a link, Arrival plays our own radio song; type off for silence.</p>
+  ${[['arrive','Arrival and seating'],['break','Break']].map(([k,l])=>{const v=(S.mus||{})[k]||'',e=musicEmbed(v);return `<p class="sm" style="margin:10px 0 4px;color:var(--ink)">${l}</p><input id="hmus_${k}" placeholder="https://…" value="${esc(musDraft['hmus_'+k]!=null?musDraft['hmus_'+k]:v)}">${e&&/^off$/i.test(v)?'<p class="sm good" style="margin:4px 0 0">No music.</p>':e?`<p class="sm ${e.src?'good':'bad'}" style="margin:4px 0 0">${e.src?e.s+' link saved. '+(e.s==='YouTube'?'It starts by itself if that window has been clicked once.':'Press play in the player on the big screen. Sign in to '+e.s+' in that browser for full tracks.'):'This is not a music link I can show as a player.'} <a href="${esc(v)}" target="_blank" rel="noopener" style="color:inherit">Open ↗</a></p>`:''}`}).join('')}
   <div class="row" style="margin-top:10px"><button class="btn" data-h="music">Save music links</button></div></div>
   <!--DK--><div class="dkh"><button class="btn ng" data-h="reset" title="Erases all players, answers, messages and scores, and restarts at the opening">New game</button><span class="sm">${showOpen()?'<span class="good">Presentation window is open.</span>':'Drag the presentation window to the projector and press Full screen.'}</span><a class="btn p" style="text-decoration:none;display:inline-flex;align-items:center" href="${esc((S.joinUrl||DEFAULT_JOIN).split('#')[0])}#show" target="_blank" rel="noopener">Open presentation window ↗</a></div>
   <div class="hsec dkp"><div class="row" style="margin-bottom:10px"><button class="btn ${S.fin?'p':''}" data-h="fin">${S.fin?'■ Stop the closing film':'▶ Closing film · One job. Done right.'}</button>${S.fin?`<span class="sm" id="finc"></span>`:'<span class="sm">2 min 10 s, with narration. Play it after the podium.</span>'}</div><h3>Presentation · opening</h3>${ph!=='intro'?'<div class="row"><button class="btn" data-h="toopen">Go to opening</button></div>':S.hold?'<p class="sm" style="margin:0">The opening starts when you leave the welcome screen.</p>':''}

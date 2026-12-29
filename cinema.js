@@ -41,10 +41,8 @@ function build(){
 #cine{container-type:size;position:fixed;inset:0;z-index:16;background:#05070d;overflow:hidden;font-family:Poppins,sans-serif}
 #cine.hide{display:none}
 #cw{position:absolute;inset:0;width:100%;height:100%;transition:filter 1.2s}
-#cine.flash #cw{filter:saturate(.25) brightness(.8) sepia(.35) hue-rotate(-18deg)}
 #cine .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75));}
-#cine.flash .vig{animation:redv 1s infinite}
-@keyframes redv{50%{box-shadow:inset 0 0 calc(160px*var(--q,1)) rgba(200,30,30,.65)}}
+#cine.flash .vig{background:radial-gradient(ellipse at center,rgba(24,8,12,.2) 40%,rgba(96,14,18,.42))} /* still: a pulsing red frame looked like a faulty TV */
 #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #cine.touring #snow{opacity:0}#cine.touring #cw{visibility:hidden!important;transition:filter 1.2s,visibility 0s .8s}#snow{transition:opacity .7s}
 #tour{position:absolute;inset:0;opacity:0;transition:opacity .7s;pointer-events:none;background:#05070d}#tour.on{opacity:1}#tour video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -71,18 +69,20 @@ function build(){
 #covr{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:10cqh 5cqw;pointer-events:none}
 #chint{position:absolute;bottom:2.2cqh;left:0;right:0;text-align:center;font-size:calc(12px*var(--q,1));color:#6f7073;z-index:5}
 .win{fill:#15171c;transition:fill .6s}.win.lit{fill:#FFC86B}
-.blink{fill:#ff3b30;animation:cbl 1.6s infinite}@keyframes cbl{50%{opacity:.15}}
+.blink{fill:#ff3b30;animation:cbl 1.6s infinite}@keyframes cbl{50%{opacity:.35}}@keyframes brth{50%{opacity:.62}}
 .cplume circle{opacity:0;animation:cpl 6.6s linear infinite;transform-box:fill-box;transform-origin:center}
 @keyframes cpl{0%{opacity:0;transform:translate(0,0) scale(.4)}15%{opacity:.55}100%{opacity:0;transform:translate(90px,-260px) scale(2.6)}}
 .spinr{animation:spin .55s linear infinite}.rot.off .spinr{animation:spin 6s cubic-bezier(.1,.6,.3,1) 1 forwards}
-.rot.alarm circle:first-child{stroke:#ff3b30;stroke-width:4;animation:cbl .5s infinite}
+.rot.alarm circle:first-child{stroke:#ff3b30;stroke-width:4;animation:brth 2.4s ease-in-out infinite}
 .pw{fill:none;stroke:#FFD27A;stroke-width:2.2;stroke-dasharray:6 40;animation:pwf 1.1s linear infinite;filter:drop-shadow(0 0 4px #FFD27A)}
 .pw.off{animation:none;opacity:.12}
+#cine.k4 .pw{filter:none;animation-timing-function:steps(9)}#cine.k4 .pipe{animation-timing-function:steps(7)}#cine.k4 .cplume{display:none}#cine.k4 #filmw .fw{filter:none}
+#cw.drift{animation:drf var(--dd,9s) ease-in-out both}@keyframes drf{from{transform:var(--d0,none)}to{transform:var(--d1,none)}}
 @keyframes pwf{to{stroke-dashoffset:-46}}
 .cw0{fill:none;stroke:#3a3f48;stroke-width:1.6}
 .pipe{fill:none;stroke-width:6;stroke-dasharray:14 12;animation:pwf .9s linear infinite}
 .callout{opacity:0;transition:opacity .6s}.callout.on{opacity:1}
-.ring{fill:none;stroke-width:6;opacity:0;transition:opacity .8s}.ring.on{opacity:1;animation:cbl 1.4s infinite}
+.ring{fill:none;stroke-width:6;opacity:0;transition:opacity .8s}.ring.on{opacity:1;animation:brth 3s ease-in-out infinite}
 #cine .dim{position:absolute;inset:0;background:rgba(8,8,10,.7);opacity:0;transition:opacity 1s;z-index:3}
 #cine .dim.on{opacity:1}
 
@@ -96,14 +96,12 @@ function build(){
 @keyframes spk{to{transform:translate(var(--dx),var(--dy));opacity:0}}
 #cine.rewind #cw{filter:hue-rotate(160deg) contrast(1.3) saturate(.6)}
 #cine .scan{position:absolute;inset:0;pointer-events:none;z-index:3;opacity:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.06) 0 calc(2px*var(--q,1)),transparent calc(2px*var(--q,1)) calc(5px*var(--q,1)));transition:opacity .3s}
-#cine.rewind .scan,#cine.warp .scan{opacity:1;animation:scn .3s steps(3) infinite}
-@keyframes scn{50%{transform:translateY(calc(3px*var(--q,1)))}}
+#cine.rewind .scan,#cine.warp .scan{opacity:1}
 .ann{position:absolute;left:5cqw;top:22cqh;display:flex;gap:.5cqw;flex-wrap:wrap}.ann span{font:600 1.05cqw Poppins,sans-serif;letter-spacing:.08em;padding:.5cqw .9cqw;border:calc(1px*var(--q,1)) solid #3A3A3E;background:rgba(20,20,22,.88);color:#8A8A8D;border-radius:.3cqw}
-.ann span:first-child{background:none;border-color:transparent;color:#F5F3EF}.ann .am{color:#141414;background:#E3B23C;border-color:#E3B23C;animation:cbl .5s infinite}.ann .rd{color:#fff;background:#C8322C;border-color:#C8322C;box-shadow:0 0 2cqw #C8322C;animation:cbl .25s infinite}
+.ann span:first-child{background:none;border-color:transparent;color:#F5F3EF}.ann .am{color:#141414;background:#E3B23C;border-color:#E3B23C;animation:brth 2.4s ease-in-out infinite}.ann .rd{color:#fff;background:#C8322C;border-color:#C8322C;box-shadow:0 0 2cqw #C8322C;animation:brth 2.4s ease-in-out infinite}
 .mrg{position:absolute;left:5cqw;top:17cqh;text-align:left}.mrg small{display:block;font:600 1.3cqw Poppins,sans-serif;color:#F5F3EF}.mrg b{display:block;font:700 clamp(60px*var(--q,1),8.6cqw,150px*var(--q,1))/1.02 Lora,serif;color:#FF5A4F;text-shadow:0 .3cqw 2.4cqw rgba(0,0,0,.75);animation:slam .5s cubic-bezier(.2,1.3,.4,1) both}
 .mrg .mb{position:relative;width:34cqw;height:1.1cqw;margin:.8cqw 0 .6cqw;border-radius:.3cqw;background:#FF5A4F;overflow:hidden}.mrg .mb i{position:absolute;inset:0 1.07% 0 0;background:#DCE3EA;transform-origin:0 0;animation:mbg 1.2s ease-out both}@keyframes mbg{from{transform:scaleX(.573)}}.mrg span{font:500 1.15cqw Poppins,sans-serif;color:#F5F3EF;text-shadow:0 calc(1px*var(--q,1)) calc(8px*var(--q,1)) #000}
 .ann.fm{top:19cqh}.slam.fm{inset:auto auto 11cqh 5cqw;display:block;text-align:left}.slam.fm b{font-size:clamp(34px*var(--q,1),5.2cqw,92px*var(--q,1))}.slam.fm span{margin-left:0}
-.blk{position:absolute;inset:0;background:#000;z-index:5}
 .slam{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}.slam b{display:block;font:700 12cqw/1 Lora,serif;color:#fff;letter-spacing:.04em;text-shadow:0 0 1.6cqw #C8322C,0 .35cqw 0 #7d0d11;animation:slam .5s cubic-bezier(.2,1.4,.4,1) both}
 .slam span{display:block;font:600 1.7cqw Poppins,sans-serif;letter-spacing:.45em;color:#FFB4AE;margin-top:1.2cqw;animation:fu .6s .55s both}
 @keyframes slam{from{transform:scale(2.2);opacity:0}to{transform:none;opacity:1}}
@@ -121,8 +119,8 @@ function build(){
 .ttc{position:absolute;left:50%;top:50%;width:46cqw;height:46cqw;margin:-23cqw;opacity:.16}.ttc .hh{animation:ttspin 1.2s linear infinite reverse}.ttc .mh{animation:ttspin .25s linear infinite reverse}
 .ttd{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font:700 15cqw/1 Lora,serif;color:#fff;letter-spacing:.04em;text-shadow:-.5cqw 0 #ff3b3b,.5cqw 0 #3bd8ff}
 .ttd.f{animation:ttflip .09s ease-out}@keyframes ttflip{from{transform:translateY(-62%) scaleY(.6) skewX(-10deg);opacity:.6}to{transform:translateY(-50%);opacity:1}}
-.ttl{position:absolute;top:13cqh;left:5cqw;font:700 clamp(22px*var(--q,1),2.2cqw,38px*var(--q,1)) Poppins,sans-serif;color:#F5F3EF;letter-spacing:.3em;animation:cbl .5s infinite}
-.wht{position:absolute;inset:0;background:#fff;z-index:3;animation:wht 1s ease-out forwards;pointer-events:none}@keyframes wht{from{opacity:1}to{opacity:0}}
+.ttl{position:absolute;top:13cqh;left:5cqw;font:700 clamp(22px*var(--q,1),2.2cqw,38px*var(--q,1)) Poppins,sans-serif;color:#F5F3EF;letter-spacing:.3em;animation:brth 2s ease-in-out infinite}
+.wht{position:absolute;inset:0;background:#fff;z-index:3;animation:wht 1s ease-out forwards;pointer-events:none}@keyframes wht{from{opacity:.45}to{opacity:0}}
 .arr{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:radial-gradient(circle,rgba(10,16,28,.35),rgba(5,8,14,.9));animation:arrout .5s 2.2s forwards}
 @keyframes arrout{to{opacity:0}}
 .arr small{font:600 1.5cqw Poppins,sans-serif;letter-spacing:.7em;color:#E2574F;animation:fu .7s .3s both}
@@ -131,7 +129,7 @@ function build(){
 .arr i{position:absolute;top:30%;bottom:30%;left:-30%;width:22%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-20deg);animation:arrsw 1.3s .7s ease-in-out forwards}
 @keyframes arrsw{to{left:120%}}
 .arr span{font:400 1.7cqw Poppins,sans-serif;color:#D9D9DB;margin-top:1.4cqw;animation:fu .7s 1.1s both}
-.rwl{position:absolute;top:18cqh;left:5cqw;font:700 clamp(30px*var(--q,1),3cqw,48px*var(--q,1)) Poppins;color:#F5F3EF;letter-spacing:.06em;animation:cbl .5s infinite}
+.rwl{position:absolute;top:18cqh;left:5cqw;font:700 clamp(30px*var(--q,1),3cqw,48px*var(--q,1)) Poppins;color:#F5F3EF;letter-spacing:.06em;animation:brth 2s ease-in-out infinite}
 .grain{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:.06;background-image:url(grain.png)}
 .trend{position:absolute;right:4cqw;top:14cqh;width:min(46cqw,calc(700px*var(--q,1)));background:rgba(14,14,16,.88);border:calc(1px*var(--q,1)) solid #3A3A3E;border-radius:calc(14px*var(--q,1));padding:calc(18px*var(--q,1))}
 .board{position:absolute;right:4cqw;top:14cqh;width:min(40cqw,calc(560px*var(--q,1)));background:rgba(14,14,16,.9);border:calc(1px*var(--q,1)) solid #3A3A3E;border-radius:calc(14px*var(--q,1));padding:calc(18px*var(--q,1)) calc(20px*var(--q,1))}
@@ -397,17 +395,23 @@ function build(){
 }
 let wins=[];
 /* ---------------- camera ---------------- */
-function setCam(c){cam=c;const h=c.w*9/16;svg.setAttribute('viewBox',`${c.x} ${c.y} ${c.w} ${h}`);
+const BIG=()=>innerWidth*devicePixelRatio>2600;let drift=false;
+function setCam(c){if(drift){drift=false;svg.classList.remove('drift')}cam=c;const h=c.w*9/16;svg.setAttribute('viewBox',`${c.x} ${c.y} ${c.w} ${h}`);
   const p1=svg.querySelector('#par1'),p2=svg.querySelector('#par2');if(p1)p1.setAttribute('transform',`translate(${c.x*.55},0)`);if(p2)p2.setAttribute('transform',`translate(${c.x*.3},0)`)}
 function camTo(to,dur=2600){
   cancelAnimationFrame(camAnim);const from={...cam};if(RM||dur<=0){setCam(to);return}
+  if(dur>=8000&&BIG()){ // a slow move on a 4K screen: the card moves the finished picture instead of drawing it again in every frame
+    // U holds both ends of the move, so no edge is ever empty; when they are far apart the picture would be soft, and it is drawn as usual
+    const r=9/16,x=Math.min(from.x,to.x),y=Math.min(from.y,to.y),w=Math.max(from.x+from.w,to.x+to.w)-x,h=Math.max(from.y+from.w*r,to.y+to.w*r)-y,U={x,y,w:Math.max(w,h/r)};
+    if(U.w/Math.min(from.w,to.w)<=1.25){const W=root.clientWidth,view=c=>{const k=U.w/c.w,p=W/c.w;return `translate(${((U.x+U.w/2-c.x-c.w/2)*p).toFixed(1)}px,${((U.y+U.w*r/2-c.y-c.w*r/2)*p).toFixed(1)}px) scale(${k.toFixed(4)})`};
+      setCam(U);svg.style.setProperty('--d0',view(from));svg.style.setProperty('--d1',view(to));svg.style.setProperty('--dd',dur+'ms');void svg.offsetWidth;svg.classList.add('drift');drift=true;cam=to;return}}
   const t0=clk();const e=k=>k<.5?4*k*k*k:1-(-2*k+2)**3/2;
   const st=()=>{const k=Math.min(1,(clk()-t0)/dur),q=e(k);setCam({x:from.x+(to.x-from.x)*q,y:from.y+(to.y-from.y)*q,w:from.w+(to.w-from.w)*q});if(k<1)camAnim=requestAnimationFrame(st)};camAnim=requestAnimationFrame(st);
 }
 /* ---------------- snow ---------------- */
 let flakes=[],snowOn=true;
 // above 1920 px wide (a 4K TV) the film keeps its 1920 layout and is enlarged: text stays readable from the back of the room. Not inside the console monitor
-function fit(){const w=innerWidth,k=w>1920&&root.parentElement===document.body?w/1920:1;root.style.cssText=k>1?`inset:0 auto auto 0;width:1920px;height:${innerHeight/k}px;transform:scale(${k});transform-origin:0 0`:'';sizeSnow()}
+function fit(){root.classList.toggle('k4',BIG());const w=innerWidth,k=w>1920&&root.parentElement===document.body?w/1920:1;root.style.cssText=k>1?`inset:0 auto auto 0;width:1920px;height:${innerHeight/k}px;transform:scale(${k});transform-origin:0 0`:'';sizeSnow()}
 function sizeSnow(){const w=Math.min(1920,innerWidth),h=Math.round(innerHeight*w/innerWidth);snowC.width=w;snowC.height=h;flakes=Array.from({length:Math.round(w/6)},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*2.2+.5,v:Math.random()*.8+.4}))}
 let fpsT=0,fpsN=0,fps=0,gaps=0,gapAt=0,sizes=0,pxWas=''; // frames per second while the film is on: the console shows it
 function snowLoop(){if(root.classList.contains('hide')){raf=0;fpsT=0;gapAt=0;return}
@@ -555,9 +559,10 @@ const SC=[
    stops.forEach((s,i)=>later(1600+i*3800,()=>{camTo(s[1],1800);callouts(s[0]);sfx('tick');caption(s[3],s[2],'',200)}));
    later(1600+stops.length*3800,()=>{callouts(null);camTo(WIDE,2200);caption('Inside the plant','Break one link and the whole chain stops.','',300)})},
  ()=>{base();lights(.95);setCam({x:1900,y:180,w:1750});camTo({x:1980,y:230,w:1600},9000);setHud({clock:'7:15 AM',temp:'−11°F',dem:[742,742],out:[750,750]});
+   if(film('plant'))Film.on('plant',{fade:700,z:.42,zFrom:.06,zMs:34000,exp:[.6,0],snow:[1,0]});
    amb({plant:.45,hum:.3,tension:.12});
    caption('The delivery','742 MW. Every hour. All week.','Capacity 750 MW. Margin: <b style="color:#FF5A4F">8 MW</b>. Bonneville cannot afford to lose a single asset.',400);
-   ovr.innerHTML=`<div style="position:absolute;top:30cqh;left:5cqw;right:5cqw;max-width:1000px"><div style="height:46px;background:rgba(36,36,38,.85);border-radius:10px;overflow:hidden;position:relative"><i style="position:absolute;inset:0;width:0;background:linear-gradient(90deg,#3E4C57,#6E93B3);animation:grow 2.6s .8s cubic-bezier(.2,.7,.2,1) forwards"></i><em style="position:absolute;right:0;top:0;bottom:0;width:1.07%;background:#C8322C;animation:pulse 1s infinite"></em></div><div style="display:flex;justify-content:space-between;color:#A9A9AD;font-size:14px;margin-top:6px"><span>0 MW</span><span>Demand 742 MW · 98.9%</span><span>750 MW</span></div></div>`},
+   ovr.innerHTML=`<div style="position:absolute;top:30cqh;left:5cqw;right:5cqw;max-width:1000px"><div style="height:46px;background:rgba(36,36,38,.85);border-radius:10px;overflow:hidden;position:relative"><i style="position:absolute;inset:0;width:0;background:linear-gradient(90deg,#3E4C57,#6E93B3);animation:grow 2.6s .8s cubic-bezier(.2,.7,.2,1) forwards"></i><em style="position:absolute;right:0;top:0;bottom:0;width:1.07%;background:#C8322C;animation:brth 2.4s ease-in-out infinite"></em></div><div style="display:flex;justify-content:space-between;color:#A9A9AD;font-size:14px;margin-top:6px"><span>0 MW</span><span>Demand 742 MW · 98.9%</span><span>750 MW</span></div></div>`},
  // III · the night it broke
  ()=>{base();amb({plant:.5,wind:.2,tension:.4});later(300,()=>sfx('riser'));chapter('III','The night it broke');lights(.95);setCam({x:2150,y:380,w:820});setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});
    caption('Last winter · February 3','3:17 AM. GT-2.','',600);
@@ -567,7 +572,6 @@ const SC=[
    camTo({x:2260,y:450,w:600},2600);
    later(900,()=>{ann('am','EXH SPREAD HIGH');sfx('tick');if(rm)Film.state('warn')});
    later(1900,()=>{ann('rd','EXH SPREAD HI-HI');if(rm){Film.state('hihi');Film.set('room',{alarm:[.35,700]})}amb({plant:.5,wind:.2,tension:.7,heart:1});sfx('tick')});
-   later(2800,()=>{const k=document.createElement('div');k.className='blk';ovr.appendChild(k);later(150,()=>k.remove())});
    later(2950,()=>{if(rm){Film.state('trip');Film.set('room',{alarm:[1,500]})}else root.classList.add('flash');const r=svg.querySelector('#gt2rot');r.classList.add('off','alarm');sfx('alarm');sfx('powerdown');if(!rm)sfx('boom');amb({plant:.1,wind:.45,tension:.6,heart:1});shake();sparks(2420,600);svg.querySelector('#pl2').style.display='none';
      root.querySelectorAll('.ann span').forEach((e,i)=>{if(!i)return;if(!rm)e.className='rd';else if(i===4){e.className='am';e.textContent='FLAME OUT'}});ann('rd','TURBINE TRIP');
      caption('','','',0);ovr.insertAdjacentHTML('beforeend',`<div class="slam${rm?' fm':''}"><b>GT-2 TRIPPED</b><span>250 MW GONE IN SECONDS</span></div>`)});

@@ -1900,7 +1900,7 @@ function hmTick(){
 }
 setInterval(()=>{try{hmTick()}catch(e){}},100);
 // the console that runs the game writes its version; a big screen left open from before asks for one click to reload
-setInterval(()=>{try{const n=v=>+String(v||'').slice(1)||0;if(view==='host'&&isLeader()&&n(S.bld)<n(BUILD)){cmd({c:'bld',v:BUILD});return}
+setInterval(()=>{try{const n=v=>+String(v||'').slice(1)||0;if((view==='host'||view==='stage')&&isLeader()&&n(S.bld)<n(BUILD)){cmd({c:'bld',v:BUILD});return}
   if(view!=='show'&&view!=='stage')return;let e=$('oldv');if(n(S.bld)<=n(BUILD)){if(e)e.remove();return}
   if(!e){e=document.createElement('button');e.id='oldv';e.onclick=ev=>{ev.stopPropagation();location.reload()};document.body.appendChild(e)}e.textContent='New version '+S.bld+'. This screen has '+BUILD+'. Click here to reload it'}catch(x){}},1500);
 // Arrival: an original song from the local radio while people take their seats, soft, with a pause between plays. A music link in the console replaces it; "off" is silence

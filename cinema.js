@@ -452,7 +452,8 @@ const tour={v:null,box:null,ok:false,bad:false,on:false,want:false,t0:0,slow:0,b
   leave(ms,wait,why){if(why&&this.want&&this.picsOk()){this.note=why+', pictures shown';this.toPics();return}this.on=false;this.still=false;this.why=why||'';if(why)this.note=why;this.back=performance.now()+(wait||0);root.classList.remove('touring');this.box.style.transitionDuration=ms/1000+'s';this.box.classList.remove('on');setTimeout(()=>{if(!this.on){try{this.v.pause()}catch(e){}this.box.classList.remove('st');this.pics.forEach(m=>m.classList.remove('cur','go'))}},ms)},
   hide(ms){this.want=false;if(this.box)this.leave(ms)},
   play(){const p=this.v.play();if(p&&p.catch)p.catch(e=>{if(!this.want||!this.on||cPaused||document.hidden)return;this.leave(0,600,(e&&e.name)||'play')})}, // a refusal is not for good: browsers hold silent clips in covered windows
-  sync(){const v=this.v;if(!this.want)return;if(this.still){if(!cPaused)this.pic();return}if(!this.on&&this.picsOk()&&(this.big()||this.bad)){this.toPics();return}if(this.bad)return;const t=(clk()-this.t0)/1000,now=performance.now();if(cPaused){if(!v.paused)v.pause();return}
+  sync(){const v=this.v;if(!this.want)return;if(this.still){if(!cPaused)this.pic();return}if(this.picsOk()&&(this.big()||this.bad||(!this.on&&!this.ready()))){this.toPics();return} // also when the pictures arrive late or the window is moved to the TV
+    if(this.bad)return;const t=(clk()-this.t0)/1000,now=performance.now();if(cPaused){if(!v.paused)v.pause();return}
     if(document.hidden||t>=v.duration)return;
     if(!this.on){if(!this.ready()){if(this.v.readyState<1){this.why='loading';this.note=this.note||'still loading'}return}if(t>14.5||now<this.back||this.tries>1)return;
       if(this.tries){ // after a stall it must prove, out of sight, that it runs again

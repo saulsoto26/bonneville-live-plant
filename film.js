@@ -144,7 +144,8 @@ const F={order:KEYS.slice(),snows:false,lost:0,
   held(){return LAZY.filter(k=>IMG[k].ok)},
   off(ms){if(wrap)wrap.classList.remove('top');KEYS.forEach(k=>go(L[k].a,0,ms));go(wire,0,ms)},
   /* o: fade, z, zFrom, zMs, and any of lit, exp, snow, alarm as [value, ms, from] */
-  on(k,o){const l=L[k],was=val(l.a);F.order=[...F.order.filter(j=>j!==k),k];go(l.a,1,o.fade||0,was);
+  /* f and d: another framing of the same picture, only for this shot */
+  on(k,o){const q=IMG[k];q.f0=q.f0||q.f;q.d0=q.d0||q.d;q.f=o.f||q.f0;q.d=o.d||q.d0;const l=L[k],was=val(l.a);F.order=[...F.order.filter(j=>j!==k),k];go(l.a,1,o.fade||0,was);
     KEYS.filter(j=>j!==k&&val(L[j].a)>0).forEach(x=>{const hold=val(L[x].a);L[x].a=tw(hold);L[x].a.from=hold;L[x].a.to=0;L[x].a.t0=clk()+(o.fade||0);L[x].a.d=RM?0:1});
     F.set(k,o)},
   set(k,o){const l=L[k];if(o.z!=null)go(l.z,o.z,o.zMs,o.zFrom);['lit','exp','snow','alarm'].forEach(n=>{if(o[n])go(l[n],o[n][0],o[n][1],o[n][2])});if(o.wire)go(wire,o.wire[0],o.wire[1]);if(o.call)go(call,o.call[0],o.call[1]);if(o.cars)go(cars,o.cars[0],o.cars[1])},

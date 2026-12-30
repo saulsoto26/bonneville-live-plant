@@ -478,7 +478,7 @@ const tour={v:null,box:null,ok:false,bad:false,on:false,want:false,t0:0,slow:0,b
   state(){return TPHONE?'':this.still||(this.picsOk()&&(this.big()||this.bad))?'pics':this.bad?'bad':this.ok?(this.want&&!this.on&&this.why?'draw:'+this.why:'ok'):'load'}};
 const later=(ms,fn)=>{if(Q){Q.push({L:cur+ms,n:qn++,fn});return}
   const o={fn,at:performance.now()+ms,id:0,done:false};o.id=setTimeout(()=>{o.done=true;fn()},ms);pend.push(o);timers.push(o.id)};
-function clearAll(){run++;shotN++;Q=null;cur=0;timers.forEach(clearTimeout);timers=[];pend=[];cancelAnimationFrame(peopleRaf);if(cPaused){pOff+=performance.now()-pAt;cPaused=false;if(root)root.classList.remove('paused');try{svg.unpauseAnimations()}catch(e){}}}
+function clearAll(){run++;shotN++;tuned={};Q=null;cur=0;timers.forEach(clearTimeout);timers=[];pend=[];cancelAnimationFrame(peopleRaf);if(cPaused){pOff+=performance.now()-pAt;cPaused=false;if(root)root.classList.remove('paused');try{svg.unpauseAnimations()}catch(e){}}}
 function setPaused(v){v=!!v;if(!built||v===cPaused)return;const now=performance.now();if(v)pAt=now;else pOff+=now-pAt;cPaused=v;root.classList.toggle('paused',v);
   if(v){pend=pend.filter(o=>!o.done);pend.forEach(o=>{clearTimeout(o.id);o.rem=Math.max(0,o.at-now)});try{svg.pauseAnimations()}catch(e){}}
   else{pend.forEach(o=>{o.at=now+o.rem;o.id=setTimeout(()=>{o.done=true;o.fn()},o.rem);timers.push(o.id)});try{svg.unpauseAnimations()}catch(e){}}}
@@ -500,9 +500,13 @@ function rotors(on,alarm){['gt1rot','gt2rot','strot','bfprot'].forEach(id=>{cons
 function power(on){svg.querySelectorAll('.pw').forEach(p=>p.classList.toggle('off',!on))}
 function callouts(id){svg.querySelectorAll('.callout').forEach(c=>c.classList.toggle('on',c.id==='co-'+id))}
 // pictures cut to the sound: at (ms), k (picture), o (how it is shown), fb and fo (what stands in when it is missing), then. The next one is loaded while one is on the screen
-let shotN=0;function shots(S){if(!window.Film)return;Film.want([S[0].k]);S.forEach((s,i)=>later(s.at,()=>{if(S[i+1]&&lag()>=S[i+1].at-s.at&&lag()){if(s.then)s.then();return} // the next one is past too
-  const me=++shotN;Film.want([s.k,(S[i+1]||s).k,(S[i-1]||s).k].filter((k,j)=>j<2||lag()<1));
-  const go=n=>{if(me!==shotN)return;const k=film(s.k)?s.k:s.fb&&film(s.fb)?s.fb:'';if(k!==s.k&&n<5&&Film.loading(s.k)){setTimeout(()=>go(n+1),200);return}if(k)Film.on(k,k===s.k?s.o:Object.assign({},s.o,s.fo))};go(0);if(s.then)s.then()}))}
+// tune: a change during a shot (his screen, a fade). It is kept, so a picture that arrives late comes in as it should look by then
+let shotN=0,tuned={};const tune=(k,o)=>{tuned[k]=Object.assign(tuned[k]||{},o);if(film(k))Film.set(k,o)};
+function shots(S){if(!window.Film)return;Film.want([S[0].k]);S.forEach((s,i)=>later(s.at,()=>{if(S[i+1]&&lag()>=S[i+1].at-s.at&&lag()){if(s.then)s.then();return} // the next one is past too
+  const me=++shotN;tuned={};Film.want([s.k,(S[i+1]||s).k,(S[i-1]||s).k].filter((k,j)=>j<2||lag()<1));
+  const on=(k,o)=>Film.on(k,Object.assign({},s.o,o,tuned[k])),go=(n,fb)=>{if(me!==shotN)return;if(film(s.k)){on(s.k);return}
+    const wait=Film.loading(s.k);if(!fb&&(n>4||!wait)){fb=1;if(s.fb&&film(s.fb))on(s.fb,s.fo)} // a second of patience, then what stands in; the picture still takes its place when it arrives
+    if(wait&&n<90)setTimeout(()=>go(n+1,fb),200)};go(0);if(s.then)s.then()}))}
 function rings(on){['A','B','C','D'].forEach((k,i)=>{const r=svg.querySelector('#rg-'+k);r.classList.remove('on');if(on)later(500+i*450,()=>{r.classList.add('on');sfx('tick')})})}
 function base(){ // neutral state every scene starts from
   if(window.Film){window.Film.off(700);window.Film.want([])}
@@ -595,8 +599,8 @@ const SC=[
    {const on={lit:[1.2,0],exp:[1,0],snow:[0,0]},fo={exp:[.8,0],snow:[.5,0],z:.8,zFrom:.2,zMs:16000};
    shots([{at:18600,k:'desk',o:{...on,fade:800,z:.55,zFrom:0,zMs:9000,call:[0,0]},fb:'home',fo},
      {at:25500,k:'tower',o:{...on,fade:550,z:.4,zFrom:0,zMs:5000,exp:[.92,0]},fb:'house',fo:{...fo,exp:[.95,0]}}, // "The router's blinking, so the internet is up"
-     {at:28100,k:'desk',o:{...on,fade:550,z:1.5,zFrom:.9,zMs:8000,call:[0,0]},fb:'home',fo,then:()=>{later(3050,()=>{if(film('desk'))Film.set('desk',{call:[1,260]})}); // his screen comes on: "Thank goodness for the power"
-       later(5600,()=>{let k='';['desk','home','house'].forEach(j=>{if(film(j)){Film.set(j,{exp:[0,1200],snow:[0,900]});k=j}});if(!k)$h('cdim').classList.add('on')})}}])}}, // the whole picture darkens at once: his lamp does not go out first
+     {at:28100,k:'desk',o:{...on,fade:550,z:1.5,zFrom:.9,zMs:8000,call:[0,0]},fb:'home',fo,then:()=>{later(3050,()=>{tune('desk',{call:[1,260]})}); // his screen comes on: "Thank goodness for the power"
+       later(5600,()=>{const K=['desk','home','house'];K.forEach(j=>tune(j,{exp:[0,1200],snow:[0,900]}));if(!K.some(film))$h('cdim').classList.add('on')})}}])}}, // the whole picture darkens at once: his lamp does not go out first
  // III · the night it broke
  ()=>{base();amb({plant:.5,wind:.2,tension:.4});later(300,()=>sfx('riser'));chapter('III','The night it broke');lights(.95);setCam({x:2150,y:380,w:820});setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});
    caption(NIGHT,'3:17 AM. GT-2.','',600);
@@ -618,7 +622,7 @@ const SC=[
    if(rm)shots([{at:11000,k:'crossing',o:{fade:1700,z:.5,zFrom:.1,zMs:14000,...NT,cars:[0,0]},fb:'city',fo:{z:.12,zFrom:.5,zMs:26000,lit:[1.05,0],exp:[.78,0]}}, // the same places at night: everything still works
      {at:21200,k:'hospital',o:{fade:900,z:.95,zFrom:.6,zMs:5500,...NT}},
      {at:24400,k:'oxygen',o:{fade:900,z:.7,zFrom:.3,zMs:7000,lit:[1.2,0],exp:[.8,0],snow:[0,0]},then:()=>{if(film('oxygen'))caption()}}]);
-   later(13000,()=>{if(rm&&film('city')){Film.dark(true);Film.set('city',{exp:[.72,3000]});Film.set('crossing',{exp:[.6,3000]})}sfx('low');caption(NIGHT,'The cooperative buys power at $210 per MWh.','On a normal day, wholesale power costs about $55. That night it cost almost four times more.',0);
+   later(13000,()=>{if(rm&&film('city')){Film.dark(true);Film.set('city',{exp:[.72,3000]});tune('crossing',{exp:[.6,3000]})}sfx('low');caption(NIGHT,'The cooperative buys power at $210 per MWh.','On a normal day, wholesale power costs about $55. That night it cost almost four times more.',0);
      ovr.innerHTML=`<div class="imp"><div style="animation-delay:.1s"><small>Capacity lost</small><b>~375 MW</b><span>half of the plant · scenario estimate</span></div><div style="animation-delay:1.1s"><small>Time to restore</small><b>31 hours</b><span>in the coldest week of the year</span></div><div style="animation-delay:2.1s"><small>Replacement power bought</small><b id="money">$0</b><span>$78,750 every hour · gross estimate</span></div></div>`;
      [100,1100,2100].forEach(t=>later(t,()=>sfx('boom')));
      later(2200,()=>count(root.querySelector('#money'),0,2441250,5500,v=>'$'+v.toLocaleString()))});
@@ -688,7 +692,7 @@ const SC=[
        shots([{at:3000,k:'crossing',o:{fade:1000,z:.5,zFrom:.1,zMs:9000,...NT,cars:[0,0]},fb:'city',fo:{z:.04,zFrom:.42,zMs:22000,lit:[1.05,0],exp:[1,0],snow:[1,0]}}, // "That is what delivery protection looks like": the same framings as after the trip
          {at:6000,k:'hospital',o:{fade:900,z:.95,zFrom:.6,zMs:5500,...NT}},
          {at:8800,k:'oxygen',o:{fade:900,z:.7,zFrom:.3,zMs:7000,lit:[1.2,0],exp:[.8,0],snow:[0,0]},then:()=>setHud(null)}]);
-       later(10700,()=>['oxygen','city','crossing','hospital'].forEach(k=>{if(film(k))Film.set(k,{exp:[k==='oxygen'?.03:.12,1700]})}))} // picture and breath fade together; the green light of the machine stays on
+       later(10700,()=>['oxygen','city','crossing','hospital'].forEach(k=>tune(k,{exp:[k==='oxygen'?.03:.12,1700]})))} // picture and breath fade together; the green light of the machine stays on
      setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});camTo({x:150,y:280,w:1500},3000);caption('February 3 · 3:17 AM','Nothing happens.','GT-2 keeps running. The city stays warm. <b style="color:#F5F3EF">That is what delivery protection looks like.</b>',1200);later(1800,()=>{sfx('warm');amb({city:.55,plant:.3,hum:.2})})})},
  // benefits
  ()=>{base();lights(.95);svg.querySelector('#dawn').setAttribute('opacity',.7);amb({city:.4,plant:.3});setCam({x:1990,y:240,w:1600});setHud(null);$h('cdim').classList.add('on');

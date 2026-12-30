@@ -1818,7 +1818,7 @@ const narrSaid=new Set(); // cues the browser voice already read in this scene
 function narrCues(sc,fresh){
   const L=NARR[sc],tok=voxTok,el0=scEl(),at=(f,ms)=>narrT.push(setTimeout(f,Math.max(0,ms)));
   // the screen may hear of a new scene a moment late: start the first sentence whole and move the next ones only if they would touch it
-  const st=L.map(c=>c[0]),lag=el0+200-st[0];if(fresh&&lag>0&&lag<2500)st[0]+=lag;if(fresh)voxAhead(sc);let before=Promise.resolve(),busyTo=0; // sentences are placed one after another: a late one moves the next only if they would touchfor(let i=1;i<L.length;i++)if(st[i-1]>L[i-1][0])st[i]=Math.max(st[i],st[i-1]+L[i-1][3]*1000+40);
+  const st=L.map(c=>c[0]),lag=el0+200-st[0];if(fresh&&lag>0&&lag<2500)st[0]+=lag;if(fresh)voxAhead(sc);let before=Promise.resolve(),busyTo=0; // sentences are placed one after another: a late one moves the next only if they would touch
   L.forEach(([c0,n,t,len],i)=>{
     const ms=st[i],id=narrKey+'|'+i,end=i+1<L.length?st[i+1]:sdur(sc);let taken=false;if(narrSaid.has(id))return;const here=voxSt[n]==='ok';
     const say=()=>{ // backup voice: on time, or late only when it still ends before the next cue; otherwise the cue is skipped
@@ -1900,7 +1900,7 @@ async function hmCues(sc){
   V.forEach(async([ms,n,bus,o],i)=>{await get(n);const b=B[n];if(!ok()||!b)return; // each line on its own: a slow or missing file does not silence the others
     const len=n==='l03'?5600:b.duration*1000,next=V[i+1]?V[i+1][0]:1e9,now=scEl(),st=ms0<=ms&&now>ms?now+260:ms; // after the class only its music goes on. A file that arrives late plays whole, or not at all
     if(st>ms&&st+len>Math.min(next,o.to+150))return;
-    const go=t=>at(t,()=>{if(free>t){if(free+200+len<=o.to+150)go(free+200);return}if(t+len>o.to+150&&n!=='l03'||voxOn.some(x=>x.live)||(SS&&SS.speaking))return;if(ms0<=ms)t=Math.max(t,Math.min(scEl()+30,t+700));free=t+len;hmStart(n,bus,b,t,o,tok)});go(st)})}
+    const go=t=>at(t,()=>{if(free>t){if(free+200+len<=o.to+150)go(free+200);return}if(t+len>o.to+150&&n!=='l03'||t+1000>o.to)return;if(voxOn.some(x=>x.live)||(SS&&SS.speaking)){if(ms0<=ms)go(Math.max(t,scEl())+300);return} /* the narrator is late: wait for the end of the sentence */if(ms0<=ms)t=Math.max(t,Math.min(scEl()+30,t+700));free=t+len;hmStart(n,bus,b,t,o,tok)});go(st)})}
 async function hmLoad(){ // after the narrator, two at a time
   if(hmBusy)return;const q=HMF.filter(n=>voxSt[n]!=='ok'&&voxSt[n]!=='nodec');if(!q.length)return;hmBusy=true;hmTry++;const again=hmTry>1?'quiet':undefined;
   const w=async()=>{while(q.length&&narrLoads()){const n=q.shift();try{await voxGet(n,again)}catch(e){}}};await Promise.all([w(),w()]);hmBusy=false;hmLast=Date.now()}

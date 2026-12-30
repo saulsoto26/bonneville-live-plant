@@ -106,7 +106,7 @@ function paint(){
   if(!root)return;const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;
   const A={};KEYS.forEach(k=>{A[k]=(!dead&&IMG[k].ok)?val(L[k].a):0});
   const top=Math.max(...KEYS.map(k=>A[k])),cover=1-KEYS.reduce((v,k)=>v*(1-A[k]),1),seen=k=>F.order.slice(F.order.indexOf(k)+1).reduce((v,j)=>v*(1-A[j]),A[k]); // seen: what the layers above leave visible
-  wrap.style.visibility=top>0?'visible':'hidden';tag.classList.toggle('on',top>.5);svg.style.visibility=cover>.996?'hidden':'visible';F.snows=top>.4&&!g2||A.room>.4;
+  wrap.style.visibility=top>0?'visible':'hidden';tag.classList.toggle('on',KEYS.some(k=>A[k]>.5&&val(L[k].exp)>.08));svg.style.visibility=cover>.996?'hidden':'visible';F.snows=top>.4&&!g2||A.room>.4;
   if(top<=0)return;
   const lim=LITE?1280:1920,pr=Math.min(window.devicePixelRatio||1,lim/w,LITE?1.5:2),cw=Math.max(2,Math.round(w*pr)),ch=Math.max(2,Math.round(h*pr));
   if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}

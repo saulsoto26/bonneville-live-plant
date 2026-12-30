@@ -3,7 +3,9 @@
 const W=3600,H=1000,NS='http://www.w3.org/2000/svg';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let root,svg,snowC,hud,cap,ttl,ovr,built=false,cam={x:0,y:280,w:1300},timers=[],raf=0,camAnim=0,people=[],peopleRaf=0;
-const sfx=n=>{try{window.__sfx&&window.__sfx[n]&&window.__sfx[n]()}catch(e){}};
+// a screen that joins or reloads in the middle of a scene: skew is where the scene already is, cur the time of the step being run
+let skew=0,skewT=0,cur=0;const lag=()=>skew?Math.max(0,skew+clk()-skewT-cur):0;
+const sfx=n=>{if(lag()>500)return;try{window.__sfx&&window.__sfx[n]&&window.__sfx[n]()}catch(e){}};
 const amb=l=>{try{window.__amb&&window.__amb(l)}catch(e){}};
 const rnd=(()=>{let s=7;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();
 
@@ -471,14 +473,15 @@ const tour={v:null,box:null,ok:false,bad:false,on:false,want:false,t0:0,slow:0,b
     if(v.readyState>=2&&!v.seeking){if(Math.abs(d)>1&&now-this.seekT>3000){this.seekT=now;v.currentTime=Math.max(0,t)}else v.playbackRate=1+Math.max(-.2,Math.min(.2,d*.5))} // small drift: a touch faster or slower, no jump
     if(v.paused)this.play()},
   state(){return TPHONE?'':this.still||(this.picsOk()&&(this.big()||this.bad))?'pics':this.bad?'bad':this.ok?(this.want&&!this.on&&this.why?'draw:'+this.why:'ok'):'load'}};
-const later=(ms,fn)=>{const o={fn,at:performance.now()+ms,id:0,done:false};o.id=setTimeout(()=>{o.done=true;fn()},ms);pend.push(o);timers.push(o.id)};
-function clearAll(){run++;timers.forEach(clearTimeout);timers=[];pend=[];cancelAnimationFrame(peopleRaf);if(cPaused){pOff+=performance.now()-pAt;cPaused=false;if(root)root.classList.remove('paused');try{svg.unpauseAnimations()}catch(e){}}}
+const later=(ms,fn)=>{if(skew){const L=cur+ms,now=skew+clk()-skewT,f=fn;ms=L<=now?Math.max(0,L*.01-(clk()-skewT)):L-now;fn=()=>{const c=cur;cur=L;try{f()}finally{cur=c}}} // what is past happens at once, in order
+  const o={fn,at:performance.now()+ms,id:0,done:false};o.id=setTimeout(()=>{o.done=true;fn()},ms);pend.push(o);timers.push(o.id)};
+function clearAll(){run++;shotN++;skew=cur=0;timers.forEach(clearTimeout);timers=[];pend=[];cancelAnimationFrame(peopleRaf);if(cPaused){pOff+=performance.now()-pAt;cPaused=false;if(root)root.classList.remove('paused');try{svg.unpauseAnimations()}catch(e){}}}
 function setPaused(v){v=!!v;if(!built||v===cPaused)return;const now=performance.now();if(v)pAt=now;else pOff+=now-pAt;cPaused=v;root.classList.toggle('paused',v);
   if(v){pend=pend.filter(o=>!o.done);pend.forEach(o=>{clearTimeout(o.id);o.rem=Math.max(0,o.at-now)});try{svg.pauseAnimations()}catch(e){}}
   else{pend.forEach(o=>{o.at=now+o.rem;o.id=setTimeout(()=>{o.done=true;o.fn()},o.rem);timers.push(o.id)});try{svg.unpauseAnimations()}catch(e){}}}
 function lights(frac,stagger=0){const n=Math.round(wins.length*frac);wins.forEach((w,i)=>{const on=i<n;if(stagger&&on!==w.classList.contains('lit'))later(stagger*Math.random(),()=>w.classList.toggle('lit',on));else w.classList.toggle('lit',on)});svg.querySelector('#cityglow').setAttribute('opacity',frac*.9)}
 let run=0; // a counter from a scene already left must not keep writing
-function count(el,from,to,dur,fmt){const t0=clk(),me=run;const st=()=>{if(me!==run)return;const k=Math.min(1,(clk()-t0)/dur),q=1-(1-k)**3;el.textContent=fmt(Math.round(from+(to-from)*q));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+function count(el,from,to,dur,fmt){const t0=clk()-lag(),me=run;const st=()=>{if(me!==run)return;const k=Math.min(1,(clk()-t0)/dur),q=1-(1-k)**3;el.textContent=fmt(Math.round(from+(to-from)*q));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
 const $h=id=>root.querySelector('#'+id);
 function setHud(o){hud.classList.toggle('on',!!o);if(!o)return;
   hud.classList.toggle('only',!!o.only);if(o.clock)$h('h-clock').textContent=o.clock;if(o.temp)$h('h-temp').textContent=o.temp;
@@ -488,14 +491,17 @@ function setHud(o){hud.classList.toggle('on',!!o);if(!o)return;
   if(o.out)o.out[2]?count(ou,o.out[0],o.out[1],o.out[2],v=>v+' MW'):ou.textContent=o.out[1]+' MW';
   ou.classList.toggle('red',!!o.red)}
 function caption(k,l,sub,delay=600,by=1){cap.classList.remove('on');const K=cap.querySelector('.k'),L=cap.querySelector('.l'),Sx=cap.querySelector('.s');K.textContent=k||'';Sx.textContent='';L.textContent='';Sx.innerHTML='';
-  if(!l)return;later(delay,()=>{cap.classList.add('on');let i=0;const step=()=>{i+=by;L.textContent=l.slice(0,i);if(i<l.length)later(28,step);else later(300,()=>{Sx.innerHTML=sub||''})};step()})}
+  if(!l)return;later(delay,()=>{cap.classList.add('on');if(lag()>200){L.textContent=l;Sx.innerHTML=sub||'';return}let i=0;const step=()=>{i+=by;L.textContent=l.slice(0,i);if(i<l.length)later(28,step);else later(300,()=>{Sx.innerHTML=sub||''})};step()})}
 function title(u,t,facts,delay=400){ttl.classList.remove('on','low');ttl.querySelector('.u').textContent=u||'';ttl.querySelector('.t').innerHTML=t||'';ttl.querySelector('.f').innerHTML=(facts||[]).map((f,i)=>`<div style="transition-delay:${1+i*.25}s"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');if(t)later(delay,()=>ttl.classList.add('on'))}
 function rotors(on,alarm){['gt1rot','gt2rot','strot','bfprot'].forEach(id=>{const r=svg.querySelector('#'+id);if(r){r.classList.toggle('off',!on);r.classList.remove('alarm')}});}
 function power(on){svg.querySelectorAll('.pw').forEach(p=>p.classList.toggle('off',!on))}
 function callouts(id){svg.querySelectorAll('.callout').forEach(c=>c.classList.toggle('on',c.id==='co-'+id))}
+// pictures cut to the sound: at (ms), k (picture), o (how it is shown), fb and fo (what stands in when it is missing), then. The next one is loaded while one is on the screen
+let shotN=0;function shots(S){if(!window.Film)return;Film.want([S[0].k]);S.forEach((s,i)=>later(s.at,()=>{const me=++shotN;Film.want([s.k,(S[i+1]||s).k,(S[i-1]||s).k].filter((k,j)=>j<2||lag()<1));
+  const go=n=>{if(me!==shotN)return;const k=film(s.k)?s.k:s.fb&&film(s.fb)?s.fb:'';if(k!==s.k&&n<5&&Film.loading(s.k)){setTimeout(()=>go(n+1),200);return}if(k)Film.on(k,k===s.k?s.o:Object.assign({},s.o,s.fo))};go(0);if(s.then)s.then()}))}
 function rings(on){['A','B','C','D'].forEach((k,i)=>{const r=svg.querySelector('#rg-'+k);r.classList.remove('on');if(on)later(500+i*450,()=>{r.classList.add('on');sfx('tick')})})}
 function base(){ // neutral state every scene starts from
-  if(window.Film)window.Film.off(700);
+  if(window.Film){window.Film.off(700);window.Film.want([])}
   root.classList.remove('flash');svg.querySelector('#dawn').setAttribute('opacity',0);$h('cdim').classList.remove('on');
   rotors(true);power(true);callouts(null);['A','B','C','D'].forEach(k=>svg.querySelector('#rg-'+k).classList.remove('on'));
   svg.querySelector('#ppl').innerHTML='';svg.querySelector('#fx').innerHTML='';ovr.innerHTML='';root.classList.remove('rewind');svg.querySelector('#pl2').style.display='';
@@ -523,6 +529,7 @@ function tags(on){[1,2,3,4].forEach((k,i)=>{const h=svg.querySelector('#tg-'+k);
 function tokens(on){['A','B','C','D'].forEach((k,i)=>{const h=svg.querySelector('#wo-'+k);h.classList.remove('on');if(on)later(300+i*350,()=>h.classList.add('on'))})}
 const role=(k)=>`<svg viewBox="-16 -14 32 40" style="width:30px;height:38px;flex:none">${fig(k).replace(/<text[\s\S]*?<\/text>/,'')}</svg>`;
 /* ---------------- scenes ---------------- */
+const NT={lit:[.6,0],exp:[.8,0],snow:[.7,0]}; // night: less light, some windows off, no traffic
 const WIDE={x:1990,y:220,w:1600},DAY1='Monday, February 2, 2026',NIGHT='The following night · Tuesday, February 3'; // the story has its own dates: the date of the event never enters here
 const SC=[
  // I · the cold
@@ -531,7 +538,9 @@ const SC=[
    caption('Last winter · '+DAY1+' · Salt Lake Valley','−8°F. The coldest morning in nine years.','A polar front settles over the Wasatch Front. Half a million homes are about to wake up.',2200);
    camTo({x:40,y:300,w:1300},9000);later(4200,()=>{lights(.25,4000);sfx('whoosh')});
    whenFilm('city',()=>{Film.on('city',{fade:900,z:.34,zFrom:0,zMs:30000,lit:[.04,0],exp:[.8,9000,.6],snow:[1,0]});later(3600,()=>Film.set('city',{lit:[.42,4500]}))});
-   later(15000,()=>{caption();if(film('house'))Film.on('house',{fade:1600,z:.75,zFrom:.3,zMs:16500,lit:[.5,0],exp:[.72,0],snow:[.8,0]})})}, // closer to one home: radio, coffee, a daughter
+   later(15000,()=>{caption();setHud(null)});
+   shots([{at:15200,k:'kitchen',o:{fade:1100,z:.9,zFrom:.1,zMs:10500,exp:[1,0],snow:[0,0],lit:[1.2,0]},fb:'house',fo:{z:.75,zFrom:.3,lit:[.5,0],exp:[.72,0],snow:[.8,0]}}, // one home: radio and coffee, then a daughter and her father
+     {at:24200,k:'oxygen',o:{fade:900,z:.6,zFrom:0,zMs:9000,exp:[1,0],snow:[0,0],lit:[1.2,0]}}])},
  ()=>{base();amb({wind:.35,city:.5});setCam({x:40,y:300,w:1300});lights(.25);setHud({clock:'6:00 AM',temp:'−9°F',dem:[430,742,7000],out:[0,750],mar:1});
    // the clock runs with the load: 742 MW at 7:00 AM, 78 minutes after 5:42. HUD and caption always show the same time
    count($h('h-clock'),360,420,7000,m=>{const t=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' AM';cap.querySelector('.k').textContent=t;return t});
@@ -541,9 +550,14 @@ const SC=[
    if(film('city')){ // the street wakes up, the load runs down the lines, and the picture opens onto the plant
      Film.on('city',{fade:600,z:.62,zMs:10500,exp:[.98,6000],lit:[1.05,6000],snow:[1,0]});later(500,()=>Film.set('city',{wire:[1,900]}));
      if(film('plant')){ // the picture stays with the people while they are heard (12.7 to 32 s); the plant comes when they stop
-       later(12400,()=>{caption();const m=ovr.querySelector('.mrg');if(m)m.classList.add('away');Film.on('house',{fade:700,z:1.05,zFrom:.8,zMs:9000,lit:[1.2,0],exp:[.9,0],snow:[1,0]})});
-       later(20000,()=>Film.on('road',{fade:700,z:1.25,zFrom:.95,zMs:8000,lit:[1.2,0],exp:[.9,0],snow:[1,0]}));
-       if(film('home'))later(26200,()=>Film.on('home',{fade:700,z:.9,zFrom:.1,zMs:8000,exp:[.5,0],snow:[.4,0]}));
+       later(12400,()=>{caption();const m=ovr.querySelector('.mrg');if(m)m.classList.add('away')});
+       const on={fade:550,lit:[1.2,0],exp:[1,0],snow:[0,0]},out={snow:[1,0],exp:[.9,0]};
+       shots([{at:12400,k:'carehome',o:{...on,z:.7,zFrom:0,zMs:6000},fb:'house',fo:{...out,z:1.05,zFrom:.8}}, // "Arms up. Breathe in."
+         {at:16800,k:'house',o:{...on,...out,z:1.05,zFrom:.8,zMs:5000}},
+         {at:20000,k:'crossing',o:{...on,z:.75,zFrom:.1,zMs:5000,snow:[.7,0],cars:[1,0]},fb:'road',fo:{...out,z:1.25,zFrom:.95}}, // "roads are icy"
+         {at:23300,k:'hospital',o:{...on,z:.6,zFrom:0,zMs:4500,snow:[.7,0]},fb:'road',fo:{...out,z:1.4,zFrom:1.2}}, // "power demand is near its winter peak"
+         {at:26000,k:'breakfast',o:{...on,z:.95,zFrom:.35,zMs:4500},fb:'home',fo:{exp:[.5,0],snow:[.4,0],z:.5,zFrom:.1}},
+         {at:28900,k:'home',o:{...on,z:.9,zFrom:.5,zMs:5000,exp:[.5,0],snow:[.4,0]}}]); // "Cocoa's ready!"
        later(31900,()=>{Film.on('city',{fade:450,z:.5,zFrom:.56,zMs:6000,lit:[1.05,0],exp:[.8,0],snow:[1,0],wire:[1,0]});const m=ovr.querySelector('.mrg');if(m){m.classList.remove('away');m.classList.add('big')}});
        later(33400,()=>Film.on('plant',{fade:1500,z:.6,zFrom:.66,zMs:4000,exp:[.7,0],snow:[1,0]}))}
      else{later(4600,()=>camTo({x:900,y:260,w:1500},5600));later(7600,()=>Film.off(2200))}}
@@ -560,7 +574,7 @@ const SC=[
    const stops=[['gt1',{x:2030,y:380,w:920},'Fuel gas burns at 2,500°F. Two turbines, 250 MW each.','GT-1 · gas turbine'],['hrsg',{x:2230,y:250,w:960},'Their exhaust is still 1,100°F. The HRSG turns it into steam.','HRSG-1 · heat recovery steam generator'],['st',{x:2560,y:360,w:920},'That steam spins a third turbine: 250 MW more from free heat.','ST-1 · steam turbine'],['bfp',{x:2440,y:430,w:820},'The feed pump pushes water back into the boilers at 2,000 psi.','BFP-1A · boiler feed pump'],['gsu',{x:1880,y:420,w:860},'The step-up transformer sends it all to the grid.','GSU-2 · generator step-up transformer']];
    caption('Inside the plant','One fuel. Two cycles. Every asset is a link.','',300);
    if(tour.box&&(!tour.bad||tour.picsOk())){ // the real plant: one clip, cut to the narrator (fire, steam, power); names and functions stay here
-     const at=[2450,4900,7500,10800,14200],NEAR={x:1950,y:230,w:1620},T0=clk();setCam(NEAR);tour.start(T0);
+     const at=[2450,4900,7500,10800,14200],NEAR={x:1950,y:230,w:1620},T0=clk()-lag();setCam(NEAR);tour.start(T0);
      stops.forEach((s,i)=>later(at[i],()=>{if(!tour.on){camTo(s[1],1500);callouts(s[0])}sfx('tick');caption(s[3],s[2],'',60,3)})); // drawn, if the clip stops
      later(17500,()=>{callouts(null);if(tour.on)setCam(NEAR);tour.hide(1000);camTo(WIDE,3600);caption('Inside the plant','Break one link and the whole chain stops.','',500)});
      return}
@@ -571,9 +585,14 @@ const SC=[
    amb({plant:.45,hum:.3,tension:.12});
    caption('The delivery','742 MW at the morning peak. 750 MW is all there is.','Margin: <b style="color:#FF5A4F">8 MW</b>. Bonneville cannot afford to lose a single asset.',400);
    ovr.innerHTML=`<div style="position:absolute;top:30cqh;left:5cqw;right:5cqw;max-width:1000px"><div style="height:46px;background:rgba(36,36,38,.85);border-radius:10px;overflow:hidden;position:relative"><i style="position:absolute;inset:0;width:0;background:linear-gradient(90deg,#3E4C57,#6E93B3);animation:grow 2.6s .8s cubic-bezier(.2,.7,.2,1) forwards"></i><em style="position:absolute;right:0;top:0;bottom:0;width:1.07%;background:#C8322C;animation:brth 2.4s ease-in-out infinite"></em></div><div style="display:flex;justify-content:space-between;color:#A9A9AD;font-size:14px;margin-top:6px"><span>0 MW</span><span>Demand 742 MW · 98.9%</span><span>750 MW</span></div></div>`;
-   later(18600,()=>{caption();setHud(null);const e=ovr.firstElementChild;if(e){e.style.transition='opacity .5s';e.style.opacity=0} // the call: her home, not the plant
-     const k=film('home')?'home':film('house')?'house':'';if(k)Film.on(k,{fade:800,z:k==='home'?1.1:.8,zFrom:.2,zMs:16000,lit:[1.2,0],exp:[k==='home'?.8:.95,0],snow:[.5,0]});else{if(window.Film)Film.off(700);camTo({x:150,y:280,w:1500},3000)}
-     later(15100,()=>{if(k)Film.set(k,{exp:[0,1200],snow:[0,900]});else $h('cdim').classList.add('on')})})}, // the whole picture darkens at once: her lamp does not go out first
+   later(18600,()=>{caption();setHud(null);const e=ovr.firstElementChild;if(e){e.style.transition='opacity .5s';e.style.opacity=0} // the call: his home, not the plant
+     const k=film('home')?'home':film('house')?'house':'';if(!k&&!(window.Film&&Film.loading('desk'))&&!film('desk')){if(window.Film)Film.off(700);camTo({x:150,y:280,w:1500},3000)}
+   });
+   {const on={lit:[1.2,0],exp:[1,0],snow:[0,0]},fo={exp:[.8,0],snow:[.5,0],z:.8,zFrom:.2,zMs:16000};
+   shots([{at:18600,k:'desk',o:{...on,fade:800,z:.55,zFrom:0,zMs:9000,call:[0,0]},fb:'home',fo},
+     {at:25500,k:'tower',o:{...on,fade:550,z:.4,zFrom:0,zMs:5000,exp:[.92,0]},fb:'house',fo:{...fo,exp:[.95,0]}}, // "The router's blinking, so the internet is up"
+     {at:28100,k:'desk',o:{...on,fade:550,z:1.5,zFrom:.9,zMs:8000,call:[0,0]},fb:'home',fo,then:()=>{later(3050,()=>{if(film('desk'))Film.set('desk',{call:[1,260]})}); // his screen comes on: "Thank goodness for the power"
+       later(5600,()=>{let k='';['desk','home','house'].forEach(j=>{if(film(j)){Film.set(j,{exp:[0,1200],snow:[0,900]});k=j}});if(!k)$h('cdim').classList.add('on')})}}])}}, // the whole picture darkens at once: his lamp does not go out first
  // III · the night it broke
  ()=>{base();amb({plant:.5,wind:.2,tension:.4});later(300,()=>sfx('riser'));chapter('III','The night it broke');lights(.95);setCam({x:2150,y:380,w:820});setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});
    caption(NIGHT,'3:17 AM. GT-2.','',600);
@@ -591,12 +610,15 @@ const SC=[
    // 2×1 combined cycle: without GT-2 there is less steam, so ST-1 comes down too. About 375 MW is this scenario's estimate.
    later(6400,()=>{setHud({out:[500,375,3000],red:1,dem:[0,738]});if(rm){Film.state('trip steam');Film.mw(500,375,3000)}sfx('low');count($h('h-clock'),197,205,3000,m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' AM');const e=ovr.querySelector('.slam');if(e)e.innerHTML='<b>ST-1 LOSES STEAM</b><span>MINUTES LATER: ABOUT 375 MW LEFT</span>'});
    later(3700,()=>{svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'))});
-   later(11000,()=>{ovr.innerHTML='';camTo({x:150,y:280,w:1500},3200);if(rm&&film('city'))Film.on('city',{fade:1700,z:.12,zFrom:.5,zMs:26000,lit:[1.05,0],exp:[.78,0],snow:[.8,0]})});
-   later(13000,()=>{if(rm&&film('city')){Film.dark(true);Film.set('city',{exp:[.72,3000]})}sfx('low');caption(NIGHT,'The cooperative buys power at $210 per MWh.','On a normal day, wholesale power costs about $55. That night it cost almost four times more.',0);
+   later(11000,()=>{ovr.innerHTML='';camTo({x:150,y:280,w:1500},3200);});
+   if(rm)shots([{at:11000,k:'crossing',o:{fade:1700,z:.5,zFrom:.1,zMs:14000,...NT,cars:[0,0]},fb:'city',fo:{z:.12,zFrom:.5,zMs:26000,lit:[1.05,0],exp:[.78,0]}}, // the same places at night: everything still works
+     {at:21200,k:'hospital',o:{fade:900,z:.95,zFrom:.6,zMs:5500,...NT}},
+     {at:24400,k:'oxygen',o:{fade:900,z:.7,zFrom:.3,zMs:7000,lit:[1.2,0],exp:[.8,0],snow:[0,0]},then:()=>{if(film('oxygen'))caption()}}]);
+   later(13000,()=>{if(rm&&film('city')){Film.dark(true);Film.set('city',{exp:[.72,3000]});Film.set('crossing',{exp:[.6,3000]})}sfx('low');caption(NIGHT,'The cooperative buys power at $210 per MWh.','On a normal day, wholesale power costs about $55. That night it cost almost four times more.',0);
      ovr.innerHTML=`<div class="imp"><div style="animation-delay:.1s"><small>Capacity lost</small><b>~375 MW</b><span>half of the plant · scenario estimate</span></div><div style="animation-delay:1.1s"><small>Time to restore</small><b>31 hours</b><span>in the coldest week of the year</span></div><div style="animation-delay:2.1s"><small>Replacement power bought</small><b id="money">$0</b><span>$78,750 every hour · gross estimate</span></div></div>`;
      [100,1100,2100].forEach(t=>later(t,()=>sfx('boom')));
      later(2200,()=>count(root.querySelector('#money'),0,2441250,5500,v=>'$'+v.toLocaleString()))});
-   later(21300,()=>{const e=ovr.querySelector('.imp');if(e){e.style.transition='opacity .6s';e.style.opacity=0}if(window.Film)Film.dark(false);if(rm&&film('city'))Film.set('city',{exp:[.86,1500]});setHud(null);
+   later(21300,()=>{const e=ovr.querySelector('.imp');if(e){e.style.transition='opacity .6s';e.style.opacity=0}if(window.Film)Film.dark(false);if(rm&&film('city')){Film.set('city',{exp:[.86,1500]})}setHud(null);
      caption(NIGHT,'The valley stays on.','Homes, hospitals and streets keep their power. The cooperative buys what is missing.',300)})},
  ()=>{base();lights(.95);root.classList.add('flash');setCam({x:2150,y:300,w:1000});setHud(null);svg.querySelector('#pl2').style.display='none';rotors(true);svg.querySelector('#gt2rot').classList.add('off');
    if(film('room')){Film.state('trip steam');Film.mw(375,375);Film.on('room',{fade:700,z:.42,zFrom:.3,zMs:18000,exp:[.3,0],alarm:[0,0]})} // the data was in the historian: the chart hangs in the dark control room
@@ -655,10 +677,14 @@ const SC=[
    later(T3,()=>{ovr.innerHTML='';caption('Same plant. Same warning. Different decisions.','This time, the crew sees it coming.','',0)});
    const steps=[['op','January 13','Operator','Exhaust spread rising on GT-2. Work request raised, P2.'],['re','January 14','Reliability Engineer','High-risk asset, known failure mode: condition-based task triggered.'],['pl','January 20','Planner','Liner kit, borescope, permits: package 92% ready.'],['su','January 25','Maintenance Supervisor','Scheduled for the low-demand window: January 26, 1–7 AM.'],['te','January 26','Technician','Cracked liner replaced. As-found data back to the engineer.']];
    later(T4,()=>{ovr.innerHTML=`<div class="tl">${steps.map(x=>`<div class="st" id="st-${x[0]}">${role(x[0])}<div><b>${x[1]} · ${x[2]}</b><span>${x[3]}</span></div></div>`).join('<i class="ar">→</i>')}</div>`;
-     steps.forEach((x,i)=>later(600+i*2000,()=>{root.querySelector('#st-'+x[0]).classList.add('on');sfx('tick')}))});
+     steps.forEach((x,i)=>later(600+i*2000,()=>{const e=root.querySelector('#st-'+x[0]);if(e)e.classList.add('on');sfx('tick')}))});
    later(T4+600+5*2000+800,()=>{
      if(film('room')&&film('city')){ovr.innerHTML='';Film.state('');Film.mw(750,750);Film.on('room',{fade:1100,z:.22,zFrom:0,zMs:9000,exp:[1,0],alarm:[0,0]}); // same room, same minute, same frame: nothing on the screens
-       later(3000,()=>{if(film('city'))Film.on('city',{fade:1400,z:.04,zFrom:.42,zMs:22000,lit:[1.05,0],exp:[1,0],snow:[1,0]})});later(10700,()=>{if(film('city'))Film.set('city',{exp:[.12,1700]})})} // picture and breath fade together
+       
+       shots([{at:3000,k:'crossing',o:{fade:1000,z:.5,zFrom:.1,zMs:9000,...NT,cars:[0,0]},fb:'city',fo:{z:.04,zFrom:.42,zMs:22000,lit:[1.05,0],exp:[1,0],snow:[1,0]}}, // "That is what delivery protection looks like": the same framings as after the trip
+         {at:6000,k:'hospital',o:{fade:900,z:.95,zFrom:.6,zMs:5500,...NT}},
+         {at:8800,k:'oxygen',o:{fade:900,z:.7,zFrom:.3,zMs:7000,lit:[1.2,0],exp:[.8,0],snow:[0,0]},then:()=>setHud(null)}]);
+       later(10700,()=>['oxygen','city','crossing','hospital'].forEach(k=>{if(film(k))Film.set(k,{exp:[k==='oxygen'?.03:.12,1700]})}))} // picture and breath fade together; the green light of the machine stays on
      setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});camTo({x:150,y:280,w:1500},3000);caption('February 3 · 3:17 AM','Nothing happens.','GT-2 keeps running. The city stays warm. <b style="color:#F5F3EF">That is what delivery protection looks like.</b>',1200);later(1800,()=>{sfx('warm');amb({city:.55,plant:.3,hum:.2})})})},
  // benefits
  ()=>{base();lights(.95);svg.querySelector('#dawn').setAttribute('opacity',.7);amb({city:.4,plant:.3});setCam({x:1990,y:240,w:1600});setHud(null);$h('cdim').classList.add('on');
@@ -768,10 +794,10 @@ function neo(h){ovr.innerHTML='<div class="neo"><div class="neoi">'+h+'</div></d
 function tripAsset(k){const m={A:'gt1rot',B:'bfprot'}[k];if(m){const e=svg.querySelector('#'+m);e.classList.add('off','alarm')}if(k==='C')svg.querySelector('#pl1').style.display='none';svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'))}
 function glow(k,c){const r=svg.querySelector('#rg-'+k);if(r){r.style.stroke=c;r.classList.add('on')}}
 window.Cine={n:SC.length,tour:()=>tour.state(),note:()=>[tour.note&&'clip: '+tour.note,window.Film&&window.Film.lost?'graphics reset ×'+window.Film.lost:'',gaps?'picture stopped ×'+gaps+' (scene '+Object.keys(gapBy).map(k=>(+k+1)+': '+gapBy[k]).join(', ')+')':'',sizes?'screen changed ×'+sizes:''].filter(Boolean).join(', '),screen:()=>({px:Math.round(innerWidth*devicePixelRatio)+' × '+Math.round(innerHeight*devicePixelRatio),fps}),
-  preload(){if(TPHONE)return;tour.getPics();tour.get().catch(()=>{});['opening/neighborhood','opening/control-room','opening/plant','closing/window'].forEach(k=>{new Image().src=k+'.webp'})},
+  preload(){if(TPHONE)return;tour.getPics();tour.get().catch(()=>{});['opening/neighborhood','opening/control-room','opening/plant','closing/window'].forEach(k=>{new Image().src=k+'.webp'});new Image().src='opening/desk-call.webp';if(window.Film)Film.fetch()},
   _reset(){clearAll();base()},
   get _r(){return {root,ovr,setCam,camTo,lights,hud:setHud,chapter,caption,title,shake,sparks,tripAsset,glow,dawn:v=>svg.querySelector('#dawn').setAttribute('opacity',v),dim:v=>$h('cdim').classList.toggle('on',v)}},
-  show(i){if(tour.on||tour.box)tour.hide(0);if(!built){build();if(window.Film)window.Film.init(root,svg,clk)}if(i<4)tour.load();root.classList.remove('hide');if(!raf)snowLoop();if(window.Film)window.Film.start();clearAll();i=Math.max(0,Math.min(SC.length-1,i));scNow=i;gapAt=0;root.querySelector('#chint').textContent=`${i+1} / ${SC.length} · press → or click to continue`;try{SC[i]()}catch(e){console.error(e)}},
+  show(i,at){if(tour.on||tour.box)tour.hide(0);if(!built){build();if(window.Film)window.Film.init(root,svg,clk)}if(i<4)tour.load();root.classList.remove('hide');if(!raf)snowLoop();if(window.Film)window.Film.start();clearAll();i=Math.max(0,Math.min(SC.length-1,i));scNow=i;gapAt=0;root.querySelector('#chint').textContent=`${i+1} / ${SC.length} · press → or click to continue`;if(at>1500){skew=Math.min(at,6e5);skewT=clk()}try{SC[i]()}catch(e){console.error(e)}},
   hide(){if(!built)return;clearAll();tour.hide(0);if(window.Film)window.Film.stop();root.classList.add('hide')},
   setPaused
 };

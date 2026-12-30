@@ -565,9 +565,10 @@ const SC=[
          {at:20000,k:'crossing',o:{...on,z:.75,zFrom:.1,zMs:5000,snow:[.7,0],cars:[1,0]},fb:'road',fo:{...out,z:1.25,zFrom:.95}}, // "roads are icy"
          {at:23300,k:'hospital',o:{...on,z:.6,zFrom:0,zMs:4500,snow:[.7,0]},fb:'road',fo:{...out,z:1.4,zFrom:1.2}}, // "power demand is near its winter peak"
          {at:26000,k:'breakfast',o:{...on,z:.95,zFrom:.35,zMs:4500},fb:'home',fo:{exp:[.5,0],snow:[.4,0],z:.5,zFrom:.1}},
-         {at:28900,k:'home',o:{...on,z:.9,zFrom:.5,zMs:5000,exp:[.5,0],snow:[.4,0]}}]); // "Cocoa's ready!"
-       later(31900,()=>{Film.on('city',{fade:450,z:.5,zFrom:.56,zMs:6000,lit:[1.05,0],exp:[.8,0],snow:[1,0],wire:[1,0]});const m=ovr.querySelector('.mrg');if(m){m.classList.remove('away');m.classList.add('big')}});
-       later(33400,()=>Film.on('plant',{fade:1500,z:.6,zFrom:.66,zMs:4000,exp:[.7,0],snow:[1,0]}))}
+         {at:28900,k:'home',o:{...on,z:.9,zFrom:.5,zMs:5000,exp:[.5,0],snow:[.4,0]}}, // "Cocoa's ready!"
+         {at:31900,k:'city',o:{fade:450,z:.5,zFrom:.56,zMs:6000,lit:[1.05,0],exp:[.8,0],snow:[1,0],wire:[1,0]},then:()=>{const m=ovr.querySelector('.mrg');if(m){m.classList.remove('away');m.classList.add('big')}}}, // they all stop: 8 MW
+         {at:33400,k:'plant',o:{fade:1500,z:.6,zFrom:.66,zMs:4000,exp:[.7,0],snow:[1,0]}}]);
+       }
      else{later(4600,()=>camTo({x:900,y:260,w:1500},5600));later(7600,()=>Film.off(2200))}}
    else camTo({x:560,y:220,w:1500},8000)},
  // II · the plant

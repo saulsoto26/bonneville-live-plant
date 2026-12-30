@@ -3,8 +3,11 @@
 const W=3600,H=1000,NS='http://www.w3.org/2000/svg';
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let root,svg,snowC,hud,cap,ttl,ovr,built=false,cam={x:0,y:280,w:1300},timers=[],raf=0,camAnim=0,people=[],peopleRaf=0;
-// a screen that joins or reloads in the middle of a scene: skew is where the scene already is, cur the time of the step being run
-let skew=0,skewT=0,cur=0;const lag=()=>skew?Math.max(0,skew+clk()-skewT-cur):0;
+// a screen that joins or reloads in the middle of a scene: the steps wait in Q, those already past run at once and in order (catchUp), the rest get their timers.
+// skew: where the scene already is; cur: the time of the step being run; lag: how old that step is
+let Q=null,qn=0,skew=0,cur=0;const lag=()=>Q?Math.max(0,skew-cur):0;
+function catchUp(){for(let g=0;g<5000&&Q;g++){Q.sort((a,b)=>a.L-b.L||a.n-b.n);if(!Q.length||Q[0].L>skew)break;const e=Q.shift();cur=e.L;try{e.fn()}catch(x){console.error(x)}}
+  const R=Q||[];Q=null;cur=0;R.forEach(e=>later(e.L-skew,e.fn))}
 const sfx=n=>{if(lag()>500)return;try{window.__sfx&&window.__sfx[n]&&window.__sfx[n]()}catch(e){}};
 const amb=l=>{try{window.__amb&&window.__amb(l)}catch(e){}};
 const rnd=(()=>{let s=7;return()=>{s=(s*16807)%2147483647;return s/2147483647}})();
@@ -473,9 +476,9 @@ const tour={v:null,box:null,ok:false,bad:false,on:false,want:false,t0:0,slow:0,b
     if(v.readyState>=2&&!v.seeking){if(Math.abs(d)>1&&now-this.seekT>3000){this.seekT=now;v.currentTime=Math.max(0,t)}else v.playbackRate=1+Math.max(-.2,Math.min(.2,d*.5))} // small drift: a touch faster or slower, no jump
     if(v.paused)this.play()},
   state(){return TPHONE?'':this.still||(this.picsOk()&&(this.big()||this.bad))?'pics':this.bad?'bad':this.ok?(this.want&&!this.on&&this.why?'draw:'+this.why:'ok'):'load'}};
-const later=(ms,fn)=>{if(skew){const L=cur+ms,now=skew+clk()-skewT,f=fn;ms=L<=now?Math.max(0,L*.01-(clk()-skewT)):L-now;fn=()=>{const c=cur;cur=L;try{f()}finally{cur=c}}} // what is past happens at once, in order
+const later=(ms,fn)=>{if(Q){Q.push({L:cur+ms,n:qn++,fn});return}
   const o={fn,at:performance.now()+ms,id:0,done:false};o.id=setTimeout(()=>{o.done=true;fn()},ms);pend.push(o);timers.push(o.id)};
-function clearAll(){run++;shotN++;skew=cur=0;timers.forEach(clearTimeout);timers=[];pend=[];cancelAnimationFrame(peopleRaf);if(cPaused){pOff+=performance.now()-pAt;cPaused=false;if(root)root.classList.remove('paused');try{svg.unpauseAnimations()}catch(e){}}}
+function clearAll(){run++;shotN++;Q=null;cur=0;timers.forEach(clearTimeout);timers=[];pend=[];cancelAnimationFrame(peopleRaf);if(cPaused){pOff+=performance.now()-pAt;cPaused=false;if(root)root.classList.remove('paused');try{svg.unpauseAnimations()}catch(e){}}}
 function setPaused(v){v=!!v;if(!built||v===cPaused)return;const now=performance.now();if(v)pAt=now;else pOff+=now-pAt;cPaused=v;root.classList.toggle('paused',v);
   if(v){pend=pend.filter(o=>!o.done);pend.forEach(o=>{clearTimeout(o.id);o.rem=Math.max(0,o.at-now)});try{svg.pauseAnimations()}catch(e){}}
   else{pend.forEach(o=>{o.at=now+o.rem;o.id=setTimeout(()=>{o.done=true;o.fn()},o.rem);timers.push(o.id)});try{svg.unpauseAnimations()}catch(e){}}}
@@ -497,7 +500,8 @@ function rotors(on,alarm){['gt1rot','gt2rot','strot','bfprot'].forEach(id=>{cons
 function power(on){svg.querySelectorAll('.pw').forEach(p=>p.classList.toggle('off',!on))}
 function callouts(id){svg.querySelectorAll('.callout').forEach(c=>c.classList.toggle('on',c.id==='co-'+id))}
 // pictures cut to the sound: at (ms), k (picture), o (how it is shown), fb and fo (what stands in when it is missing), then. The next one is loaded while one is on the screen
-let shotN=0;function shots(S){if(!window.Film)return;Film.want([S[0].k]);S.forEach((s,i)=>later(s.at,()=>{const me=++shotN;Film.want([s.k,(S[i+1]||s).k,(S[i-1]||s).k].filter((k,j)=>j<2||lag()<1));
+let shotN=0;function shots(S){if(!window.Film)return;Film.want([S[0].k]);S.forEach((s,i)=>later(s.at,()=>{if(S[i+1]&&lag()>=S[i+1].at-s.at&&lag()){if(s.then)s.then();return} // the next one is past too
+  const me=++shotN;Film.want([s.k,(S[i+1]||s).k,(S[i-1]||s).k].filter((k,j)=>j<2||lag()<1));
   const go=n=>{if(me!==shotN)return;const k=film(s.k)?s.k:s.fb&&film(s.fb)?s.fb:'';if(k!==s.k&&n<5&&Film.loading(s.k)){setTimeout(()=>go(n+1),200);return}if(k)Film.on(k,k===s.k?s.o:Object.assign({},s.o,s.fo))};go(0);if(s.then)s.then()}))}
 function rings(on){['A','B','C','D'].forEach((k,i)=>{const r=svg.querySelector('#rg-'+k);r.classList.remove('on');if(on)later(500+i*450,()=>{r.classList.add('on');sfx('tick')})})}
 function base(){ // neutral state every scene starts from
@@ -680,7 +684,7 @@ const SC=[
      steps.forEach((x,i)=>later(600+i*2000,()=>{const e=root.querySelector('#st-'+x[0]);if(e)e.classList.add('on');sfx('tick')}))});
    later(T4+600+5*2000+800,()=>{
      if(film('room')&&film('city')){ovr.innerHTML='';Film.state('');Film.mw(750,750);Film.on('room',{fade:1100,z:.22,zFrom:0,zMs:9000,exp:[1,0],alarm:[0,0]}); // same room, same minute, same frame: nothing on the screens
-       
+
        shots([{at:3000,k:'crossing',o:{fade:1000,z:.5,zFrom:.1,zMs:9000,...NT,cars:[0,0]},fb:'city',fo:{z:.04,zFrom:.42,zMs:22000,lit:[1.05,0],exp:[1,0],snow:[1,0]}}, // "That is what delivery protection looks like": the same framings as after the trip
          {at:6000,k:'hospital',o:{fade:900,z:.95,zFrom:.6,zMs:5500,...NT}},
          {at:8800,k:'oxygen',o:{fade:900,z:.7,zFrom:.3,zMs:7000,lit:[1.2,0],exp:[.8,0],snow:[0,0]},then:()=>setHud(null)}]);
@@ -797,7 +801,7 @@ window.Cine={n:SC.length,tour:()=>tour.state(),note:()=>[tour.note&&'clip: '+tou
   preload(){if(TPHONE)return;tour.getPics();tour.get().catch(()=>{});['opening/neighborhood','opening/control-room','opening/plant','closing/window'].forEach(k=>{new Image().src=k+'.webp'});new Image().src='opening/desk-call.webp';if(window.Film)Film.fetch()},
   _reset(){clearAll();base()},
   get _r(){return {root,ovr,setCam,camTo,lights,hud:setHud,chapter,caption,title,shake,sparks,tripAsset,glow,dawn:v=>svg.querySelector('#dawn').setAttribute('opacity',v),dim:v=>$h('cdim').classList.toggle('on',v)}},
-  show(i,at){if(tour.on||tour.box)tour.hide(0);if(!built){build();if(window.Film)window.Film.init(root,svg,clk)}if(i<4)tour.load();root.classList.remove('hide');if(!raf)snowLoop();if(window.Film)window.Film.start();clearAll();i=Math.max(0,Math.min(SC.length-1,i));scNow=i;gapAt=0;root.querySelector('#chint').textContent=`${i+1} / ${SC.length} · press → or click to continue`;if(at>1500){skew=Math.min(at,6e5);skewT=clk()}try{SC[i]()}catch(e){console.error(e)}},
+  show(i,at){if(tour.on||tour.box)tour.hide(0);if(!built){build();if(window.Film)window.Film.init(root,svg,clk)}if(i<4)tour.load();root.classList.remove('hide');if(!raf)snowLoop();if(window.Film)window.Film.start();clearAll();i=Math.max(0,Math.min(SC.length-1,i));scNow=i;gapAt=0;root.querySelector('#chint').textContent=`${i+1} / ${SC.length} · press → or click to continue`;if(at>1500){skew=Math.min(at,6e5);Q=[]}try{SC[i]()}catch(e){console.error(e)}if(Q)catchUp()},
   hide(){if(!built)return;clearAll();tour.hide(0);if(window.Film)window.Film.stop();root.classList.add('hide')},
   setPaused
 };

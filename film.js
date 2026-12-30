@@ -3,12 +3,15 @@
 window.Film=(function(){
 const DIR='opening/',VW=2576,VH=1438;            // coordinates used to place things on the images
 const IMG={city:{src:'neighborhood',f:[.6,.56],d:[.2,.2]},room:{src:'control-room',f:[.545,.4],d:[.34,.2]},
-  plant:{src:'plant',f:[.5,.515],d:[.1,.1],b:1,ar:16/9}};   // fitted to the drawn plant: at z 0 every building sits on its drawing
+  plant:{src:'plant',f:[.5,.515],d:[.1,.1],b:1,ar:16/9},
+  // closer framings of the street (as: they share its picture) and the lit window of the closing film
+  house:{as:'city',f:[.2,.68],d:[1,.25]},road:{as:'city',f:[.66,.7],d:[1,.25]},home:{src:'../closing/window',f:[.68,.6],d:[.12,.1],ar:16/9}};   // fitted to the drawn plant: at z 0 every building sits on its drawing
 const KEYS=Object.keys(IMG),far=k=>IMG[k].b||1.03;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,LITE=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<1100,
   PHONE=navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600; // phones keep the drawn opening: Safari closes the page when it runs out of memory
 let root,svg,cv,gl,g2,prog,U={},wrap,scr={},tag,dead=false,run=false,clk=()=>performance.now();
 const L={city:{a:tw(0),z:tw(0),lit:tw(1),exp:tw(1),snow:tw(1)},room:{a:tw(0),z:tw(0),alarm:tw(0),exp:tw(1)},plant:{a:tw(0),z:tw(0),lit:tw(1),exp:tw(1),snow:tw(1)}};
+KEYS.forEach(k=>{if(!L[k])L[k]={a:tw(0),z:tw(0),lit:tw(1.2),exp:tw(1),snow:tw(1)}});
 function tw(v){return {v,to:v,from:v,t0:0,d:0,e:0}}
 function go(o,to,d,from){o.from=from==null?val(o):from;o.v=o.from;o.to=to;o.t0=clk();o.d=RM?0:(d||0)}
 function val(o){const k=o.d?Math.max(0,Math.min(1,(clk()-o.t0)/o.d)):1;return o.from+(o.to-o.from)*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2)}
@@ -45,8 +48,8 @@ function tex(img){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.
 /* opened from a folder (file://) the browser does not let WebGL read images: draw them flat instead */
 function flat(){if(g2)return;if(cv)cv.remove();gl=null;cv=mk();g2=cv.getContext('2d')}
 const pic=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
-function load(k){const o=IMG[k];Promise.all([pic(DIR+o.src+'.webp'),pic(DIR+o.src+'-map.png')]).then(([a,b])=>{
-  o.el=a;if(gl){try{o.im=tex(a);o.mp=tex(b);if(gl.getError())throw 0}catch(e){if(location.protocol==='file:')flat();else{dead=true;return}}}o.ok=true}).catch(()=>{o.bad=true})}
+function load(k){const o=IMG[k];if(o.as)return;Promise.all([pic(DIR+o.src+'.webp'),pic(DIR+o.src+'-map.png')]).then(([a,b])=>{
+  o.el=a;if(gl){try{o.im=tex(a);o.mp=tex(b);if(gl.getError())throw 0}catch(e){if(location.protocol==='file:')flat();else{dead=true;return}}}o.ok=true;KEYS.forEach(j=>{const q=IMG[j];if(q.as===k){q.el=o.el;q.im=o.im;q.mp=o.mp;q.ok=true}})}).catch(()=>{o.bad=true})}
 /* ---------- what the screens show: SVG, driven by the scenario ---------- */
 const T=(x,y,s,f,t,o='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" ${o}>${t}</text>`;
 const W='#E9EEF2',G='#5FD39A',B='#7FC4DE',M='#8FA3B0';
@@ -104,7 +107,7 @@ function paint(){
       gl.uniform1f(U.lit,l.lit?val(l.lit):1);gl.uniform1f(U.ex,ex);gl.uniform1f(U.al,l.alarm?val(l.alarm):0);gl.uniform1f(U.sn,l.snow?val(l.snow):0);gl.uniform1f(U.room,k==='room'?1:0);gl.drawArrays(gl.TRIANGLES,0,3)}
     else{const s=far(k)+z*(o.d[0]+o.d[1]*.35),dw=cw/sc[0]*s,dh=ch/sc[1]*s;g2.globalAlpha=a;g2.drawImage(o.el,(cw-cw/sc[0])/2+o.f[0]*cw/sc[0]*(1-s),(ch-ch/sc[1])/2+o.f[1]*ch/sc[1]*(1-s),dw,dh);
       const dk=1-Math.min(1,ex*(l.lit?.7+.3*val(l.lit):1));if(dk>0){g2.globalAlpha=a*dk;g2.fillStyle='#060b18';g2.fillRect(0,0,cw,ch)}g2.globalAlpha=1}});
-  put('wall','room',.15,seen('room'));put('desk','room',.6,seen('room'));put('wire','city',.3,seen('city')*val(wire));
+  const rx=Math.min(1,val(L.room.exp));put('wall','room',.15,seen('room')*rx);put('desk','room',.6,seen('room')*rx);put('wire','city',.3,seen('city')*val(wire));
 }
 const wire=tw(0);
 const loop=()=>{if(!run)return;try{paint()}catch(e){dead=true;try{wrap.style.visibility='hidden';svg.style.visibility='visible'}catch(x){}}requestAnimationFrame(loop)};

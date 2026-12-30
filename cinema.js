@@ -42,6 +42,7 @@ function build(){
 #cine.hide{display:none}
 #cw{position:absolute;inset:0;width:100%;height:100%;transition:filter 1.2s}
 #cine .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75));}
+#chud.only div:nth-child(2),#chud.only div:nth-child(3){display:none}
 #cine.flash .vig{background:radial-gradient(ellipse at center,rgba(24,8,12,.2) 40%,rgba(96,14,18,.42))} /* still: a pulsing red frame looked like a faulty TV */
 #snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #cine.touring #snow{opacity:0}#cine.touring #cw{visibility:hidden!important;transition:filter 1.2s,visibility 0s .8s}#snow{transition:opacity .7s}
@@ -65,6 +66,7 @@ function build(){
 #cttl .f{display:flex;gap:calc(12px*var(--q,1));margin-top:calc(26px*var(--q,1));flex-wrap:wrap;justify-content:center}
 #cttl .f div{background:rgba(20,20,22,.78);border:calc(1px*var(--q,1)) solid #3A3A3E;border-radius:calc(12px*var(--q,1));padding:calc(12px*var(--q,1)) calc(18px*var(--q,1));opacity:0;transform:translateY(calc(16px*var(--q,1)));transition:all .8s}
 #cttl .f b{display:block;font:700 calc(30px*var(--q,1)) Lora,serif;color:#F5F3EF}#cttl .f span{font-size:calc(13px*var(--q,1));color:#A9A9AD}
+#cttl.low{justify-content:flex-end;padding-bottom:13cqh}#cttl.low .t{font-size:clamp(34px*var(--q,1),5cqw,96px*var(--q,1))}#cttl.low .t br{display:none}#cttl.low .f{margin-top:calc(16px*var(--q,1))}
 #cttl.on .t{opacity:1;transform:none}#cttl.on .u{opacity:1}#cttl.on .f div{opacity:1;transform:none}
 #covr{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:10cqh 5cqw;pointer-events:none}
 #chint{position:absolute;bottom:2.2cqh;left:0;right:0;text-align:center;font-size:calc(12px*var(--q,1));color:#6f7073;z-index:5}
@@ -100,7 +102,7 @@ function build(){
 .ann{position:absolute;left:5cqw;top:22cqh;display:flex;gap:.5cqw;flex-wrap:wrap}.ann span{font:600 1.05cqw Poppins,sans-serif;letter-spacing:.08em;padding:.5cqw .9cqw;border:calc(1px*var(--q,1)) solid #3A3A3E;background:rgba(20,20,22,.88);color:#8A8A8D;border-radius:.3cqw}
 .ann span:first-child{background:none;border-color:transparent;color:#F5F3EF}.ann .am{color:#141414;background:#E3B23C;border-color:#E3B23C;animation:brth 2.4s ease-in-out infinite}.ann .rd{color:#fff;background:#C8322C;border-color:#C8322C;box-shadow:0 0 2cqw #C8322C;animation:brth 2.4s ease-in-out infinite}
 .mrg{position:absolute;left:5cqw;top:17cqh;text-align:left}.mrg small{display:block;font:600 1.3cqw Poppins,sans-serif;color:#F5F3EF}.mrg b{display:block;font:700 clamp(60px*var(--q,1),8.6cqw,150px*var(--q,1))/1.02 Lora,serif;color:#FF5A4F;text-shadow:0 .3cqw 2.4cqw rgba(0,0,0,.75);animation:slam .5s cubic-bezier(.2,1.3,.4,1) both}
-.mrg .mb{position:relative;width:34cqw;height:1.1cqw;margin:.8cqw 0 .6cqw;border-radius:.3cqw;background:#FF5A4F;overflow:hidden}.mrg .mb i{position:absolute;inset:0 1.07% 0 0;background:#DCE3EA;transform-origin:0 0;animation:mbg 1.2s ease-out both}@keyframes mbg{from{transform:scaleX(.573)}}.mrg span{font:500 1.15cqw Poppins,sans-serif;color:#F5F3EF;text-shadow:0 calc(1px*var(--q,1)) calc(8px*var(--q,1)) #000}
+.mrg b{transform-origin:0 50%;transition:scale 1.1s ease-out}.mrg{transition:opacity .5s}.mrg.away{opacity:0}.mrg.big b{scale:1.22}.mrg .mb{position:relative;width:34cqw;height:1.1cqw;margin:.8cqw 0 .6cqw;border-radius:.3cqw;background:#FF5A4F;overflow:hidden}.mrg .mb i{position:absolute;inset:0 1.07% 0 0;background:#DCE3EA;transform-origin:0 0;animation:mbg 1.2s ease-out both}@keyframes mbg{from{transform:scaleX(.573)}}.mrg span{font:500 1.15cqw Poppins,sans-serif;color:#F5F3EF;text-shadow:0 calc(1px*var(--q,1)) calc(8px*var(--q,1)) #000}
 .ann.fm{top:19cqh}.slam.fm{inset:auto auto 11cqh 5cqw;display:block;text-align:left}.slam.fm b{font-size:clamp(34px*var(--q,1),5.2cqw,92px*var(--q,1))}.slam.fm span{margin-left:0}
 .slam{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}.slam b{display:block;font:700 12cqw/1 Lora,serif;color:#fff;letter-spacing:.04em;text-shadow:0 0 1.6cqw #C8322C,0 .35cqw 0 #7d0d11;animation:slam .5s cubic-bezier(.2,1.4,.4,1) both}
 .slam span{display:block;font:600 1.7cqw Poppins,sans-serif;letter-spacing:.45em;color:#FFB4AE;margin-top:1.2cqw;animation:fu .6s .55s both}
@@ -479,7 +481,7 @@ let run=0; // a counter from a scene already left must not keep writing
 function count(el,from,to,dur,fmt){const t0=clk(),me=run;const st=()=>{if(me!==run)return;const k=Math.min(1,(clk()-t0)/dur),q=1-(1-k)**3;el.textContent=fmt(Math.round(from+(to-from)*q));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
 const $h=id=>root.querySelector('#'+id);
 function setHud(o){hud.classList.toggle('on',!!o);if(!o)return;
-  if(o.clock)$h('h-clock').textContent=o.clock;if(o.temp)$h('h-temp').textContent=o.temp;
+  hud.classList.toggle('only',!!o.only);if(o.clock)$h('h-clock').textContent=o.clock;if(o.temp)$h('h-temp').textContent=o.temp;
   const dm=$h('h-dem'),ou=$h('h-out');
   const mar=v=>{$h('h-mar').textContent=750-v+' MW';$h('h-mar').classList.toggle('red',750-v<=20)};$h('h-mw').style.display=o.mar?'':'none';if(o.mar)mar(o.dem[0]);
   if(o.dem)o.dem[2]?count(dm,o.dem[0],o.dem[1],o.dem[2],v=>{if(o.mar)mar(v);return v+' MW'}):dm.textContent=o.dem[1]+' MW';
@@ -487,7 +489,7 @@ function setHud(o){hud.classList.toggle('on',!!o);if(!o)return;
   ou.classList.toggle('red',!!o.red)}
 function caption(k,l,sub,delay=600,by=1){cap.classList.remove('on');const K=cap.querySelector('.k'),L=cap.querySelector('.l'),Sx=cap.querySelector('.s');K.textContent=k||'';Sx.textContent='';L.textContent='';Sx.innerHTML='';
   if(!l)return;later(delay,()=>{cap.classList.add('on');let i=0;const step=()=>{i+=by;L.textContent=l.slice(0,i);if(i<l.length)later(28,step);else later(300,()=>{Sx.innerHTML=sub||''})};step()})}
-function title(u,t,facts,delay=400){ttl.classList.remove('on');ttl.querySelector('.u').textContent=u||'';ttl.querySelector('.t').innerHTML=t||'';ttl.querySelector('.f').innerHTML=(facts||[]).map((f,i)=>`<div style="transition-delay:${1+i*.25}s"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');if(t)later(delay,()=>ttl.classList.add('on'))}
+function title(u,t,facts,delay=400){ttl.classList.remove('on','low');ttl.querySelector('.u').textContent=u||'';ttl.querySelector('.t').innerHTML=t||'';ttl.querySelector('.f').innerHTML=(facts||[]).map((f,i)=>`<div style="transition-delay:${1+i*.25}s"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('');if(t)later(delay,()=>ttl.classList.add('on'))}
 function rotors(on,alarm){['gt1rot','gt2rot','strot','bfprot'].forEach(id=>{const r=svg.querySelector('#'+id);if(r){r.classList.toggle('off',!on);r.classList.remove('alarm')}});}
 function power(on){svg.querySelectorAll('.pw').forEach(p=>p.classList.toggle('off',!on))}
 function callouts(id){svg.querySelectorAll('.callout').forEach(c=>c.classList.toggle('on',c.id==='co-'+id))}
@@ -521,14 +523,15 @@ function tags(on){[1,2,3,4].forEach((k,i)=>{const h=svg.querySelector('#tg-'+k);
 function tokens(on){['A','B','C','D'].forEach((k,i)=>{const h=svg.querySelector('#wo-'+k);h.classList.remove('on');if(on)later(300+i*350,()=>h.classList.add('on'))})}
 const role=(k)=>`<svg viewBox="-16 -14 32 40" style="width:30px;height:38px;flex:none">${fig(k).replace(/<text[\s\S]*?<\/text>/,'')}</svg>`;
 /* ---------------- scenes ---------------- */
-const WIDE={x:1990,y:220,w:1600};
+const WIDE={x:1990,y:220,w:1600},DAY1='Monday, February 2, 2026',NIGHT='The following night · Tuesday, February 3'; // the story has its own dates: the date of the event never enters here
 const SC=[
  // I · the cold
  ()=>{base();amb({wind:.6,city:.04});chapter('I','The cold');setCam({x:120,y:330,w:1150});lights(0);power(false);setHud({clock:'5:42 AM',temp:'−8°F',dem:[0,430],out:[0,750]});
    root.querySelectorAll('.bars').forEach(b=>b.style.height='11cqh');
-   caption((window.__evLabel?window.__evLabel():'Monday, January 18, 2027')+' · Salt Lake Valley','−8°F. The coldest morning in nine years.','A polar front settles over the Wasatch Front. Half a million homes are about to wake up.',2200);
+   caption('Last winter · '+DAY1+' · Salt Lake Valley','−8°F. The coldest morning in nine years.','A polar front settles over the Wasatch Front. Half a million homes are about to wake up.',2200);
    camTo({x:40,y:300,w:1300},9000);later(4200,()=>{lights(.25,4000);sfx('whoosh')});
-   whenFilm('city',()=>{Film.on('city',{fade:900,z:.34,zFrom:0,zMs:30000,lit:[.04,0],exp:[.8,9000,.6],snow:[1,0]});later(3600,()=>Film.set('city',{lit:[.42,4500]}))})},
+   whenFilm('city',()=>{Film.on('city',{fade:900,z:.34,zFrom:0,zMs:30000,lit:[.04,0],exp:[.8,9000,.6],snow:[1,0]});later(3600,()=>Film.set('city',{lit:[.42,4500]}))});
+   later(15000,()=>{caption();if(film('house'))Film.on('house',{fade:1600,z:.75,zFrom:.3,zMs:16500,lit:[.5,0],exp:[.72,0],snow:[.8,0]})})}, // closer to one home: radio, coffee, a daughter
  ()=>{base();amb({wind:.35,city:.5});setCam({x:40,y:300,w:1300});lights(.25);setHud({clock:'6:00 AM',temp:'−9°F',dem:[430,742,7000],out:[0,750],mar:1});
    // the clock runs with the load: 742 MW at 7:00 AM, 78 minutes after 5:42. HUD and caption always show the same time
    count($h('h-clock'),360,420,7000,m=>{const t=Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' AM';cap.querySelector('.k').textContent=t;return t});
@@ -537,16 +540,21 @@ const SC=[
    caption('6:00 AM','Every furnace switches on at once.','Demand on one plant climbs from 430 to 742 MW in under two hours.',600);
    if(film('city')){ // the street wakes up, the load runs down the lines, and the picture opens onto the plant
      Film.on('city',{fade:600,z:.62,zMs:10500,exp:[.98,6000],lit:[1.05,6000],snow:[1,0]});later(500,()=>Film.set('city',{wire:[1,900]}));
-     if(film('plant'))later(8800,()=>Film.on('plant',{fade:2600,z:.55,zFrom:1,zMs:14000,exp:[.74,0],snow:[1,0]})); // from the homes to the real plant that feeds them
+     if(film('plant')){ // the picture stays with the people while they are heard (12.7 to 32 s); the plant comes when they stop
+       later(12400,()=>{caption();const m=ovr.querySelector('.mrg');if(m)m.classList.add('away');Film.on('house',{fade:700,z:1.05,zFrom:.8,zMs:9000,lit:[1.2,0],exp:[.9,0],snow:[1,0]})});
+       later(20000,()=>Film.on('road',{fade:700,z:1.25,zFrom:.95,zMs:8000,lit:[1.2,0],exp:[.9,0],snow:[1,0]}));
+       if(film('home'))later(26200,()=>Film.on('home',{fade:700,z:.9,zFrom:.1,zMs:8000,exp:[.5,0],snow:[.4,0]}));
+       later(31900,()=>{Film.on('city',{fade:450,z:.5,zFrom:.56,zMs:6000,lit:[1.05,0],exp:[.8,0],snow:[1,0],wire:[1,0]});const m=ovr.querySelector('.mrg');if(m){m.classList.remove('away');m.classList.add('big')}});
+       later(33400,()=>Film.on('plant',{fade:1500,z:.6,zFrom:.66,zMs:4000,exp:[.7,0],snow:[1,0]}))}
      else{later(4600,()=>camTo({x:900,y:260,w:1500},5600));later(7600,()=>Film.off(2200))}}
    else camTo({x:560,y:220,w:1500},8000)},
  // II · the plant
  ()=>{base();amb({wind:.25,hum:.5,city:.15});chapter('II','The plant');lights(.95);setCam({x:900,y:260,w:1500});setHud({clock:'7:10 AM',temp:'−9°F',dem:[0,742],out:[0,750]});
-   if(film('plant')){ // the photo settles on the same frame as the drawing, then the drawing takes over
-     setCam({x:1950,y:230,w:1620});Film.on('plant',{fade:500,z:0,zMs:2700,exp:[.66,2700],snow:[1,0]});later(2500,()=>Film.off(2300))}
+   if(film('plant')){ // the photo stays behind the title; the drawing is the backup
+     setCam({x:1950,y:230,w:1620});Film.on('plant',{fade:500,z:.1,zMs:16000,exp:[.62,3000],snow:[1,0]})}
    else camTo({x:1950,y:230,w:1620},5200);
    later(300,()=>sfx('whoosh'));
-   later(4300,()=>{amb({wind:.15,hum:.25,plant:.55});title('Wasatch Power Cooperative','Bonneville<br>Energy Center',[['750 MW','2×1 combined cycle'],['2012','in commercial operation'],['560,000','homes it keeps warm'],['#1','must-run unit in winter peaks']]);sfx('fanfare')})},
+   later(4300,()=>{amb({wind:.15,hum:.25,plant:.55});title('Wasatch Power Cooperative','Bonneville <br>Energy Center',[['750 MW','2×1 combined cycle'],['2012','in commercial operation'],['560,000','homes it keeps warm'],['#1','must-run unit in winter peaks']]);ttl.classList.toggle('low',film('plant'));sfx('fanfare')})},
  ()=>{base();lights(.95);setCam(WIDE);setHud(null);
    amb({plant:.6,hum:.15});
    const stops=[['gt1',{x:2030,y:380,w:920},'Fuel gas burns at 2,500°F. Two turbines, 250 MW each.','GT-1 · gas turbine'],['hrsg',{x:2230,y:250,w:960},'Their exhaust is still 1,100°F. The HRSG turns it into steam.','HRSG-1 · heat recovery steam generator'],['st',{x:2560,y:360,w:920},'That steam spins a third turbine: 250 MW more from free heat.','ST-1 · steam turbine'],['bfp',{x:2440,y:430,w:820},'The feed pump pushes water back into the boilers at 2,000 psi.','BFP-1A · boiler feed pump'],['gsu',{x:1880,y:420,w:860},'The step-up transformer sends it all to the grid.','GSU-2 · generator step-up transformer']];
@@ -561,11 +569,14 @@ const SC=[
  ()=>{base();lights(.95);setCam({x:1900,y:180,w:1750});camTo({x:1980,y:230,w:1600},9000);setHud({clock:'7:15 AM',temp:'−11°F',dem:[742,742],out:[750,750]});
    if(film('plant'))Film.on('plant',{fade:700,z:.42,zFrom:.06,zMs:34000,exp:[.6,0],snow:[1,0]});
    amb({plant:.45,hum:.3,tension:.12});
-   caption('The delivery','742 MW. Every hour. All week.','Capacity 750 MW. Margin: <b style="color:#FF5A4F">8 MW</b>. Bonneville cannot afford to lose a single asset.',400);
-   ovr.innerHTML=`<div style="position:absolute;top:30cqh;left:5cqw;right:5cqw;max-width:1000px"><div style="height:46px;background:rgba(36,36,38,.85);border-radius:10px;overflow:hidden;position:relative"><i style="position:absolute;inset:0;width:0;background:linear-gradient(90deg,#3E4C57,#6E93B3);animation:grow 2.6s .8s cubic-bezier(.2,.7,.2,1) forwards"></i><em style="position:absolute;right:0;top:0;bottom:0;width:1.07%;background:#C8322C;animation:brth 2.4s ease-in-out infinite"></em></div><div style="display:flex;justify-content:space-between;color:#A9A9AD;font-size:14px;margin-top:6px"><span>0 MW</span><span>Demand 742 MW · 98.9%</span><span>750 MW</span></div></div>`},
+   caption('The delivery','742 MW at the morning peak. 750 MW is all there is.','Margin: <b style="color:#FF5A4F">8 MW</b>. Bonneville cannot afford to lose a single asset.',400);
+   ovr.innerHTML=`<div style="position:absolute;top:30cqh;left:5cqw;right:5cqw;max-width:1000px"><div style="height:46px;background:rgba(36,36,38,.85);border-radius:10px;overflow:hidden;position:relative"><i style="position:absolute;inset:0;width:0;background:linear-gradient(90deg,#3E4C57,#6E93B3);animation:grow 2.6s .8s cubic-bezier(.2,.7,.2,1) forwards"></i><em style="position:absolute;right:0;top:0;bottom:0;width:1.07%;background:#C8322C;animation:brth 2.4s ease-in-out infinite"></em></div><div style="display:flex;justify-content:space-between;color:#A9A9AD;font-size:14px;margin-top:6px"><span>0 MW</span><span>Demand 742 MW · 98.9%</span><span>750 MW</span></div></div>`;
+   later(18600,()=>{caption();setHud(null);const e=ovr.firstElementChild;if(e){e.style.transition='opacity .5s';e.style.opacity=0} // the call: her home, not the plant
+     const k=film('home')?'home':film('house')?'house':'';if(k)Film.on(k,{fade:800,z:k==='home'?1.1:.8,zFrom:.2,zMs:16000,lit:[1.2,0],exp:[k==='home'?.8:.95,0],snow:[.5,0]});else camTo({x:150,y:280,w:1500},3000);
+     later(15100,()=>{if(k)Film.set(k,{exp:[0,1200],snow:[0,900]});else $h('cdim').classList.add('on')})})}, // the whole picture darkens at once: her lamp does not go out first
  // III · the night it broke
  ()=>{base();amb({plant:.5,wind:.2,tension:.4});later(300,()=>sfx('riser'));chapter('III','The night it broke');lights(.95);setCam({x:2150,y:380,w:820});setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});
-   caption('Last winter · February 3','3:17 AM. GT-2.','',600);
+   caption(NIGHT,'3:17 AM. GT-2.','',600);
    const rm=film('room')&&film('city'),ann=(c,t)=>{const e=root.querySelector('#an1');if(e){e.className=c;e.textContent=t}};
    ovr.innerHTML=`<div class="ann fu${rm?' fm':''}"><span>GT-2 CONTROL</span><span id="an1">EXH SPREAD</span><span>VIBRATION</span><span>LUBE OIL</span><span>FLAME</span></div>`;
    if(rm){Film.state('');Film.mw(750,750);Film.on('room',{fade:500,z:.3,zFrom:0,zMs:6500,exp:[1,0],alarm:[0,0]})}
@@ -581,11 +592,14 @@ const SC=[
    later(6400,()=>{setHud({out:[500,375,3000],red:1,dem:[0,738]});if(rm){Film.state('trip steam');Film.mw(500,375,3000)}sfx('low');count($h('h-clock'),197,205,3000,m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' AM');const e=ovr.querySelector('.slam');if(e)e.innerHTML='<b>ST-1 LOSES STEAM</b><span>MINUTES LATER: ABOUT 375 MW LEFT</span>'});
    later(3700,()=>{svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'))});
    later(11000,()=>{ovr.innerHTML='';camTo({x:150,y:280,w:1500},3200);if(rm&&film('city'))Film.on('city',{fade:1700,z:.12,zFrom:.5,zMs:26000,lit:[1.05,0],exp:[.78,0],snow:[.8,0]})});
-   later(13000,()=>{if(rm&&film('city')){Film.dark(true);Film.set('city',{exp:[.72,3000]})}sfx('low');caption('Last winter · February 3','The cooperative buys power at $210 per MWh.','On a normal day, wholesale power costs about $55. That night it cost almost four times more.',0);
+   later(13000,()=>{if(rm&&film('city')){Film.dark(true);Film.set('city',{exp:[.72,3000]})}sfx('low');caption(NIGHT,'The cooperative buys power at $210 per MWh.','On a normal day, wholesale power costs about $55. That night it cost almost four times more.',0);
      ovr.innerHTML=`<div class="imp"><div style="animation-delay:.1s"><small>Capacity lost</small><b>~375 MW</b><span>half of the plant · scenario estimate</span></div><div style="animation-delay:1.1s"><small>Time to restore</small><b>31 hours</b><span>in the coldest week of the year</span></div><div style="animation-delay:2.1s"><small>Replacement power bought</small><b id="money">$0</b><span>$78,750 every hour · gross estimate</span></div></div>`;
      [100,1100,2100].forEach(t=>later(t,()=>sfx('boom')));
-     later(2200,()=>count(root.querySelector('#money'),0,2441250,7000,v=>'$'+v.toLocaleString()))})},
+     later(2200,()=>count(root.querySelector('#money'),0,2441250,5500,v=>'$'+v.toLocaleString()))});
+   later(21300,()=>{const e=ovr.querySelector('.imp');if(e){e.style.transition='opacity .6s';e.style.opacity=0}if(window.Film)Film.dark(false);if(rm&&film('city'))Film.set('city',{exp:[.86,1500]});setHud(null);
+     caption(NIGHT,'The valley stays on.','Homes, hospitals and streets keep their power. The cooperative buys what is missing.',300)})},
  ()=>{base();lights(.95);root.classList.add('flash');setCam({x:2150,y:300,w:1000});setHud(null);svg.querySelector('#pl2').style.display='none';rotors(true);svg.querySelector('#gt2rot').classList.add('off');
+   if(film('room')){Film.state('trip');Film.mw(375,375);Film.on('room',{fade:700,z:.42,zFrom:.3,zMs:18000,exp:[.3,0],alarm:[0,0]})} // the data was in the historian: the chart hangs in the dark control room
    amb({wind:.3,tension:.4,heart:1});
    caption('The investigation','The warning was there for three weeks.','Exhaust temperature spread on GT-2 had been climbing since January 13. The data was in the historian. Nobody owned the risk.',800);
    ovr.innerHTML=`<div class="trend fu" style="animation-delay:1.4s"><svg viewBox="0 0 700 290">
@@ -606,25 +620,25 @@ const SC=[
    later(8200,()=>{cap.classList.remove('on');cap.querySelector('.l').textContent='';cap.querySelector('.s').textContent='';$h('cdim').classList.add('on');title('Risk-Driven Reliability','Understanding risk is essential<br>to delivery protection.',[]);sfx('fanfare')})},
  // V · the method — ARA
  ()=>{base();amb({plant:.35,hum:.2});chapter('V','The method');lights(.95);setCam({x:1990,y:260,w:1560});setHud(null);halos(true);
-   caption('1 · Asset Risk Analysis','Where is the risk?','Consequence × Probability = Risk Priority Number. Four assets can stop the delivery. Which one first? <b style="color:#F5F3EF">That will be your first job.</b>',600)},
+   caption('Nobody owned the risk → 1 · Asset Risk Analysis','Where is the risk?','Consequence × Probability = Risk Priority Number. Four assets can stop the delivery. Which one first? <b style="color:#F5F3EF">That will be your first job.</b>',600)},
  // RCM
  ()=>{base();lights(.95);setCam({x:2560,y:250,w:1120});camTo({x:2600,y:240,w:1080},12000);setHud(null);tags(true);
-   caption('2 · Reliability-Centered Maintenance','What is worth doing about it?','For every failure mode, the right task: watch it, replace it, test it, or let it run. Here on ST-1 and the cooling tower.',600)},
+   caption('The warning was detectable → 2 · Reliability-Centered Maintenance','What is worth doing about it?','For every failure mode, the right task: watch it, replace it, test it, or let it run. Here on ST-1 and the cooling tower.',600)},
  // P&S
  ()=>{base();lights(.95);setCam({x:1990,y:300,w:1500});camTo({x:1950,y:330,w:1450},12000);setHud(null);tokens(true);
-   caption('3 · Planning & Scheduling','Is the work ready, and done on time?','',600);
+   caption('There were 21 days → 3 · Planning & Scheduling','Is the work ready, and done on time?','',600);
    const jobs=[['GT-2 · borescope + liner kit',92],['HRSG-1 · drum-level calibration',88],['BFP-1A · vibration route',95],['GSU-2 · bushing thermography',70,'Key blocker: outage window'],['ST-1 · overspeed trip test',86]];
    ovr.innerHTML=`<div class="board fu" style="animation-delay:.8s"><h4>Next week · work packages</h4>${jobs.map((j,i)=>`<div class="jr"><span>${j[0]}${j[2]?`<em>${j[2]}</em>`:''}</span><div class="bar"><i data-w="${j[1]}" style="background:${j[1]>=85?'#5E9E78':'#D9A23B'}"></i></div><b>${j[1]}%</b></div>`).join('')}
    <h4 style="margin-top:16px">Mechanical capacity loaded</h4><div class="bar" style="height:14px"><i data-w="100" id="capb" style="background:#6E93B3"></i></div><div class="sm" id="capt" style="color:#A9A9AD">0%</div></div>`;
    later(1400,()=>ovr.querySelectorAll('.jr i').forEach((x,i)=>later(i*450,()=>{x.style.width=x.dataset.w+'%';sfx('tick')})));
    later(4200,()=>{root.querySelector('#capb').style.width='100%';count(root.querySelector('#capt'),0,105,1800,v=>v+'% · scheduled slightly above capacity')});
-   later(5600,()=>caption('3 · Planning & Scheduling','Is the work ready, and done on time?','Package to ≥85% readiness, find the key blocker, rank by risk, load the week by capacity.',0))},
+   later(5600,()=>caption('There were 21 days → 3 · Planning & Scheduling','Is the work ready, and done on time?','Package to ≥85% readiness, find the key blocker, rank by risk, load the week by capacity.',0))},
  // VI · rewind: travel back three weeks
  ()=>{base();amb({tension:.5,wind:.35,heart:1});chapter('VI','Rewind');
-   lights(.95);root.classList.add('flash');setCam({x:150,y:280,w:1500});svg.querySelector('#gt2rot').classList.add('off');svg.querySelector('#pl2').style.display='none';svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'));
-   setHud({clock:'Feb 4',temp:'−6°F',dem:[0,738],out:[0,375],red:1});
-   caption('31 hours. $2,441,250 (estimated). One cracked liner.','What if we could go back?','',300);
-   if(film('room')&&film('city'))Film.on('city',{fade:500,z:.2,zFrom:.12,zMs:5000,lit:[1.05,0],exp:[.72,0],snow:[.8,0]});
+   lights(.95);setCam({x:150,y:280,w:1500});svg.querySelector('#gt2rot').classList.add('off');svg.querySelector('#pl2').style.display='none';svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'));
+   setHud({clock:'Feb 4 · 10:17 AM',only:1,out:[375,750,1900]});
+   caption('Capacity restored after 31 hours · $2,441,250, gross estimate','One cracked liner. What if we could go back?','',200,2);
+   if(film('room')&&film('city')){Film.state('trip steam');Film.mw(375,750,1900);later(1500,()=>Film.state(''));Film.on('room',{fade:500,z:.2,zFrom:.12,zMs:5000,exp:[1,0],alarm:[0,0]})} // it is day outside: the room has no windows
    const T1=3000,TT=4400,T2=T1+TT,T3=T2+2700,T4=T3+1100;
    later(T1,()=>{if(window.Film)Film.off(350);caption('','','',0);root.classList.remove('flash');root.classList.add('warp');sfx('warp');sfx('riser');
      const W=['EST. $2,441,250','31 HOURS','375 MW LOST','3:17 AM · TRIP','ALARM','EXHAUST SPREAD ↑','CRACKED LINER','NOBODY OWNED THE RISK'];
@@ -636,15 +650,15 @@ const SC=[
      const D=['FEB 3','FEB 2','FEB 1','JAN 31','JAN 30','JAN 29','JAN 28','JAN 27','JAN 26','JAN 25','JAN 24','JAN 23','JAN 22','JAN 21','JAN 20','JAN 19','JAN 18','JAN 17','JAN 16','JAN 15','JAN 14','JAN 13'];
      D.forEach((d,i)=>{const k=i/(D.length-1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;later(300+(TT-700)*e,()=>{const el=root.querySelector('#ttd');if(!el)return;el.textContent=d;el.classList.remove('f');void el.offsetWidth;el.classList.add('f');$h('h-clock').textContent=d[0]+d.slice(1,3).toLowerCase()+d.slice(3);if(i%3===0)sfx('tick')})})});
    later(T2,()=>{sfx('boom');shake();root.classList.remove('warp');svg.querySelector('#gt2rot').classList.remove('off','alarm');svg.querySelector('#pl2').style.display='';svg.querySelectorAll('#lines .pw').forEach(p=>p.classList.remove('off'));lights(.95);
-     setHud({clock:'Jan 13',temp:'−6°F',dem:[0,738],out:[0,750]});amb({plant:.45,hum:.2,city:.3});
+     setHud({clock:'Jan 13',only:1,out:[0,750]});amb({plant:.45,hum:.2,city:.3});
      ovr.innerHTML=`<div class="wht"></div><div class="arr"><small>THREE WEEKS EARLIER</small><b>JANUARY 13</b><i></i><span>The warning has just appeared.</span></div>`;later(500,()=>sfx('warm'))});
-   later(T3,()=>{ovr.innerHTML='';caption('Same plant. Same failure. Different decisions.','This time, the crew sees it coming.','',0)});
-   const steps=[['op','January 13','Operator','Exhaust spread rising on GT-2. Work request raised, P2.'],['re','January 14','Reliability Engineer','High-risk asset, known failure mode: condition-based task triggered.'],['pl','January 20','Planner','Liner kit, borescope, permits: package 90% ready.'],['su','January 25','Maintenance Supervisor','Scheduled for the low-demand window: January 26, 1–7 AM.'],['te','January 26','Technician','Cracked liner replaced. As-found data back to the engineer.']];
+   later(T3,()=>{ovr.innerHTML='';caption('Same plant. Same warning. Different decisions.','This time, the crew sees it coming.','',0)});
+   const steps=[['op','January 13','Operator','Exhaust spread rising on GT-2. Work request raised, P2.'],['re','January 14','Reliability Engineer','High-risk asset, known failure mode: condition-based task triggered.'],['pl','January 20','Planner','Liner kit, borescope, permits: package 92% ready.'],['su','January 25','Maintenance Supervisor','Scheduled for the low-demand window: January 26, 1–7 AM.'],['te','January 26','Technician','Cracked liner replaced. As-found data back to the engineer.']];
    later(T4,()=>{ovr.innerHTML=`<div class="tl">${steps.map(x=>`<div class="st" id="st-${x[0]}">${role(x[0])}<div><b>${x[1]} · ${x[2]}</b><span>${x[3]}</span></div></div>`).join('<i class="ar">→</i>')}</div>`;
      steps.forEach((x,i)=>later(600+i*2000,()=>{root.querySelector('#st-'+x[0]).classList.add('on');sfx('tick')}))});
    later(T4+600+5*2000+800,()=>{
      if(film('room')&&film('city')){ovr.innerHTML='';Film.state('');Film.mw(750,750);Film.on('room',{fade:1100,z:.22,zFrom:0,zMs:9000,exp:[1,0],alarm:[0,0]}); // same room, same minute, same frame: nothing on the screens
-       later(5600,()=>{if(film('city'))Film.on('city',{fade:2000,z:.04,zFrom:.42,zMs:22000,lit:[1.05,0],exp:[1,0],snow:[1,0]})})}
+       later(3000,()=>{if(film('city'))Film.on('city',{fade:1400,z:.04,zFrom:.42,zMs:22000,lit:[1.05,0],exp:[1,0],snow:[1,0]})});later(10700,()=>{if(film('city'))Film.set('city',{exp:[.12,1700]})})} // picture and breath fade together
      setHud({clock:'3:17 AM',temp:'−6°F',dem:[0,738],out:[0,750]});camTo({x:150,y:280,w:1500},3000);caption('February 3 · 3:17 AM','Nothing happens.','GT-2 keeps running. The city stays warm. <b style="color:#F5F3EF">That is what delivery protection looks like.</b>',1200);later(1800,()=>{sfx('warm');amb({city:.55,plant:.3,hum:.2})})})},
  // benefits
  ()=>{base();lights(.95);svg.querySelector('#dawn').setAttribute('opacity',.7);amb({city:.4,plant:.3});setCam({x:1990,y:240,w:1600});setHud(null);$h('cdim').classList.add('on');
@@ -754,7 +768,7 @@ function neo(h){ovr.innerHTML='<div class="neo"><div class="neoi">'+h+'</div></d
 function tripAsset(k){const m={A:'gt1rot',B:'bfprot'}[k];if(m){const e=svg.querySelector('#'+m);e.classList.add('off','alarm')}if(k==='C')svg.querySelector('#pl1').style.display='none';svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'))}
 function glow(k,c){const r=svg.querySelector('#rg-'+k);if(r){r.style.stroke=c;r.classList.add('on')}}
 window.Cine={n:SC.length,tour:()=>tour.state(),note:()=>[tour.note&&'clip: '+tour.note,window.Film&&window.Film.lost?'graphics reset ×'+window.Film.lost:'',gaps?'picture stopped ×'+gaps+' (scene '+Object.keys(gapBy).map(k=>(+k+1)+': '+gapBy[k]).join(', ')+')':'',sizes?'screen changed ×'+sizes:''].filter(Boolean).join(', '),screen:()=>({px:Math.round(innerWidth*devicePixelRatio)+' × '+Math.round(innerHeight*devicePixelRatio),fps}),
-  preload(){if(TPHONE)return;tour.getPics();tour.get().catch(()=>{});['neighborhood','control-room','plant'].forEach(k=>{new Image().src='opening/'+k+'.webp'})},
+  preload(){if(TPHONE)return;tour.getPics();tour.get().catch(()=>{});['opening/neighborhood','opening/control-room','opening/plant','closing/window'].forEach(k=>{new Image().src=k+'.webp'})},
   _reset(){clearAll();base()},
   get _r(){return {root,ovr,setCam,camTo,lights,hud:setHud,chapter,caption,title,shake,sparks,tripAsset,glow,dawn:v=>svg.querySelector('#dawn').setAttribute('opacity',v),dim:v=>$h('cdim').classList.toggle('on',v)}},
   show(i){if(tour.on||tour.box)tour.hide(0);if(!built){build();if(window.Film)window.Film.init(root,svg,clk)}if(i<4)tour.load();root.classList.remove('hide');if(!raf)snowLoop();if(window.Film)window.Film.start();clearAll();i=Math.max(0,Math.min(SC.length-1,i));scNow=i;gapAt=0;root.querySelector('#chint').textContent=`${i+1} / ${SC.length} · press → or click to continue`;try{SC[i]()}catch(e){console.error(e)}},

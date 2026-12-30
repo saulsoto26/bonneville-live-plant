@@ -390,7 +390,7 @@ Times are seconds inside each scene. Kendrick speaks from 1.5 to 15.5 in scene 1
 | 6 · The night it broke, 3:17 AM | 2.95 | The trip, as today | |
 | 6 | 11.0 | Alarm and machines gone. `h1` alone, low, under Kendrick | Someone is asleep and does not know |
 | 6 | 21.2 | The breath alone, closer. `l06` (night radio) is not used: it repeats what the narrator has just said | The silence does the work |
-| 12 · "Nothing happens" | 25.4 | `h1` alone, low under the narrator, clear from 28.9 s, and 6 s into scene 13 | The same breath. This time nobody noticed anything |
+| 12 · "Nothing happens" | 26.0 | `h1` alone, low under the narrator, clear from 28.9 s, and 6 s into scene 13 | The same breath. This time nobody noticed anything |
 
 Notes from the test:
 
@@ -466,10 +466,10 @@ Approved by Saúl on December 30, one by one. Made in the Runway app as still im
 | File in `opening/` | Scene and second | Heard with it | Changed afterwards, without credits |
 |---|---|---|---|
 | `kitchen` | 1 · 15.2 | Song, coffee maker, radio host | Dark spots under the cabinet and the numbers of the dial |
-| `oxygen` | 1 · 0 (only its light) and 24.2, 6 · 21.2, 12 · 25.7 | A daughter; later only the breath | A brown stain on the grille, the digits of the flowmeter |
+| `oxygen` | 1 · 0 (only its light) and 24.2, 6 · 21.2, 12 · 26.2 | A daughter; later only the breath | A brown stain on the grille, the digits of the flowmeter |
 | `carehome` | 2 · 12.4 | Exercise class on TV | The window showed daylight: now it is before dawn |
-| `crossing` | 2 · 20.0, 6 · 11.0 | News: "roads are icy" | The crossing street also had green: now it has red. A stop sign and the invented signs |
-| `hospital` | 2 · 23.3 | News: "power demand is near its winter peak" | The word HOSPITAL on the canopy, made by code |
+| `crossing` | 2 · 22.1, 6 · 11.0 | News: "roads are icy" | The crossing street also had green: now it has red. A stop sign and the invented signs |
+| `hospital` | 12 · 24.2 | "Nothing happens" | The word HOSPITAL on the canopy, made by code |
 | `breakfast` | 2 · 26.0 | Kitchen | Nothing |
 | `desk` | 5 · 18.6 and 28.1 | Late for a call (a man) | The first version showed a woman. `desk-call.webp` is his screen, drawn by code |
 | `tower` | 5 · 25.5 | "The router's blinking, so the internet is up" | A little darker |
@@ -478,7 +478,7 @@ Check for any new image of this group: the hour outside the window, no medical e
 
 ## Opening film, scene 12: the planned inspection (one still image) — NOT approved, nothing generated
 
-For January 26, from 19.8 s of scene 12: the last card ("Replaces the cracked liner") becomes a real person doing the work. Without it the scene stays complete with the photo of the plant. **Saúl confirms the technique first, then the credit cost Runway shows, then generates.** One still image, no video.
+For January 26, from 18.6 s of scene 12: the last card ("Replaces the cracked liner") becomes a real person doing the work. Without it the scene stays complete with the photo of the plant. **Saúl confirms the technique first, then the credit cost Runway shows, then generates.** One still image, no video.
 
 Reference: `opening/tour-2.webp` (our own GT-1, same model as GT-2), so the machine is the one people have already seen.
 
@@ -496,6 +496,25 @@ No text, no labels, no numbers, no logos, no readable screens. No fire, no smoke
 Check before it goes in: one can open and only one, cover and bolts match the others, the borescope enters the open can, two hands with five fingers, PPE complete, nothing running.
 
 The close-up of the green light is **not** generated: the film goes into our own picture of the concentrator and the light is drawn by code, so room and machine match exactly. 0 credits.
+
+## Opening film, scene 2: the school (one still image) — NOT approved, nothing generated
+
+For the news, "Schools are open": 20.0 to 22.1 s of scene 2, 7:00 AM on February 2. One still image, no video. **First the credit cost Runway shows, then Saúl's approval, then generate.**
+
+Reference to attach: `opening/neighborhood.webp`, for the light, the snow and the mountains. The photos of real schools that Saúl sent are only for the architecture (brown brick, pale stone, an entrance under a canopy): do not attach them. The school is invented, because the picture is public and shows children.
+
+```
+Use the attached image as the exact reference for the light, the colors, the snow and the mountains: same winter, same valley, same hour before sunrise.
+One still image, photorealistic documentary film still, 16:9. Tell me the credit cost and wait for my approval before you generate.
+Scene: an invented neighborhood public school in the Salt Lake Valley, Utah, at 7:00 on a winter morning, just before sunrise. Two-story building in brown brick with pale stone bands, a low arched parapet over the main entrance, and a wide canopy on brick columns. Every classroom window is lit in warm amber and the light falls on the snow in front of the doors.
+The school day is beginning: the front doors are open, one adult staff member in a winter coat holds a door, and four or five students with coats, hats and plain backpacks walk in, small in the frame and seen from behind, faces not visible. One yellow school bus waits at the curb with its headlights on, seen from the side, its stop arm folded.
+The walkway has been cleared and salted; there is fresh snow on the lawn, the roof edges and the bare trees. The snowy Wasatch mountains stand behind, dark blue. The sky is deep blue with the first pale light over the ridge.
+Camera: eye level, across the street, 35 mm lens, level horizon, calm wide composition. Entrance slightly right of center. The upper right corner and the lower fifth are simple and dark for text.
+Mood: calm, safe, ordinary.
+No text, no school name, no letters or numbers on the building, the bus or the signs, no logos, no flags with writing, no mascots, no banners. No falling-snow streaks, no fog, no sunlight, no blue daytime sky, no real or recognizable school, no close-up faces, no extra limbs.
+```
+
+Check before it goes in: it is still dark outside, all windows lit, no readable letters (the bus and the canopy most of all), natural hands and legs, nobody in danger near the bus.
 
 ## Video prompt for all shots
 

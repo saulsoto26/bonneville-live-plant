@@ -1802,7 +1802,7 @@ async function voxPlay(n,wait,take,o2={}){
   while(tok===voxTok&&actx.state!=='running')await new Promise(o=>setTimeout(o,200)); // the browser waits for the first tap: start then, at the right word
   let d=wait()/1000;if(d<0&&(d>-.1||o2.whole&&o2.whole(-d*1000,b.duration*1000)))d=0;if(tok!==voxTok||-d>=b.duration-.6||(take&&!take(slow)))return;
   const src=actx.createBufferSource(),g=actx.createGain(),t=actx.currentTime,o={src,g};src.buffer=b;src.connect(g);g.connect(actx.destination);src.start(t+Math.max(0,d),Math.max(0,-d));voxOn.push(o);const lg=cueAdd(n,o2.plan==null?scEl():o2.plan,scEl()+Math.max(0,d)*1000,Math.max(0,-d));o.lg=lg;if(o2.began)o2.began(lg[3]+(b.duration-Math.max(0,-d))*1000);
-  narrT.push(setTimeout(()=>{if(tok!==voxTok)return;o.live=true;if(SS&&(SS.speaking||SS.pending))try{SS.cancel()}catch(e){}duck(true)},Math.max(0,d*1000-100))); // a recording never shares the air with the browser voice
+  narrT.push(setTimeout(()=>{if(tok!==voxTok)return;o.live=true;if(o2.live)o2.live();if(SS&&(SS.speaking||SS.pending))try{SS.cancel()}catch(e){}duck(true)},Math.max(0,d*1000-100))); // a recording never shares the air with the browser voice
   src.onended=()=>{lg[5]=Math.round(scEl());voxOn=voxOn.filter(x=>x!==o);if(!voxOn.some(x=>x.live))duck(false)};
 }
 function narrVoice(){if(!SS)return null;const vs=SS.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return null;
@@ -1827,7 +1827,7 @@ function narrCues(sc,fresh){
       if(late>(fresh?6000:1500)||(late>350&&scEl()+len*1000+200>end)||front>i||voxOn.some(x=>x.live)){miss();return}
       taken=true;narrSaid.add(id);cueAdd(n,c0,scEl(),0,'browser voice');narrSay(t)};
     if(TTS()){say();return}
-    const last=i+1>=L.length,room=sdur(sc)-L.slice(i).reduce((a,c)=>a+c[3]*1000+40,0),mine=voxPlay(n,()=>Math.max(ms,busyTo)-scEl(),slow=>{if(taken)return false;if(front>i){miss();return false}if(SS&&!here&&el0<=ms&&slow>800){say();return false}return taken=true},{plan:c0,after,whole:late=>fresh&&late<2500&&scEl()<room+300,began:e=>{busyTo=e+40;front=i}});before=mine.catch(()=>{});mine.catch(say); // a file that arrives late does not start in the middle of a sentence: the backup voice reads it if there is time
+    const last=i+1>=L.length,room=sdur(sc)-L.slice(i).reduce((a,c)=>a+c[3]*1000+40,0),mine=voxPlay(n,()=>Math.max(ms,busyTo)-scEl(),slow=>{if(taken)return false;if(front>i){miss();return false}if(SS&&!here&&el0<=ms&&slow>800){say();return false}return taken=true},{plan:c0,after,whole:late=>fresh&&late<2500&&scEl()<room+300,began:e=>{busyTo=e+40},live:()=>{front=i}});before=mine.catch(()=>{});mine.catch(say); // a file that arrives late does not start in the middle of a sentence: the backup voice reads it if there is time
     at(()=>{if(voxSt[n]!=='ok'&&actx&&actx.state==='running')say()},ms-scEl()+1200)})} // no answer yet: do not wait for the network any longer
 const narrBusy=()=>PH[S.phase][0]==='intro'&&!S.hold&&S.sT!=null; // the opening is running or paused
 // the one screen that tells the story: the presentation window, else the main screen, else the console in charge
@@ -1866,10 +1866,10 @@ const HOMES={
    [12700,'l03','vox',{to:32000}],[20000,'l04','vox',{g:.88,to:28500}],[26400,'h5','fx',{g:1.3,to:32000}],[28600,'l05','vox',{g:.68,to:32000}]],
  4:[[18900,'w1','vox',{to:34500}]],
  5:[[11000,'h1','bed',{ph:1.67,lv:[[11000,0],[12500,.28],[20900,.28],[21700,1.15],[26800,1.15],[27800,0]]}]],
- 11:[[25400,'h1','bed',{ph:1.91,lv:[[25400,0],[26600,.28],[28600,.28],[29400,1],[36000,1],[37000,.8]]}]],
+ 11:[[26000,'h1','bed',{ph:1.91,lv:[[26000,0],[27100,.28],[28600,.28],[29400,1],[36000,1],[37000,.8]]}]],
  12:[[0,'h1','bed',{ph:15.69,lv:[[0,.8],[900,.3],[3500,.22],[6000,0]]}]]};
 // the machines and the wind of the scene step back while a home is the only thing to hear: [ms, share of their level]
-const HMAMB={0:[[0,.12],[1500,1],[16400,.5],[23300,.3]],1:[[12500,.6],[32000,.8]],4:[[18700,.5],[33600,.12]],5:[[21200,.12]],11:[[25600,.5],[28600,.2]],12:[[0,.3],[5000,1]]};
+const HMAMB={0:[[0,.12],[1500,1],[16400,.5],[23300,.3]],1:[[12500,.6],[32000,.8]],4:[[18700,.5],[33600,.12]],5:[[21200,.12]],11:[[24300,.6],[26200,.5],[28600,.2]],12:[[0,.3],[5000,1]]};
 const HMN={h1:['Oxygen concentrator'],h2:['Heating'],h3:['Coffee maker'],h5:['Kitchen'],m1:['Song on the radio'],m2:['Arrival song'],w1:['Late for a call',[[0,'I overslept! The call with the client overseas starts in ten minutes.'],[4300,'Okay, the lights are on, so there’s power.'],[7000,'The router’s blinking, so the internet is up.'],[9300,'And my laptop is dead.'],[11400,''],[12200,'Thank goodness for the power. I’m connected.']]],l01:['On the radio',"Good morning, Salt Lake Valley. It's five forty-two, and eight below zero. Stay in, stay warm."],l02:['A daughter','Morning, Dad. Your machine ran all night. Good.'],
  l03:['Exercise class on TV','Arms up. Breathe in. And let it go.'],l04:['News on TV','Seven A M. Schools are open, roads are icy, and power demand is near its winter peak.'],l05:['A mother',"Cocoa's ready! Grab your coat!"]};
 const HMF=[...new Set(Object.values(HOMES).flat().map(c=>c[1])),'m2'];

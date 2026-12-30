@@ -569,11 +569,12 @@ const SC=[
        later(12400,()=>{caption();setHud({dem:[0,742],mar:1,v:'cm'})}); // with the people, only the hour and the margin
        const on={fade:550,lit:[1.2,0],exp:[1,0],snow:[0,0]},out={snow:[1,0],exp:[.9,0]};
        shots([{at:12400,k:'carehome',o:{...on,z:.9,zFrom:0,zMs:10000},fb:'house',fo:{...out,z:1.05,zFrom:.8}}, // "Arms up. Breathe in."
-         {at:20000,k:'crossing',o:{...on,z:.75,zFrom:.1,zMs:5000,snow:[.7,0],cars:[1,0]},fb:'road',fo:{...out,z:1.25,zFrom:.95}}, // "roads are icy"
-         {at:23300,k:'hospital',o:{...on,z:.6,zFrom:0,zMs:4500,snow:[.7,0]},fb:'road',fo:{...out,z:1.4,zFrom:1.2}}, // "power demand is near its winter peak"
-         {at:26000,k:'breakfast',o:{...on,z:.95,zFrom:.35,zMs:4500},fb:'home',fo:{exp:[.5,0],snow:[.4,0],z:.5,zFrom:.1}},
+         // 20.0 to 22.1, "Schools are open": the school goes here when its picture is approved (tools/runway/shots.md). Until then the class stays on
+         {at:22100,k:'crossing',o:{...on,fade:400,z:.6,zFrom:.2,zMs:3000,snow:[.7,0],cars:[1,0]},fb:'road',fo:{...out,z:1.25,zFrom:.95}}, // "roads are icy"
+         {at:23200,k:'plant',o:{fade:450,z:.75,zFrom:.45,zMs:4500,exp:[.8,0],snow:[1,0]},then:()=>{setHud(null);later(700,()=>{ovr.innerHTML='<div class="mrg"><small>Available margin</small><b>8 MW</b></div>'})}}, // "power demand is near its winter peak"
+         {at:26000,k:'breakfast',o:{...on,z:.95,zFrom:.35,zMs:4500},fb:'home',fo:{exp:[.5,0],snow:[.4,0],z:.5,zFrom:.1},then:()=>{ovr.innerHTML=''}},
          {at:28900,k:'home',o:{...on,z:.9,zFrom:.5,zMs:5000,exp:[.5,0],snow:[.4,0]}}, // "Cocoa's ready!"
-         {at:31900,k:'plant',o:{fade:1100,z:.62,zFrom:.72,zMs:6000,exp:[.7,0],snow:[1,0]},then:()=>{setHud(null);later(500,()=>{ovr.innerHTML='<div class="mrg"><small>Available margin</small><b>8 MW</b></div>'})}}]); // they all stop. One plant, one number
+         {at:31900,k:'plant',o:{fade:1100,z:.62,zFrom:.72,zMs:6000,exp:[.7,0],snow:[1,0]},then:()=>setHud(null)}]); // they all stop. Only the plant, and the breath
        }
      else{later(4600,()=>camTo({x:900,y:260,w:1500},5600));later(7600,()=>Film.off(2200))}}
    else camTo({x:560,y:220,w:1500},8000)},
@@ -695,15 +696,17 @@ const SC=[
    later(T3,()=>{ovr.innerHTML='';caption('Same plant. Same warning. Different decisions.','This time, the crew sees it coming.','',0)});
    const steps=[['op','January 13','Operator','Sees the spread rise. Raises the work request.'],['re','January 14','Reliability Engineer','Ranks the risk. Triggers the inspection.'],['pl','January 20','Planner','Liner kit, borescope, permits: 92% ready.'],['su','January 25','Maintenance Supervisor','Books the low-demand window, 1–7 AM.'],['te','January 26','Technician','Replaces the cracked liner. Reports what was found.']];
    later(T4,()=>{ovr.innerHTML=`<div class="tl">${steps.map(x=>`<div class="st" id="st-${x[0]}">${role(x[0])}<div><b>${x[1]} · ${x[2]}</b><span>${x[3]}</span></div></div>`).join('<i class="ar">→</i>')}</div>`;
-     steps.forEach((x,i)=>later(600+i*2000,()=>{const e=root.querySelector('#st-'+x[0]);if(e)e.classList.add('on');sfx('tick')}))});
-   later(T4+600+5*2000+800,()=>{
+     steps.forEach((x,i)=>later(600+i*1700,()=>{const e=root.querySelector('#st-'+x[0]);if(e)e.classList.add('on');sfx('tick')}))});
+   later(T4+600+5*1700+900, // "And on February third"
+     ()=>{
      if(film('room')&&film('city')){ovr.innerHTML='';Film.state('');Film.mw(750,750);Film.on('room',{fade:900,z:.3,zFrom:0,zMs:6500,exp:[1,0],alarm:[0,0]}); // same room, same minute, same frame: nothing on the screens
 
        // the last picture: the father asleep and his machine. The camera goes to the green light, the room darkens around it, the light and the breath go on into the next scene
-       shots([{at:3100,k:'oxygen',o:{...HERO,fade:1300,z:1,zFrom:0,zMs:11500,lit:[1.2,0],exp:[.86,0],snow:[0,0]},fb:'city',fo:{f:undefined,d:undefined,z:.04,zFrom:.42,zMs:22000,lit:[1.05,0],exp:[1,0],snow:[1,0]},then:()=>setHud(null)}]);
-       later(8600,()=>['oxygen','city'].forEach(k=>tune(k,{exp:[k==='oxygen'?.05:.2,4200]})))}
+       shots([{at:2950,k:'hospital',o:{fade:700,z:.5,zFrom:.1,zMs:5000,...NT},fb:'city',fo:{z:.12,zFrom:.3,zMs:22000,lit:[1.05,0],exp:[.9,0],snow:[1,0]}}, // its lights are on too
+         {at:4950,k:'oxygen',o:{...HERO,fade:1200,z:1,zFrom:0,zMs:10500,lit:[1.2,0],exp:[.86,0],snow:[0,0]},fb:'city',fo:{f:undefined,d:undefined,z:.04,zFrom:.42,zMs:22000,lit:[1.05,0],exp:[1,0],snow:[1,0]},then:()=>setHud(null)}]);
+       later(10000,()=>['oxygen','city'].forEach(k=>tune(k,{exp:[k==='oxygen'?.05:.2,4200]})))}
      setHud({clock:'3:17 AM',dem:[0,738],out:[0,750],v:'co'});camTo({x:150,y:280,w:1500},3000);amb({city:.2,plant:.2,hum:.1});
-     caption('February 3 · 3:17 AM','Nothing happens.','',1750,2);later(3350,()=>{caption('February 3 · 3:17 AM','That is what delivery protection looks like.','',0,2);amb({wind:.06})});later(8800,()=>caption())})},
+     caption('February 3 · 3:17 AM','Nothing happens.','',3150,2);later(4750,()=>{caption('February 3 · 3:17 AM','That is what delivery protection looks like.','',0,2);amb({wind:.06})});later(10200,()=>caption())})},
  // benefits
  ()=>{base();lights(.95);svg.querySelector('#dawn').setAttribute('opacity',.7);amb({city:.4,plant:.3});setCam({x:1990,y:240,w:1600});setHud(null);$h('cdim').classList.add('on');
    const rows=[['Forced outage rate (EFOR)','6.8%','2.9%',68,29],['Reactive work','62%','30%',62,30],['Schedule compliance','41%','88%',41,88],['Replacement power bought','$9.4M','$1.8M',94,18]];

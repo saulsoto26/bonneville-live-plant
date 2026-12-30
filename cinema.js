@@ -599,7 +599,7 @@ const SC=[
    later(21300,()=>{const e=ovr.querySelector('.imp');if(e){e.style.transition='opacity .6s';e.style.opacity=0}if(window.Film)Film.dark(false);if(rm&&film('city'))Film.set('city',{exp:[.86,1500]});setHud(null);
      caption(NIGHT,'The valley stays on.','Homes, hospitals and streets keep their power. The cooperative buys what is missing.',300)})},
  ()=>{base();lights(.95);root.classList.add('flash');setCam({x:2150,y:300,w:1000});setHud(null);svg.querySelector('#pl2').style.display='none';rotors(true);svg.querySelector('#gt2rot').classList.add('off');
-   if(film('room')){Film.state('trip');Film.mw(375,375);Film.on('room',{fade:700,z:.42,zFrom:.3,zMs:18000,exp:[.3,0],alarm:[0,0]})} // the data was in the historian: the chart hangs in the dark control room
+   if(film('room')){Film.state('trip steam');Film.mw(375,375);Film.on('room',{fade:700,z:.42,zFrom:.3,zMs:18000,exp:[.3,0],alarm:[0,0]})} // the data was in the historian: the chart hangs in the dark control room
    amb({wind:.3,tension:.4,heart:1});
    caption('The investigation','The warning was there for three weeks.','Exhaust temperature spread on GT-2 had been climbing since January 13. The data was in the historian. Nobody owned the risk.',800);
    ovr.innerHTML=`<div class="trend fu" style="animation-delay:1.4s"><svg viewBox="0 0 700 290">

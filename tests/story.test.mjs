@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync,existsSync} from 'node:fs';
+const c=readFileSync(new URL('../cinema.js',import.meta.url),'utf8'),h=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+test('the story keeps its own dates, apart from the date of the event',()=>{assert.ok(c.includes("DAY1='Monday, February 2, 2026'"));assert.ok(!c.includes('__evLabel'));assert.ok(!/January 18, 2027/.test(c))});
+test('31 hours after the trip is February 4 at 10:17 AM, and the warning came 21 days before',()=>{const t=Date.UTC(2026,1,3,3,17);assert.equal(new Date(t+31*36e5).toISOString().slice(0,16),'2026-02-04T10:17');assert.equal((Date.UTC(2026,1,3)-Date.UTC(2026,0,13))/864e5,21);assert.equal(375*31*210,2441250)});
+test('every narrator recording exists',()=>{const n=[...h.slice(h.indexOf('const NARR='),h.indexOf('const SS=')).matchAll(/\[\d+,'(\w+)'/g)].map(m=>m[1]);assert.equal(n.length,19);n.forEach(f=>assert.ok(existsSync(new URL(`../voice/${f}.mp3`,import.meta.url)),f))});

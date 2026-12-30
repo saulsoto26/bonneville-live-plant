@@ -697,8 +697,8 @@ body.th-funny input,body.th-funny select{background:rgba(20,8,50,.7)}
 
 <script src="qrcode.min.js"></script>
 <script>window.QRCode||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>')</script>
-<script src="film.js?v=b126"></script>
-<script src="cinema.js?v=b126"></script>
+<script src="film.js?v=b128"></script>
+<script src="cinema.js?v=b128"></script>
 <script>
 {
 /* ======================= GAME DATA ======================= */
@@ -806,7 +806,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b126';
+const BUILD='b128';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1384,7 +1384,6 @@ const evStart=()=>{const a=String(S.evd||'2027-01-18').split('-').map(Number),b=
 const evLabel=()=>new Date(evStart()).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
 const evToday=()=>new Date(evStart()).toDateString()===new Date().toDateString();
 const evIn=()=>{const d=evStart()-Date.now(),a=Math.abs(d),days=Math.floor(a/864e5),h=Math.floor(a%864e5/36e5),m=Math.floor(a%36e5/6e4),tx=days>1?days+' days':days===1?'1 day '+h+' h':h?h+' h '+m+' min':m+' min';return d>0?'starts in '+tx:a<180*6e4?'under way':'was '+tx+' ago'};
-window.__evLabel=evLabel;
 function advance(d){
   const ph=PH[S.phase][0];
   if(S.hold){S.hold='';return}
@@ -1661,7 +1660,7 @@ function plantSVG(){
 const d=(ms)=>`style="animation-delay:${ms}ms"`;
 const SCENES={length:window.Cine?window.Cine.n:9};
 const SCENES_OLD=[
- ()=>({cls:'dark',h:`<div class="scn"><div class="kick fu" ${d(200)}>Monday, January 18, 2027 · 5:42 AM · Salt Lake Valley</div><div class="mega fu" ${d(900)}>−8°F</div><div class="lead fu" ${d(1900)}>A polar front settles over the Wasatch Front.<br>Half a million furnaces switch on at the same time.</div></div>`}),
+ ()=>({cls:'dark',h:`<div class="scn"><div class="kick fu" ${d(200)}>Last winter · Monday, February 2, 2026 · 5:42 AM · Salt Lake Valley</div><div class="mega fu" ${d(900)}>−8°F</div><div class="lead fu" ${d(1900)}>A polar front settles over the Wasatch Front.<br>Half a million furnaces switch on at the same time.</div></div>`}),
  ()=>({cls:'dark',h:`<div class="scn"><div class="kick fu">Load on our plant, live</div><div class="mega fu" ${d(300)}><span data-count="742" data-from="430">430</span> <span style="font-size:.4em">MW</span></div>
    <svg viewBox="0 0 900 220" style="width:100%;max-width:900px;margin-top:14px" class="fu" ${d(500)}><line x1="0" y1="30" x2="900" y2="30" stroke="#C8322C" stroke-width="2" stroke-dasharray="8 6"/><text x="896" y="22" text-anchor="end" fill="#C8322C" font-size="14" font-family="Poppins">Capacity 750 MW</text>
    <path d="M0 190 C80 186 120 170 170 150 S260 120 300 128 S380 150 430 120 S520 60 580 52 S700 60 740 44 S840 36 900 34" fill="none" stroke="#F5F3EF" stroke-width="4" stroke-dasharray="1400" stroke-dashoffset="1400" style="animation:draw 3s .6s forwards"/>
@@ -1753,14 +1752,14 @@ const NARR=[
  [[1200,'s02','Six A M. Every furnace switches on at once. In under two hours, the demand on a single plant climbs from 430 to 742 megawatts.',11.00]],
  [[1200,'s03','Across the valley, one plant carries an extraordinary responsibility. Welcome to Bonneville Energy Center. 750 megawatts. Two gas turbines. One steam turbine. Every asset is a link in the chain.',14.84]],
  [[1200,'s04','Follow the energy. Fuel becomes fire. Fire becomes steam. Steam becomes power. Every machine depends on the one before it.',10.45]],
- [[1200,'s05','Break one link, and the whole chain stops. 742 megawatts. Every hour. All week. From a plant that can produce 750. The margin is just 8 megawatts. Bonneville cannot afford to lose a single asset.',17.01]],
+ [[1200,'s05b','Break one link, and the whole chain stops. 742 megawatts. From a plant that can produce 750. The margin is just 8 megawatts. Bonneville cannot afford to lose a single asset.',14.63]],
  [[300,'s06a','February third. 3 17 A M. G T Two.',3.97],[4350,'s06b','Tripped. 250 megawatts gone.',3.79],[8250,'s06c','Steam production falls. Output settles near 375 megawatts.',5.56],[14200,'s06d','Thirty-one hours to restore. And an estimated two point four million dollars in replacement power.',6.92]],
  [[1200,'s07','The investigation found something worse than the failure. The warning had been there for three weeks. The data was in the historian. Nobody owned the risk.',9.95]],
  [[1000,'s08a',"The problem isn't effort. It's direction. People work hard. But their decisions don't connect around the same risk.",7.89],[9000,'s08b','Risk-Driven Reliability. Understanding risk is essential to delivery protection.',5.64]],
  [[1200,'s09','It starts with Asset Risk Analysis. Where is the risk? Consequence, times probability. Four assets can stop the delivery. Which one comes first? That will be your first job.',11.89]],
  [[1200,'s10','Then, Reliability-Centered Maintenance. What is worth doing about it? For every failure mode, the right task: watch it, replace it, test it, or let it run.',11.47]],
  [[1200,'s11','And then, Planning and Scheduling. Is the work ready? And will it be done on time? Ready work, scheduled by risk, with the crew you actually have.',9.56]],
- [[900,'s12a','Thirty-one hours. One cracked liner. What if we could go back?',5.41],[11500,'s12b','January thirteenth. Same plant. Same failure. Different decisions. This time, the crew sees it coming.',8.28],[20600,'s12c','And on February third, at 3 17 in the morning, nothing happens. That is what delivery protection looks like.',7.97]],
+ [[900,'s12a','Thirty-one hours. One cracked liner. What if we could go back?',5.41],[11500,'s12b2','January thirteenth. Same plant. Different decisions. This time, the crew sees it coming.',7.18],[20600,'s12c','And on February third, at 3 17 in the morning, nothing happens. That is what delivery protection looks like.',7.97]],
  [[1200,'s13','This is what changes. Fewer forced outages. Less reactive work. A schedule you can trust. From firefighting, to delivery protection.',10.53]]
 ];
 const SS=window.speechSynthesis||null;let narrKey='',narrT=[],narrWas=false;
@@ -1852,10 +1851,10 @@ const HOMES={
    [12700,'l03','vox',{to:32000}],[20000,'l04','vox',{g:.88,to:28500}],[26400,'h5','fx',{g:1.3,to:32000}],[28600,'l05','vox',{g:.68,to:32000}]],
  4:[[18900,'w1','vox',{to:34500}]],
  5:[[11000,'h1','bed',{ph:1.67,lv:[[11000,0],[12500,.28],[21100,.28],[21800,1.15],[26600,1.15],[27800,0]]}]],
- 11:[[28800,'h1','bed',{ph:1.91,lv:[[28800,0],[29300,.9],[33300,.9],[34800,0]]}],[29000,'h2','fx',{g:.8}]]};
+ 11:[[28800,'h1','bed',{ph:1.91,lv:[[28800,0],[29300,.9],[33300,.9],[34950,0]]}],[29000,'h2','fx',{g:.8}]]};
 // the machines and the wind of the scene step back while a home is the only thing to hear: [ms, share of their level]
 const HMAMB={0:[[0,.12],[1500,1],[16400,.5],[23300,.3]],1:[[12500,.6],[32000,.8]],4:[[18700,.5],[33600,.12]],5:[[21200,.12]],11:[[28800,.45]]};
-const HMN={h1:['Oxygen concentrator'],h2:['Heating'],h3:['Coffee maker'],h5:['Kitchen'],m1:['Song on the radio'],m2:['Arrival song'],w1:['Late for a call',[[0,'I overslept! The call with the client overseas starts in ten minutes.'],[4400,''],[12200,'Thank goodness for the power. I’m connected.']]],l01:['On the radio',"Good morning, Salt Lake Valley. It's five forty-two, and eight below zero. Stay in, stay warm."],l02:['A daughter','Morning, Dad. Your machine ran all night. Good.'],
+const HMN={h1:['Oxygen concentrator'],h2:['Heating'],h3:['Coffee maker'],h5:['Kitchen'],m1:['Song on the radio'],m2:['Arrival song'],w1:['Late for a call',[[0,'I overslept! The call with the client overseas starts in ten minutes.'],[4300,'Okay, the lights are on, so there’s power.'],[7000,'The router’s blinking, so the internet is up.'],[9300,'And my laptop is dead.'],[11400,''],[12200,'Thank goodness for the power. I’m connected.']]],l01:['On the radio',"Good morning, Salt Lake Valley. It's five forty-two, and eight below zero. Stay in, stay warm."],l02:['A daughter','Morning, Dad. Your machine ran all night. Good.'],
  l03:['Exercise class on TV','Arms up. Breathe in. And let it go.'],l04:['News on TV','Seven A M. Schools are open, roads are icy, and power demand is near its winter peak.'],l05:['A mother',"Cocoa's ready! Grab your coat!"]};
 const HMF=[...new Set(Object.values(HOMES).flat().map(c=>c[1])),'m2'];
 let hmKey='',hmWas=false,hmTok=0,hmOn=[],hmT=[],hmG=null,hmBusy=false,hmLast=0,hmTry=0,hmBed=null; // hmBed: the breath is kept ready to play, because it opens the film
@@ -2228,7 +2227,7 @@ function renderStage(){
   if(ph==='intro'){
     o.classList.remove('hide');
 
-    if(window.Cine){o.classList.add('hide');if(lastKey!=='scene'+S.scene){lastKey='scene'+S.scene;window.Cine.show(S.scene)}return}
+    if(window.Cine){o.classList.add('hide');if(lastKey!=='scene'+S.scene){lastKey='scene'+S.scene;window.Cine.show(S.scene,scEl())}return}
     if(lastKey!=='scene'+S.scene){lastKey='scene'+S.scene;const sc=SCENES_OLD[Math.min(S.scene,SCENES_OLD.length-1)]();o.className='ovl '+sc.cls;o.innerHTML=sc.h;animateCounts(o);sfx.whoosh()}
     return;
   }

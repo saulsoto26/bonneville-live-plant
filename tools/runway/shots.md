@@ -386,7 +386,7 @@ Times are seconds inside each scene. Kendrick speaks from 1.5 to 15.5 in scene 1
 | 2 | 26.4 | `h5` busy kitchen: toaster, then water and plates | It is what stops at 32.0 |
 | 2 | 28.6 | `l05` mother, after the news | The whole valley at once |
 | 2 | 32.0 | All homes stop at once. About 3 s with one breath, the hum of the lines and "8 MW" on the screen | All of that hangs on 8 MW |
-| 5 · The delivery, 7:15 AM | 18.9 | `w1` a woman late for a call: her laptop is dead, she plugs it in: "Thank goodness for the power. I'm connected." Then 1.5 s of silence | Someone gives thanks for the power right before it is in danger |
+| 5 · The delivery, 7:15 AM | 18.9 | `w1` a man late for a call: his laptop is dead, he plugs it in: "Thank goodness for the power. I'm connected." Then 1.5 s of silence | Someone gives thanks for the power right before it is in danger |
 | 6 · The night it broke, 3:17 AM | 2.95 | The trip, as today | |
 | 6 | 11.0 | Alarm and machines gone. `h1` alone, low, under Kendrick | Someone is asleep and does not know |
 | 6 | 21.2 | The breath alone, closer. `l06` (night radio) is not used: it repeats what the narrator has just said | The silence does the work |
@@ -458,6 +458,23 @@ Check: no words in the background · h1 calm and regular, with no alarm · h4 or
 ### Second step, only if the sound works: what we see
 
 Today both pauses show the same street. In the first pause and the second one, four short close views could go with the sounds: the concentrator light beside a bed, coffee falling into a mug, the TV light on an exercise mat, a warm vent under a frosted window. Four still images, moved by code like the street and the control room, so no video credits. No faces and nothing readable in them. Prompts will be written after the sound is approved.
+
+## Opening film: the community (eight still images)
+
+Approved by Saúl on December 30, one by one. Made in the Runway app as still images, no video. The complete prompts are in the storyboard document that Saúl keeps. All of them ask for: one still image, photorealistic documentary film still, 16:9, winter in the Salt Lake Valley before dawn, cold blue outside and warm amber inside, the lower fifth simple for text, no brands, no readable text. References: `closing/window.webp` for the interiors, `opening/neighborhood.webp` for the exteriors.
+
+| File in `opening/` | Scene and second | Heard with it | Changed afterwards, without credits |
+|---|---|---|---|
+| `kitchen` | 1 · 15.2 | Song, coffee maker, radio host | Dark spots under the cabinet and the numbers of the dial |
+| `oxygen` | 1 · 24.2, 6 · 24.4, 12 · 31.4 | A daughter; later only the breath | A brown stain on the grille, the digits of the flowmeter |
+| `carehome` | 2 · 12.4 | Exercise class on TV | The window showed daylight: now it is before dawn |
+| `crossing` | 2 · 20.0, 6 · 11.0, 12 · 25.6 | News: "roads are icy" | The crossing street also had green: now it has red. A stop sign and the invented signs |
+| `hospital` | 2 · 23.3, 6 · 21.2, 12 · 28.6 | News: "power demand is near its winter peak" | The word HOSPITAL on the canopy, made by code |
+| `breakfast` | 2 · 26.0 | Kitchen | Nothing |
+| `desk` | 5 · 18.6 and 28.1 | Late for a call (a man) | The first version showed a woman. `desk-call.webp` is his screen, drawn by code |
+| `tower` | 5 · 25.5 | "The router's blinking, so the internet is up" | A little darker |
+
+Check for any new image of this group: the hour outside the window, no medical equipment outside the father's room, traffic lights that do not contradict each other, natural hands, dignity.
 
 ## Video prompt for all shots
 

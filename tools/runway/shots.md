@@ -501,7 +501,7 @@ The close-up of the green light is **not** generated: the film goes into our own
 
 For the news, "Schools are open": 20.0 to 22.1 s of scene 2, 7:00 AM on February 2. One still image, no video. **First the credit cost Runway shows, then Saúl's approval, then generate.**
 
-Reference to attach: `opening/neighborhood.webp`, for the light, the snow and the mountains. The photos of real schools that Saúl sent are only for the architecture (brown brick, pale stone, an entrance under a canopy): do not attach them. The school is invented, because the picture is public and shows children.
+Reference to attach: `opening/neighborhood.webp`, for the light, the snow and the mountains. A test with one of the photos Saúl sent (darkened, not in the repository) set the framing and the light. Those photos are only for the architecture (brown brick, pale stone, an entrance under a canopy): do not attach them. The school is invented, because the picture is public and shows children.
 
 ```
 Use the attached image as the exact reference for the light, the colors, the snow and the mountains: same winter, same valley, same hour before sunrise.
@@ -509,7 +509,8 @@ One still image, photorealistic documentary film still, 16:9. Tell me the credit
 Scene: an invented neighborhood public school in the Salt Lake Valley, Utah, at 7:00 on a winter morning, just before sunrise. Two-story building in brown brick with pale stone bands, a low arched parapet over the main entrance, and a wide canopy on brick columns. Every classroom window is lit in warm amber and the light falls on the snow in front of the doors.
 The school day is beginning: the front doors are open, one adult staff member in a winter coat holds a door, and four or five students with coats, hats and plain backpacks walk in, small in the frame and seen from behind, faces not visible. One yellow school bus waits at the curb with its headlights on, seen from the side, its stop arm folded.
 The walkway has been cleared and salted; there is fresh snow on the lawn, the roof edges and the bare trees. The snowy Wasatch mountains stand behind, dark blue. The sky is deep blue with the first pale light over the ridge.
-Camera: eye level, across the street, 35 mm lens, level horizon, calm wide composition. Entrance slightly right of center. The upper right corner and the lower fifth are simple and dark for text.
+Camera: eye level, straight on from across the street, 35 mm lens, level horizon, calm wide composition. The whole front of the school is visible. The roof line sits just above the middle of the frame, with the mountains and open sky above it. Entrance near the center. The upper right corner and the lower fifth are simple and dark for text: no lit windows in the upper third.
+Exposure: dark but readable. The building, the snow and the walkway keep visible detail; the windows glow without burning out.
 Mood: calm, safe, ordinary.
 No text, no school name, no letters or numbers on the building, the bus or the signs, no logos, no flags with writing, no mascots, no banners. No falling-snow streaks, no fog, no sunlight, no blue daytime sky, no real or recognizable school, no close-up faces, no extra limbs.
 ```

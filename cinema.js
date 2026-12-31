@@ -569,7 +569,7 @@ const SC=[
        later(12400,()=>{caption();setHud({dem:[0,742],mar:1,v:'cm'})}); // with the people, only the hour and the margin
        const on={fade:550,lit:[1.2,0],exp:[1,0],snow:[0,0]},out={snow:[1,0],exp:[.9,0]};
        shots([{at:12400,k:'carehome',o:{...on,z:.9,zFrom:0,zMs:10000},fb:'house',fo:{...out,z:1.05,zFrom:.8}}, // "Arms up. Breathe in."
-         // 20.0 to 22.1, "Schools are open": the school goes here when its picture is approved (tools/runway/shots.md). Until then the class stays on
+         {at:20000,k:'school',o:{...on,fade:500,z:.45,zFrom:.05,zMs:3800,exp:[1.1,0],snow:[.7,0]},fb:'house',fo:{...out,z:1.05,zFrom:.8}}, // "Seven AM. Schools are open"
          {at:22100,k:'crossing',o:{...on,fade:400,z:.6,zFrom:.2,zMs:3000,snow:[.7,0],cars:[1,0]},fb:'road',fo:{...out,z:1.25,zFrom:.95}}, // "roads are icy"
          {at:23200,k:'plant',o:{fade:450,z:.75,zFrom:.45,zMs:4500,exp:[.8,0],snow:[1,0]},then:()=>{setHud(null);later(700,()=>{ovr.innerHTML='<div class="mrg"><small>Available margin</small><b>8 MW</b></div>'})}}, // "power demand is near its winter peak"
          {at:26000,k:'breakfast',o:{...on,z:.95,zFrom:.35,zMs:4500},fb:'home',fo:{exp:[.5,0],snow:[.4,0],z:.5,zFrom:.1},then:()=>{ovr.innerHTML=''}},

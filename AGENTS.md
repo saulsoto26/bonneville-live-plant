@@ -91,7 +91,7 @@ Test facilitator features with the real buttons, starting from **Go** in the run
 ## Narrator (`NARR` in `index.html`, recordings in `voice/`)
 
 - Each cue is `[start ms, file, words, length s]`. The words must match the recording: the browser voice reads them when the file is missing or cannot play. To add a recording, save it as `voice/<file>.mp3`; then update its length.
-- Two devices, two clocks: `S.sT` is the time of the screen in charge. `gNow()` is that clock seen from here (`ckSee` measures the difference with each heartbeat). Never compare `S.sT` with `Date.now()`: with a laptop 1.6 s ahead the start of the sentences was cut.
+- Two devices, two clocks: `S.sT` is the time of the screen in charge. `gNow()` is that clock seen from here (`ckSee` measures the difference with each heartbeat). A screen that takes charge moves `S.sT` and `S.fin` to its own clock first (`ckKeep`). Never compare `S.sT` with `Date.now()`: with a laptop 1.6 s ahead the start of the sentences was cut.
 - Recordings are decoded one scene ahead (`voxAhead`). A sentence up to 2.5 s late is said whole and the next ones wait for it. `cueLog` keeps the plan, the real start and end, and the reason when one did not play; the console shows "Voices heard — 19 of 19".
 - Cues follow the scene clock (`scEl`): pause stops the voice, resume and reload pick the sentence up where it should be. Only the screen that has the sound speaks, and it keeps all the recordings in memory in case the connection drops.
 - Scene 6 starts at 0.3, 4.35, 8.25 and 14.2 s so the cues do not overlap. Check start + length against the next cue and against `SD` when a recording changes.

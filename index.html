@@ -697,8 +697,8 @@ body.th-funny input,body.th-funny select{background:rgba(20,8,50,.7)}
 
 <script src="qrcode.min.js"></script>
 <script>window.QRCode||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>')</script>
-<script src="film.js?v=b128"></script>
-<script src="cinema.js?v=b128"></script>
+<script src="film.js?v=b129"></script>
+<script src="cinema.js?v=b129"></script>
 <script>
 {
 /* ======================= GAME DATA ======================= */
@@ -806,7 +806,7 @@ const PRANK={P1:1,P2:2,P3:3,NONE:4};
 const RITEMS=[['scope','Scope & job plan',20,'pl'],['parts','Parts kitted',25,'pl'],['tools','Tools',10,'pl'],['permit','Permits / LOTO',15,'pl'],['window','Ops window',15,'op'],['walk','Job walk & estimate',15,'te']];
 const CRAFTS=['Mech','Elec','I&C'];
 const CAPDEF={Mech:32,Elec:16,'I&C':12};
-const BUILD='b128';
+const BUILD='b129';
 // Email summary: paste the Google Apps Script web-app URL here. While empty, the phone opens the participant's own mail app instead.
 const MAIL_URL='';
 const VK_EMAIL='saul.soto@visualk.com';
@@ -1344,18 +1344,33 @@ function finTick(){
   if(!window.Finale){finScripts();return}
   const a=AS.B,c0=+cScore(a.ref.c)||4.85;
   try{window.__amb&&window.__amb({})}catch(e){}
-  const ok=window.Finale.show(view==='host'?($('mon')||document.body):document.body,{start:S.fin,fixed:view!=='host',mini:view==='host',data:{rpn0:Math.round(c0*a.ref.p*10)/10,rpn1:Math.round(c0*10)/10,logo:'logo.png',crews:()=>active().map(x=>({id:x.id,tag:x.tag,color:x.cc,names:Object.values(S.players).filter(q=>q.c===x.id&&q.r!=='ad').map(q=>q.n).filter(Boolean)}))}});
+  const ok=window.Finale.show(view==='host'?($('mon')||document.body):document.body,{start:S.fin+ckNow(),fixed:view!=='host',mini:view==='host',data:{rpn0:Math.round(c0*a.ref.p*10)/10,rpn1:Math.round(c0*10)/10,logo:'logo.png',crews:()=>active().map(x=>({id:x.id,tag:x.tag,color:x.cc,names:Object.values(S.players).filter(q=>q.c===x.id&&q.r!=='ad').map(q=>q.n).filter(Boolean)}))}});
   finShown=S.fin;if(!ok)console.warn('closing film could not start')}
 setInterval(()=>{try{finTick()}catch(e){console.error(e)}},400);
 // big screens fetch the opening's images and clip as soon as they open
 setTimeout(()=>{try{if(!PHONE&&(view==='stage'||view==='show'||view==='host')&&window.Cine&&window.Cine.preload)window.Cine.preload()}catch(e){}},600);
 
 // ---- opening as a video: scene lengths (seconds), pause, auto-advance ----
-const SD=[30,35,19,21,35,28,18,18,17,16,15,35,16,90,45,75,120,60,75,45];
+const SD=[30,35,19,21,35,28,18,18,17,16,15,37,14,90,45,75,120,60,75,45];
 // the opening film (scenes 1 to 13) has a fixed length: it is cut to the narrator. The slides after it share the minutes given to their topic on the console
 const SGR=[[2,13,16],[3,16,17],[4,17,20]],FILM=()=>SD.slice(0,13).reduce((a,x)=>a+x,0)*1000;
-const sdur=i=>{const g=SGR.find(q=>i>=q[1]&&i<q[2]),b=SD[i]||40;if(!g)return b*1000;const tot=SD.slice(g[1],g[2]).reduce((a,x)=>a+x,0);return Math.round(b*Math.max(.6,agMin(g[0])*60/tot))*1000},scEl=()=>S.sT==null?0:S.pz?S.sP:Date.now()-S.sT;
-function scTrack(nav){if(PH[S.phase][0]==='intro'&&!S.hold){if(S.sT==null&&!nav)return;if(S.sK!==S.scene||S.sT==null){S.sK=S.scene;S.sT=Date.now();S.sP=0;S.pz=false;S.sN=(S.sN|0)+1}}else{S.sK=-1;S.sT=null;S.pz=false}}
+const sdur=i=>{const g=SGR.find(q=>i>=q[1]&&i<q[2]),b=SD[i]||40;if(!g)return b*1000;const tot=SD.slice(g[1],g[2]).reduce((a,x)=>a+x,0);return Math.round(b*Math.max(.6,agMin(g[0])*60/tot))*1000},scEl=()=>S.sT==null?0:S.pz?S.sP:gNow()-S.sT;
+// the game runs on the clock of the screen in charge. Another device (a phone as console, a laptop on the TV) may differ by seconds, and the voices would start in the middle of a sentence.
+// Every screen sends its time each 5 s: the smallest difference seen is the difference of the clocks plus the shortest trip
+const ckAll={},ckOf=id=>{const a=id&&!String(id).startsWith(PID)&&ckAll[String(id).replace(':','')];return a?Math.min(...a):0}; // each screen's clock seen from here, by its heartbeats
+function ckSee(k,t){if(!(t>0))return;const a=ckAll[k]=ckAll[k]||[];a.push(Date.now()-t);if(a.length>12)a.shift();if(ckPend&&ckPend.k===k){const q=ckPend;ckPend=null;if(S.ck===myId()&&ckMove(Math.min(...a),q))commit()}}
+let ckPend=null; // took charge before hearing the other clock: the times move at its first heartbeat, unless a new scene has begun here (a pause or a resume in between carries the same error, so it moves too)
+function ckMove(o,q){let m=false;if(!o)return m;if(S.sT!=null&&(!q||(!q.pz&&S.sN===q.sN))){S.sT+=o;if(q&&S.pz)S.sP-=o;m=true}if(S.fin&&(!q||S.fin===q.fin)){S.fin+=o;m=true}if(m)S.v++;return m}
+// S.ck names the screen whose clock wrote S.sT and S.fin. A screen that takes charge moves both to its own clock, so the scene stays at its second here and on the screens that follow
+function ckKeep(){const id=myId();if(S.ck===id)return;const k=S.ck?String(S.ck).replace(':',''):'',o=ckOf(S.ck);ckPend=k&&!k.startsWith(PID)&&!ckAll[k]?{k,sN:S.sN,pz:S.pz||S.sT==null,fin:S.fin}:null;S.ck=id;ckMove(o)}
+const ckNow=()=>ckOf(S.ck),gNow=()=>Date.now()-ckNow();
+// one rule for every late correction (a window that joins, a change of console, a clock heard late): when the second of the scene jumps, this screen places its picture and its voices again
+let secN=0,secL=null;
+setInterval(()=>{if(view!=='host'&&view!=='stage'&&view!=='show')return;
+  if(PH[S.phase][0]!=='intro'||S.hold||S.sT==null){secL=null;return}
+  const k=S.scene+'|'+(S.sN|0),v=scEl(),t=performance.now(),p=!!S.pz,l=secL;secL={k,v,t,p};
+  if(l&&l.k===k&&Math.abs(v-l.v-(p||l.p?0:t-l.t))>450){secN++;if(window.Cine&&lastKey==='scene'+S.scene){lastKey='';render()}}},200);
+function scTrack(nav){if(isLeader())ckKeep();if(PH[S.phase][0]==='intro'&&!S.hold){if(S.sT==null&&!nav)return;if(S.sK!==S.scene||S.sT==null){S.sK=S.scene;S.sT=Date.now();S.sP=0;S.pz=false;S.sN=(S.sN|0)+1}}else{S.sK=-1;S.sT=null;S.pz=false}}
 setInterval(()=>{try{if(isLeader()&&S.play&&!S.pz&&PH[S.phase][0]==='intro'&&!S.hold&&S.sT!=null&&scEl()>=sdur(S.scene)){if(S.scene<SCENES.length-1)cmd({c:'adv',d:1});else cmd({c:'play'})}}catch(e){}},500);
 // ---- run of show: 180 minutes ----
 const AG=[['Arrival and seating',10],['Opening story',6],['Who we are',5],['The method',5],['How we play',5],['Crew up',11],['Round 1 · Asset risk',20],['Round 2 · RCM strategy',20],['Break',15],['Round 3 · Operate',15],['Round 4 · Plan',18],['Round 5 · Schedule',10],['Round 6 · Execute and close out',10],['Results and KPIs',10],['Crew debriefs and podium',10],['Wrap-up and Q&A',10]];
@@ -1475,7 +1490,7 @@ function onPeersChange(ch){
 let myEp='';try{myEp=localStorage.getItem('rrep')||''}catch(e){}
 function takeState(d){
   if(!d||typeof d!=='object')return;
-  if(isLeader()){if((S.v===0||(fbOn&&!fbAdopted))&&d.v>0){S=Object.assign(blank(),d);render()}fbAdopted=true;return}
+  if(isLeader()){if((S.v===0||(fbOn&&!fbAdopted))&&d.v>0){S=Object.assign(blank(),d);ckKeep();render()}fbAdopted=true;return}
   if(view==='show'||forceAdopt||d.ep!==S.ep||d.v>=S.v){forceAdopt=false;if(view==='show'&&d.ep===S.ep&&d.v<navV)return;const newGame=!!S.ep&&d.ep!==S.ep;S=Object.assign(blank(),d);if(newGame&&view!=='play'){navV=0;try{localReset()}catch(e){}}
     if(view==='play'&&S.ep&&S.ep!==myEp){if(myEp){me.role='';me.in=false;me.nameOk=false;if(!LOCK)me.crew='';pick={crew:'',role:''};localPh=null;inp={};seq++}myEp=S.ep;try{localStorage.setItem('rrep',myEp);localStorage.setItem('rrme',JSON.stringify(me))}catch(e){}}
     render()}
@@ -1521,10 +1536,10 @@ const AWAY_MS=+(localStorage.getItem('rraway')||0)||150000,BEAT_MS=Math.min(2500
 function plTouch(k,d){const m=/"n":(\d+)/.exec(typeof d==='string'?d:JSON.stringify(d||''));const n=m?m[1]:'?';if(plBeat[k]!==n){plBeat[k]=n;plSeen[k]=Date.now()}}
 const claim=()=>fbPut('leader',{id:myId(),t:Date.now()});
 let forceAdopt=false;
-function takeLead(){leadRec={id:myId(),t:Date.now()};leadKnown=true;iLead=true;fbAdopted=true;claim();S.v+=10;fbPeers();leadCalc();commit()}
+function takeLead(){ckKeep();leadRec={id:myId(),t:Date.now()};leadKnown=true;iLead=true;fbAdopted=true;claim();S.v+=10;fbPeers();leadCalc();commit()}
 function leadCalc(){
   const now=Date.now(),fresh=!!(leadRec&&leadRec.id&&Math.abs(now-(leadRec.t||0))<90000),was=iLead;
-  if(canLead()&&leadKnown){if(!fresh||leadRec.id===myId()){if(!iLead){iLead=true;if(!fresh)claim();setTimeout(()=>{fbAdopted=true;fbPeers();if(S.v>0){fbDirty=true;fbFlush()}},1500)}}else{if(iLead)forceAdopt=true;iLead=false}}
+  if(canLead()&&leadKnown){if(!fresh||leadRec.id===myId()){if(!iLead){ckKeep();iLead=true;if(!fresh)claim();setTimeout(()=>{fbAdopted=true;fbPeers();if(S.v>0){fbDirty=true;fbFlush()}},1500)}}else{if(iLead)forceAdopt=true;iLead=false}}
   const seen=fresh&&!(canLead()&&iLead);
   if(seen!==leaderSeen||was!==iLead){leaderSeen=stageSeen=seen;
     const lv=$('live');if(lv&&view==='stage')lv.textContent=iLead?'live · phones connected':'live · following the main screen';render()}
@@ -1541,7 +1556,7 @@ function fbConnect(){
   if(view==='play'){sendPresence();return}
   if(view==='cards')return;
   const key=PID+view,beat=()=>fbPut('screens/'+key,{view,t:Date.now(),born:BORN});beat();setInterval(beat,5000);
-  fbListen('screens',(p,d)=>{const now=Date.now();if(p==='/'){Object.keys(d||{}).forEach(k=>{fbScreens[k]=d[k];fbSeen[k]=Math.abs(now-((d[k]||{}).t||0))<20000?now:0})}else{const k=p.split('/')[1];if(d==null)delete fbScreens[k];else{if(p.split('/').length===2)fbScreens[k]=d;fbSeen[k]=now}}fbCalc()});
+  fbListen('screens',(p,d)=>{const now=Date.now();if(p==='/'){Object.keys(d||{}).forEach(k=>{fbScreens[k]=d[k];fbSeen[k]=Math.abs(now-((d[k]||{}).t||0))<20000?now:0})}else{const k=p.split('/')[1];if(d==null)delete fbScreens[k];else{if(p.split('/').length===2){fbScreens[k]=d;ckSee(k,d.t)}fbSeen[k]=now}}fbCalc()});
   setInterval(fbCalc,4000);
   let nf=true;fbListen('narrator',(p,d)=>{const old=nf&&Math.abs(Date.now()-(+(d||{}).t||0))>60000;nf=false;if(p==='/'&&d&&typeof d==='object'&&!old)narrGot=Object.assign({},d,{r:Date.now()})});
   fbListen('leader',(p,d)=>{if(p!=='/')return;leadRec=d;leadKnown=true;leadCalc()});
@@ -1762,7 +1777,7 @@ const NARR=[
  [[900,'s12a','Thirty-one hours. One cracked liner. What if we could go back?',5.41],[11500,'s12b2','January thirteenth. Same plant. Different decisions. This time, the crew sees it coming.',7.18],[20600,'s12c','And on February third, at 3 17 in the morning, nothing happens. That is what delivery protection looks like.',7.97]],
  [[1200,'s13','This is what changes. Fewer forced outages. Less reactive work. A schedule you can trust. From firefighting, to delivery protection.',10.53]]
 ];
-const SS=window.speechSynthesis||null;let narrKey='',narrT=[],narrWas=false;
+const SS=window.speechSynthesis||null;let narrKey='',narrCr=0,narrT=[],narrWas=false;
 const TTS=()=>/^tts:/.test(S.nvoice||''); // a browser voice was chosen; otherwise the recordings play
 const VOX=NARR.flat().map(c=>c[1]),voxRaw={},voxSt={}; // voxSt: load, ok, bad (did not download), nodec (downloaded, does not play)
 let voxOn=[],voxTok=0,voxBusy=false,voxLast=0;
@@ -1780,18 +1795,25 @@ async function voxLoad(again){ // compressed files only: each one is decoded whe
   if(again===true)q.forEach(n=>{if(!voxRaw[n])voxSt[n]='load'});
   const w=async()=>{while(q.length&&narrLoads()){const n=q.shift();try{await voxGet(n,again)}catch(e){}}};
   await Promise.all(PHONE?[w()]:[w(),w(),w()]);q.forEach(n=>{if(voxSt[n]==='load'&&!voxRaw[n])delete voxSt[n]});voxBusy=false;voxLast=Date.now()}
+// the sentences of this scene and of the next are decoded before they are needed: a busy screen does not lose the first words
+const voxBuf={};
+function voxReady(n){return voxBuf[n]||(voxBuf[n]=voxGet(n).then(voxDec).catch(e=>{delete voxBuf[n];throw e}))}
+function voxAhead(sc){const keep=new Set([sc,sc+1].flatMap(i=>(NARR[i]||[]).map(c=>c[1])));Object.keys(voxBuf).forEach(n=>{if(!keep.has(n))delete voxBuf[n]});if(actx&&actx.state==='running')keep.forEach(n=>{if(voxSt[n]==='ok')voxReady(n).catch(()=>{})})}
+// what each voice and sound really did: [scene, file, planned ms, started ms, words lost in s, ended ms, note]
+let cueLog=[],cueRun='';const cueAdd=(n,plan,start,lost,note)=>{const r=[S.scene,n,Math.round(plan),start==null?null:Math.round(start),+(lost||0).toFixed(2),null,note||''];cueLog.push(r);if(cueLog.length>90)cueLog.shift();return r};
 const voxDec=b=>new Promise((o,n)=>{const p=actx.decodeAudioData(b.slice(0),o,n);if(p&&p.catch)p.catch(n)});
-function voxStop(){voxTok++;voxOn.splice(0).forEach(({src,g})=>{src.onended=null;try{const t=actx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.03);src.stop(t+.15)}catch(e){}});duck(false)}
+function voxStop(){voxTok++;voxOn.splice(0).forEach(({src,g,lg})=>{src.onended=null;if(lg&&lg[5]==null)lg[6]='stopped';try{const t=actx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setTargetAtTime(0,t,.03);src.stop(t+.15)}catch(e){}});duck(false)}
 // wait() is the time left in ms, negative when late, so a screen that joins, reloads or resumes picks the sentence up where it should be. take() says whether this cue is still free: one voice per cue
-async function voxPlay(n,wait,take){
-  const tok=voxTok;wake();if(!actx)throw 0;const raw=await voxGet(n);if(tok!==voxTok)return;let b;
-  try{b=await voxDec(raw)}catch(e){voxSt[n]='nodec';delete voxRaw[n];throw e}
+async function voxPlay(n,wait,take,o2={}){
+  const tok=voxTok;wake();if(!actx)throw 0;await voxGet(n);if(tok!==voxTok)return;let b;
+  try{b=await voxReady(n)}catch(e){voxSt[n]='nodec';delete voxRaw[n];throw e}
+  if(o2.after)await o2.after;if(tok!==voxTok)return;
   const slow=-wait(); // ms after its start when the file was ready to play
   while(tok===voxTok&&actx.state!=='running')await new Promise(o=>setTimeout(o,200)); // the browser waits for the first tap: start then, at the right word
-  let d=wait()/1000;if(d<0&&d>-.1)d=0;if(tok!==voxTok||-d>=b.duration-.6||(take&&!take(slow)))return;
-  const src=actx.createBufferSource(),g=actx.createGain(),t=actx.currentTime,o={src,g};src.buffer=b;src.connect(g);g.connect(actx.destination);src.start(t+Math.max(0,d),Math.max(0,-d));voxOn.push(o);
-  narrT.push(setTimeout(()=>{if(tok!==voxTok)return;o.live=true;if(SS&&(SS.speaking||SS.pending))try{SS.cancel()}catch(e){}duck(true)},Math.max(0,d*1000-100))); // a recording never shares the air with the browser voice
-  src.onended=()=>{voxOn=voxOn.filter(x=>x!==o);if(!voxOn.some(x=>x.live))duck(false)};
+  let d=wait()/1000;if(d<0&&(d>-.1||o2.whole&&o2.whole(-d*1000,b.duration*1000)))d=0;if(tok!==voxTok||-d>=b.duration-.6||(take&&!take(slow)))return;
+  const src=actx.createBufferSource(),g=actx.createGain(),t=actx.currentTime,o={src,g};src.buffer=b;src.connect(g);g.connect(actx.destination);src.start(t+Math.max(0,d),Math.max(0,-d));voxOn.push(o);const lg=cueAdd(n,o2.plan==null?scEl():o2.plan,scEl()+Math.max(0,d)*1000,Math.max(0,-d));o.lg=lg;if(o2.began)o2.began(lg[3]+(b.duration-Math.max(0,-d))*1000);
+  narrT.push(setTimeout(()=>{if(tok!==voxTok)return;o.live=true;if(o2.live)o2.live();if(SS&&(SS.speaking||SS.pending))try{SS.cancel()}catch(e){}duck(true)},Math.max(0,d*1000-100))); // a recording never shares the air with the browser voice
+  src.onended=()=>{lg[5]=Math.round(scEl());voxOn=voxOn.filter(x=>x!==o);if(!voxOn.some(x=>x.live))duck(false)};
 }
 function narrVoice(){if(!SS)return null;const vs=SS.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return null;
   const pick=n=>vs.find(v=>v.name===n);const w=TTS()&&pick(S.nvoice.slice(4));if(w)return w;
@@ -1806,16 +1828,17 @@ const narrSaid=new Set(); // cues the browser voice already read in this scene
 function narrCues(sc,fresh){
   const L=NARR[sc],tok=voxTok,el0=scEl(),at=(f,ms)=>narrT.push(setTimeout(f,Math.max(0,ms)));
   // the screen may hear of a new scene a moment late: start the first sentence whole and move the next ones only if they would touch it
-  const st=L.map(c=>c[0]),lag=el0+200-st[0];if(fresh&&lag>0&&lag<700)st[0]+=lag;for(let i=1;i<L.length;i++)if(st[i-1]>L[i-1][0])st[i]=Math.max(st[i],st[i-1]+L[i-1][3]*1000+40);
-  L.forEach(([,n,t,len],i)=>{
-    const ms=st[i],id=narrKey+'|'+i,end=i+1<L.length?st[i+1]:sdur(sc);let taken=false;if(narrSaid.has(id))return;const here=voxSt[n]==='ok';
+  const st=L.map(c=>c[0]),lag=el0+200-st[0];if(fresh&&lag>0&&lag<2500)st[0]+=lag;if(fresh)voxAhead(sc);let before=Promise.resolve(),busyTo=0,front=-1; // sentences are placed one after another: a late one moves the next only if they would touch
+  L.forEach(([c0,n,t,len],i)=>{
+    const ms=st[i],id=narrKey+'|'+i,end=i+1<L.length?st[i+1]:sdur(sc);let taken=false,noted=false;if(narrSaid.has(id))return;const here=voxSt[n]==='ok',miss=()=>{if(!noted&&!taken){noted=true;cueAdd(n,c0,null,0,'arrived too late')}};
+    const after=Promise.race([before,new Promise(ok=>narrT.push(setTimeout(ok,Math.max(0,ms-scEl()+300))))]); // a file that never arrives does not hold the sentences after it
     const say=()=>{ // backup voice: on time, or late only when it still ends before the next cue; otherwise the cue is skipped
       if(taken||!SS||tok!==voxTok)return;const late=scEl()-ms;if(late<0){at(say,-late);return}
-      if(late>(fresh?6000:1500)||(late>350&&scEl()+len*1000+200>end)||voxOn.some(x=>x.live))return;
-      taken=true;narrSaid.add(id);narrSay(t)};
+      if(late>(fresh?6000:1500)||(late>350&&scEl()+len*1000+200>end)||front>i||voxOn.some(x=>x.live)){miss();return}
+      taken=true;narrSaid.add(id);cueAdd(n,c0,scEl(),0,'browser voice');narrSay(t)};
     if(TTS()){say();return}
-    voxPlay(n,()=>ms-scEl(),slow=>{if(taken)return false;if(SS&&!here&&el0<=ms&&slow>800){say();return false}return taken=true}).catch(say); // a file that arrives late does not start in the middle of a sentence: the backup voice reads it if there is time
-    at(()=>{if(voxSt[n]!=='ok'&&actx&&actx.state==='running')say()},ms-scEl()+1200)})} // no answer yet: do not wait for the network any longer
+    const last=i+1>=L.length,room=sdur(sc)-L.slice(i).reduce((a,c)=>a+c[3]*1000+40,0),mine=voxPlay(n,()=>Math.max(ms,busyTo)-scEl(),slow=>{if(taken)return false;if(front>i){miss();return false}if(SS&&!here&&el0<=ms&&slow>800){say();return false}return taken=true},{plan:c0,after,whole:late=>fresh&&late<2500&&scEl()<room+300,began:e=>{busyTo=e+40},live:()=>{front=i}});before=mine.catch(()=>{});mine.catch(say); // a file that arrives late does not start in the middle of a sentence: the backup voice reads it if there is time
+    at(()=>{if(voxSt[n]!=='ok'&&actx&&actx.state==='running')say()},Math.max(ms-scEl()+1200,ms<el0?2500:0))})} // no answer yet: do not wait for the network any longer
 const narrBusy=()=>PH[S.phase][0]==='intro'&&!S.hold&&S.sT!=null; // the opening is running or paused
 // the one screen that tells the story: the presentation window, else the main screen, else the console in charge
 const seenLive=v=>Object.keys(fbScreens).some(k=>k!==PID+view&&(fbScreens[k]||{}).view===v&&Date.now()-(fbSeen[k]||0)<13000);
@@ -1827,10 +1850,11 @@ function narrTick(){
   if(narrTest&&narrBusy()){narrTest=false;narrStop()}
   const on=S.narr&&audible()&&narrHome()&&narrBusy()&&!!NARR[S.scene],key=on?S.scene+'|'+(S.sN|0)+'|'+(S.nvoice||''):'';
   if(key!==narrKey){narrKey=key;narrSaid.clear();if(!narrTest)narrStop();if(SS&&!S.pz)try{SS.resume()}catch(e){}if(on&&!S.pz)narrCues(S.scene,true)} // cancel() leaves a paused voice paused
+  else if(on&&!S.pz&&secN!==narrCr){narrStop();narrCues(S.scene,false)} // the second was corrected: go on from there, as after a pause
   else if(on&&!!S.pz!==narrWas){
     if(S.pz){voxStop();narrT.forEach(clearTimeout);narrT=[];if(SS)try{SS.pause()}catch(e){}}
     else{if(SS)try{SS.resume()}catch(e){}narrCues(S.scene,false)}}
-  narrWas=!!S.pz;
+  narrWas=!!S.pz;narrCr=secN;
   // keep every recording here, compressed: the opening must survive a lost connection. A screen waits 4 s to be sure the story is its job
   const now=Date.now();if(!narrHome())narrHomeT=0;else if(!narrHomeT)narrHomeT=now;
   if(narrRs===null)narrRs=S.narrR||0;const ask=(S.narrR||0)!==narrRs;
@@ -1839,6 +1863,8 @@ function narrTick(){
     else if(VOX.some(n=>!voxSt[n]))voxLoad();
     else if(VOX.some(n=>voxSt[n]==='bad')&&now-voxLast>20000)voxLoad('quiet')}
   else if(!narrHomeT){narrRs=S.narrR||0;if(PHONE&&!narrTest)VOX.forEach(n=>{delete voxRaw[n];delete voxSt[n]})}
+  if(on&&cueRun!==S.scene+'|'+S.ep){cueRun=S.scene+'|'+S.ep;if(S.scene===0)cueLog=[]}
+  if(!voxBuf.s01&&voxSt.s01==='ok'&&narrHome()&&!(on&&S.scene>0)&&actx&&actx.state==='running')voxReady('s01').catch(()=>{}); // the first sentence waits ready
   narrReport();
 }
 // ---- the sound of the homes: radio, TV, heating and an oxygen concentrator around the narrator, only on the screen that tells the story ----
@@ -1850,10 +1876,11 @@ const HOMES={
  1:[[0,'h1','bed',{ph:2.58,lv:[[0,.35],[1000,.22],[12200,.22],[31900,.22],[32200,1],[34400,1],[35000,.5]]}],
    [12700,'l03','vox',{to:32000}],[20000,'l04','vox',{g:.88,to:28500}],[26400,'h5','fx',{g:1.3,to:32000}],[28600,'l05','vox',{g:.68,to:32000}]],
  4:[[18900,'w1','vox',{to:34500}]],
- 5:[[11000,'h1','bed',{ph:1.67,lv:[[11000,0],[12500,.28],[21100,.28],[21800,1.15],[26600,1.15],[27800,0]]}]],
- 11:[[28800,'h1','bed',{ph:1.91,lv:[[28800,0],[29300,.9],[33300,.9],[34950,0]]}],[29000,'h2','fx',{g:.8}]]};
+ 5:[[11000,'h1','bed',{ph:1.67,lv:[[11000,0],[12500,.28],[20900,.28],[21700,1.15],[26800,1.15],[27800,0]]}]],
+ 11:[[26000,'h1','bed',{ph:1.91,lv:[[26000,0],[27100,.28],[28600,.28],[29400,1],[36000,1],[37000,.8]]}]],
+ 12:[[0,'h1','bed',{ph:15.69,lv:[[0,.8],[900,.3],[3500,.22],[6000,0]]}]]};
 // the machines and the wind of the scene step back while a home is the only thing to hear: [ms, share of their level]
-const HMAMB={0:[[0,.12],[1500,1],[16400,.5],[23300,.3]],1:[[12500,.6],[32000,.8]],4:[[18700,.5],[33600,.12]],5:[[21200,.12]],11:[[28800,.45]]};
+const HMAMB={0:[[0,.12],[1500,1],[16400,.5],[23300,.3]],1:[[12500,.6],[32000,.8]],4:[[18700,.5],[33600,.12]],5:[[21200,.12]],11:[[24300,.6],[26200,.5],[28600,.2]],12:[[0,.3],[5000,1]]};
 const HMN={h1:['Oxygen concentrator'],h2:['Heating'],h3:['Coffee maker'],h5:['Kitchen'],m1:['Song on the radio'],m2:['Arrival song'],w1:['Late for a call',[[0,'I overslept! The call with the client overseas starts in ten minutes.'],[4300,'Okay, the lights are on, so there’s power.'],[7000,'The router’s blinking, so the internet is up.'],[9300,'And my laptop is dead.'],[11400,''],[12200,'Thank goodness for the power. I’m connected.']]],l01:['On the radio',"Good morning, Salt Lake Valley. It's five forty-two, and eight below zero. Stay in, stay warm."],l02:['A daughter','Morning, Dad. Your machine ran all night. Good.'],
  l03:['Exercise class on TV','Arms up. Breathe in. And let it go.'],l04:['News on TV','Seven A M. Schools are open, roads are icy, and power demand is near its winter peak.'],l05:['A mother',"Cocoa's ready! Grab your coat!"]};
 const HMF=[...new Set(Object.values(HOMES).flat().map(c=>c[1])),'m2'];
@@ -1871,7 +1898,8 @@ function hmStart(n,bus,buf,at,o,tok){ // at: ms of the scene. It joins at the se
   if(bed){const C=23.22,ms=scEl(),P=o.lv;src.loop=true;src.loopStart=3;src.loopEnd=3+C;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(hmLv(P,ms+60),t+.06);P.filter(p=>p[0]>ms+70).forEach(p=>g.gain.linearRampToValueAtTime(p[1],t+(p[0]-ms)/1000));
     src.start(t,3+(((ms/1000+(o.ph||0)-3)%C)+C)%C)}
   else{g.gain.setValueAtTime(o.g||1,t);src.start(t+Math.max(0,-late),Math.max(0,late));if(o.to){const e=t+(o.to-scEl())/1000;g.gain.setValueAtTime(o.g||1,Math.max(t,e-.1));g.gain.linearRampToValueAtTime(0,Math.max(t+.02,e))}}
-  hmOn.push(x);if(bus==='vox'){hmTalk(true);hmSay(n,Math.max(0,late*1000))}src.onended=()=>{hmOn=hmOn.filter(y=>y!==x);if(bus==='vox'&&!hmOn.some(y=>y.bus==='vox')){hmTalk(false);hmSay('')}}}
+  x.lg=cueAdd(n,at,scEl()+Math.max(0,-late)*1000,bed?0:Math.max(0,late));
+  hmOn.push(x);if(bus==='vox'){hmTalk(true);hmSay(n,Math.max(0,late*1000))}src.onended=()=>{x.lg[5]=Math.round(scEl());hmOn=hmOn.filter(y=>y!==x);if(bus==='vox'&&!hmOn.some(y=>y.bus==='vox')){hmTalk(false);hmSay('')}}}
 async function hmCues(sc){
   const L=HOMES[sc],tok=++hmTok,ok=()=>tok===hmTok,ms0=scEl();if(!L)return;wake();
   (HMAMB[sc]||[]).forEach(([ms,v])=>{if(ms<=ms0)hmAmb(v);else hmT.push(setTimeout(()=>{if(ok())hmAmb(v)},ms-ms0))});
@@ -1884,13 +1912,13 @@ async function hmCues(sc){
   V.forEach(async([ms,n,bus,o],i)=>{await get(n);const b=B[n];if(!ok()||!b)return; // each line on its own: a slow or missing file does not silence the others
     const len=n==='l03'?5600:b.duration*1000,next=V[i+1]?V[i+1][0]:1e9,now=scEl(),st=ms0<=ms&&now>ms?now+260:ms; // after the class only its music goes on. A file that arrives late plays whole, or not at all
     if(st>ms&&st+len>Math.min(next,o.to+150))return;
-    const go=t=>at(t,()=>{if(free>t){if(free+200+len<=o.to+150)go(free+200);return}if(t+len>o.to+150&&n!=='l03'||voxOn.some(x=>x.live)||(SS&&SS.speaking))return;free=t+len;hmStart(n,bus,b,t,o,tok)});go(st)})}
+    const go=t=>at(t,()=>{if(free>t){if(free+200+len<=o.to+150)go(free+200);return}if(t+len>o.to+150&&n!=='l03'||t+1000>o.to)return;if(voxOn.some(x=>x.live)||(SS&&SS.speaking)){if(ms0<=ms)go(Math.max(t,scEl())+300);return} /* the narrator is late: wait for the end of the sentence */if(ms0<=ms)t=Math.max(t,Math.min(scEl()+30,t+700));free=t+len;hmStart(n,bus,b,t,o,tok)});go(st)})}
 async function hmLoad(){ // after the narrator, two at a time
   if(hmBusy)return;const q=HMF.filter(n=>voxSt[n]!=='ok'&&voxSt[n]!=='nodec');if(!q.length)return;hmBusy=true;hmTry++;const again=hmTry>1?'quiet':undefined;
   const w=async()=>{while(q.length&&narrLoads()){const n=q.shift();try{await voxGet(n,again)}catch(e){}}};await Promise.all([w(),w()]);hmBusy=false;hmLast=Date.now()}
 function hmTick(){
   if(!(view==='stage'||view==='host'||view==='show')||PHONE)return;
-  const on=S.narr&&audible()&&narrHome()&&narrBusy()&&!!HOMES[S.scene],key=on?S.scene+'|'+(S.sN|0)+'|'+(S.nvoice||''):'';
+  const on=S.narr&&audible()&&narrHome()&&narrBusy()&&!!HOMES[S.scene],key=on?S.scene+'|'+(S.sN|0)+'|'+(S.nvoice||'')+'|'+secN:'';
   if(key!==hmKey){hmKey=key;hmStop(on?350:120);if(on&&!S.pz)hmCues(S.scene)}
   else if(on&&!!S.pz!==hmWas){hmStop();if(!S.pz)hmCues(S.scene)}
   hmWas=!!S.pz;hmDuck();
@@ -1919,7 +1947,7 @@ let narrRec=null,narrGot=null,narrSent='',narrSentT=0,narrRepT=0;
 function narrReport(){
   const now=Date.now(),c=k=>VOX.filter(n=>voxSt[n]===k).length;if(now-narrRepT<600)return;narrRepT=now;
   if(!narrHome()){narrRec=null;narrSent='';return}
-  narrRec={id:PID+view,view,ok:c('ok'),load:c('load'),bad:c('bad'),nd:c('nodec'),tot:VOX.length,tts:SS&&SS.getVoices().length?1:0,snd:!SND?'off':actx&&actx.state==='running'?'on':'tap',tv:(!CALM&&window.Cine&&window.Cine.tour&&window.Cine.tour())||'',hm:hmRep(),b:BUILD};
+  narrRec={id:PID+view,view,ok:c('ok'),load:c('load'),bad:c('bad'),nd:c('nodec'),tot:VOX.length,tts:SS&&SS.getVoices().length?1:0,snd:!SND?'off':actx&&actx.state==='running'?'on':'tap',tv:(!CALM&&window.Cine&&window.Cine.tour&&window.Cine.tour())||'',hm:hmRep(),b:BUILD,cu:cueSum()};
   if(narrRec.tv&&window.Cine.screen){const z=window.Cine.screen();narrRec.px=z.px;narrRec.fps=Math.min(60,Math.round(z.fps/5)*5);narrRec.nt=window.Cine.note()}
   const x=JSON.stringify(narrRec);if((x!==narrSent&&now-narrSentT>700)||now-narrSentT>5000){narrSent=x;narrSentT=now;try{localStorage.setItem('rrnarr',JSON.stringify(Object.assign({t:now},narrRec)))}catch(e){}if(fbOn)fbPut('narrator',Object.assign({t:now},narrRec))}}
 function narrState(){
@@ -1941,7 +1969,13 @@ function tourState(){const q=narrSrc();if(!q||!q.tv)return '';const w=q===narrRe
   const [k,h,p]=q.tv==='pics'?['good','Plant pictures ready',`On ${w}. Scene 4 uses the real pictures with movement, without video.`]:q.tv==='ok'?['good','Plant video ready',`On ${w}.`]:q.tv==='load'?['','Plant video loading',`On ${w}. Scene 4 shows the pictures until it arrives.`]:q.tv==='bad'?['bad','Plant video not available',`On ${w}: it did not download. Reload that screen; scene 4 shows the drawing.`]:['bad','Plant video on hold',`On ${w}: the browser is holding it (${esc(q.tv.slice(5))}). Keep that window in front.`];
   const slow=q.fps&&q.fps<20?`<br><b class="bad">Slow screen</b><span class="sm">${esc(q.px)}, about ${+q.fps} frames per second. Set the TV to 1920 × 1080 at 60 Hz and close other windows.</span>`:'';
   return `<br><b class="${k}">${h}</b><span class="sm">${p}${q.px&&!slow?` ${esc(q.px)}${q.fps?`, about ${+q.fps} frames per second`:''}.`:''}${q.nt?` Last incident: ${esc(q.nt)}.`:''}${o}</span>${slow}`}
-const narrHTML=short=>{const x=narrState();return `<b class="${x.k}">${x.h}</b>${x.b?' <button class="btn" data-h="narrtry">Try again</button>':''}${x.p&&!short?`<span class="sm">${x.p}</span>`:''}${PH[S.phase][0]==='intro'||!short?homesState()+tourState():''}`};
+// every voice of the opening on that screen: what started late, lost words or did not play
+const cueN=()=>NARR.flat().length+Object.values(HOMES).flat().filter(c=>c[2]==='vox').length;
+function cueSum(){const V=cueLog.filter(r=>r[1][0]!=='h'&&r[1][0]!=='m'),bad=V.filter(r=>r[4]>.15||r[6]||r[3]-r[2]>700);if(!V.length)return '';
+  return V.filter(r=>r[3]!=null).length+'|'+Math.round(ckNow())+'|'+bad.slice(-8).map(r=>r[1]+(r[6]?' '+r[6]:r[4]>.15?' lost '+r[4]+' s':' '+((r[3]-r[2])/1000).toFixed(1)+' s late')).join(', ')}
+function cueState(){const q=narrSrc();if(!q||!q.cu)return '';const [n,ck,bad]=String(q.cu).split('|');
+  return `<br><b class="${bad?'bad':'good'}">Voices heard — ${+n} of ${cueN()}${bad?', check these':', all complete'}</b><span class="sm">On ${narrWho(q)}, since the opening started.${bad?' '+esc(bad)+'.':''}${Math.abs(+ck)>300?` Its clock is ${(Math.abs(+ck)/1000).toFixed(1)} s ${+ck>0?'ahead of':'behind'} this console; corrected.`:''}</span>`}
+const narrHTML=short=>{const x=narrState();return `<b class="${x.k}">${x.h}</b>${x.b?' <button class="btn" data-h="narrtry">Try again</button>':''}${x.p&&!short?`<span class="sm">${x.p}</span>`:''}${PH[S.phase][0]==='intro'||!short?homesState()+tourState()+cueState():''}`};
 setInterval(()=>{if(view!=='host'&&!hostOpen)return;document.querySelectorAll('.vxr').forEach(e=>{const h=narrHTML(e.classList.contains('s'));if(e._h!==h){e._h=h;e.innerHTML=h}})},700);
 addEventListener('online',()=>{voxLast=0});
 setInterval(()=>{try{narrTick()}catch(e){}},150);if(SS){try{SS.getVoices();SS.onvoiceschanged=()=>{if(view==='host')renderHost()}}catch(e){}}
@@ -3052,7 +3086,7 @@ addEventListener('fullscreenchange',()=>{if(view==='show')renderShow()});
 setInterval(()=>{if((view==='stage'||view==='host'||(view==='show'&&isSynced()))&&S.timer){const left=Math.round((S.timer-Date.now())/1000);if(left>=0){renderStage();if(left<=10&&left>0)sfx.tick()}}},1000);
 render();
 connect();
-window.__rr={S:()=>S,runCmd,applyInput,results,jobs,onPeersChange};
+window.__rr={S:()=>S,scEl,runCmd,applyInput,results,jobs,onPeersChange};
 }
 </script>
 </body>

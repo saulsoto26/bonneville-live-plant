@@ -390,7 +390,7 @@ Times are seconds inside each scene. Kendrick speaks from 1.5 to 15.5 in scene 1
 | 6 · The night it broke, 3:17 AM | 2.95 | The trip, as today | |
 | 6 | 11.0 | Alarm and machines gone. `h1` alone, low, under Kendrick | Someone is asleep and does not know |
 | 6 | 21.2 | The breath alone, closer. `l06` (night radio) is not used: it repeats what the narrator has just said | The silence does the work |
-| 12 · "Nothing happens" | 28.8 | `h1` and `h2`, calm, to the end of the scene | The same breath. This time nobody noticed anything |
+| 12 · "Nothing happens" | 26.0 | `h1` alone, low under the narrator, clear from 28.9 s, and 6 s into scene 13 | The same breath. This time nobody noticed anything |
 
 Notes from the test:
 
@@ -466,15 +466,40 @@ Approved by Saúl on December 30, one by one. Made in the Runway app as still im
 | File in `opening/` | Scene and second | Heard with it | Changed afterwards, without credits |
 |---|---|---|---|
 | `kitchen` | 1 · 15.2 | Song, coffee maker, radio host | Dark spots under the cabinet and the numbers of the dial |
-| `oxygen` | 1 · 24.2, 6 · 24.4, 12 · 31.4 | A daughter; later only the breath | A brown stain on the grille, the digits of the flowmeter |
+| `oxygen` | 1 · 0 (only its light) and 24.2, 6 · 21.2, 12 · 26.2 | A daughter; later only the breath | A brown stain on the grille, the digits of the flowmeter |
 | `carehome` | 2 · 12.4 | Exercise class on TV | The window showed daylight: now it is before dawn |
-| `crossing` | 2 · 20.0, 6 · 11.0, 12 · 25.6 | News: "roads are icy" | The crossing street also had green: now it has red. A stop sign and the invented signs |
-| `hospital` | 2 · 23.3, 6 · 21.2, 12 · 28.6 | News: "power demand is near its winter peak" | The word HOSPITAL on the canopy, made by code |
+| `crossing` | 2 · 22.1, 6 · 11.0 | News: "roads are icy" | The crossing street also had green: now it has red. A stop sign and the invented signs |
+| `hospital` | 12 · 24.2 | "Nothing happens" | The word HOSPITAL on the canopy, made by code |
 | `breakfast` | 2 · 26.0 | Kitchen | Nothing |
 | `desk` | 5 · 18.6 and 28.1 | Late for a call (a man) | The first version showed a woman. `desk-call.webp` is his screen, drawn by code |
 | `tower` | 5 · 25.5 | "The router's blinking, so the internet is up" | A little darker |
 
 Check for any new image of this group: the hour outside the window, no medical equipment outside the father's room, traffic lights that do not contradict each other, natural hands, dignity.
+
+## Opening film, scene 12: the planned inspection (one still image) — NOT approved, nothing generated
+
+For January 26, from 18.6 s of scene 12: the last card ("Replaces the cracked liner") becomes a real person doing the work. Without it the scene stays complete with the photo of the plant. **Saúl confirms the technique first, then the credit cost Runway shows, then generates.** One still image, no video.
+
+Reference: `opening/tour-2.webp` (our own GT-1, same model as GT-2), so the machine is the one people have already seen.
+
+```
+Use the attached image as the exact reference for the machine: same industrial gas turbine, same ring of combustion cans with round bolted covers, same enclosure walls, walkway and handrails. Do not redesign the equipment.
+One still image, photorealistic documentary photograph, 16:9. Tell me the credit cost and wait for my approval before you generate.
+Scene: planned maintenance. The turbine is stopped and cold. On ONE combustion can the round end cover has been removed and rests on a clean padded mat on the walkway, with its bolts in a tray. All the other covers stay bolted.
+One maintenance technician stands on the walkway beside the open can, seen from the side and slightly behind, calm and concentrated. The technician guides a thin flexible borescope into the opening with gloved hands. A small handheld viewer hangs from the neck strap with its screen turned away from the camera.
+PPE: white hard hat, safety glasses, hearing protection, plain dark blue flame-resistant coverall, gloves, safety boots. A plain red lockout padlock on a closed valve handle nearby.
+Light: a portable work lamp gives warm light on the hands and the open can; the enclosure stays cool and dim. Tidy work area.
+Composition: technician and open can in the right half. The lower fifth and the left third are simple and dark for text.
+No text, no labels, no numbers, no logos, no readable screens. No fire, no smoke, no steam, no sparks, no leaks, no damage to the casing, no second person, no extra hands or fingers.
+```
+
+Check before it goes in: one can open and only one, cover and bolts match the others, the borescope enters the open can, two hands with five fingers, PPE complete, nothing running.
+
+The close-up of the green light is **not** generated: the film goes into our own picture of the concentrator and the light is drawn by code, so room and machine match exactly. 0 credits.
+
+## Opening film, scene 2: the school — done, no Runway credits
+
+`opening/school.webp`, for the news, "Schools are open": 20.0 to 22.1 s of scene 2. An invented school. Saúl made the image with ChatGPT; the sky was made less blue here to match the crossing. Photos of real schools are not used: the repository is public.
 
 ## Video prompt for all shots
 

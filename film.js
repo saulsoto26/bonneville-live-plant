@@ -7,8 +7,8 @@ const IMG={city:{src:'neighborhood',f:[.6,.56],d:[.2,.2]},room:{src:'control-roo
   // closer framings of the street (as: they share its picture) and the lit window of the closing film
   house:{as:'city',f:[.2,.68],d:[1,.25]},road:{as:'city',f:[.66,.7],d:[1,.25]},home:{src:'../closing/window',f:[.68,.6],d:[.12,.1],ar:16/9},
   // the community (lazy: only the picture on the screen and the next one live in the graphics card; pl: its light is not raised by the shader)
-  oxygen:{f:[.72,.5]},crossing:{f:[.53,.6]},hospital:{f:[.5,.6]},carehome:{f:[.56,.36]},breakfast:{f:[.52,.52]},desk:{f:[.5,.62]},tower:{f:[.72,-.45],b:1.1},kitchen:{f:[.4,.6]}};
-const LAZY=['oxygen','crossing','hospital','carehome','breakfast','desk','tower','kitchen'];LAZY.forEach(k=>Object.assign(IMG[k],{src:k,d:[.09,.07],lazy:1,pl:1}));   // fitted to the drawn plant: at z 0 every building sits on its drawing
+  oxygen:{f:[.72,.5]},crossing:{f:[.53,.6]},hospital:{f:[.5,.6]},school:{f:[.5,.5]},carehome:{f:[.56,.36]},breakfast:{f:[.52,.52]},desk:{f:[.5,.62]},tower:{f:[.72,-.45],b:1.1},kitchen:{f:[.4,.6]}};
+const LAZY=['oxygen','crossing','hospital','school','carehome','breakfast','desk','tower','kitchen'];LAZY.forEach(k=>Object.assign(IMG[k],{src:k,d:[.09,.07],lazy:1,pl:1}));   // fitted to the drawn plant: at z 0 every building sits on its drawing
 const KEYS=Object.keys(IMG),far=k=>IMG[k].b||1.03;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches,LITE=navigator.maxTouchPoints>0&&Math.min(screen.width,screen.height)<1100,
   PHONE=navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<600; // phones keep the drawn opening: Safari closes the page when it runs out of memory
@@ -106,7 +106,7 @@ function paint(){
   if(!root)return;const w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;
   const A={};KEYS.forEach(k=>{A[k]=(!dead&&IMG[k].ok)?val(L[k].a):0});
   const top=Math.max(...KEYS.map(k=>A[k])),cover=1-KEYS.reduce((v,k)=>v*(1-A[k]),1),seen=k=>F.order.slice(F.order.indexOf(k)+1).reduce((v,j)=>v*(1-A[j]),A[k]); // seen: what the layers above leave visible
-  wrap.style.visibility=top>0?'visible':'hidden';tag.classList.toggle('on',top>.5);svg.style.visibility=cover>.996?'hidden':'visible';F.snows=top>.4&&!g2||A.room>.4;
+  wrap.style.visibility=top>0?'visible':'hidden';tag.classList.toggle('on',KEYS.some(k=>A[k]>.5&&val(L[k].exp)>.08));svg.style.visibility=cover>.996?'hidden':'visible';F.snows=top>.4&&!g2||A.room>.4;
   if(top<=0)return;
   const lim=LITE?1280:1920,pr=Math.min(window.devicePixelRatio||1,lim/w,LITE?1.5:2),cw=Math.max(2,Math.round(w*pr)),ch=Math.max(2,Math.round(h*pr));
   if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
@@ -144,7 +144,8 @@ const F={order:KEYS.slice(),snows:false,lost:0,
   held(){return LAZY.filter(k=>IMG[k].ok)},
   off(ms){if(wrap)wrap.classList.remove('top');KEYS.forEach(k=>go(L[k].a,0,ms));go(wire,0,ms)},
   /* o: fade, z, zFrom, zMs, and any of lit, exp, snow, alarm as [value, ms, from] */
-  on(k,o){const l=L[k],was=val(l.a);F.order=[...F.order.filter(j=>j!==k),k];go(l.a,1,o.fade||0,was);
+  /* f and d: another framing of the same picture, only for this shot */
+  on(k,o){const q=IMG[k];q.f0=q.f0||q.f;q.d0=q.d0||q.d;q.f=o.f||q.f0;q.d=o.d||q.d0;const l=L[k],was=val(l.a);F.order=[...F.order.filter(j=>j!==k),k];go(l.a,1,o.fade||0,was);
     KEYS.filter(j=>j!==k&&val(L[j].a)>0).forEach(x=>{const hold=val(L[x].a);L[x].a=tw(hold);L[x].a.from=hold;L[x].a.to=0;L[x].a.t0=clk()+(o.fade||0);L[x].a.d=RM?0:1});
     F.set(k,o)},
   set(k,o){const l=L[k];if(o.z!=null)go(l.z,o.z,o.zMs,o.zFrom);['lit','exp','snow','alarm'].forEach(n=>{if(o[n])go(l[n],o[n][0],o[n][1],o[n][2])});if(o.wire)go(wire,o.wire[0],o.wire[1]);if(o.call)go(call,o.call[0],o.call[1]);if(o.cars)go(cars,o.cars[0],o.cars[1])},

@@ -1357,12 +1357,12 @@ const SGR=[[2,13,16],[3,16,17],[4,17,20]],FILM=()=>SD.slice(0,13).reduce((a,x)=>
 const sdur=i=>{const g=SGR.find(q=>i>=q[1]&&i<q[2]),b=SD[i]||40;if(!g)return b*1000;const tot=SD.slice(g[1],g[2]).reduce((a,x)=>a+x,0);return Math.round(b*Math.max(.6,agMin(g[0])*60/tot))*1000},scEl=()=>S.sT==null?0:S.pz?S.sP:gNow()-S.sT;
 // the game runs on the clock of the screen in charge. Another device (a phone as console, a laptop on the TV) may differ by seconds, and the voices would start in the middle of a sentence.
 // Every screen sends its time each 5 s: the smallest difference seen is the difference of the clocks plus the shortest trip
-let ckId='',ckObs=[],ckOff=0,ckCur=0;
-function ckSee(k,t){if(!leadRec||k!==String(leadRec.id).replace(':','')||isLeader()||!(t>0))return;if(ckId!==k){ckId=k;ckObs=[]}ckObs.push(Date.now()-t);if(ckObs.length>12)ckObs.shift();ckOff=Math.min(...ckObs);ckCur=String(leadRec.id).startsWith(PID)?0:ckOff}
-// this screen takes charge: the times written with the old clock pass to this one, so the scene stays at its second
-function ckKeep(){const o=ckCur;ckCur=0;if(!o||isLeader())return;if(S.sT!=null)S.sT+=o;if(S.fin)S.fin+=o;S.v++}
-const ckNow=()=>isLeader()||!leadRec||!leadRec.id||leadRec.id.startsWith(PID)||ckId!==leadRec.id.replace(':','')||!ckObs.length?0:ckOff,gNow=()=>Date.now()-ckNow();
-function scTrack(nav){if(PH[S.phase][0]==='intro'&&!S.hold){if(S.sT==null&&!nav)return;if(S.sK!==S.scene||S.sT==null){S.sK=S.scene;S.sT=Date.now();S.sP=0;S.pz=false;S.sN=(S.sN|0)+1}}else{S.sK=-1;S.sT=null;S.pz=false}}
+const ckAll={},ckOf=id=>{const a=id&&!String(id).startsWith(PID)&&ckAll[String(id).replace(':','')];return a?Math.min(...a):0}; // each screen's clock seen from here, by its heartbeats
+function ckSee(k,t){if(!(t>0))return;const a=ckAll[k]=ckAll[k]||[];a.push(Date.now()-t);if(a.length>12)a.shift()}
+// S.ck names the screen whose clock wrote S.sT and S.fin. A screen that takes charge moves both to its own clock, so the scene stays at its second here and on the screens that follow
+function ckKeep(){const id=myId();if(S.ck===id)return;const o=ckOf(S.ck);S.ck=id;if(!o)return;if(S.sT!=null)S.sT+=o;if(S.fin)S.fin+=o;S.v++}
+const ckNow=()=>ckOf(S.ck),gNow=()=>Date.now()-ckNow();
+function scTrack(nav){if(isLeader())ckKeep();if(PH[S.phase][0]==='intro'&&!S.hold){if(S.sT==null&&!nav)return;if(S.sK!==S.scene||S.sT==null){S.sK=S.scene;S.sT=Date.now();S.sP=0;S.pz=false;S.sN=(S.sN|0)+1}}else{S.sK=-1;S.sT=null;S.pz=false}}
 setInterval(()=>{try{if(isLeader()&&S.play&&!S.pz&&PH[S.phase][0]==='intro'&&!S.hold&&S.sT!=null&&scEl()>=sdur(S.scene)){if(S.scene<SCENES.length-1)cmd({c:'adv',d:1});else cmd({c:'play'})}}catch(e){}},500);
 // ---- run of show: 180 minutes ----
 const AG=[['Arrival and seating',10],['Opening story',6],['Who we are',5],['The method',5],['How we play',5],['Crew up',11],['Round 1 · Asset risk',20],['Round 2 · RCM strategy',20],['Break',15],['Round 3 · Operate',15],['Round 4 · Plan',18],['Round 5 · Schedule',10],['Round 6 · Execute and close out',10],['Results and KPIs',10],['Crew debriefs and podium',10],['Wrap-up and Q&A',10]];
@@ -1482,7 +1482,7 @@ function onPeersChange(ch){
 let myEp='';try{myEp=localStorage.getItem('rrep')||''}catch(e){}
 function takeState(d){
   if(!d||typeof d!=='object')return;
-  if(isLeader()){if((S.v===0||(fbOn&&!fbAdopted))&&d.v>0){S=Object.assign(blank(),d);render()}fbAdopted=true;return}
+  if(isLeader()){if((S.v===0||(fbOn&&!fbAdopted))&&d.v>0){S=Object.assign(blank(),d);ckKeep();render()}fbAdopted=true;return}
   if(view==='show'||forceAdopt||d.ep!==S.ep||d.v>=S.v){forceAdopt=false;if(view==='show'&&d.ep===S.ep&&d.v<navV)return;const newGame=!!S.ep&&d.ep!==S.ep;S=Object.assign(blank(),d);if(newGame&&view!=='play'){navV=0;try{localReset()}catch(e){}}
     if(view==='play'&&S.ep&&S.ep!==myEp){if(myEp){me.role='';me.in=false;me.nameOk=false;if(!LOCK)me.crew='';pick={crew:'',role:''};localPh=null;inp={};seq++}myEp=S.ep;try{localStorage.setItem('rrep',myEp);localStorage.setItem('rrme',JSON.stringify(me))}catch(e){}}
     render()}
@@ -1551,7 +1551,7 @@ function fbConnect(){
   fbListen('screens',(p,d)=>{const now=Date.now();if(p==='/'){Object.keys(d||{}).forEach(k=>{fbScreens[k]=d[k];fbSeen[k]=Math.abs(now-((d[k]||{}).t||0))<20000?now:0})}else{const k=p.split('/')[1];if(d==null)delete fbScreens[k];else{if(p.split('/').length===2){fbScreens[k]=d;ckSee(k,d.t)}fbSeen[k]=now}}fbCalc()});
   setInterval(fbCalc,4000);
   let nf=true;fbListen('narrator',(p,d)=>{const old=nf&&Math.abs(Date.now()-(+(d||{}).t||0))>60000;nf=false;if(p==='/'&&d&&typeof d==='object'&&!old)narrGot=Object.assign({},d,{r:Date.now()})});
-  fbListen('leader',(p,d)=>{if(p!=='/')return;if(!d||(leadRec&&d.id!==leadRec.id&&d.id!==myId()))ckCur=0;leadRec=d;leadKnown=true;leadCalc()});
+  fbListen('leader',(p,d)=>{if(p!=='/')return;leadRec=d;leadKnown=true;leadCalc()});
   setInterval(()=>{if(iLead&&canLead())claim()},8000);
   let first=true;fbListen('cmd',(p,d)=>{if(first){first=false;try{doneCmd.add(JSON.parse(d).id)}catch(e){}return}if(typeof d==='string'&&isLeader()){try{takeCmd(JSON.parse(d))}catch(e){}}});
   fbListen('players',(p,d)=>{if(p==='/'){Object.keys(fbPlayers).forEach(k=>delete fbPlayers[k]);Object.assign(fbPlayers,d||{})}else{const k=p.split('/')[1];if(d==null)delete fbPlayers[k];else{fbPlayers[k]=d;plTouch(k,d)}}if(p==='/')Object.keys(fbPlayers).forEach(k=>plTouch(k,fbPlayers[k]));if(isLeader()&&fbAdopted)fbPeers()});
@@ -3077,7 +3077,7 @@ addEventListener('fullscreenchange',()=>{if(view==='show')renderShow()});
 setInterval(()=>{if((view==='stage'||view==='host'||(view==='show'&&isSynced()))&&S.timer){const left=Math.round((S.timer-Date.now())/1000);if(left>=0){renderStage();if(left<=10&&left>0)sfx.tick()}}},1000);
 render();
 connect();
-window.__rr={S:()=>S,runCmd,applyInput,results,jobs,onPeersChange};
+window.__rr={S:()=>S,scEl,runCmd,applyInput,results,jobs,onPeersChange};
 }
 </script>
 </body>

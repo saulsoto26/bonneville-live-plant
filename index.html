@@ -1360,9 +1360,9 @@ const sdur=i=>{const g=SGR.find(q=>i>=q[1]&&i<q[2]),b=SD[i]||40;if(!g)return b*1
 const ckAll={},ckOf=id=>{const a=id&&!String(id).startsWith(PID)&&ckAll[String(id).replace(':','')];return a?Math.min(...a):0}; // each screen's clock seen from here, by its heartbeats
 function ckSee(k,t){if(!(t>0))return;const a=ckAll[k]=ckAll[k]||[];a.push(Date.now()-t);if(a.length>12)a.shift();if(ckPend&&ckPend.k===k){const q=ckPend;ckPend=null;if(S.ck===myId()&&ckMove(Math.min(...a),q))commit()}}
 let ckPend=null; // took charge before hearing the other clock: the times move at its first heartbeat, unless a new scene has begun here (a pause or a resume in between carries the same error, so it moves too)
-function ckMove(o,q){let m=false;if(!o)return m;if(S.sT!=null&&(!q||(!q.pz&&S.sN===q.sN))){S.sT+=o;if(q&&S.pz)S.sP-=o;m=true}if(S.fin&&(!q||S.fin===q.fin)){S.fin+=o;m=true}if(m)S.v++;return m}
+function ckMove(o,q){let m=false;if(!o)return m;if(S.sT!=null&&(!q||(!q.pz&&S.sN===q.sN))){if(q&&!S.pz&&S.sT!==q.sT)S.sN++; /* resumed with the wrong second: the voices are placed again */S.sT+=o;if(q&&S.pz)S.sP-=o;m=true}if(S.fin&&(!q||S.fin===q.fin)){S.fin+=o;m=true}if(m)S.v++;return m}
 // S.ck names the screen whose clock wrote S.sT and S.fin. A screen that takes charge moves both to its own clock, so the scene stays at its second here and on the screens that follow
-function ckKeep(){const id=myId();if(S.ck===id)return;const k=S.ck?String(S.ck).replace(':',''):'',o=ckOf(S.ck);ckPend=k&&!k.startsWith(PID)&&!ckAll[k]?{k,sN:S.sN,pz:S.pz||S.sT==null,fin:S.fin}:null;S.ck=id;ckMove(o)}
+function ckKeep(){const id=myId();if(S.ck===id)return;const k=S.ck?String(S.ck).replace(':',''):'',o=ckOf(S.ck);ckPend=k&&!k.startsWith(PID)&&!ckAll[k]?{k,sN:S.sN,sT:S.sT,pz:S.pz||S.sT==null,fin:S.fin}:null;S.ck=id;ckMove(o)}
 const ckNow=()=>ckOf(S.ck),gNow=()=>Date.now()-ckNow();
 function scTrack(nav){if(isLeader())ckKeep();if(PH[S.phase][0]==='intro'&&!S.hold){if(S.sT==null&&!nav)return;if(S.sK!==S.scene||S.sT==null){S.sK=S.scene;S.sT=Date.now();S.sP=0;S.pz=false;S.sN=(S.sN|0)+1}}else{S.sK=-1;S.sT=null;S.pz=false}}
 setInterval(()=>{try{if(isLeader()&&S.play&&!S.pz&&PH[S.phase][0]==='intro'&&!S.hold&&S.sT!=null&&scEl()>=sdur(S.scene)){if(S.scene<SCENES.length-1)cmd({c:'adv',d:1});else cmd({c:'play'})}}catch(e){}},500);

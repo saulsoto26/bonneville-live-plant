@@ -1360,10 +1360,16 @@ const sdur=i=>{const g=SGR.find(q=>i>=q[1]&&i<q[2]),b=SD[i]||40;if(!g)return b*1
 const ckAll={},ckOf=id=>{const a=id&&!String(id).startsWith(PID)&&ckAll[String(id).replace(':','')];return a?Math.min(...a):0}; // each screen's clock seen from here, by its heartbeats
 function ckSee(k,t){if(!(t>0))return;const a=ckAll[k]=ckAll[k]||[];a.push(Date.now()-t);if(a.length>12)a.shift();if(ckPend&&ckPend.k===k){const q=ckPend;ckPend=null;if(S.ck===myId()&&ckMove(Math.min(...a),q))commit()}}
 let ckPend=null; // took charge before hearing the other clock: the times move at its first heartbeat, unless a new scene has begun here (a pause or a resume in between carries the same error, so it moves too)
-function ckMove(o,q){let m=false;if(!o)return m;if(S.sT!=null&&(!q||(!q.pz&&S.sN===q.sN))){if(q&&!S.pz)S.cR=(S.cR|0)+1; /* the voices already placed with the wrong second are placed again */S.sT+=o;if(q&&S.pz)S.sP-=o;m=true}if(S.fin&&(!q||S.fin===q.fin)){S.fin+=o;m=true}if(m)S.v++;return m}
+function ckMove(o,q){let m=false;if(!o)return m;if(S.sT!=null&&(!q||(!q.pz&&S.sN===q.sN))){S.sT+=o;if(q&&S.pz)S.sP-=o;m=true}if(S.fin&&(!q||S.fin===q.fin)){S.fin+=o;m=true}if(m)S.v++;return m}
 // S.ck names the screen whose clock wrote S.sT and S.fin. A screen that takes charge moves both to its own clock, so the scene stays at its second here and on the screens that follow
 function ckKeep(){const id=myId();if(S.ck===id)return;const k=S.ck?String(S.ck).replace(':',''):'',o=ckOf(S.ck);ckPend=k&&!k.startsWith(PID)&&!ckAll[k]?{k,sN:S.sN,pz:S.pz||S.sT==null,fin:S.fin}:null;S.ck=id;ckMove(o)}
 const ckNow=()=>ckOf(S.ck),gNow=()=>Date.now()-ckNow();
+// one rule for every late correction (a window that joins, a change of console, a clock heard late): when the second of the scene jumps, this screen places its picture and its voices again
+let secN=0,secL=null;
+setInterval(()=>{if(view!=='host'&&view!=='stage'&&view!=='show')return;
+  if(PH[S.phase][0]!=='intro'||S.hold||S.sT==null){secL=null;return}
+  const k=S.scene+'|'+(S.sN|0),v=scEl(),t=performance.now(),p=!!S.pz,l=secL;secL={k,v,t,p};
+  if(l&&l.k===k&&Math.abs(v-l.v-(p||l.p?0:t-l.t))>450){secN++;if(window.Cine&&lastKey==='scene'+S.scene){lastKey='';render()}}},200);
 function scTrack(nav){if(isLeader())ckKeep();if(PH[S.phase][0]==='intro'&&!S.hold){if(S.sT==null&&!nav)return;if(S.sK!==S.scene||S.sT==null){S.sK=S.scene;S.sT=Date.now();S.sP=0;S.pz=false;S.sN=(S.sN|0)+1}}else{S.sK=-1;S.sT=null;S.pz=false}}
 setInterval(()=>{try{if(isLeader()&&S.play&&!S.pz&&PH[S.phase][0]==='intro'&&!S.hold&&S.sT!=null&&scEl()>=sdur(S.scene)){if(S.scene<SCENES.length-1)cmd({c:'adv',d:1});else cmd({c:'play'})}}catch(e){}},500);
 // ---- run of show: 180 minutes ----
@@ -1832,7 +1838,7 @@ function narrCues(sc,fresh){
       taken=true;narrSaid.add(id);cueAdd(n,c0,scEl(),0,'browser voice');narrSay(t)};
     if(TTS()){say();return}
     const last=i+1>=L.length,room=sdur(sc)-L.slice(i).reduce((a,c)=>a+c[3]*1000+40,0),mine=voxPlay(n,()=>Math.max(ms,busyTo)-scEl(),slow=>{if(taken)return false;if(front>i){miss();return false}if(SS&&!here&&el0<=ms&&slow>800){say();return false}return taken=true},{plan:c0,after,whole:late=>fresh&&late<2500&&scEl()<room+300,began:e=>{busyTo=e+40},live:()=>{front=i}});before=mine.catch(()=>{});mine.catch(say); // a file that arrives late does not start in the middle of a sentence: the backup voice reads it if there is time
-    at(()=>{if(voxSt[n]!=='ok'&&actx&&actx.state==='running')say()},ms-scEl()+1200)})} // no answer yet: do not wait for the network any longer
+    at(()=>{if(voxSt[n]!=='ok'&&actx&&actx.state==='running')say()},Math.max(ms-scEl()+1200,ms<el0?2500:0))})} // no answer yet: do not wait for the network any longer
 const narrBusy=()=>PH[S.phase][0]==='intro'&&!S.hold&&S.sT!=null; // the opening is running or paused
 // the one screen that tells the story: the presentation window, else the main screen, else the console in charge
 const seenLive=v=>Object.keys(fbScreens).some(k=>k!==PID+view&&(fbScreens[k]||{}).view===v&&Date.now()-(fbSeen[k]||0)<13000);
@@ -1844,11 +1850,11 @@ function narrTick(){
   if(narrTest&&narrBusy()){narrTest=false;narrStop()}
   const on=S.narr&&audible()&&narrHome()&&narrBusy()&&!!NARR[S.scene],key=on?S.scene+'|'+(S.sN|0)+'|'+(S.nvoice||''):'';
   if(key!==narrKey){narrKey=key;narrSaid.clear();if(!narrTest)narrStop();if(SS&&!S.pz)try{SS.resume()}catch(e){}if(on&&!S.pz)narrCues(S.scene,true)} // cancel() leaves a paused voice paused
-  else if(on&&!S.pz&&(S.cR|0)!==narrCr){narrStop();narrCues(S.scene,false)} // the second was corrected: go on from there, as after a pause
+  else if(on&&!S.pz&&secN!==narrCr){narrStop();narrCues(S.scene,false)} // the second was corrected: go on from there, as after a pause
   else if(on&&!!S.pz!==narrWas){
     if(S.pz){voxStop();narrT.forEach(clearTimeout);narrT=[];if(SS)try{SS.pause()}catch(e){}}
     else{if(SS)try{SS.resume()}catch(e){}narrCues(S.scene,false)}}
-  narrWas=!!S.pz;narrCr=S.cR|0;
+  narrWas=!!S.pz;narrCr=secN;
   // keep every recording here, compressed: the opening must survive a lost connection. A screen waits 4 s to be sure the story is its job
   const now=Date.now();if(!narrHome())narrHomeT=0;else if(!narrHomeT)narrHomeT=now;
   if(narrRs===null)narrRs=S.narrR||0;const ask=(S.narrR||0)!==narrRs;
@@ -1912,7 +1918,7 @@ async function hmLoad(){ // after the narrator, two at a time
   const w=async()=>{while(q.length&&narrLoads()){const n=q.shift();try{await voxGet(n,again)}catch(e){}}};await Promise.all([w(),w()]);hmBusy=false;hmLast=Date.now()}
 function hmTick(){
   if(!(view==='stage'||view==='host'||view==='show')||PHONE)return;
-  const on=S.narr&&audible()&&narrHome()&&narrBusy()&&!!HOMES[S.scene],key=on?S.scene+'|'+(S.sN|0)+'|'+(S.nvoice||'')+'|'+(S.cR|0):'';
+  const on=S.narr&&audible()&&narrHome()&&narrBusy()&&!!HOMES[S.scene],key=on?S.scene+'|'+(S.sN|0)+'|'+(S.nvoice||'')+'|'+secN:'';
   if(key!==hmKey){hmKey=key;hmStop(on?350:120);if(on&&!S.pz)hmCues(S.scene)}
   else if(on&&!!S.pz!==hmWas){hmStop();if(!S.pz)hmCues(S.scene)}
   hmWas=!!S.pz;hmDuck();

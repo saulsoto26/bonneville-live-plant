@@ -634,7 +634,7 @@ const SC=[
    if(rm)shots([{at:11000,k:'crossing',o:{fade:1700,z:.5,zFrom:.1,zMs:14000,...NT,cars:[0,0]},fb:'city',fo:{z:.12,zFrom:.5,zMs:26000,lit:[1.05,0],exp:[.78,0]}}, // the same places at night: everything still works
      {at:21200,k:'oxygen',o:{fade:1200,z:.7,zFrom:.1,zMs:9000,lit:[1.2,0],exp:[.8,0],snow:[0,0]}}]);
    later(13000,()=>{if(rm&&film('city')){Film.dark(true);Film.set('city',{exp:[.72,3000]});tune('crossing',{exp:[.6,3000]})}
-     ovr.innerHTML=`<div class="imp"><div style="animation-delay:1.2s"><small>Time to restore</small><b>31 hours</b></div><div style="animation-delay:3.9s"><small>Replacement power</small><b id="money">$0</b><span>gross estimate · 375 MW at $210 per MWh</span></div></div>`;
+     ovr.innerHTML=`<div class="imp"><div style="animation-delay:1.2s"><small>Time to restore</small><b>31 hours</b></div><div style="animation-delay:3.9s"><small>Estimated replacement power</small><b id="money">$0</b><span>gross value of the lost generation<br>375 MW × 31 h × $210/MWh</span></div></div>`;
      later(1200,()=>sfx('low'));later(3900,()=>{sfx('low');count(root.querySelector('#money'),0,2441250,3600,v=>'$'+v.toLocaleString())})});
    later(21300,()=>{const e=ovr.querySelector('.imp');if(e){e.style.transition='opacity .6s';e.style.opacity=0}if(window.Film)Film.dark(false);if(rm&&film('city')){Film.set('city',{exp:[.86,1500]})}setHud(null);
      caption(NIGHT,'The valley stays on.','No home loses power. The cooperative buys what is missing.',300);later(4300,()=>caption())})},
@@ -677,7 +677,7 @@ const SC=[
  ()=>{base();amb({tension:.5,wind:.35,heart:1});chapter('VI','Rewind');
    lights(.95);setCam({x:150,y:280,w:1500});svg.querySelector('#gt2rot').classList.add('off');svg.querySelector('#pl2').style.display='none';svg.querySelectorAll('#lines .pw').forEach((p,i)=>i%2&&p.classList.add('off'));
    setHud({clock:'Feb 4 · 10:17 AM',only:1,out:[375,750,1900]});
-   caption('Capacity restored after 31 hours · $2,441,250, gross estimate','One cracked liner. What if we could go back?','',200,2);
+   caption('Capacity restored after 31 hours · Lost generation: $2,441,250, gross estimate','One cracked liner. What if we could go back?','',200,2);
    if(film('room')&&film('city')){Film.state('trip steam');Film.mw(375,750,1900);later(1500,()=>Film.state(''));Film.on('room',{fade:500,z:.2,zFrom:.12,zMs:5000,exp:[1,0],alarm:[0,0]})} // it is day outside: the room has no windows
    const T1=3000,TT=4400,T2=T1+TT,T3=T2+2700,T4=T3+1100;
    later(T1,()=>{if(window.Film)Film.off(350);caption('','','',0);root.classList.remove('flash');root.classList.add('warp');sfx('warp');sfx('riser');
